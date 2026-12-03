@@ -61,9 +61,9 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ ...tab(s.navHome, 'home'), headerTitle: s.appTitle, headerShown: false }} />
-      <Tabs.Screen name="expenses" options={tab(s.navExpenses, 'expenses')} />
-      <Tabs.Screen name="analytics" options={tab(s.navAnalytics, 'analytics')} />
-      <Tabs.Screen name="goals" options={tab(s.navGoals, 'goals')} />
+      <Tabs.Screen name="expenses" options={{ ...tab(s.navExpenses, 'expenses'), headerShown: false }} />
+      <Tabs.Screen name="analytics" options={{ ...tab(s.navAnalytics, 'analytics'), headerShown: false }} />
+      <Tabs.Screen name="goals" options={{ ...tab(s.navGoals, 'goals'), headerShown: false }} />
       <Tabs.Screen name="settings" options={tab(s.navSettings, 'settings')} />
     </Tabs>
   );

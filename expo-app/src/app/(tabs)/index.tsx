@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayToDate } from '../../core/dates';
 import { FEED_TOPICS, type FeedTopic, interest } from '../../domain/feed';
@@ -34,9 +33,9 @@ import {
 } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { WeekBars } from '../../ui/charts';
-import { AnimatedAmount, Button, Card, Fab, Icon, IconName, LabeledProgress, MonthSwitcher, READABLE_WIDTH, Row, runGuarded, Screen, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, Fab, Icon, IconName, LabeledProgress, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
-import { categoryIcon, categoryLabel, formatDayShort, formatMonth, hijriMonthLabel } from '../../ui/format';
+import { categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale } from '../../ui/motion';
 import { categoryTone, type CategoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
@@ -95,7 +94,7 @@ export default function Dashboard() {
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
-        <HomeHeader />
+        <ScreenHeader title={s.appTitle} />
         <Hero />
         {current && <AskBar />}
 
@@ -165,45 +164,6 @@ export default function Dashboard() {
       </Screen>
       <Fab label={s.addExpense} onPress={() => router.push('/quick-add')} testID="dashboard.addExpense" />
     </View>
-  );
-}
-
-// -- header -------------------------------------------------------------------
-
-/** The app's name with the Hijri month under it; the month switcher as a compact pill on the other side. */
-function HomeHeader() {
-  const st = useAppState();
-  const { s } = useUi();
-  const insets = useSafeAreaInsets();
-  const hijri = hijriMonthLabel(st.month, st.locale);
-  return (
-    <Row style={{ justifyContent: 'space-between', paddingTop: insets.top }}>
-      <View style={{ flexShrink: 1 }} accessibilityRole="header">
-        <T variant="headline">{s.appTitle}</T>
-        {/* The Hijri month (D-055): many users live by it; nothing depends on it being there. */}
-        {hijri && (
-          <T variant="small" muted testID="month.hijri">
-            {hijri}
-          </T>
-        )}
-      </View>
-      <MonthSwitcher compact />
-    </Row>
-  );
-}
-
-/** A band title on the canvas (not inside a card): bigger than card titles, so the page reads as a few named parts. */
-function SectionHeader({ title, sub, action }: { title: string; sub?: ReactNode; action?: ReactNode }) {
-  return (
-    <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: Space.sm }}>
-      <View style={{ flex: 1, gap: Space.xxs }}>
-        <View accessibilityRole="header">
-          <T variant="title">{title}</T>
-        </View>
-        {sub}
-      </View>
-      {action}
-    </Row>
   );
 }
 

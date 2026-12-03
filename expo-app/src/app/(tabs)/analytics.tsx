@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { dayToDate } from '../../core/dates';
 
@@ -19,12 +19,12 @@ import {
   weekdayHabit,
 } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, SectionTitle, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, MonthSwitcher, Row, Screen, T } from '../../ui/components';
+import { AnimatedAmount, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
 import { Reveal } from '../../ui/motion';
-import { categoryLabel, formatPercent } from '../../ui/format';
+import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
-import { categoryTone, Palette, Radii, Space } from '../../ui/theme';
+import { categoryTone, Elevation, Palette, Radii, Space } from '../../ui/theme';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
   ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
@@ -54,7 +54,7 @@ const COMPONENT_TIP: Record<HealthComponentKey, keyof Strings> = {
 
 export default function Analytics() {
   const st = useAppState();
-  const { s, p, money } = useUi();
+  const { s, p, money, say } = useUi();
   const [showHow, setShowHow] = useState(false);
   const income = incomeTotal(st);
   const spent = expenseTotal(st);
@@ -63,7 +63,7 @@ export default function Analytics() {
   if (!hasAny) {
     return (
       <Screen testID="analytics">
-        <MonthSwitcher />
+        <ScreenHeader title={s.navAnalytics} />
         <EmptyState icon="analytics" title={s.analyticsEmpty} />
       </Screen>
     );
@@ -101,38 +101,93 @@ export default function Analytics() {
 
   const changeText = (c: Change) =>
     c.pct == null ? (c.deltaMinor === 0 ? s.changeSame : s.changeNew) : Math.abs(c.pct) < 0.02 ? s.changeSame : c.pct > 0 ? s.changeUp(formatPercent(c.pct)) : s.changeDown(formatPercent(-c.pct));
+  const month = formatMonth(st.month, st.locale);
+  const over = income > 0 && forecast != null && forecast > income;
 
   return (
     <Screen testID="analytics">
-      <MonthSwitcher />
+      <ScreenHeader title={s.navAnalytics} />
 
       {/*
-        Grouped by the question each part answers rather than by widget (D-053):
-        what is left of this month, then how healthy the picture is, then the
-        patterns behind it, then how it compares with before.
+        One question per band (D-053, D-064): how the month stands (one large
+        number), where the money went, how healthy the picture is, the patterns
+        behind it, and the last six months.
       */}
-      <SectionTitle testID="analytics.sec.month">{s.secThisMonth}</SectionTitle>
+      <View
+        testID="analytics.month"
+        style={{ backgroundColor: p.surface, borderRadius: Radii.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, padding: Space.xl, gap: Space.md, ...(p.dark ? null : Elevation.raised) }}
+      >
+        <View accessible accessibilityLabel={say(`${s.spentIn(month)}: ${money(spent)}`)}>
+          <T variant="label" muted>
+            {s.spentIn(month)}
+          </T>
+          <AnimatedAmount minor={spent} variant="hero" fit />
+        </View>
+        {/* Against last month (the same days of it, while the month is open). */}
+        {prev && (prev.incomeMinor > 0 || prev.expensesMinor > 0) && (
+          <View testID="analytics.compare" style={{ gap: Space.xs }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
+              {(
+                [
+                  ['expense', s.expenses, change(spent, prevSpent), false],
+                  ['income', s.income, change(income, prev.incomeMinor), true],
+                ] as const
+              ).map(([key, label, c, upIsGood]) => {
+                const same = c.pct == null ? c.deltaMinor === 0 : Math.abs(c.pct) < 0.02;
+                const good = same || c.deltaMinor > 0 === upIsGood;
+                const fg = same ? p.onSurfaceMuted : good ? p.positive : p.warning;
+                const bg = same ? p.surfaceMuted : good ? p.positiveContainer : p.warningContainer;
+                return (
+                  <Row key={key} gap={Space.xs} style={{ backgroundColor: bg, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
+                    <Icon name={same ? 'remove' : c.deltaMinor > 0 ? 'trendUp' : 'trendDown'} size={16} weight="regular" color={fg} />
+                    <T variant="label" color={fg}>{`${label}: ${changeText(c)}`}</T>
+                  </Row>
+                );
+              })}
+            </View>
+            <T variant="small" muted>
+              {st.previousSamePeriodExpensesMinor != null ? s.samePeriodNote(st.today.day) : s.vsLastShort}
+            </T>
+          </View>
+        )}
+        {/* Month-end forecast (current month only). */}
+        {forecast != null && (
+          <Row testID="analytics.forecast" style={{ alignItems: 'flex-start', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
+            <Icon name={over ? 'warning' : 'chartUp'} size={20} color={over ? p.warning : p.info} />
+            <View style={{ flex: 1, gap: Space.xxs }}>
+              <T>{s.projectionBody(money(forecast))}</T>
+              {over && (
+                <T variant="small" color={p.warning} testID="analytics.paceWarning">
+                  {s.insightPaceOverIncome(money(forecast - income))}
+                </T>
+              )}
+            </View>
+          </Row>
+        )}
+      </View>
 
-      {/* Safe daily spend + month-end forecast (current month only). */}
+      {/* Safe daily spend, with the formula one tap away (transparency builds trust). */}
       {safe && (
         <Card testID="analytics.safe">
-          <Row style={{ alignItems: 'flex-start' }}>
-            <Icon name="wallet" color={p.primary} />
-            <View style={{ flex: 1, gap: Space.xs }}>
-              <T variant="label" muted>
+          <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="wallet" size={22} color={p.primary} />
+            </View>
+            <View style={{ flex: 1, gap: Space.xxs }}>
+              <T variant="small" muted>
                 {s.safeTitle}
               </T>
-              <AnimatedAmount minor={safe.perDayMinor} color={safe.perDayMinor > 0 ? p.primary : p.negative} testID="analytics.safe.amount" />
+              <AnimatedAmount minor={safe.perDayMinor} variant="title" color={safe.perDayMinor > 0 ? p.onSurface : p.negative} testID="analytics.safe.amount" />
               <T variant="small" muted>
                 {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
               </T>
-              {/* Transparency builds trust: the formula with the user's own numbers. */}
               <Pressable
                 testID="analytics.safe.how"
                 accessibilityRole="button"
                 accessibilityState={{ expanded: showHow }}
                 onPress={() => setShowHow(!showHow)}
                 hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
+                style={{ marginTop: Space.xs }}
               >
                 <Row gap={Space.xs}>
                   <Icon name="info" size={16} color={p.primary} />
@@ -150,32 +205,39 @@ export default function Analytics() {
           </Row>
         </Card>
       )}
-      {forecast != null && (
-        <Card testID="analytics.forecast">
-          <Row style={{ alignItems: 'flex-start' }}>
-            <Icon name={income > 0 && forecast > income ? 'warning' : 'chartUp'} color={income > 0 && forecast > income ? p.warning : p.info} />
-            <View style={{ flex: 1, gap: Space.xs }}>
-              <T variant="label" muted>
-                {s.projectionTitle}
-              </T>
-              <T>{s.projectionBody(money(forecast))}</T>
-              {income > 0 && forecast > income && (
-                <T color={p.warning} testID="analytics.paceWarning">
-                  {s.insightPaceOverIncome(money(forecast - income))}
-                </T>
-              )}
+
+      {/* Where the money went: the first thing people look for here, so it comes first. */}
+      {slices.length > 0 && (
+        <>
+          <SectionHeader title={s.byCategory} />
+          <Card testID="analytics.categories">
+            <View style={{ alignItems: 'center' }}>
+              <Donut
+                testID="analytics.donut"
+                slices={slices.map((x) => ({ value: x.amountMinor, color: sliceColor(x.categoryId) }))}
+                centerTop={s.expenses}
+                centerBottom={money(spent)}
+                label={slices.map((x) => `${sliceLabel(x.categoryId)} ${formatPercent(x.share)}`).join(s.listSep)}
+              />
             </View>
-          </Row>
-        </Card>
+            {slices.map((x) => (
+              <LegendRow key={String(x.categoryId)} color={sliceColor(x.categoryId)} label={`${sliceLabel(x.categoryId)} · ${formatPercent(x.share)}`} value={money(x.amountMinor)} share={x.share} />
+            ))}
+            {current && (
+              <T variant="small" muted>
+                {s.dailyAverage(money(Math.round(spent / Math.max(1, st.today.day))))}
+              </T>
+            )}
+          </Card>
+        </>
       )}
 
-      <SectionTitle testID="analytics.sec.health">{s.secHealth}</SectionTitle>
+      <SectionHeader title={s.secHealth} testID="analytics.sec.health" />
 
-      {/* The score explains itself and ends in one step; it follows the month because a
-          score is a summary of decisions already made, while the month is still open. */}
+      {/* The score explains itself and ends in one step. */}
       <Card testID="analytics.health">
         <Row gap={Space.lg} style={{ alignItems: 'center' }}>
-          <ScoreRing score={h.score} color={gradeColor(h.grade, p)} label={`${s.healthTitle}: ${s.healthOutOf(h.score)}${s.listSep}${gradeText(h.grade, s)}`} />
+          <ScoreRing score={h.score} color={gradeColor(h.grade, p)} size={96} label={`${s.healthTitle}: ${s.healthOutOf(h.score)}${s.listSep}${gradeText(h.grade, s)}`} />
           <View style={{ flex: 1, gap: Space.xs }}>
             <T variant="title" color={gradeColor(h.grade, p)} testID="analytics.grade">
               {gradeText(h.grade, s)}
@@ -201,11 +263,11 @@ export default function Analytics() {
         </T>
       </Card>
 
-      <SectionTitle testID="analytics.sec.patterns">{s.secPatterns}</SectionTitle>
+      {(big || rec.length > 0 || days.some((v) => v > 0)) && <SectionHeader title={s.secPatterns} testID="analytics.sec.patterns" />}
 
       {/* Unusual expense — a nudge, not a judgement. */}
       {big && (
-        <Card testID="analytics.unusual">
+        <Card testID="analytics.unusual" style={{ backgroundColor: p.accentContainer, borderColor: p.accentContainer }}>
           <Row style={{ alignItems: 'flex-start' }}>
             <Icon name="sparkle" color={p.accentText} />
             <View style={{ flex: 1, gap: Space.xs }}>
@@ -283,68 +345,9 @@ export default function Analytics() {
         </Reveal>
       )}
 
-      {/* 3. Compared with last month. */}
-      <SectionTitle testID="analytics.sec.compare">{s.secCompare}</SectionTitle>
-
-      {prev && (prev.incomeMinor > 0 || prev.expensesMinor > 0) && (
-        <Card title={s.vsLastMonth} testID="analytics.compare">
-          {(
-            [
-              ['income', s.income, change(income, prev.incomeMinor), true],
-              ['expense', s.expenses, change(spent, prevSpent), false],
-            ] as const
-          ).map(([icon, label, c, upIsGood]) => {
-            const same = c.pct == null ? c.deltaMinor === 0 : Math.abs(c.pct) < 0.02;
-            const good = same || c.deltaMinor > 0 === upIsGood;
-            const tone = same ? p.onSurfaceMuted : good ? p.positive : p.warning;
-            return (
-              <Row key={icon} style={{ justifyContent: 'space-between' }}>
-                <Row>
-                  <Icon name={icon} color={p.onSurfaceMuted} />
-                  <T>{label}</T>
-                </Row>
-                <Row gap={Space.xs}>
-                  <Icon name={same ? 'remove' : c.deltaMinor > 0 ? 'trendUp' : 'trendDown'} size={18} color={tone} />
-                  <T variant="label" color={tone}>
-                    {changeText(c)}
-                  </T>
-                </Row>
-              </Row>
-            );
-          })}
-          {st.previousSamePeriodExpensesMinor != null && (
-            <T variant="small" muted>
-              {s.samePeriodNote(st.today.day)}
-            </T>
-          )}
-        </Card>
-      )}
-
-      {/* 4. Where the money went. */}
-      {slices.length > 0 && (
-        <Card title={s.byCategory} testID="analytics.categories">
-          <View style={{ alignItems: 'center' }}>
-            <Donut
-              testID="analytics.donut"
-              slices={slices.map((x) => ({ value: x.amountMinor, color: sliceColor(x.categoryId) }))}
-              centerTop={s.expenses}
-              centerBottom={money(spent)}
-              label={slices.map((x) => `${sliceLabel(x.categoryId)} ${formatPercent(x.share)}`).join(s.listSep)}
-            />
-          </View>
-          {slices.map((x) => (
-            <LegendRow key={String(x.categoryId)} color={sliceColor(x.categoryId)} label={`${sliceLabel(x.categoryId)} · ${formatPercent(x.share)}`} value={money(x.amountMinor)} share={x.share} />
-          ))}
-          {st.month.year === st.today.year && st.month.month === st.today.month && (
-            <T variant="small" muted>
-              {s.dailyAverage(money(Math.round(spent / Math.max(1, st.today.day))))}
-            </T>
-          )}
-        </Card>
-      )}
-
-      {/* 5. Six-month trend. */}
-      <Card title={s.trendTitle} testID="analytics.trend">
+      {/* Six-month trend. */}
+      <SectionHeader title={s.trendTitle} />
+      <Card testID="analytics.trend">
         <PairedBars
           testID="analytics.bars"
           data={st.trend.map((m, i) => ({

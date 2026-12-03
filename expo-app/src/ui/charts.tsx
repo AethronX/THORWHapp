@@ -137,6 +137,41 @@ export function ScoreRing({ score, color, size = 112, label }: { score: number; 
   );
 }
 
+/** Progress as a ring with the percentage inside (goals). */
+export function ProgressRing({ value, color, size = 64, text, label }: { value: number; color: string; size?: number; text: string; label: string }) {
+  const { p } = useUi();
+  const thickness = 6;
+  const r = (size - thickness) / 2;
+  const c = 2 * Math.PI * r;
+  const len = Math.min(1, Math.max(0, value)) * c;
+  const draw = useDrawIn(800);
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={p.surfaceMuted} strokeWidth={thickness} fill="none" />
+          {len > 0 && (
+            <AnimatedCircle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              stroke={color}
+              strokeWidth={thickness}
+              fill="none"
+              strokeDasharray={`${c} ${c}`}
+              strokeDashoffset={draw.interpolate({ inputRange: [0, 1], outputRange: [c, c - len] })}
+              strokeLinecap="round"
+            />
+          )}
+        </G>
+      </Svg>
+      <T variant="label" center>
+        {text}
+      </T>
+    </View>
+  );
+}
+
 // -----------------------------------------------------------------------------
 // Grouped bars: income vs expenses per month
 // -----------------------------------------------------------------------------

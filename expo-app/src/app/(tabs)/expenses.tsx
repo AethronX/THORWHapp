@@ -1,15 +1,31 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 'react-native';
 
+import { addDays, compareDays, type Day, dayToDate } from '../../core/dates';
+import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { Button, CategoryBadge, EmptyState, Fab, Icon, MonthSwitcher, READABLE_WIDTH, Row, T, TotalRow } from '../../ui/components';
-import { categoryIcon, categoryLabel, formatDate, formatMonth } from '../../ui/format';
-import { categoryTone, Fonts, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { AnimatedAmount, Button, CategoryBadge, EmptyState, Fab, Icon, READABLE_WIDTH, Row, ScreenHeader, T } from '../../ui/components';
+import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
+import { categoryTone, Elevation, Fonts, MIN_TAP, Radii, Space } from '../../ui/theme';
 
-/** Expenses of the viewed month, with search (note + category) and a category filter. */
+/** Categories named in the summary bar; the rest share one "other" segment. */
+const BAR_TOP = 3;
+
+interface DaySection {
+  key: string;
+  day: Day;
+  totalMinor: number;
+  data: Expense[];
+}
+
+/**
+ * Expenses of the viewed month (D-064): one total with where it went, then
+ * search, then the list grouped by day — the way bank and card apps show a
+ * statement, so "what did I spend on Tuesday?" is answered by scrolling, not reading dates.
+ */
 export default function Expenses() {
   const st = useAppState();
   const { s, p, money, rtl, say } = useUi();
@@ -24,41 +40,108 @@ export default function Expenses() {
   const filtering = isFiltering(filter);
   const shown = filterExpenses(st.expenses, filter, nameOf);
   const shownTotal = shown.reduce((t, e) => t + e.amountMinor, 0);
-  // Chips: only categories that have expenses this month, biggest first.
-  const used = [...st.expenses.reduce((m, e) => m.set(e.categoryId, (m.get(e.categoryId) ?? 0) + e.amountMinor), new Map<number, number>())]
-    .sort((a, b) => b[1] - a[1])
-    .map(([id]) => st.categoriesById.get(id))
-    .filter((c): c is NonNullable<typeof c> => !!c);
+  // Categories that have expenses this month, biggest first (chips and the summary bar).
+  const byCat = [...st.expenses.reduce((m, e) => m.set(e.categoryId, (m.get(e.categoryId) ?? 0) + e.amountMinor), new Map<number, number>())].sort((a, b) => b[1] - a[1]);
+  const used = byCat.map(([id]) => st.categoriesById.get(id)).filter((c): c is NonNullable<typeof c> => !!c);
   const clear = () => {
     setQuery('');
     setCategoryId(null);
   };
 
-  /**
+  // Rows arrive newest first; consecutive rows of the same day form a section.
+  const sections: DaySection[] = [];
+  for (const e of shown) {
+    const last = sections[sections.length - 1];
+    if (last && compareDays(last.day, e.date) === 0) {
+      last.data.push(e);
+      last.totalMinor += e.amountMinor;
+    } else {
+      sections.push({ key: `${e.date.year}-${e.date.month}-${e.date.day}`, day: e.date, totalMinor: e.amountMinor, data: [e] });
+    }
+  }
+  const dayTitle = (d: Day) => {
+    if (compareDays(d, st.today) === 0) return s.weekToday;
+    if (compareDays(d, addDays(st.today, -1)) === 0) return s.yesterday;
+    return `${s.weekdays[dayToDate(d).getDay()]}${s.listSep}${formatDayShort(d, st.locale)}`;
+  };
+
+  const total = expenseTotal(st);
+  const month = formatMonth(st.month, st.locale);
+  const toneOf = (id: number) => {
+    const c = st.categoriesById.get(id);
+    return categoryTone(p, c?.key ?? null, c?.iconCode ?? 11).fg;
+  };
+  const top = byCat.slice(0, BAR_TOP);
+  const rest = byCat.slice(BAR_TOP).reduce((a, [, v]) => a + v, 0);
+  const segments = [...top.map(([id, v]) => ({ key: String(id), color: toneOf(id), amount: v, label: nameOf(id) })), ...(rest > 0 ? [{ key: 'other', color: p.borderStrong, amount: rest, label: s.otherSlice }] : [])];
+
+  /*
    * The rows are virtualised (performance review #23): a month with hundreds
    * of expenses used to mount every row at once. Everything above them is the
-   * list header, so the layout and spacing are unchanged — `Screen`'s padding
-   * and its gap between blocks are reproduced here.
+   * list header.
    */
   return (
     <View style={{ flex: 1 }}>
-      <FlatList
+      <SectionList<Expense, DaySection>
         testID="expenses"
         style={{ backgroundColor: p.background }}
         contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
-        data={shown}
+        sections={sections}
         keyExtractor={(e) => String(e.id)}
-        ItemSeparatorComponent={() => <View style={{ height: Space.lg }} />}
-        initialNumToRender={12}
+        stickySectionHeadersEnabled={false}
+        initialNumToRender={14}
         windowSize={7}
         removeClippedSubviews
         ListHeaderComponent={
-          <View style={{ gap: Space.lg, paddingBottom: shown.length > 0 ? Space.lg : 0 }}>
-            <MonthSwitcher />
+          <View style={{ gap: Space.lg }}>
+            <ScreenHeader title={s.navExpenses} />
+            {st.expenses.length > 0 && (
+              <View
+                accessible
+                testID="expenses.total"
+                accessibilityLabel={say(`${s.spentIn(month)}: ${money(total)}${s.listSep}${s.txCount(st.expenses.length)}${s.listSep}${segments.map((x) => `${x.label} ${formatPercent(x.amount / total)}`).join(s.listSep)}`)}
+                style={{
+                  backgroundColor: p.surface,
+                  borderRadius: Radii.xl,
+                  borderWidth: StyleSheet.hairlineWidth,
+                  borderColor: p.outline,
+                  padding: Space.xl,
+                  gap: Space.md,
+                  ...(p.dark ? null : Elevation.raised),
+                }}
+              >
+                <View>
+                  <T variant="label" muted>
+                    {s.spentIn(month)}
+                  </T>
+                  <AnimatedAmount minor={total} variant="hero" fit />
+                  <T variant="small" muted>
+                    {s.txCount(st.expenses.length)}
+                  </T>
+                </View>
+                {/* Where it went, in one bar: the three biggest categories and the rest. */}
+                {total > 0 && (
+                  <View style={{ flexDirection: 'row', height: 10, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
+                    {segments.map((x) => (
+                      <View key={x.key} style={{ flex: x.amount, backgroundColor: x.color }} />
+                    ))}
+                  </View>
+                )}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.lg, rowGap: Space.xs }}>
+                  {total > 0 &&
+                    segments.map((x) => (
+                      <Row key={x.key} gap={Space.xs}>
+                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: x.color }} />
+                        <T variant="small">{`${x.label} ${formatPercent(x.amount / total)}`}</T>
+                      </Row>
+                    ))}
+                </View>
+              </View>
+            )}
             {st.expenses.length > 0 && (
               <View style={{ gap: Space.sm }}>
-                <Row gap={Space.xs} style={{ minHeight: MIN_TAP, borderRadius: Radii.md, borderWidth: 1, borderColor: p.borderStrong, backgroundColor: p.surface, paddingHorizontal: Space.md }}>
+                <Row gap={Space.xs} style={{ minHeight: MIN_TAP, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.borderStrong, backgroundColor: p.surface, paddingHorizontal: Space.lg }}>
                   <Icon name="search" size={20} color={p.onSurfaceMuted} />
                   <TextInput
                     keyboardAppearance={p.dark ? 'dark' : 'light'}
@@ -69,7 +152,7 @@ export default function Expenses() {
                     placeholder={s.searchPlaceholder}
                     placeholderTextColor={p.textSubtle}
                     accessibilityLabel={s.searchPlaceholder}
-                    accessibilityHint={s.searchScope(formatMonth(st.month, st.locale))}
+                    accessibilityHint={s.searchScope(month)}
                     returnKeyType="search"
                     style={{ flex: 1, minWidth: 0, minHeight: MIN_TAP, fontFamily: Fonts.regular, fontSize: 16, color: p.onSurface, textAlign: rtl ? 'right' : 'left' }}
                     maxFontSizeMultiplier={2}
@@ -80,7 +163,13 @@ export default function Expenses() {
                     </Pressable>
                   )}
                 </Row>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Space.xs }} accessibilityRole="radiogroup">
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={{ marginHorizontal: -Space.gutter }}
+                  contentContainerStyle={{ gap: Space.xs, paddingHorizontal: Space.gutter }}
+                  accessibilityRole="radiogroup"
+                >
                   {[null, ...used].map((c) => {
                     const selected = (c?.id ?? null) === categoryId;
                     const label = c ? categoryLabel(c, s) : s.filterAll;
@@ -102,11 +191,11 @@ export default function Expenses() {
                           borderRadius: Radii.pill,
                           borderWidth: 1,
                           borderColor: selected ? p.primary : p.outline,
-                          backgroundColor: selected ? p.primaryContainer : p.surface,
+                          backgroundColor: selected ? p.primary : p.surface,
                         }}
                       >
-                        {c && <Icon name={categoryIcon(c)} size={16} color={selected ? p.onPrimaryContainer : categoryTone(p, c.key, c.iconCode).fg} />}
-                        <T variant="label" color={selected ? p.onPrimaryContainer : p.onSurface}>
+                        {c && <Icon name={categoryIcon(c)} size={16} color={selected ? p.onPrimary : categoryTone(p, c.key, c.iconCode).fg} />}
+                        <T variant="label" color={selected ? p.onPrimary : p.onSurface}>
                           {label}
                         </T>
                       </Pressable>
@@ -115,43 +204,73 @@ export default function Expenses() {
                 </ScrollView>
               </View>
             )}
-            {filtering ? (
+            {filtering && (
               <T variant="small" muted testID="expenses.results">
                 {s.resultsSummary(shown.length, st.expenses.length, money(shownTotal))}
               </T>
-            ) : (
-              <TotalRow label={s.expenses} value={money(expenseTotal(st))} testID="expenses.total" />
             )}
           </View>
         }
+        renderSectionHeader={({ section }) => (
+          <Row style={{ justifyContent: 'space-between', paddingTop: Space.xl, paddingBottom: Space.sm, paddingHorizontal: Space.xs }}>
+            <T variant="label" muted>
+              {dayTitle(section.day)}
+            </T>
+            <T variant="label" muted>
+              {money(section.totalMinor)}
+            </T>
+          </Row>
+        )}
         ListEmptyComponent={
           st.expenses.length === 0 ? (
             <EmptyState icon="expenses" title={s.noExpenses} body={s.noExpensesBody} />
           ) : (
-            <EmptyState icon="search" title={s.noResults} body={s.noResultsBody} action={<Button kind="outlined" label={s.clearFilters} onPress={clear} testID="expenses.clearFilters" />} />
+            <View style={{ paddingTop: Space.lg }}>
+              <EmptyState icon="search" title={s.noResults} body={s.noResultsBody} action={<Button kind="outlined" label={s.clearFilters} onPress={clear} testID="expenses.clearFilters" />} />
+            </View>
           )
         }
-        renderItem={({ item: e }) => {
+        renderItem={({ item: e, index, section }) => {
           const cat = st.categoriesById.get(e.categoryId);
           const name = cat ? categoryLabel(cat, s) : '';
           const sub = [formatDate(e.date, st.locale), e.note].filter(Boolean).join(' · ');
+          const first = index === 0;
+          const last = index === section.data.length - 1;
+          // One rounded group per day; a hairline between rows, inset past the icon.
           return (
             <Pressable
-              key={e.id}
               testID={`expense.row.${e.id}`}
               accessibilityRole="button"
               accessibilityLabel={say(`${name}${s.listSep}${money(e.amountMinor)}${s.listSep}${sub}`)}
               accessibilityHint={s.edit}
               onPress={() => router.push(`/expense/${e.id}`)}
-              style={{ minHeight: MIN_TAP, borderBottomWidth: 1, borderBottomColor: p.outline, paddingVertical: Space.sm }}
+              style={({ pressed }) => ({
+                minHeight: MIN_TAP,
+                paddingHorizontal: Space.lg,
+                paddingVertical: Space.md,
+                backgroundColor: pressed ? p.surfaceMuted : p.surface,
+                borderColor: p.outline,
+                borderLeftWidth: StyleSheet.hairlineWidth,
+                borderRightWidth: StyleSheet.hairlineWidth,
+                borderTopWidth: first ? StyleSheet.hairlineWidth : 0,
+                borderBottomWidth: last ? StyleSheet.hairlineWidth : 0,
+                borderTopLeftRadius: first ? Radii.lg : 0,
+                borderTopRightRadius: first ? Radii.lg : 0,
+                borderBottomLeftRadius: last ? Radii.lg : 0,
+                borderBottomRightRadius: last ? Radii.lg : 0,
+              })}
             >
+              {!first && <View style={{ position: 'absolute', top: 0, height: StyleSheet.hairlineWidth, backgroundColor: p.outline, ...(rtl ? { right: Space.lg + 40 + Space.sm, left: 0 } : { left: Space.lg + 40 + Space.sm, right: 0 }) }} />}
               <Row>
                 <CategoryBadge category={cat} />
                 <View style={{ flex: 1 }}>
-                  <T>{name}</T>
-                  <T variant="small" muted>
-                    {sub}
-                  </T>
+                  {/* What it was (the note) leads when there is one; the category sits under it. */}
+                  <T numberOfLines={1}>{e.note || name}</T>
+                  {e.note ? (
+                    <T variant="small" muted numberOfLines={1}>
+                      {name}
+                    </T>
+                  ) : null}
                 </View>
                 <T variant="amount" color={p.expense}>
                   {money(e.amountMinor)}

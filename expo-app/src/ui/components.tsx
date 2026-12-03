@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Switch, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addMonths } from '../core/dates';
 import { toArabicDigits } from '../core/digits';
@@ -139,6 +140,49 @@ export function SectionTitle({ children, testID }: { children: string; testID?: 
       <T variant="label" color={p.textSubtle}>
         {children}
       </T>
+    </Row>
+  );
+}
+
+/**
+ * A tab's own header (D-064): its title with the Hijri month under it, and the
+ * month switcher as a compact pill on the other side. Replaces the navigator's
+ * header bar plus a full-width month row, so the screen's main number starts higher.
+ */
+export function ScreenHeader({ title, month = true, action }: { title: string; month?: boolean; action?: ReactNode }) {
+  const st = useAppState();
+  const insets = useSafeAreaInsets();
+  const hijri = month ? hijriMonthLabel(st.month, st.locale) : null;
+  return (
+    <Row style={{ justifyContent: 'space-between', paddingTop: insets.top, minHeight: MIN_TAP + insets.top }}>
+      <View style={{ flexShrink: 1 }} accessibilityRole="header">
+        <T variant="headline">{title}</T>
+        {/* The Hijri month (D-055): many users live by it; nothing depends on it being there. */}
+        {hijri && (
+          <T variant="small" muted testID="month.hijri">
+            {hijri}
+          </T>
+        )}
+      </View>
+      {month ? <MonthSwitcher compact /> : action}
+    </Row>
+  );
+}
+
+/**
+ * A band title on the canvas (not inside a card), larger than card titles, so
+ * a screen reads as a few named parts instead of a wall of equal cards (D-064).
+ */
+export function SectionHeader({ title, sub, action, testID }: { title: string; sub?: ReactNode; action?: ReactNode; testID?: string }) {
+  return (
+    <Row testID={testID} style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: Space.sm }}>
+      <View style={{ flex: 1, gap: Space.xxs }}>
+        <View accessibilityRole="header">
+          <T variant="title">{title}</T>
+        </View>
+        {sub}
+      </View>
+      {action}
     </Row>
   );
 }

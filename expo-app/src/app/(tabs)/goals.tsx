@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { compareDays, monthsUntil } from '../../core/dates';
 import { goalPace, goalProgress, requiredMonthlySaving } from '../../domain/financeEngine';
 import { isGoalReached, SavingsGoal } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, Card, EmptyState, Fab, Icon, IconButton, LabeledProgress, Row, runGuarded, Screen, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, EmptyState, Fab, Icon, IconButton, Row, runGuarded, Screen, ScreenHeader, T } from '../../ui/components';
+import { ProgressRing } from '../../ui/charts';
 import { formatDate, formatMonth, formatPercent } from '../../ui/format';
 import { goalEtaOf } from '../../state/selectors';
 import { AmountEditor } from '../../ui/InlineEditor';
-import { Radii, Space } from '../../ui/theme';
+import { Elevation, Radii, Space } from '../../ui/theme';
 
 /**
  * "Closest to done" is only said about a goal that really is near the end: the
@@ -34,6 +35,8 @@ export default function Goals() {
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="goals">
+        <ScreenHeader title={s.navGoals} month={false} />
+        {st.goals.length > 0 && <GoalsSummary />}
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
           <Button size="sm" kind="tonal" icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="goals.wealth" />
           <Button size="sm" kind="tonal" icon="plan" label={s.openPlan} onPress={() => router.push('/plan')} testID="goals.plan" />
@@ -45,6 +48,34 @@ export default function Goals() {
         )}
       </Screen>
       <Fab label={s.addGoal} onPress={() => router.push('/goal/new')} testID="goals.add" />
+    </View>
+  );
+}
+
+/** All goals in one number (D-064): what is already put aside, against what all of them need. */
+function GoalsSummary() {
+  const st = useAppState();
+  const { s, p, money, say } = useUi();
+  const saved = st.goals.reduce((a, g) => a + g.savedMinor, 0);
+  const target = st.goals.reduce((a, g) => a + g.targetMinor, 0);
+  const share = target > 0 ? Math.min(1, saved / target) : 0;
+  return (
+    <View
+      accessible
+      testID="goals.summary"
+      accessibilityLabel={say(`${s.goalsSaved}: ${money(saved)} ${s.goalsOf(money(target))}${s.listSep}${formatPercent(share)}${s.listSep}${s.goalsCount(st.goals.length)}`)}
+      style={{ backgroundColor: p.surface, borderRadius: Radii.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, padding: Space.xl, gap: Space.md, ...(p.dark ? null : Elevation.raised) }}
+    >
+      <View>
+        <T variant="label" muted>
+          {s.goalsSaved}
+        </T>
+        <AnimatedAmount minor={saved} variant="hero" fit />
+        <T variant="small" muted>{`${s.goalsOf(money(target))} · ${s.goalsCount(st.goals.length)}`}</T>
+      </View>
+      <View style={{ height: 10, borderRadius: Radii.pill, backgroundColor: p.surfaceMuted, overflow: 'hidden' }}>
+        <View style={{ height: 10, width: `${Math.round(share * 100)}%`, backgroundColor: p.progress, borderRadius: Radii.pill }} />
+      </View>
     </View>
   );
 }
@@ -62,40 +93,50 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
   const pace = goal.ageDays == null ? null : goalPace({ requiredMonthlyMinor: required, recent90Minor: goal.recent90Minor ?? 0, ageDays: goal.ageDays });
   const eta = goalEtaOf(st, goal);
   const status = reached ? s.goalReached : overdue ? s.goalOverdue : s.monthsLeft(months);
+  const active = !reached && !overdue && !goal.paused;
 
   return (
-    <Card testID={`goal.card.${goal.id}`} title={goal.name} action={<IconButton icon="edit" label={s.edit} onPress={() => router.push(`/goal/${goal.id}`)} testID={`goal.edit.${goal.id}`} />}>
-      {nearest && (
-        <Row
-          testID={`goal.nearest.${goal.id}`}
-          style={{ alignSelf: 'flex-start', backgroundColor: p.primaryContainer, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}
-        >
-          <Icon name="target" size={16} color={p.onPrimaryContainer} />
-          <T variant="label" color={p.onPrimaryContainer}>
-            {s.goalNearest}
-          </T>
-        </Row>
-      )}
-      {reached && (
-        <Row style={{ alignSelf: 'flex-start', backgroundColor: p.accentContainer, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
-          <Icon name="trophy" size={18} color={p.accentText} />
-          <T variant="label" color={p.accentText}>
-            {s.goalReached}
-          </T>
-        </Row>
-      )}
-      {/* The bar says how far you came; the line under it says what is left to put in. */}
-      <LabeledProgress value={progress} label={s.goalSaved(money(goal.savedMinor), money(goal.targetMinor))} trailing={formatPercent(progress)} />
-      {!reached && (
-        <T variant="label" color={p.primary} testID={`goal.remaining.${goal.id}`}>
-          {s.goalRemaining(money(goal.targetMinor - goal.savedMinor))}
-        </T>
-      )}
-      <Row>
-        <Icon name={reached ? 'success' : overdue ? 'warning' : 'calendar'} size={18} color={reached ? p.positive : overdue ? p.warning : p.onSurfaceMuted} />
-        <View style={{ flex: 1 }}>
-          <T variant="small" muted>{`${s.goalDue(formatDate(goal.targetDate, st.locale))} · ${status}`}</T>
+    <Card testID={`goal.card.${goal.id}`}>
+      {/* The ring says how far you came at a glance; the name and date sit beside it. */}
+      <Row gap={Space.md}>
+        <ProgressRing
+          value={progress}
+          color={reached ? p.accent : p.progress}
+          text={formatPercent(progress)}
+          label={`${goal.name}: ${formatPercent(progress)}`}
+        />
+        <View style={{ flex: 1, gap: Space.xxs }}>
+          <View accessibilityRole="header">
+            <T variant="subtitle">{goal.name}</T>
+          </View>
+          <Row gap={Space.xs}>
+            <Icon name={reached ? 'success' : overdue ? 'warning' : 'calendar'} size={14} weight="regular" color={reached ? p.positive : overdue ? p.warning : p.textSubtle} />
+            <View style={{ flex: 1 }}>
+              <T variant="small" muted>{`${s.goalDue(formatDate(goal.targetDate, st.locale))} · ${status}`}</T>
+            </View>
+          </Row>
         </View>
+        <IconButton icon="edit" label={s.edit} onPress={() => router.push(`/goal/${goal.id}`)} testID={`goal.edit.${goal.id}`} />
+      </Row>
+      {(nearest || reached) && (
+        <Row
+          testID={nearest ? `goal.nearest.${goal.id}` : undefined}
+          style={{ alignSelf: 'flex-start', backgroundColor: reached ? p.accentContainer : p.primaryContainer, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}
+        >
+          <Icon name={reached ? 'trophy' : 'target'} size={16} color={reached ? p.accentText : p.onPrimaryContainer} />
+          <T variant="label" color={reached ? p.accentText : p.onPrimaryContainer}>
+            {reached ? s.goalReached : s.goalNearest}
+          </T>
+        </Row>
+      )}
+      {/* What is in, and what is left to put in. */}
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <T variant="amount">{s.goalSaved(money(goal.savedMinor), money(goal.targetMinor))}</T>
+        {!reached && (
+          <T variant="label" color={p.primary} testID={`goal.remaining.${goal.id}`}>
+            {s.goalRemaining(money(goal.targetMinor - goal.savedMinor))}
+          </T>
+        )}
       </Row>
       {goal.paused && (
         <Row testID={`goal.paused.${goal.id}`} style={{ alignItems: 'flex-start' }} gap={Space.xs}>
@@ -107,23 +148,24 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
           </View>
         </Row>
       )}
-      {!reached && !overdue && !goal.paused && (
-        <T variant="subtitle" testID={`goal.required.${goal.id}`}>
-          {s.goalRequiredMonthly(money(required))}
-        </T>
-      )}
-      {/* The user's actual pace against what the date needs (D-061): a reading
-          of their record, never a promise the goal will be met. */}
-      {!reached && !overdue && !goal.paused && pace && (
-        <T variant="small" color={pace.status === 'behind' ? p.warning : pace.status === 'onTrack' ? p.positive : p.onSurfaceMuted} testID={`goal.pace.${goal.id}`}>
-          {pace.status === 'needsData' ? s.goalPaceNoData : pace.status === 'onTrack' ? s.goalOnTrack(money(pace.paceMonthlyMinor)) : s.goalBehind(money(pace.paceMonthlyMinor), money(pace.gapMinor))}
-        </T>
-      )}
-      {/* Looking ahead (D-062): the month it is reached if the pace holds. */}
-      {!reached && !overdue && !goal.paused && eta?.status === 'eta' && (
-        <T variant="small" color={eta.onTime ? p.positive : p.warning} testID={`goal.eta.${goal.id}`}>
-          {eta.onTime ? s.goalEta(formatMonth(eta.month, st.locale)) : s.goalEtaLate(formatMonth(eta.month, st.locale))}
-        </T>
+      {/* The plan in one panel: what the date needs, the user's actual pace (D-061) and
+          the month it is reached if that pace holds (D-062) — a reading, never a promise. */}
+      {active && (
+        <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md, gap: Space.xs }}>
+          <T variant="subtitle" testID={`goal.required.${goal.id}`}>
+            {s.goalRequiredMonthly(money(required))}
+          </T>
+          {pace && (
+            <T variant="small" color={pace.status === 'behind' ? p.warning : pace.status === 'onTrack' ? p.positive : p.onSurfaceMuted} testID={`goal.pace.${goal.id}`}>
+              {pace.status === 'needsData' ? s.goalPaceNoData : pace.status === 'onTrack' ? s.goalOnTrack(money(pace.paceMonthlyMinor)) : s.goalBehind(money(pace.paceMonthlyMinor), money(pace.gapMinor))}
+            </T>
+          )}
+          {eta?.status === 'eta' && (
+            <T variant="small" color={eta.onTime ? p.positive : p.warning} testID={`goal.eta.${goal.id}`}>
+              {eta.onTime ? s.goalEta(formatMonth(eta.month, st.locale)) : s.goalEtaLate(formatMonth(eta.month, st.locale))}
+            </T>
+          )}
+        </View>
       )}
       {mode ? (
         <AmountEditor
@@ -138,7 +180,7 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
         />
       ) : (
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
-          <Button size="sm" kind="tonal" icon="add" label={s.addMoney} onPress={() => setMode('add')} testID={`goal.add.${goal.id}`} />
+          <Button size="sm" kind="filled" icon="add" label={s.addMoney} onPress={() => setMode('add')} testID={`goal.add.${goal.id}`} />
           {goal.savedMinor > 0 && <Button size="sm" kind="outlined" icon="remove" label={s.withdraw} onPress={() => setMode('withdraw')} testID={`goal.withdraw.${goal.id}`} />}
           {!reached && (
             <Button
