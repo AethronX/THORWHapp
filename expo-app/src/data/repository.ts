@@ -390,9 +390,10 @@ export class FinanceRepository {
       monthly_payment_minor: number;
       due_day: number | null;
       paid_minor: number;
+      last_paid: string | null;
     }>(`
       SELECT d.id, d.name, d.original_minor, d.annual_rate_bp, d.monthly_payment_minor, d.due_day,
-             COALESCE(SUM(p.amount_minor), 0) AS paid_minor
+             COALESCE(SUM(p.amount_minor), 0) AS paid_minor, MAX(p.day) AS last_paid
       FROM debts d LEFT JOIN debt_payments p ON p.debt_id = d.id
       GROUP BY d.id ORDER BY d.id`);
     return rows.map((r) => ({
@@ -404,6 +405,7 @@ export class FinanceRepository {
       annualRatePercent: r.annual_rate_bp / 100,
       monthlyPaymentMinor: r.monthly_payment_minor,
       dueDay: r.due_day,
+      lastPaidDay: r.last_paid ? parseDayKey(r.last_paid) : null,
     }));
   }
 

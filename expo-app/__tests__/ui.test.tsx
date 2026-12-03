@@ -943,3 +943,21 @@ test('learning calculators: empty until the user types, results phrased as arith
   press('concept.realized');
   expect(screen.getByTestId('concept.realized.body')).toBeTruthy();
 });
+
+test('"why this number?": the home headline taken apart line by line, from the same selector (F-21)', async () => {
+  app();
+  await onboard('800');
+  await screen.findByTestId('summary.today');
+  const headline = label('summary.today');
+  press('summary.why');
+  await screen.findByTestId('why');
+  expect(label('why.income')).toContain('800.000');
+  expect(label('why.income')).toContain(ar.whyTagEntered);
+  expect(label('why.spent')).toContain(ar.whyTagRecorded(0));
+  // The result is the very figure the home screen shows — no second formula.
+  const amount = label('why.result').split(': ').pop() as string;
+  expect(amount).toMatch(/\d/);
+  expect(headline).toContain(amount);
+  expect(screen.getByTestId('why.data')).toBeTruthy();
+  expect(screen.getByTestId('why.note')).toBeTruthy();
+});

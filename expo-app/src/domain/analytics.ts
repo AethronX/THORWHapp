@@ -94,8 +94,9 @@ export function daysUntilPayday(today: Day, payday: number): number {
  * plan: (income − spent − planned saving) ÷ days left until payday
  * (or month end when no payday is set). Never negative; rounded DOWN.
  */
-export function safeToSpendPerDay(args: { incomeMinor: number; spentMinor: number; plannedSavingMinor: number; daysLeft: number }): number {
-  const left = args.incomeMinor - args.spentMinor - args.plannedSavingMinor;
+export function safeToSpendPerDay(args: { incomeMinor: number; spentMinor: number; plannedSavingMinor: number; daysLeft: number; reservedMinor?: number }): number {
+  // reservedMinor: instalments still due before payday (FINANCIAL_INTEGRITY F-20) — money already spoken for.
+  const left = args.incomeMinor - args.spentMinor - args.plannedSavingMinor - (args.reservedMinor ?? 0);
   if (left <= 0) return 0;
   return Math.floor(left / Math.max(1, args.daysLeft));
 }

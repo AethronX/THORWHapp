@@ -83,6 +83,11 @@ export interface SafeToSpend {
   plannedSavingMinor: number;
   incomeMinor: number;
   spentMinor: number;
+  /** Instalments due before payday and not yet paid this month: already spoken for. */
+  reserved: { name: string; day: Day; amountMinor: number }[];
+  reservedMinor: number;
+  /** Number of expenses recorded this month (shown as the basis of "spent"). */
+  expenseCount: number;
 }
 
 /**
@@ -96,13 +101,18 @@ export function safeToSpend(s: AppState): SafeToSpend | null {
   // On payday itself the salary must last until the NEXT payday.
   const daysLeft = payday != null ? daysUntilPayday(s.today, payday) || daysToNextPayday(s.today, payday) : daysLeftInMonth(s.today);
   const plannedSavingMinor = s.profile ? suggestPlan(s.profile, income, s.currency).monthlySavingMinor : 0;
+  const reserved = dueBeforePayday(s, daysLeft);
+  const reservedMinor = reserved.reduce((a, r) => a + r.amountMinor, 0);
   return {
-    perDayMinor: safeToSpendPerDay({ incomeMinor: income, spentMinor: expenseTotal(s), plannedSavingMinor, daysLeft }),
+    perDayMinor: safeToSpendPerDay({ incomeMinor: income, spentMinor: expenseTotal(s), plannedSavingMinor, daysLeft, reservedMinor }),
     daysLeft,
     untilPayday: payday != null,
     plannedSavingMinor,
     incomeMinor: income,
     spentMinor: expenseTotal(s),
+    reserved,
+    reservedMinor,
+    expenseCount: s.expenses.length,
   };
 }
 
@@ -278,4 +288,16 @@ export function upcomingPayments(s: AppState, withinDays = 10): { debt: AppState
     }
   }
   return out.sort((a, b) => a.inDays - b.inDays || a.debt.id - b.debt.id);
+}
+
+/**
+ * Instalments that fall due before the next payday (within `daysLeft − 1`
+ * days, today included) and have no payment recorded in their due month.
+ * Without this, "available today" counted money already owed as spendable
+ * (FINANCIAL_INTEGRITY F-20). Never more than what is still owed.
+ */
+export function dueBeforePayday(s: AppState, daysLeft: number): { name: string; day: Day; amountMinor: number }[] {
+  return upcomingPayments(s, Math.max(0, daysLeft - 1))
+    .filter(({ debt, day }) => !(debt.lastPaidDay && debt.lastPaidDay.year === day.year && debt.lastPaidDay.month === day.month))
+    .map(({ debt, day }) => ({ name: debt.name, day, amountMinor: Math.min(debt.monthlyPaymentMinor, debt.remainingMinor) }));
 }

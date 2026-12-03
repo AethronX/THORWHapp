@@ -122,6 +122,7 @@ function Root() {
           <Stack.Screen name="invest" options={{ title: s.investTitle }} />
           <Stack.Screen name="holding/[id]" options={{ title: s.ledgerTitle }} />
           <Stack.Screen name="plan" options={{ title: s.planTitle }} />
+          <Stack.Screen name="why" options={{ title: s.whyTitle }} />
           <Stack.Screen name="debt/[id]" options={{ ...modal, title: s.addDebt }} />
           <Stack.Screen name="asset/[id]" options={{ ...modal, title: s.addAsset }} />
           <Stack.Screen name="quick-add" options={{ ...modal, title: s.quickAdd }} />

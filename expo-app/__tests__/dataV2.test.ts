@@ -48,7 +48,7 @@ describe('obligations, assets, goal pause', () => {
     await repo.addDebtPayment({ debtId: id, amountMinor: 150000, date: d(2026, 10, 9), alsoExpense: true, note: 'قسط السيارة' });
     await repo.addDebtPayment({ debtId: id, amountMinor: 50000, date: d(2026, 10, 9), alsoExpense: false, note: '' });
     expect(await repo.debts()).toEqual([
-      { id, name: 'قرض السيارة', originalMinor: 5000000, paidMinor: 200000, remainingMinor: 4800000, annualRatePercent: 4.25, monthlyPaymentMinor: 150000, dueDay: 25 },
+      { id, name: 'قرض السيارة', originalMinor: 5000000, paidMinor: 200000, remainingMinor: 4800000, annualRatePercent: 4.25, monthlyPaymentMinor: 150000, dueDay: 25, lastPaidDay: { year: 2026, month: 10, day: 9 } },
     ]);
     const exp = await repo.expensesFor({ year: 2026, month: 10 });
     expect(exp).toHaveLength(1); // only the payment marked "also an expense"

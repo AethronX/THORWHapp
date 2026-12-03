@@ -108,19 +108,32 @@ export default function Dashboard() {
              * headline, since a daily figure would be meaningless there.
              */}
             {safe ? (
-              <View
-                accessible
-                accessibilityLabel={say(`${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
-                testID="summary.today"
-                style={{ flex: 1 }}
-              >
-                <T variant="label" color={p.heroAccent}>
-                  {s.todayAvailable}
-                </T>
-                <AnimatedAmount minor={safe.perDayMinor} color={p.onHero} />
-                <T variant="small" color={p.onHeroMuted} testID="summary.todayNote">
-                  {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
-                </T>
+              <View style={{ flex: 1 }}>
+                <View
+                  accessible
+                  accessibilityLabel={say(`${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
+                  testID="summary.today"
+                >
+                  <T variant="label" color={p.heroAccent}>
+                    {s.todayAvailable}
+                  </T>
+                  <AnimatedAmount minor={safe.perDayMinor} color={p.onHero} />
+                  <T variant="small" color={p.onHeroMuted} testID="summary.todayNote">
+                    {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
+                  </T>
+                </View>
+                {/* F-21: the headline is checkable — one tap shows every line behind it. */}
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => router.push('/why')}
+                  hitSlop={Space.sm}
+                  testID="summary.why"
+                  style={{ alignSelf: 'flex-start', marginTop: Space.xs, paddingVertical: Space.xxs }}
+                >
+                  <T variant="small" color={p.heroAccent} style={{ textDecorationLine: 'underline' }}>
+                    {s.whyLink}
+                  </T>
+                </Pressable>
               </View>
             ) : (
               <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${formatMonth(st.month, st.locale)}: ${money(net)}. ${s.netDefinition}`)} testID="summary.net" style={{ flex: 1 }}>

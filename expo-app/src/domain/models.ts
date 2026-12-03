@@ -65,6 +65,8 @@ export interface Debt {
   monthlyPaymentMinor: number;
   /** Day of month it is due (1..31) or null. */
   dueDay: number | null;
+  /** Day of the latest recorded payment, if any (used to tell whether this month's instalment is paid). */
+  lastPaidDay?: Day | null;
 }
 
 export const ASSET_KINDS = ['cash', 'bank', 'investment', 'gold', 'property', 'vehicle', 'other'] as const;
