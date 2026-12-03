@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { minorToEditable } from '../core/amountParser';
 import type { Leak } from '../domain/moneyMachine';
+import { FREE_LIMITS, hasPlus } from '../domain/plus';
 import { moneyMachine } from '../state/selectors';
 import { useAppState, useUi } from '../ui/AppContext';
 import { Button, Card, CategoryBadge, CurrentMonthOnly, EmptyState, HeroPanel, Row, Screen, T } from '../ui/components';
@@ -27,6 +28,11 @@ export default function Money() {
       </Screen>
     );
 
+  // Free keeps the total (the proof of value) and the first line; Tharwati+ itemises the rest (domain/plus.ts).
+  const plus = hasPlus(st.plus);
+  const shown = plus ? m.leaks : m.leaks.slice(0, FREE_LIMITS.moneyLeaks);
+  const locked = plus ? [] : m.leaks.slice(FREE_LIMITS.moneyLeaks);
+
   return (
     <Screen testID="money">
       <HeroPanel testID="money.hero">
@@ -44,9 +50,15 @@ export default function Money() {
           {s.moneyData(m.basedOn)}
         </T>
       </HeroPanel>
-      {m.leaks.map((l, i) => (
+      {shown.map((l, i) => (
         <LeakCard key={`${l.kind}.${l.categoryId}.${l.label}`} leak={l} index={i} />
       ))}
+      {locked.length > 0 && (
+        <Card testID="money.locked">
+          <T variant="subtitle">{s.plusMoreLeaks(locked.length, money(locked.reduce((t, l) => t + l.annualMinor, 0)))}</T>
+          <Button kind="tonal" icon="sparkle" label={s.plusUnlock} onPress={() => router.push('/plus')} testID="money.unlock" />
+        </Card>
+      )}
       <T variant="small" muted testID="money.note">
         {s.moneyNote}
       </T>

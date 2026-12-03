@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { FREE_LIMITS, hasPlus } from '../domain/plus';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -151,7 +152,7 @@ function Ledger() {
   const positions = st.holdings.map((h) => position(h, st.holdingTxs));
   const totals = totalsByCurrency(positions);
   return (
-    <Card title={s.ledgerTitle} testID="invest.ledger" action={<Button size="sm" kind="text" icon="add" label={s.ledgerAdd} onPress={() => router.push('/holding/new')} testID="invest.ledger.add" />}>
+    <Card title={s.ledgerTitle} testID="invest.ledger" action={<Button size="sm" kind="text" icon="add" label={s.ledgerAdd} onPress={() => router.push(!hasPlus(st.plus) && st.holdings.length >= FREE_LIMITS.holdings ? '/plus' : '/holding/new')} testID="invest.ledger.add" />}>
       <T variant="small" muted>
         {s.ledgerIntro}
       </T>

@@ -5,6 +5,8 @@ import { SCHEMA_VERSION } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
 import { addMonths, Day, dayFromDate, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
+import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
+import { noBilling, type Billing } from './billing';
 import { FinanceRepository, SettingKeys } from '../data/repository';
 import { migrate } from '../data/schema';
 import type { MonthTotals } from '../domain/analytics';
@@ -28,6 +30,8 @@ export interface AppState {
   /** ISO 3166-1 alpha-2, or null while the user has not chosen one. */
   readonly country: string | null;
   readonly haptics: boolean;
+  /** Tharwati+ entitlement confirmed by the store (this session). See domain/plus.ts. */
+  readonly plus: boolean;
   readonly arabicDigits: boolean;
   /** Guidance the user dismissed: id → month key "YYYY-MM". */
   readonly dismissedGuidance: Readonly<Record<string, string>>;
@@ -75,6 +79,7 @@ export class AppController {
   constructor(
     private readonly driver: DbDriver,
     private readonly clock: () => Date = () => new Date(),
+    readonly billing: Billing = noBilling,
   ) {
     const today = dayFromDate(this.clock());
     this.lastSeenCurrentMonth = monthOf(today);
@@ -88,6 +93,7 @@ export class AppController {
       classicSign: CLASSIC_SIGN_BY_DEFAULT,
       country: null,
       haptics: true,
+      plus: false,
       arabicDigits: false,
       dismissedGuidance: {},
       onboarded: false,
@@ -376,6 +382,20 @@ export class AppController {
     this.set({ arabicDigits });
   }
 
+  /** Buy Tharwati+ through the store adapter. Returns true when the store confirms it. */
+  async buyPlus(productId: PlusProductId): Promise<boolean> {
+    const ok = await this.billing.purchase(productId);
+    if (ok) this.set({ plus: true });
+    return ok;
+  }
+
+  /** Restore a purchase made on another device or before a reinstall. */
+  async restorePlus(): Promise<boolean> {
+    const ok = await this.billing.restore();
+    if (ok) this.set({ plus: true });
+    return ok;
+  }
+
   async setHaptics(haptics: boolean) {
     await this.r.setSetting(SettingKeys.haptics, haptics ? '1' : '0');
     this.set({ haptics });
@@ -389,7 +409,11 @@ export class AppController {
   // -- mutations -------------------------------------------------------------
 
   addExpense = (e: Omit<Expense, 'id'>) => this.mutate((r) => r.addExpense(e));
-  addHolding = (h: { name: string; kind: HoldingKind; currency: string; note?: string }) => this.mutate((r) => r.addHolding(h));
+  addHolding = (h: { name: string; kind: HoldingKind; currency: string; note?: string }) => {
+    // Enforced here, not only by hiding a button (MONETIZATION.md): a free user keeps FREE_LIMITS.holdings.
+    if (!hasPlus(this.state.plus) && this.state.holdings.length >= FREE_LIMITS.holdings) return Promise.reject(new PlusRequiredError('holdings'));
+    return this.mutate((r) => r.addHolding(h));
+  };
   setHoldingPrice = (id: number, priceMinor: number | null) => this.mutate((r) => r.setHoldingPrice(id, priceMinor, this.state.today));
   deleteHolding = (id: number) => this.mutate((r) => r.deleteHolding(id));
   addHoldingTx = (t: Omit<LedgerTx, 'id'>) => this.mutate((r) => r.addHoldingTx(t));

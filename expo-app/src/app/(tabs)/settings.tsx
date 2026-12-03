@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import { PlusConfig } from '../../domain/plus';
 import { Alert, Pressable, View } from 'react-native';
 
 import type { Locale, ThemeMode } from '../../state/appController';
@@ -196,6 +197,7 @@ export default function Settings() {
         <ToggleRow icon="sparkle" label={s.haptics} hint={s.hapticsHint} value={st.haptics} onChange={(v) => runGuarded(() => c.setHaptics(v), s.errGeneric)} testID="settings.haptics" />
       </Card>
       <Card title={s.toolsTitle}>
+        {PlusConfig.enabled && <NavRow icon="sparkle" label={s.plusTitle} onPress={() => router.push('/plus')} testID="settings.plus" />}
         <NavRow icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="settings.wealth" />
         <NavRow icon="book" label={s.principlesTitle} onPress={() => router.push('/principles')} testID="settings.principles" />
         <NavRow icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="settings.invest" />

@@ -1012,3 +1012,45 @@ test('money machine: a subscription and a habit priced over a year; half of one 
   expect(screen.getByTestId('goal.name').props.value).toBe(ar.moneyGoalName('قهوة'));
   expect(screen.getByTestId('goal.target').props.value).toBe(minorToEditable(36000, { code: 'OMR', exponent: 3 }));
 });
+
+test('Tharwati+ switched on: money machine shows the total and one line; the paywall is honest and buys nothing without a store', async () => {
+  const { PlusConfig } = require('../src/domain/plus');
+  PlusConfig.enabled = true;
+  try {
+    const db = await mockDriver.current.open();
+    await migrate(db);
+    const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
+    await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+    const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
+    const add = (key: string, amountMinor: number, month: number, day: number, note = '') => repo.addExpense({ amountMinor, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note });
+    for (const m of [8, 9]) await add('entertainment', 4500, m, 12, 'نتفليكس');
+    for (const [m, d] of [
+      [9, 20],
+      [9, 28],
+      [10, 3],
+      [10, 8],
+    ])
+      await add('food', 1500, m, d, 'قهوة');
+    await db.close();
+
+    app();
+    await screen.findByTestId('dashboard');
+    await nav((router) => router.push('/money'));
+    await screen.findByTestId('money');
+    // The total stays free — it is the proof of value.
+    expect(screen.getByTestId('money.total').props.children).toContain('126.000');
+    expect(screen.getByTestId('money.leak.0')).toBeTruthy();
+    expect(screen.queryByTestId('money.leak.1')).toBeNull();
+    expect(screen.getByTestId('money.locked')).toBeTruthy();
+    press('money.unlock');
+    await screen.findByTestId('plus');
+    expect(screen.getByTestId('plus.buy').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText(ar.plusUnavailable)).toBeTruthy();
+    expect(screen.getByText(ar.plusTerms)).toBeTruthy();
+    press('plus.restore');
+    expect(await screen.findByTestId('plus.message')).toBeTruthy();
+    expect(screen.getByTestId('plus.message').props.children).toBe(ar.plusRestoreNone);
+  } finally {
+    PlusConfig.enabled = false;
+  }
+});
