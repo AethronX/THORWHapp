@@ -191,9 +191,10 @@ export function Button({
   size?: 'md' | 'sm';
 }) {
   const { p } = useUi();
-  const bg = { filled: p.primary, tonal: p.primaryContainer, outlined: 'transparent', text: 'transparent', danger: 'transparent' }[kind];
-  const fg = { filled: p.onPrimary, tonal: p.onPrimaryContainer, outlined: p.primary, text: p.primary, danger: p.negative }[kind];
-  const border = kind === 'outlined' ? p.primary : kind === 'danger' ? p.negative : 'transparent';
+  // Disabled is drawn with its own neutral tokens, not by fading the brand colour (which reads as "light", not "off").
+  const bg = disabled && (kind === 'filled' || kind === 'tonal') ? p.disabledContainer : { filled: p.primary, tonal: p.primaryContainer, outlined: 'transparent', text: 'transparent', danger: 'transparent' }[kind];
+  const fg = disabled ? p.onDisabled : { filled: p.onPrimary, tonal: p.onPrimaryContainer, outlined: p.primary, text: p.primary, danger: p.negative }[kind];
+  const border = disabled && (kind === 'outlined' || kind === 'danger') ? p.outline : kind === 'outlined' ? p.primary : kind === 'danger' ? p.negative : 'transparent';
   const labelStyle = { fontFamily: Fonts.medium };
   const small = size === 'sm';
   // A button with no background needs no barrel of padding around its label.
@@ -220,7 +221,7 @@ export function Button({
           justifyContent: 'center',
           flexDirection: 'row',
           gap: small ? Space.xs : Space.sm,
-          opacity: disabled ? 0.45 : pressed && kind !== 'filled' ? 0.7 : 1,
+          opacity: !disabled && pressed && kind !== 'filled' ? 0.7 : 1,
         },
         style,
       ]}
@@ -555,7 +556,8 @@ const STATUS_ICONS: Record<Status, IconName> = { good: 'success', opportunity: '
 /** Status pill (icon + word, never colour alone) used by principles and investing readiness. */
 export function StatusChip({ status, testID }: { status: Status; testID?: string }) {
   const { p, s } = useUi();
-  const color = status === 'good' ? p.positive : status === 'opportunity' ? p.warning : p.textSubtle;
+  // An opportunity is good news to act on: gold (value), never the warning colour.
+  const color = status === 'good' ? p.positive : status === 'opportunity' ? p.accentText : p.textSubtle;
   return (
     <Row gap={Space.xs} style={{ borderWidth: 1, borderColor: color, borderRadius: Radii.pill, paddingHorizontal: Space.sm, paddingVertical: Space.xxs }}>
       <Icon name={STATUS_ICONS[status]} size={14} color={color} />

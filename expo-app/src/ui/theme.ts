@@ -87,6 +87,10 @@ export interface Palette {
   /** Keyboard / accessibility focus ring. */
   focus: string;
 
+  // Disabled controls: a neutral, unmistakably "off" look — never a faded brand colour.
+  disabledContainer: string;
+  onDisabled: string;
+
   // Brand
   primary: string;
   onPrimary: string;
@@ -140,11 +144,14 @@ export const light: Palette = {
 
   onSurface: S.ink[900],
   onSurfaceMuted: S.ink[700],
-  textSubtle: '#626976', // brand grey #6B7280 darkened for 4.5:1 on ivory
+  textSubtle: '#626C67', // v2: on the ink hue (was cool #626976, the one blue-grey in a warm-green system); 4.6:1 on every surface
 
   outline: S.sand[200],
   borderStrong: S.sand[500],
   focus: S.sea[500],
+
+  disabledContainer: '#E8E5DE',
+  onDisabled: '#7C807D',
 
   primary: '#0F513F', // brand deep green
   onPrimary: '#FFFFFF',
@@ -159,17 +166,20 @@ export const light: Palette = {
   accentText: S.gold[700],
   accentContainer: S.gold[50],
 
-  positive: '#2B7461', // brand mid green #2E7D68, a hair darker for 4.5:1 text on every surface
+  // v2: leaf green (H146), its own hue — 'good news' no longer reads as the brand's buttons (ΔE 0.12 from primary, was 0.03 in dark).
+  positive: '#297233',
   positiveContainer: S.leaf[50],
-  warning: S.amber[700],
-  warningContainer: S.amber[50],
+  // v2: terracotta (H46), half-way between achievement gold (H80) and error red (H23). Was amber #764503,
+  // ΔE 0.026 from the gold of a reached goal — 'behind' and 'achieved' looked the same.
+  warning: '#9B4105',
+  warningContainer: '#FFF2EC',
   negative: '#B14646', // brand red #C94F4F darkened for 4.5:1 text
   negativeContainer: S.ruby[50],
   onNegative: '#FFFFFF',
   info: S.sea[700],
   infoContainer: S.sea[50],
 
-  income: '#2B7461',
+  income: '#297233',
   expense: S.ink[900],
 
   categories: {
@@ -195,7 +205,7 @@ export const dark: Palette = {
   background: '#0D1210',
   surface: '#161B18',
   surfaceMuted: '#1F2422',
-  hero: '#0F513F',
+  hero: '#093F31', // v2: a step deeper than light's hero — same brand green without glare on near-black (white text 11.9:1)
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],
   heroAccent: S.gold[300],
@@ -212,6 +222,9 @@ export const dark: Palette = {
   borderStrong: '#6C7370',
   focus: S.sea[300],
 
+  disabledContainer: '#262B29',
+  onDisabled: '#828984',
+
   primary: S.emerald[300],
   onPrimary: S.emerald[950],
   primaryPressed: S.emerald[200],
@@ -225,17 +238,17 @@ export const dark: Palette = {
   accentText: S.gold[300],
   accentContainer: '#2A2110',
 
-  positive: S.leaf[300],
+  positive: '#90D281', // v2: same leaf hue as light (was H150 vs H173), ΔE 0.07 from primary (was 0.03)
   positiveContainer: '#0F2414',
-  warning: S.amber[300],
-  warningContainer: '#2A1C0C',
+  warning: '#F7A062', // v2: terracotta, ΔE 0.07 from gold and from red (was 0.036 from gold)
+  warningContainer: '#2D1A10',
   negative: S.ruby[300],
   negativeContainer: '#2E1514',
   onNegative: S.ruby[950],
   info: S.sea[300],
   infoContainer: '#0F2131',
 
-  income: S.leaf[300],
+  income: '#90D281',
   expense: S.ink[50],
 
   categories: {

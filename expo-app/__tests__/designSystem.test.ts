@@ -151,3 +151,62 @@ test('snackbar (toast) text and action keep 4.5:1 on the inverse surface', () =>
     expect(contrast(p.inversePrimary, p.inverseSurface)).toBeGreaterThanOrEqual(AA_TEXT);
   }
 });
+
+// -----------------------------------------------------------------------------
+// Colour system v2: meaning must survive at a glance, not only pass contrast.
+// -----------------------------------------------------------------------------
+const lch = (hex: string) => {
+  const [L, a, b] = oklab(hex);
+  return { L, C: Math.hypot(a, b), H: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+};
+const dE = (x: string, y: string) => {
+  const [a, b] = [oklab(x), oklab(y)];
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+};
+const hueGap = (x: string, y: string) => {
+  const d = Math.abs(lch(x).H - lch(y).H) % 360;
+  return Math.min(d, 360 - d);
+};
+
+for (const [name, p] of [
+  ['light', light],
+  ['dark', dark],
+] as const) {
+  describe(`${name} palette — v2 meaning rules`, () => {
+    test('"behind / near the limit" never looks like "achieved" or like an error', () => {
+      expect(dE(p.warning, p.accentText)).toBeGreaterThanOrEqual(0.07);
+      expect(dE(p.warning, p.negative)).toBeGreaterThanOrEqual(0.07);
+      expect(dE(p.accentText, p.negative)).toBeGreaterThanOrEqual(0.07);
+    });
+    test('good news has its own green, distinct from the brand buttons', () => {
+      expect(dE(p.positive, p.primary)).toBeGreaterThanOrEqual(0.06);
+      expect(p.income).toBe(p.positive);
+    });
+    test('each status ink sits on a container of its own hue', () => {
+      for (const [ink, box] of [
+        [p.positive, p.positiveContainer],
+        [p.warning, p.warningContainer],
+        [p.negative, p.negativeContainer],
+        [p.accentText, p.accentContainer],
+        [p.info, p.infoContainer],
+      ])
+        expect(hueGap(ink, box)).toBeLessThanOrEqual(15);
+    });
+    test('text neutrals are one family: near-grey, never a cool cast', () => {
+      for (const t of [p.onSurface, p.onSurfaceMuted, p.textSubtle]) {
+        const c = lch(t);
+        expect(c.C).toBeLessThanOrEqual(0.015);
+        if (c.C > 0.004) expect(c.H > 60 && c.H < 200).toBe(true);
+      }
+    });
+    test('disabled controls are neutral and still legible', () => {
+      expect(lch(p.disabledContainer).C).toBeLessThanOrEqual(0.015);
+      expect(contrast(p.onDisabled, p.disabledContainer)).toBeGreaterThanOrEqual(2.5);
+      expect(dE(p.disabledContainer, p.primaryContainer)).toBeGreaterThanOrEqual(0.02);
+    });
+  });
+}
+
+test('status hues keep the same meaning in light and dark', () => {
+  for (const k of ['positive', 'warning', 'negative', 'accentText', 'info'] as const) expect(hueGap(light[k], dark[k])).toBeLessThanOrEqual(12);
+});
