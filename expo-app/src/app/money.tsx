@@ -11,7 +11,7 @@ import { categoryLabel } from '../ui/format';
 import { Radii, Space } from '../ui/theme';
 
 /**
- * Money machine (آلة الفلوس). Small repeats — subscriptions and habits — priced
+ * Money leaks (تسريبات المال). Small repeats — subscriptions and habits — priced
  * over a year at the user's own rate, each with its multiplication shown and
  * two ways to act: turn half of it into a goal, or put a limit on its category.
  * Figures come from `domain/moneyMachine.ts`; nothing here is a promise.

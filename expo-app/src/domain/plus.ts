@@ -22,7 +22,7 @@ export type PlusProductId = (typeof PLUS_PRODUCTS)[number]['id'];
 
 /** What the free tier keeps when Plus is switched on. */
 export const FREE_LIMITS = {
-  /** Money machine: the total is always shown; this many lines are itemised. */
+  /** Money leaks: the total is always shown; this many lines are itemised. */
   moneyLeaks: 1,
   /** Investments ledger: this many holdings. */
   holdings: 1,

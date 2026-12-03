@@ -303,7 +303,7 @@ export function dueBeforePayday(s: AppState, daysLeft: number): { name: string; 
     .map(({ debt, day }) => ({ name: debt.name, day, amountMinor: Math.min(debt.monthlyPaymentMinor, debt.remainingMinor) }));
 }
 
-/** Money machine (آلة الفلوس): small repeats priced over a year. Current month only — it reads "the last 30 days". */
+/** Money leaks (تسريبات المال): small repeats priced over a year. Current month only — it reads "the last 30 days". */
 export function moneyMachine(s: AppState): MoneyMachine | null {
   if (!isViewingCurrentMonth(s)) return null;
   return findMoney({ history: s.history, today: s.today, billCategoryIds: fixedCategoryIds(s) });

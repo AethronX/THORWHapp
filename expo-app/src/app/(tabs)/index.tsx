@@ -574,7 +574,7 @@ function ToolRow({ testID, icon, title, text, to }: { testID: string; icon: Icon
   );
 }
 
-/** Money machine teaser (آلة الفلوس): the year's small repeats in one figure, one tap from the breakdown. */
+/** Money leaks teaser (تسريبات المال): the year's small repeats in one figure, one tap from the breakdown. */
 function MoneyCard() {
   const st = useAppState();
   const { s, p, money, say } = useUi();

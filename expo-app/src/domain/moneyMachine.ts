@@ -1,5 +1,5 @@
 /**
- * "Money machine" (آلة الفلوس): money that leaves every month in the same
+ * "Money leaks" (تسريبات المال): money that leaves every month in the same
  * small ways, priced over a year at the user's own rate. Two kinds:
  *
  * - subscription: a payment that repeats monthly (same note, similar day and
