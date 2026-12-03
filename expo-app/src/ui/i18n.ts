@@ -244,7 +244,7 @@ const en = {
   safeTitle: 'You can spend per day',
   // Money machine (آلة الفلوس): small repeats priced over a year, from the user's own data.
   moneyTitle: 'Money machine',
-  moneyHeadline: (amount: string) => `Up to ${amount} a year leaves in small things that repeat`,
+  moneyHeadline: 'a year leaves in small things that repeat — at most, if nothing changes.',
   moneyIntro: 'Your own recorded spending at your current rate, × 12. You decide what stays.',
   moneySub: 'Monthly subscription',
   moneyHabit: (n: number) => `${n} purchases in 30 days`,
@@ -994,7 +994,7 @@ const ar: Strings = {
   tipTracking: 'الخطوة التالية: سجّل دخل هذا الشهر ومصروفاته.',
   healthNote: 'مؤشر تخطيطي محسوب من بياناتك أنت، وليس تقييمًا ائتمانيًا.',
   moneyTitle: 'آلة الفلوس',
-  moneyHeadline: (amount) => `حتى ${amount} في السنة تخرج في أشياء صغيرة تتكرر`,
+  moneyHeadline: 'في السنة تخرج في أشياء صغيرة تتكرر، إن بقي معدلك كما هو.',
   moneyIntro: 'من مصروفك المسجّل أنت، بمعدلك الحالي × 12. أنت تقرّر ما يبقى.',
   moneySub: 'اشتراك شهري',
   moneyHabit: (n) => arPlural(n, { zero: 'لا مرات', one: 'مرة واحدة', two: 'مرتان', few: `${n} مرات`, many: `${n} مرة`, other: `${n} مرة` }) + ' خلال 30 يومًا',

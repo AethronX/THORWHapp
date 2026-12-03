@@ -36,7 +36,7 @@ export default function Money() {
         <T variant="display" color={p.onHero} testID="money.total">
           {money(m.annualMinor)}
         </T>
-        <T color={p.onHero}>{s.moneyHeadline(money(m.annualMinor))}</T>
+        <T color={p.onHero}>{s.moneyHeadline}</T>
         <T variant="small" color={p.onHeroMuted}>
           {s.moneyIntro}
         </T>
