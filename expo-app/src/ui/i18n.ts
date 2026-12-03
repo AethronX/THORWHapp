@@ -379,7 +379,7 @@ const en = {
   inDays: (days: number) => (days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`),
   // Looking ahead (D-062): a straight line through the user's own record.
   budgetRunout: (date: string) => `At this pace it runs out on ${date}`,
-  budgetWithin: (amount: string) => `At this pace: about ${amount} by month end — within the limit`,
+  budgetWithin: (amount: string) => `At this pace: about ${amount} by month end, within the limit`,
   goalEta: (month: string) => `At your actual pace you reach it in ${month}`,
   goalEtaLate: (month: string) => `At your actual pace you reach it in ${month} — after your date`,
   goalEtaNoPace: 'Nothing put in over the last 90 days — no arrival date can be read yet',
@@ -1265,7 +1265,7 @@ const ar: Strings = {
   askOpenWealth: 'الديون والأصول',
   inDays: (days) => (days === 0 ? 'اليوم' : days === 1 ? 'غدًا' : `بعد ${arDays(days)}`),
   budgetRunout: (date) => `بهذه الوتيرة تنفد يوم ${date}`,
-  budgetWithin: (amount) => `بهذه الوتيرة: نحو ${amount} آخر الشهر — ضمن الحد`,
+  budgetWithin: (amount) => `بهذه الوتيرة نحو ${amount} آخر الشهر، ضمن الحد`,
   goalEta: (month) => `بوتيرتك الفعلية تصل في ${month}`,
   goalEtaLate: (month) => `بوتيرتك الفعلية تصل في ${month} — بعد موعدك`,
   goalEtaNoPace: 'لا إيداع في آخر 90 يومًا — لا يمكن قراءة موعد وصول بعد',
