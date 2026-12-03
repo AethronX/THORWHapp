@@ -1,54 +1,63 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { compareDays, dayToDate, monthsUntil } from '../../core/dates';
-import { goalProgress } from '../../domain/financeEngine';
+import { dayToDate } from '../../core/dates';
+import { FEED_TOPICS, type FeedTopic, interest } from '../../domain/feed';
 import type { Insight } from '../../domain/insights';
-import { isGoalReached, spendUsage } from '../../domain/models';
+import { spendUsage } from '../../domain/models';
+import { recordingStreak } from '../../domain/persona';
+import { principleScore } from '../../domain/principles';
+import { askSuggestions } from '../../state/assistant';
+import { type FeedItem, personalFeed } from '../../state/feed';
 import {
   expenseTotal,
   guidance,
-  persona,
-  lastSevenDays,
-  moneyMachine,
-  principles,
-  readiness,
-  wealth,
   health,
   incomeTotal,
   insights,
   isViewingCurrentMonth,
+  lastSevenDays,
+  moneyMachine,
   netCashFlow,
+  persona,
+  principles,
+  readiness,
   recentSpending,
   safeToSpend,
-  savingsRate,
   shortcutCategories,
   spends,
   upcoming,
   type UpcomingPayment,
+  wealth,
 } from '../../state/selectors';
-import { askSuggestions } from '../../state/assistant';
-import { type FeedItem, personalFeed } from '../../state/feed';
-import { FEED_TOPICS, type FeedTopic, interest } from '../../domain/feed';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, Card, EmptyState, Fab, Icon, IconName, LabeledProgress, MonthSwitcher, Row, runGuarded, Screen, T } from '../../ui/components';
+import { WeekBars } from '../../ui/charts';
+import { AnimatedAmount, Button, Card, Fab, Icon, IconName, LabeledProgress, MonthSwitcher, READABLE_WIDTH, Row, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
+import { categoryIcon, categoryLabel, formatDayShort, formatMonth, hijriMonthLabel } from '../../ui/format';
 import { NextStepCard } from '../../ui/Guidance';
-import { principleScore } from '../../domain/principles';
-import { recordingStreak } from '../../domain/persona';
-import { categoryIcon, categoryLabel, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { ScoreRing, WeekBars } from '../../ui/charts';
-import { categoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
 import { PressScale } from '../../ui/motion';
+import { categoryTone, type CategoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
 
+/*
+ * Home v2 (D-064). One question per band, in the order people ask them:
+ *   1. How much can I spend today?          → the hero: ONE large number.
+ *   2. What do I want to know?              → a search-style Ask bar.
+ *   3. What should I do now?                → the next step (one decision).
+ *   4. Log it                               → round one-tap shortcuts.
+ *   5. What is coming that matters to me?   → «For you», a swipeable row.
+ *   6. Where do I stand overall?            → a grid of short tiles.
+ * The previous home stacked thirteen cards of equal weight; six separate
+ * "status" cards are now one grid of tiles, each a label, a short value and
+ * one tap to its screen.
+ */
 export default function Dashboard() {
   const st = useAppState();
   const c = useController();
-  const { s, p, money, say } = useUi();
-  const net = netCashFlow(st);
-  const rate = savingsRate(st);
-  const safe = safeToSpend(st);
+  const { s, p, money } = useUi();
+  const current = isViewingCurrentMonth(st);
   // Next step first; alerts below skip whatever the top step already says.
   const [copying, setCopying] = useState(false);
   const steps = guidance(st, { emergency: s.emergencyGoalName, season: s.seasonGoalName });
@@ -86,140 +95,12 @@ export default function Dashboard() {
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
-        <MonthSwitcher />
-
-        <View style={{ backgroundColor: p.hero, borderRadius: Radii.lg, padding: Space.xl, gap: Space.lg, overflow: 'hidden', ...Elevation.raised }}>
-          {/* Quiet depth: two large soft rings in the corner (decorative). */}
-          <View
-            pointerEvents="none"
-            importantForAccessibility="no-hide-descendants"
-            style={{ position: 'absolute', top: -70, end: -70, width: 220, height: 220, borderRadius: 110, borderWidth: 28, borderColor: p.onHero, opacity: 0.05 }}
-          />
-          <View
-            pointerEvents="none"
-            importantForAccessibility="no-hide-descendants"
-            style={{ position: 'absolute', bottom: -90, start: -60, width: 180, height: 180, borderRadius: 90, backgroundColor: p.onHero, opacity: 0.04 }}
-          />
-          {/* Signature detail: a fine gold rule along the top edge. */}
-          <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            {/*
-             * The headline answers the question people actually open the app
-             * with — "how much can I spend today?" — rather than a monthly
-             * accounting figure (D-051). People act on today, so the day-level
-             * number is the one that changes a decision; the month's net flow
-             * stays, one step down, with its definition.
-             * Past months and a month with no income keep the net flow as the
-             * headline, since a daily figure would be meaningless there.
-             */}
-            {safe ? (
-              <View style={{ flex: 1 }}>
-                <View
-                  accessible
-                  accessibilityLabel={say(`${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
-                  testID="summary.today"
-                >
-                  <T variant="label" color={p.heroAccent}>
-                    {s.todayAvailable}
-                  </T>
-                  <AnimatedAmount minor={safe.perDayMinor} color={p.onHero} />
-                  <T variant="small" color={p.onHeroMuted} testID="summary.todayNote">
-                    {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
-                  </T>
-                </View>
-                {/* F-21: the headline is checkable — one tap shows every line behind it. */}
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() => router.push('/why')}
-                  hitSlop={Space.sm}
-                  testID="summary.why"
-                  style={{ alignSelf: 'flex-start', marginTop: Space.xs, paddingVertical: Space.xxs }}
-                >
-                  <T variant="small" color={p.heroAccent} style={{ textDecorationLine: 'underline' }}>
-                    {s.whyLink}
-                  </T>
-                </Pressable>
-              </View>
-            ) : (
-              <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${formatMonth(st.month, st.locale)}: ${money(net)}. ${s.netDefinition}`)} testID="summary.net" style={{ flex: 1 }}>
-                <T variant="label" color={p.heroAccent}>
-                  {`${s.net} · ${formatMonth(st.month, st.locale)}`}
-                </T>
-                <AnimatedAmount minor={net} color={p.onHero} />
-                <T variant="small" color={p.onHeroMuted} testID="summary.definition">
-                  {s.netDefinition}
-                </T>
-              </View>
-            )}
-            {/* Privacy in public: mask every amount with one tap. */}
-            <Pressable
-              testID="dashboard.hideAmounts"
-              accessibilityRole="switch"
-              accessibilityState={{ checked: st.hideAmounts }}
-              accessibilityLabel={s.hideAmounts}
-              hitSlop={8}
-              onPress={() => {
-                haptic.tick();
-                runGuarded(() => c.setHideAmounts(!st.hideAmounts), s.errGeneric);
-              }}
-              style={{ width: MIN_TAP, height: MIN_TAP, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill }}
-            >
-              <Icon name={st.hideAmounts ? 'eyeOff' : 'eye'} color={p.heroAccent} />
-            </Pressable>
-          </Row>
-          {/*
-           * What is LEFT comes before what is gone: a remaining amount is read
-           * as something to protect, a spent total as something already lost
-           * and therefore ignorable. Income is no longer a tile of its own —
-           * it is not a decision, and it was the number most easily mistaken
-           * for a bank balance.
-           */}
-          <Row gap={Space.sm}>
-            {safe ? (
-              <Metric
-                label={s.monthLeft}
-                value={money(net)}
-                sub={`${s.income}: ${money(incomeTotal(st))}`}
-                icon="wallet"
-                testID="summary.net"
-                accessibilityLabel={say(`${s.monthLeft}${s.listSep}${formatMonth(st.month, st.locale)}: ${money(net)}. ${s.netDefinition} ${s.income}: ${money(incomeTotal(st))}`)}
-              />
-            ) : (
-              <Metric label={s.income} value={money(incomeTotal(st))} icon="income" testID="summary.income" />
-            )}
-            <Metric label={s.monthSpent} value={money(expenseTotal(st))} icon="expense" testID="summary.expenses" />
-          </Row>
-          {safe && (
-            <T variant="small" color={p.onHeroMuted} testID="summary.definition">
-              {s.todayBasis}
-            </T>
-          )}
-          <SavingsBar rate={rate} />
-          {/* Honest about the data: only what the user recorded. */}
-          <Row gap={Space.xs} style={{ alignItems: 'flex-start' }}>
-            <Icon name="info" size={16} color={p.onHeroMuted} />
-            <View style={{ flex: 1 }}>
-              <T variant="small" color={p.onHeroMuted} testID="summary.dataNote">
-                {s.dataNote}
-              </T>
-            </View>
-          </Row>
-        </View>
+        <HomeHeader />
+        <Hero />
+        {current && <AskBar />}
 
         {/* One decision before any list: the step comes first, the tools after (D-051). */}
         <NextStepCard items={steps} />
-
-        {isViewingCurrentMonth(st) && <QuickBar />}
-
-        {isViewingCurrentMonth(st) && <ForYouCard />}
-        {isViewingCurrentMonth(st) && <MoneyCard />}
-        {isViewingCurrentMonth(st) && <AskCard />}
-
-        {isViewingCurrentMonth(st) && <Glance />}
-
-        <SmartSummary />
-
-        {isViewingCurrentMonth(st) && <WeekCard />}
 
         {/* The next step already says "add income" — keep this card only for its "copy last month" shortcut. */}
         {st.incomes.length === 0 && (st.previousMonthHasIncome || top?.kind !== 'addIncome') && (
@@ -244,16 +125,13 @@ export default function Dashboard() {
           </Card>
         )}
 
-        <Card title={s.insightsTitle} testID="insights">
-          {list.length === 0 ? (
-            <Row>
-              <Icon name="success" color={p.positive} />
-              <View style={{ flex: 1 }}>
-                <T>{s.allGood}</T>
-              </View>
-            </Row>
-          ) : (
-            list.slice(0, 4).map((i, idx) => {
+        {current && <QuickBar />}
+        {current && <ForYou />}
+
+        {/* Alerts only when there is one: an "all good" card is a card to scroll past. */}
+        {list.length > 0 && (
+          <Card title={s.insightsTitle} testID="insights">
+            {list.slice(0, 4).map((i, idx) => {
               const [icon, color] = insightIcon(i);
               return (
                 <Row key={idx} style={{ alignItems: 'flex-start' }}>
@@ -263,15 +141,13 @@ export default function Dashboard() {
                   </View>
                 </Row>
               );
-            })
-          )}
-        </Card>
+            })}
+          </Card>
+        )}
 
-        <Card title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.setBudgets} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
-          {budgeted.length === 0 ? (
-            <EmptyState compact icon="analytics" title={s.noBudgets} />
-          ) : (
-            budgeted.map((x) => (
+        {budgeted.length > 0 && (
+          <Card title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
+            {budgeted.map((x) => (
               <LabeledProgress
                 key={x.category.id}
                 budget
@@ -279,194 +155,264 @@ export default function Dashboard() {
                 label={categoryLabel(x.category, s)}
                 trailing={x.spentMinor > x.limitMinor! ? s.overBy(money(x.spentMinor - x.limitMinor!)) : s.budgetUsage(money(x.spentMinor), money(x.limitMinor!))}
               />
-            ))
-          )}
-        </Card>
+            ))}
+          </Card>
+        )}
 
-        <Card title={s.goalsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/goals')} />}>
-          {st.goals.length === 0 ? (
-            <EmptyState
-              compact
-              icon="target"
-              title={s.noGoalsShort}
-              action={<Button size="sm" kind="tonal" icon="add" label={s.addGoal} onPress={() => router.push('/goal/new')} testID="dashboard.addGoal" />}
-            />
-          ) : (
-            st.goals
-              .slice(0, 3)
-              .map((g) => (
-                <LabeledProgress
-                  key={g.id}
-                  value={goalProgress(g.savedMinor, g.targetMinor)}
-                  label={g.name}
-                  trailing={isGoalReached(g) ? s.goalReached : compareDays(g.targetDate, st.today) < 0 ? s.goalOverdue : s.monthsLeft(monthsUntil(st.today, g.targetDate))}
-                />
-              ))
-          )}
-        </Card>
+        {current && <WeekCard />}
 
-        {isViewingCurrentMonth(st) && <ToolsCard />}
+        <Overview noBudgets={budgeted.length === 0} />
       </Screen>
       <Fab label={s.addExpense} onPress={() => router.push('/quick-add')} testID="dashboard.addExpense" />
     </View>
   );
 }
 
-/** Income / expenses tile on the hero: icon chip, label, amount. */
-function Metric({ label, value, icon, testID, accessibilityLabel, sub }: { label: string; value: string; icon: IconName; testID?: string; accessibilityLabel?: string; sub?: string }) {
-  const { p, say } = useUi();
+// -- header -------------------------------------------------------------------
+
+/** The app's name with the Hijri month under it; the month switcher as a compact pill on the other side. */
+function HomeHeader() {
+  const st = useAppState();
+  const { s } = useUi();
+  const insets = useSafeAreaInsets();
+  const hijri = hijriMonthLabel(st.month, st.locale);
   return (
-    <View
-      accessible
-      accessibilityLabel={accessibilityLabel ?? say(`${label}: ${value}`)}
-      testID={testID}
-      style={{ flex: 1, borderRadius: Radii.md, padding: Space.md, gap: Space.xs, overflow: 'hidden' }}
-    >
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: p.onHero, opacity: 0.08 }} />
-      <Row gap={Space.xs}>
-        <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: p.heroAccent }}>
-          <Icon name={icon} size={16} weight="regular" color={p.heroAccent} />
+    <Row style={{ justifyContent: 'space-between', paddingTop: insets.top }}>
+      <View style={{ flexShrink: 1 }} accessibilityRole="header">
+        <T variant="headline">{s.appTitle}</T>
+        {/* The Hijri month (D-055): many users live by it; nothing depends on it being there. */}
+        {hijri && (
+          <T variant="small" muted testID="month.hijri">
+            {hijri}
+          </T>
+        )}
+      </View>
+      <MonthSwitcher compact />
+    </Row>
+  );
+}
+
+/** A band title on the canvas (not inside a card): bigger than card titles, so the page reads as a few named parts. */
+function SectionHeader({ title, sub, action }: { title: string; sub?: ReactNode; action?: ReactNode }) {
+  return (
+    <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: Space.sm }}>
+      <View style={{ flex: 1, gap: Space.xxs }}>
+        <View accessibilityRole="header">
+          <T variant="title">{title}</T>
         </View>
-        <T variant="small" color={p.onHeroMuted}>
-          {label}
-        </T>
-      </Row>
+        {sub}
+      </View>
+      {action}
+    </Row>
+  );
+}
+
+// -- hero ---------------------------------------------------------------------
+
+function Hero() {
+  const st = useAppState();
+  const c = useController();
+  const { s, p, money, say } = useUi();
+  const net = netCashFlow(st);
+  const safe = safeToSpend(st);
+  const income = incomeTotal(st);
+  const spent = expenseTotal(st);
+  const month = formatMonth(st.month, st.locale);
+  const used = income > 0 ? Math.max(0, Math.min(1, spent / income)) : 0;
+
+  // Privacy in public: mask every amount with one tap.
+  const eye = (
+    <Pressable
+      testID="dashboard.hideAmounts"
+      accessibilityRole="switch"
+      accessibilityState={{ checked: st.hideAmounts }}
+      accessibilityLabel={s.hideAmounts}
+      hitSlop={8}
+      onPress={() => {
+        haptic.tick();
+        runGuarded(() => c.setHideAmounts(!st.hideAmounts), s.errGeneric);
+      }}
+      style={{ width: MIN_TAP, height: MIN_TAP, marginTop: -Space.md, marginEnd: -Space.md, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill }}
+    >
+      <Icon name={st.hideAmounts ? 'eyeOff' : 'eye'} color={p.heroAccent} />
+    </Pressable>
+  );
+
+  const column = (label: string, value: string, testID: string, a11y: string, sub?: string, end = false) => (
+    <View accessible accessibilityLabel={a11y} testID={testID} style={{ flex: 1, alignItems: end ? 'flex-end' : 'flex-start' }}>
+      <T variant="small" color={p.onHeroMuted}>
+        {label}
+      </T>
       <T variant="amount" color={p.onHero}>
         {value}
       </T>
       {sub ? (
-        <T variant="small" color={p.onHeroMuted} testID={testID ? `${testID}.sub` : undefined}>
+        <T variant="small" color={p.onHeroMuted} testID={`${testID}.sub`}>
           {sub}
         </T>
       ) : null}
     </View>
   );
-}
 
-/** Savings rate as a labelled gold bar (text + bar, never colour alone). */
-function SavingsBar({ rate }: { rate: number | null }) {
-  const { s, p, say } = useUi();
-  const value = rate == null ? s.notAvailable : formatPercent(rate);
-  const fill = rate == null ? 0 : Math.max(0, Math.min(1, rate));
   return (
-    <View accessible accessibilityLabel={say(`${s.savingsRate}: ${value}`)} testID="summary.rate" style={{ gap: Space.xs }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Row gap={Space.xs}>
-          <Icon name="savings" size={18} color={p.heroAccent} />
-          <T variant="small" color={p.onHeroMuted}>
-            {s.savingsRate}
-          </T>
+    <View style={{ backgroundColor: p.hero, borderRadius: Radii.xl, padding: Space.xl, gap: Space.lg, overflow: 'hidden', ...Elevation.raised }}>
+      {/* Quiet depth: two large soft rings in the corner (decorative). */}
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        style={{ position: 'absolute', top: -70, end: -70, width: 220, height: 220, borderRadius: 110, borderWidth: 28, borderColor: p.onHero, opacity: 0.05 }}
+      />
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        style={{ position: 'absolute', bottom: -90, start: -60, width: 180, height: 180, borderRadius: 90, backgroundColor: p.onHero, opacity: 0.04 }}
+      />
+      {/* Signature detail: a fine gold rule along the top edge. */}
+      <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
+
+      {/*
+       * The headline answers the question people open the app with — "how
+       * much can I spend today?" (D-051) — and it is the only large number on
+       * the screen (D-064). Past months and a month with no income keep the
+       * month's net flow as the headline, since a daily figure means nothing there.
+       */}
+      {safe ? (
+        <View style={{ gap: Space.sm }}>
+          <Row style={{ alignItems: 'flex-start' }}>
+            <View
+              accessible
+              accessibilityLabel={say(`${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
+              testID="summary.today"
+              style={{ flex: 1 }}
+            >
+              <T variant="label" color={p.heroAccent}>
+                {s.todayAvailable}
+              </T>
+              <AnimatedAmount minor={safe.perDayMinor} variant="hero" color={p.onHero} fit />
+              <T variant="small" color={p.onHeroMuted} testID="summary.todayNote">
+                {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
+              </T>
+            </View>
+            {eye}
+          </Row>
+          {/* F-21: the headline is checkable — one tap shows every line behind it. */}
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/why')}
+            hitSlop={Space.sm}
+            testID="summary.why"
+            style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.heroAccent, paddingHorizontal: Space.md, paddingVertical: Space.xxs }}
+          >
+            <T variant="label" color={p.heroAccent}>
+              {s.whyLink}
+            </T>
+            <Icon name="forward" weight="regular" size={14} color={p.heroAccent} />
+          </Pressable>
+        </View>
+      ) : (
+        <Row style={{ alignItems: 'flex-start' }}>
+          <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(net)}. ${s.netDefinition}`)} testID="summary.net" style={{ flex: 1 }}>
+            <T variant="label" color={p.heroAccent}>
+              {`${s.net} · ${month}`}
+            </T>
+            <AnimatedAmount minor={net} variant="hero" color={p.onHero} fit />
+            <T variant="small" color={p.onHeroMuted} testID="summary.definition">
+              {s.netDefinition}
+            </T>
+          </View>
+          {eye}
         </Row>
-        <T variant="label" color={p.onHero}>
-          {value}
-        </T>
-      </Row>
-      <View style={{ height: 8, borderRadius: Radii.pill, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: p.onHero, opacity: 0.12 }} />
-        <View style={{ height: 8, width: `${Math.round(fill * 100)}%`, backgroundColor: p.heroAccent, borderRadius: Radii.pill }} />
+      )}
+
+      {/*
+       * The month in one bar: how much of the income is already spent, with
+       * what is LEFT on the end side — a remaining amount is read as something
+       * to protect, a spent total as something already gone.
+       */}
+      <View style={{ gap: Space.sm }}>
+        {income > 0 && (
+          <View style={{ height: 8, borderRadius: Radii.pill, overflow: 'hidden' }} importantForAccessibility="no-hide-descendants">
+            <View style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: p.onHero, opacity: 0.14 }} />
+            <View style={{ height: 8, width: `${Math.round(used * 100)}%`, backgroundColor: p.heroAccent, borderRadius: Radii.pill }} />
+          </View>
+        )}
+        <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
+          {column(s.monthSpent, money(spent), 'summary.expenses', say(`${s.monthSpent}: ${money(spent)}`))}
+          {safe
+            ? column(
+                s.monthLeft,
+                money(net),
+                'summary.net',
+                say(`${s.monthLeft}${s.listSep}${month}: ${money(net)}. ${s.netDefinition} ${s.income}: ${money(income)}`),
+                `${s.income}: ${money(income)}`,
+                true,
+              )
+            : column(s.income, money(income), 'summary.income', say(`${s.income}: ${money(income)}`), undefined, true)}
+        </Row>
       </View>
+
+      {/* Honest about the data: only what the user recorded. */}
+      <Row gap={Space.xs} style={{ alignItems: 'flex-start' }}>
+        <Icon name="info" size={14} color={p.onHeroMuted} weight="regular" />
+        <View style={{ flex: 1 }}>
+          <T variant="small" color={p.onHeroMuted} testID="summary.dataNote">
+            {s.dataNote}
+          </T>
+        </View>
+      </Row>
     </View>
   );
 }
 
-/** Health score + safe daily spend at a glance; opens Insights. */
-function SmartSummary() {
-  const st = useAppState();
-  const { s, p, money, say } = useUi();
-  if (incomeTotal(st) === 0 && expenseTotal(st) === 0) return null;
-  const h = health(st);
-  const color = h.grade === 'excellent' || h.grade === 'good' ? p.positive : h.grade === 'fair' ? p.warning : p.negative;
-  return (
-    <Pressable
-      testID="dashboard.smart"
-      accessibilityRole="button"
-      accessibilityLabel={say(`${s.healthTitle}: ${s.healthOutOf(h.score)}${s.listSep}${{ excellent: s.gradeExcellent, good: s.gradeGood, fair: s.gradeFair, needsWork: s.gradeNeedsWork }[h.grade]}`)}
-      onPress={() => router.push('/analytics')}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-    >
-      <Card>
-        <Row gap={Space.lg}>
-          <ScoreRing score={h.score} color={color} size={64} label={s.healthOutOf(h.score)} />
-          <View style={{ flex: 1, gap: Space.xxs }}>
-            <T variant="label" muted>
-              {s.healthTitle}
-            </T>
-            {/* The daily figure is the hero's headline now; repeating it here
-                would spend the user's attention twice on one number (D-051).
-                This card carries the health score and what it is made of. */}
-            <T variant="subtitle">{{ excellent: s.gradeExcellent, good: s.gradeGood, fair: s.gradeFair, needsWork: s.gradeNeedsWork }[h.grade]}</T>
-            <T variant="small" muted>
-              {s.healthOutOf(h.score)}
-            </T>
-          </View>
-          <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
-        </Row>
-      </Card>
-    </Pressable>
-  );
-}
+// -- ask ----------------------------------------------------------------------
 
-/** One-tap logging (most used categories → quick add, category preset) + today / last 7 days. */
-/**
- * "Where am I" in three lines (D-061): the safety cushion, what is due soon,
- * and recorded net worth — each one tap from its screen. Lines with no data
- * say so instead of showing a zero.
- */
-function Glance() {
+/** Ask Tharwati as a search bar, with a question from the user's own records as the placeholder. */
+function AskBar() {
   const st = useAppState();
-  const { s, p, money, say } = useUi();
-  const em = readiness(st).items.find((i) => i.key === 'emergency');
-  const months = em && em.key === 'emergency' ? em.months : null;
-  // Recorded instalments and repeats predicted from the user's own months (D-062).
-  const due = upcoming(st);
-  const dueName = (x: UpcomingPayment) => {
-    const c = x.categoryId != null ? st.categoriesById.get(x.categoryId) : undefined;
-    return x.name.trim() || (c ? categoryLabel(c, s) : '');
-  };
-  const hasWealth = st.assets.length > 0 || st.debts.length > 0;
-  const line = (icon: IconName, title: string, text: string, to: '/goals' | '/wealth', testID: string, tone?: string) => (
-    <PressScale testID={testID} accessibilityRole="button" accessibilityLabel={say(`${title}: ${text}`)} onPress={() => router.push(to)}>
-      <Row gap={Space.md} style={{ minHeight: MIN_TAP, paddingVertical: Space.xxs }}>
-        <Icon name={icon} size={20} color={tone ?? p.primary} />
-        <View style={{ flex: 1 }}>
-          <T variant="small" muted>
-            {title}
-          </T>
-          <T variant="label" color={tone}>
-            {text}
-          </T>
-        </View>
-        <Icon name="forward" weight="regular" size={16} color={p.textSubtle} />
-      </Row>
+  const { s, p, say } = useUi();
+  const example = askSuggestions(st).find((x) => x.kind === 'spentOn');
+  const q = example?.kind === 'spentOn' ? s.askQSpentOn(example.label) : s.askQToday;
+  return (
+    <PressScale
+      testID="home.ask"
+      accessibilityRole="button"
+      accessibilityLabel={say(`${s.askTitle}: ${s.askEntry(q)}`)}
+      onPress={() => {
+        haptic.tap();
+        router.push('/ask');
+      }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Space.md,
+        minHeight: 56,
+        paddingHorizontal: Space.md,
+        borderRadius: Radii.pill,
+        backgroundColor: p.surface,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: p.outline,
+        ...(p.dark ? null : Elevation.raised),
+      }}
+    >
+      <Icon name="sparkle" size={20} color={p.primary} />
+      <View style={{ flex: 1 }}>
+        <T variant="label" color={p.primary}>
+          {s.askTitle}
+        </T>
+        <T variant="small" color={p.textSubtle} numberOfLines={1}>
+          {s.askEntry(q)}
+        </T>
+      </View>
+      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.primary, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="search" size={18} weight="regular" color={p.onPrimary} />
+      </View>
     </PressScale>
   );
-  return (
-    <Card title={s.glanceTitle} testID="home.glance">
-      {line(
-        'shield',
-        s.glanceEmergency,
-        months == null ? s.glanceEmergencyNoData : s.glanceEmergencyMonths(s.monthsApprox(Math.floor(months * 10) / 10)),
-        '/goals',
-        'home.glance.emergency',
-        months != null && months < 3 ? p.warning : undefined,
-      )}
-      {line(
-        'calendar',
-        s.glanceDue,
-        due.length === 0
-          ? s.glanceNoneDue
-          : due
-              .slice(0, 2)
-              .map((x) => (x.kind === 'expected' ? s.glanceExpected(s.glanceDueItem(dueName(x), money(x.amountMinor), x.inDays)) : s.glanceDueItem(dueName(x), money(x.amountMinor), x.inDays)))
-              .join(' · '),
-        '/wealth',
-        'home.glance.due',
-      )}
-      {hasWealth && line('coins', s.glanceNet, money(wealth(st).netMinor), '/wealth', 'home.glance.net')}
-    </Card>
-  );
 }
 
+// -- quick log ----------------------------------------------------------------
+
+/** One-tap logging: the most used categories as round shortcuts in a swipeable row, with today / last 7 days. */
 function QuickBar() {
   const st = useAppState();
   const { s, p, money } = useUi();
@@ -474,34 +420,36 @@ function QuickBar() {
   const streak = recordingStreak(st.history, st.today);
   const cats = shortcutCategories(st);
   return (
-    <Card testID="quickBar">
-      <T variant="label">{s.quickBarTitle}</T>
-      {/*
-       * A running streak reads as something worth keeping; two zeros read as
-       * failure. So while a streak is running it leads, and an empty day says
-       * so in words instead of showing 0.000 (D-051).
-       * The figures sit on their own line and wrap: on one line with the
-       * title they overflowed a 390-point screen and cut "last 7 days" off.
-       */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Space.md, rowGap: Space.xxs }}>
-        {streak >= 2 ? (
-          <Row gap={Space.xs}>
-            <Icon name="sparkle" size={14} color={p.primary} />
-            <T variant="small" color={p.primary} testID="quickBar.streak">
-              {s.streakDays(streak)}
-            </T>
-          </Row>
-        ) : null}
-        {r.todayMinor > 0 ? (
-          <T variant="small" muted testID="quickBar.today">{`${s.todayLabel} ${money(r.todayMinor)}`}</T>
-        ) : (
-          <T variant="small" muted testID="quickBar.today">
-            {s.nothingToday}
-          </T>
-        )}
-        {r.weekMinor > 0 && <T variant="small" muted testID="quickBar.week">{`${s.last7Label} ${money(r.weekMinor)}`}</T>}
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
+    <View testID="quickBar" style={{ gap: Space.md }}>
+      <SectionHeader
+        title={s.quickBarTitle}
+        sub={
+          /*
+           * A running streak reads as something worth keeping; two zeros read
+           * as failure. So while a streak is running it leads, and an empty
+           * day says so in words instead of showing 0.000 (D-051).
+           */
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Space.md, rowGap: Space.xxs }}>
+            {streak >= 2 ? (
+              <Row gap={Space.xs}>
+                <Icon name="sparkle" size={14} color={p.primary} />
+                <T variant="small" color={p.primary} testID="quickBar.streak">
+                  {s.streakDays(streak)}
+                </T>
+              </Row>
+            ) : null}
+            {r.todayMinor > 0 ? (
+              <T variant="small" muted testID="quickBar.today">{`${s.todayLabel} ${money(r.todayMinor)}`}</T>
+            ) : (
+              <T variant="small" muted testID="quickBar.today">
+                {s.nothingToday}
+              </T>
+            )}
+            {r.weekMinor > 0 && <T variant="small" muted testID="quickBar.week">{`${s.last7Label} ${money(r.weekMinor)}`}</T>}
+          </View>
+        }
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -Space.gutter }} contentContainerStyle={{ paddingHorizontal: Space.gutter, gap: Space.md }}>
         {[...cats, null].map((c) => {
           const tone = c ? categoryTone(p, c.key, c.iconCode) : null;
           return (
@@ -511,95 +459,56 @@ function QuickBar() {
               accessibilityRole="button"
               accessibilityLabel={c ? `${s.addExpense}: ${categoryLabel(c, s)}` : s.addExpense}
               onPress={() => router.push(c ? { pathname: '/quick-add', params: { cat: String(c.id) } } : '/quick-add')}
-              style={{
-                minHeight: MIN_TAP,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: Space.xs,
-                paddingHorizontal: Space.md,
-                borderRadius: Radii.pill,
-                borderWidth: 1,
-                borderColor: p.outline,
-                backgroundColor: tone ? tone.bg : p.surfaceMuted,
-              }}
+              style={{ width: 72, alignItems: 'center', gap: Space.xs }}
             >
-              <Icon name={c ? categoryIcon(c) : 'add'} size={18} color={tone ? tone.fg : p.primary} />
-              <T variant="label" color={tone ? tone.fg : p.primary}>
+              {/* A thin ring in the category's colour around a tinted disc. */}
+              <View
+                style={{
+                  width: 64,
+                  height: 64,
+                  borderRadius: 32,
+                  padding: 3,
+                  borderWidth: 2,
+                  borderColor: tone ? tone.fg : p.borderStrong,
+                  borderStyle: tone ? 'solid' : 'dashed',
+                }}
+              >
+                <View style={{ flex: 1, borderRadius: 29, backgroundColor: tone ? tone.bg : p.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={c ? categoryIcon(c) : 'add'} size={26} color={tone ? tone.fg : p.primary} />
+                </View>
+              </View>
+              <T variant="small" center numberOfLines={2}>
                 {c ? categoryLabel(c, s) : s.moreCategories}
               </T>
             </PressScale>
           );
         })}
-      </View>
-    </Card>
+      </ScrollView>
+    </View>
   );
 }
 
-/** "Your financial tools": principles, investing and net worth, each with a one-line status. */
-function ToolsCard() {
-  const st = useAppState();
-  const { s, money } = useUi();
-  const score = principleScore(principles(st));
-  const per = persona(st);
-  const rd = readiness(st);
-  const ready = rd.items.filter((i) => i.status === 'good').length;
-  const w = wealth(st);
-  const hasWealth = st.assets.length > 0 || st.debts.length > 0;
-  return (
-    <Card title={s.toolsTitle} testID="home.tools">
-      <ToolRow testID="home.persona" icon="sparkle" title={s.personaTitle} text={per.status === 'needsData' ? s.personaEntryNoData : s.personaEntry(s.personaName[per.key])} to="/persona" />
-      <ToolRow testID="home.principles" icon="book" title={s.principlesTitle} text={s.principlesEntry(score.good, score.judged)} to="/principles" />
-      <ToolRow testID="home.invest" icon="chartUp" title={s.investTitle} text={s.investEntry(ready, rd.items.length)} to="/invest" />
-      <ToolRow testID="home.wealth" icon="coins" title={s.wealthOpen} text={hasWealth ? `${s.wealthTitle}: ${money(w.netMinor)}` : s.pMeasureNoData} to="/wealth" />
-    </Card>
-  );
-}
+// -- for you ------------------------------------------------------------------
 
-function ToolRow({ testID, icon, title, text, to }: { testID: string; icon: IconName; title: string; text: string; to: '/principles' | '/invest' | '/wealth' | '/persona' }) {
-  const { p } = useUi();
-  return (
-    <PressScale
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}: ${text}`}
-      onPress={() => {
-        haptic.tap();
-        router.push(to);
-      }}
-    >
-      <Row gap={Space.md} style={{ minHeight: MIN_TAP, paddingVertical: Space.xs }}>
-        <View style={{ backgroundColor: p.primaryContainer, borderRadius: Radii.pill, padding: Space.sm }}>
-          <Icon name={icon} size={20} color={p.primary} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <T variant="label" color={p.primary}>
-            {title}
-          </T>
-          <T variant="small" muted testID={`${testID}.text`}>
-            {text}
-          </T>
-        </View>
-        <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
-      </Row>
-    </PressScale>
-  );
-}
-
-/** Ask Tharwati entry, with a question from the user's own records as the example. */
 const FEED_ICON: Record<FeedTopic, IconName> = { bills: 'calendar', budgets: 'hourglass', goals: 'target', spending: 'trendUp', saving: 'handCoins' };
 
 /**
- * «For you» (D-063): the few looks-ahead that matter most to THIS person now.
- * Ranked by urgency × money at stake × what they open, learned on the device
- * (domain/feed.ts). Each line says why it is shown; "less like this" teaches
- * it, except on urgent items, which learning never hides.
+ * «For you» (D-063): the few looks-ahead that matter most to THIS person now,
+ * as a swipeable row of cards. Ranked by urgency × money at stake × what they
+ * open, learned on the device (domain/feed.ts). Each card says why it is
+ * shown; "less like this" teaches it, except on urgent cards, which learning
+ * never hides.
  */
-function ForYouCard() {
+function ForYou() {
   const st = useAppState();
   const c = useController();
-  const { s, p, money, say } = useUi();
+  const { s, p, money, say, rtl } = useUi();
+  const { width } = useWindowDimensions();
   const feed = personalFeed(st);
   if (!feed.length) return null;
+  const full = Math.min(width, READABLE_WIDTH) - 2 * Space.gutter;
+  // One card fills the row; several peek past the edge, which says "swipe".
+  const cardWidth = feed.length === 1 ? full : Math.min(280, Math.round(full * 0.8));
   const cat = (id: number | null) => {
     const x = id != null ? st.categoriesById.get(id) : undefined;
     return x ? categoryLabel(x, s) : '';
@@ -635,149 +544,110 @@ function ForYouCard() {
         return router.push('/money');
     }
   };
-  // Shown back to the user: what the card believes they care about.
+  // Shown back to the user: what the feed believes they care about.
   const learned = FEED_TOPICS.map((t) => ({ t, w: interest(st.feedPrefs, t) }))
     .filter((x) => x.w >= 1.2)
     .sort((a, b) => b.w - a.w)
     .slice(0, 2);
   const reset = Object.keys(st.feedPrefs.topics).length > 0 || Object.keys(st.feedPrefs.hidden).length > 0;
   return (
-    <Card title={s.feedTitle} testID="home.foryou">
-      <T variant="small" muted>
-        {s.feedSub}
-      </T>
-      {feed.map((r, i) => {
-        const line = text(r.item);
-        const tone = r.urgent ? p.warning : undefined;
-        return (
-          <Row key={r.item.id} gap={Space.xs}>
-            <PressScale
-              outerStyle={{ flex: 1 }}
-              testID={`home.foryou.${i}`}
-              accessibilityRole="button"
-              accessibilityLabel={say(`${line}. ${s.feedWhy[r.reason]}`)}
-              onPress={() => {
-                haptic.tap();
-                runGuarded(() => c.feedLearn(r.item.topic, 'open'), s.errGeneric);
-                go(r.item);
+    <View testID="home.foryou" style={{ gap: Space.md }}>
+      <SectionHeader
+        title={s.feedTitle}
+        sub={
+          <T variant="small" muted>
+            {s.feedSub}
+          </T>
+        }
+        action={
+          reset ? (
+            <Pressable testID="home.foryou.reset" accessibilityRole="button" hitSlop={Space.sm} onPress={() => runGuarded(() => c.feedReset(), s.errGeneric)} style={{ paddingVertical: Space.xxs }}>
+              <T variant="label" color={p.primary}>
+                {s.feedReset}
+              </T>
+            </Pressable>
+          ) : undefined
+        }
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -Space.gutter }} contentContainerStyle={{ paddingHorizontal: Space.gutter, paddingBottom: Space.xs, gap: Space.md }}>
+        {feed.map((r, i) => {
+          const line = text(r.item);
+          const tone = r.urgent ? p.warning : p.primary;
+          return (
+            <View
+              key={r.item.id}
+              style={{
+                width: cardWidth,
+                borderRadius: Radii.lg,
+                backgroundColor: r.urgent ? p.warningContainer : p.surface,
+                borderWidth: r.urgent ? 1 : StyleSheet.hairlineWidth,
+                borderColor: r.urgent ? p.warning : p.outline,
+                ...(p.dark ? null : Elevation.raised),
               }}
             >
-              <Row gap={Space.md} style={{ minHeight: MIN_TAP, paddingVertical: Space.xxs }}>
-                <Icon name={FEED_ICON[r.item.topic]} size={20} color={tone ?? p.primary} />
+              <PressScale
+                outerStyle={{ flex: 1 }}
+                style={{ flex: 1, padding: Space.lg, gap: Space.md, minHeight: 168 }}
+                testID={`home.foryou.${i}`}
+                accessibilityRole="button"
+                accessibilityLabel={say(`${line}. ${s.feedWhy[r.reason]}`)}
+                onPress={() => {
+                  haptic.tap();
+                  runGuarded(() => c.feedLearn(r.item.topic, 'open'), s.errGeneric);
+                  go(r.item);
+                }}
+              >
+                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: r.urgent ? p.surface : p.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={FEED_ICON[r.item.topic]} size={22} color={tone} />
+                </View>
                 <View style={{ flex: 1 }}>
-                  <T variant="label" color={tone} testID={`home.foryou.${i}.text`}>
+                  <T variant="subtitle" testID={`home.foryou.${i}.text`}>
                     {line}
                   </T>
-                  <T variant="small" muted testID={`home.foryou.${i}.why`}>
-                    {s.feedWhy[r.reason]}
-                  </T>
                 </View>
-              </Row>
-            </PressScale>
-            {!r.urgent && (
-              <Pressable
-                testID={`home.foryou.${i}.less`}
-                accessibilityRole="button"
-                accessibilityLabel={s.feedLessLabel(line)}
-                hitSlop={Space.xs}
-                onPress={() => {
-                  haptic.tick();
-                  runGuarded(() => c.feedLearn(r.item.topic, 'less', r.item.id), s.errGeneric);
-                }}
-                style={{ width: MIN_TAP, height: MIN_TAP, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill }}
-              >
-                <Icon name="eyeOff" size={18} color={p.textSubtle} />
-              </Pressable>
-            )}
-          </Row>
-        );
-      })}
-      {reset && (
-        <Row gap={Space.sm} style={{ justifyContent: 'space-between' }}>
+                <Row gap={Space.xs}>
+                  <Icon name={r.reason === 'interest' ? 'sparkle' : r.reason === 'soon' ? 'calendar' : r.reason === 'big' ? 'coins' : 'trendUp'} size={14} weight="regular" color={tone} />
+                  <View style={{ flex: 1 }}>
+                    <T variant="small" color={r.urgent ? p.warning : p.textSubtle} testID={`home.foryou.${i}.why`}>
+                      {s.feedWhy[r.reason]}
+                    </T>
+                  </View>
+                </Row>
+              </PressScale>
+              {!r.urgent && (
+                <Pressable
+                  testID={`home.foryou.${i}.less`}
+                  accessibilityRole="button"
+                  accessibilityLabel={s.feedLessLabel(line)}
+                  onPress={() => {
+                    haptic.tick();
+                    runGuarded(() => c.feedLearn(r.item.topic, 'less', r.item.id), s.errGeneric);
+                  }}
+                  // Physical side, not `end`: react-native-web maps `end` to the right even inside an RTL view.
+                  style={{ position: 'absolute', top: Space.xs, ...(rtl ? { left: Space.xs } : { right: Space.xs }), width: MIN_TAP, height: MIN_TAP, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill }}
+                >
+                  <Icon name="eyeOff" size={18} weight="regular" color={p.textSubtle} />
+                </Pressable>
+              )}
+            </View>
+          );
+        })}
+      </ScrollView>
+      {learned.length > 0 && (
+        <Row gap={Space.xs}>
+          <Icon name="sparkle" size={14} color={p.primary} />
           <View style={{ flex: 1 }}>
-            {learned.length > 0 && (
-              <T variant="small" muted testID="home.foryou.learned">
-                {s.feedLearned(learned.map((x) => s.feedTopic[x.t]).join(s.listSep))}
-              </T>
-            )}
-          </View>
-          <Pressable testID="home.foryou.reset" accessibilityRole="button" hitSlop={Space.sm} onPress={() => runGuarded(() => c.feedReset(), s.errGeneric)} style={{ paddingVertical: Space.xxs }}>
-            <T variant="small" color={p.primary} style={{ textDecorationLine: 'underline' }}>
-              {s.feedReset}
+            <T variant="small" muted testID="home.foryou.learned">
+              {s.feedLearned(learned.map((x) => s.feedTopic[x.t]).join(s.listSep))}
             </T>
-          </Pressable>
+          </View>
         </Row>
       )}
-    </Card>
+    </View>
   );
 }
 
-function AskCard() {
-  const st = useAppState();
-  const { s, p, say } = useUi();
-  const example = askSuggestions(st).find((x) => x.kind === 'spentOn');
-  const q = example?.kind === 'spentOn' ? s.askQSpentOn(example.label) : s.askQToday;
-  return (
-    <PressScale
-      testID="home.ask"
-      accessibilityRole="button"
-      accessibilityLabel={say(`${s.askTitle}: ${s.askEntry(q)}`)}
-      onPress={() => {
-        haptic.tap();
-        router.push('/ask');
-      }}
-    >
-      <Card>
-        <Row gap={Space.md}>
-          <View style={{ backgroundColor: p.primaryContainer, borderRadius: Radii.pill, padding: Space.sm }}>
-            <Icon name="smart" size={22} color={p.onPrimaryContainer} />
-          </View>
-          <View style={{ flex: 1, gap: Space.xxs }}>
-            <T variant="label" color={p.primary}>
-              {s.askTitle}
-            </T>
-            <T variant="subtitle">{s.askEntry(q)}</T>
-          </View>
-          <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
-        </Row>
-      </Card>
-    </PressScale>
-  );
-}
-
-/** Money leaks teaser (تسريبات المال): the year's small repeats in one figure, one tap from the breakdown. */
-function MoneyCard() {
-  const st = useAppState();
-  const { s, p, money, say } = useUi();
-  const m = moneyMachine(st);
-  if (!m || m.annualMinor <= 0) return null;
-  return (
-    <PressScale
-      testID="home.money"
-      accessibilityRole="button"
-      accessibilityLabel={say(`${s.moneyTitle}: ${s.moneyEntry(money(m.annualMinor))}`)}
-      onPress={() => {
-        haptic.tap();
-        router.push('/money');
-      }}
-    >
-      <Card>
-        <Row gap={Space.md}>
-          <View style={{ backgroundColor: p.accentContainer, borderRadius: Radii.pill, padding: Space.sm }}>
-            <Icon name="handCoins" size={22} color={p.accentText} />
-          </View>
-          <View style={{ flex: 1, gap: Space.xxs }}>
-            <T variant="label" color={p.accentText}>
-              {s.moneyTitle}
-            </T>
-            <T variant="subtitle">{s.moneyEntry(money(m.annualMinor))}</T>
-          </View>
-          <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
-        </Row>
-      </Card>
-    </PressScale>
-  );
-}
+// -- week ---------------------------------------------------------------------
 
 /** Last 7 days as tappable bars; the selected day's total and entries are spelled out. */
 function WeekCard() {
@@ -809,5 +679,192 @@ function WeekCard() {
         </T>
       </View>
     </Card>
+  );
+}
+
+// -- overview grid --------------------------------------------------------------
+
+type TileRoute = '/analytics' | '/money' | '/goals' | '/wealth' | '/persona' | '/principles' | '/invest' | '/budgets';
+
+interface TileSpec {
+  testID: string;
+  icon: IconName;
+  tone: CategoryTone;
+  title: string;
+  value: string;
+  sub?: string;
+  valueColor?: string;
+  /** Spoken label when the tile shows less than it knows (e.g. every payment due, not only the first). */
+  a11y?: string;
+  to: TileRoute;
+}
+
+/**
+ * «Your money at a glance»: what used to be six separate cards (health, money
+ * leaks, at a glance, tools…) as one grid of short tiles. Each tile is a
+ * label, one short value and one tap to its screen; the detail lives there.
+ */
+function Overview({ noBudgets }: { noBudgets: boolean }) {
+  const st = useAppState();
+  const { s, p, money, say } = useUi();
+  const current = isViewingCurrentMonth(st);
+  const tiles: TileSpec[] = [];
+
+  if (incomeTotal(st) > 0 || expenseTotal(st) > 0) {
+    const h = health(st);
+    const good = h.grade === 'excellent' || h.grade === 'good';
+    const tone = good ? { fg: p.positive, bg: p.positiveContainer } : h.grade === 'fair' ? { fg: p.warning, bg: p.warningContainer } : { fg: p.negative, bg: p.negativeContainer };
+    const grade = { excellent: s.gradeExcellent, good: s.gradeGood, fair: s.gradeFair, needsWork: s.gradeNeedsWork }[h.grade];
+    tiles.push({ testID: 'dashboard.smart', icon: 'health', tone, title: s.healthTitle, value: grade, sub: s.healthOutOf(h.score), to: '/analytics' });
+  }
+
+  if (current) {
+    // Recorded instalments and repeats predicted from the user's own months (D-062).
+    const due = upcoming(st);
+    const dueName = (x: UpcomingPayment) => {
+      const c = x.categoryId != null ? st.categoriesById.get(x.categoryId) : undefined;
+      return x.name.trim() || (c ? categoryLabel(c, s) : '');
+    };
+    const dueLine = (x: UpcomingPayment) => {
+      const line = s.glanceDueItem(dueName(x), money(x.amountMinor), x.inDays);
+      return x.kind === 'expected' ? s.glanceExpected(line) : line;
+    };
+    const dueValue = s.tileUpcoming(due.length);
+    tiles.push({
+      testID: 'home.glance.due',
+      icon: 'calendar',
+      tone: { fg: p.primary, bg: p.primaryContainer },
+      title: s.tileDue,
+      value: dueValue,
+      sub: due.length ? dueLine(due[0]) : undefined,
+      a11y: say(`${s.tileDue}: ${dueValue}${due.length ? s.listSep + due.map(dueLine).join(s.listSep) : ''}`),
+      to: '/wealth',
+    });
+
+    const em = readiness(st).items.find((i) => i.key === 'emergency');
+    const months = em && em.key === 'emergency' ? em.months : null;
+    tiles.push({
+      testID: 'home.glance.emergency',
+      icon: 'shield',
+      tone: { fg: p.info, bg: p.infoContainer },
+      title: s.glanceEmergency,
+      value: months == null ? s.tileNeedsData : s.monthsApprox(Math.floor(months * 10) / 10),
+      sub: months == null ? s.glanceEmergencyNoData : s.tileTarget3,
+      valueColor: months != null && months < 3 ? p.warning : undefined,
+      to: '/goals',
+    });
+
+    const m = moneyMachine(st);
+    const leaks = m && m.annualMinor > 0 ? m.annualMinor : 0;
+    tiles.push({
+      testID: 'home.money',
+      icon: 'handCoins',
+      tone: { fg: p.accentText, bg: p.accentContainer },
+      title: s.moneyTitle,
+      value: leaks > 0 ? s.tileLeaks(money(leaks)) : s.tileNeedsData,
+      sub: leaks > 0 ? undefined : s.moneyEntryNone,
+      a11y: leaks > 0 ? say(`${s.moneyTitle}: ${s.moneyEntry(money(leaks))}`) : undefined,
+      to: '/money',
+    });
+
+    const hasWealth = st.assets.length > 0 || st.debts.length > 0;
+    tiles.push({
+      testID: 'home.wealth',
+      icon: 'coins',
+      tone: p.categories.housing,
+      // "(recorded)": only what the user entered, never a bank figure.
+      title: hasWealth ? s.glanceNet : s.wealthTitle,
+      value: hasWealth ? money(wealth(st).netMinor) : s.tileAddWealth,
+      to: '/wealth',
+    });
+
+    const rd = readiness(st);
+    tiles.push({
+      testID: 'home.invest',
+      icon: 'chartUp',
+      tone: p.categories.telecom,
+      title: s.tileInvest,
+      value: s.tileOf(rd.items.filter((i) => i.status === 'good').length, rd.items.length),
+      to: '/invest',
+    });
+
+    const score = principleScore(principles(st));
+    tiles.push({
+      testID: 'home.principles',
+      icon: 'book',
+      tone: p.categories.education,
+      title: s.principlesTitle,
+      value: score.judged === 0 ? s.tileDiscover : s.tileOf(score.good, score.judged),
+      to: '/principles',
+    });
+
+    const per = persona(st);
+    tiles.push({
+      testID: 'home.persona',
+      icon: 'sparkle',
+      tone: p.categories.shopping,
+      title: s.personaTitle,
+      value: per.status === 'needsData' ? s.tileNeedsData : s.personaName[per.key],
+      to: '/persona',
+    });
+
+    if (noBudgets) {
+      tiles.push({ testID: 'dashboard.budgets', icon: 'hourglass', tone: p.categories.food, title: s.budgetsTitle, value: s.setBudgets, to: '/budgets' });
+    }
+  }
+
+  if (!tiles.length) return null;
+  return (
+    <View testID="home.overview" style={{ gap: Space.md }}>
+      <SectionHeader title={s.homeOverview} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.md }}>
+        {tiles.map((t) => (
+          <Tile key={t.testID} {...t} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to }: TileSpec) {
+  const { s, p, say } = useUi();
+  return (
+    <PressScale
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={a11y ?? say(`${title}: ${value}${sub ? s.listSep + sub : ''}`)}
+      onPress={() => {
+        haptic.tap();
+        router.push(to);
+      }}
+      // Two per row; an odd last tile takes the whole row instead of leaving a hole.
+      outerStyle={{ flexBasis: '46%', flexGrow: 1 }}
+      style={{
+        flexGrow: 1,
+        minHeight: 140,
+        padding: Space.lg,
+        gap: Space.xs,
+        borderRadius: Radii.lg,
+        backgroundColor: p.surface,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: p.outline,
+        ...(p.dark ? null : Elevation.raised),
+      }}
+    >
+      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tone.bg, alignItems: 'center', justifyContent: 'center', marginBottom: Space.xs }}>
+        <Icon name={icon} size={22} color={tone.fg} />
+      </View>
+      <T variant="small" muted numberOfLines={1}>
+        {title}
+      </T>
+      <T variant="amount" color={valueColor} testID={`${testID}.text`}>
+        {value}
+      </T>
+      {sub ? (
+        <T variant="small" color={p.textSubtle} numberOfLines={2}>
+          {sub}
+        </T>
+      ) : null}
+    </PressScale>
   );
 }

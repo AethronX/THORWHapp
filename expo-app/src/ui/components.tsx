@@ -32,6 +32,7 @@ export function T({
   style,
   testID,
   numberOfLines,
+  fit,
 }: {
   children: ReactNode;
   variant?: Variant;
@@ -41,6 +42,8 @@ export function T({
   style?: StyleProp<TextStyle>;
   testID?: string;
   numberOfLines?: number;
+  /** One line that shrinks to fit (native). The web cannot shrink text, so there it wraps instead of cutting a figure off. */
+  fit?: boolean;
 }) {
   const { p, rtl, arabicDigits, say } = useUi();
   // Screen readers don't know the new currency characters yet: speak their names.
@@ -49,7 +52,9 @@ export function T({
     <Text
       testID={testID}
       accessibilityLabel={spoken}
-      numberOfLines={numberOfLines}
+      numberOfLines={fit && Platform.OS !== 'web' ? 1 : numberOfLines}
+      adjustsFontSizeToFit={fit}
+      minimumFontScale={fit ? 0.5 : undefined}
       maxFontSizeMultiplier={2}
       style={[
         Type[variant],
@@ -299,11 +304,11 @@ export function Fab({ label, onPress, testID }: { label: string; onPress: () => 
 }
 
 /** An amount that counts up to its new value (static with Reduce Motion). */
-export function AnimatedAmount({ minor, variant = 'display', color, testID }: { minor: number; variant?: Variant; color?: string; testID?: string }) {
+export function AnimatedAmount({ minor, variant = 'display', color, testID, fit }: { minor: number; variant?: Variant; color?: string; testID?: string; fit?: boolean }) {
   const { money } = useUi();
   const shown = useCountUp(minor);
   return (
-    <T variant={variant} color={color} testID={testID}>
+    <T variant={variant} color={color} testID={testID} fit={fit}>
       {money(shown)}
     </T>
   );
@@ -454,12 +459,24 @@ export function Loading() {
 }
 
 /** ‹ October 2026 › — arrows follow the reading direction. */
-export function MonthSwitcher() {
+export function MonthSwitcher({ compact = false }: { compact?: boolean } = {}) {
   const st = useAppState();
   const c = useController();
-  const { s, rtl } = useUi();
+  const { s, p } = useUi();
   const isCurrent = st.month.year === st.today.year && st.month.month === st.today.month;
   const hijri = hijriMonthLabel(st.month, st.locale);
+  if (compact) {
+    // A pill for a screen header: the month and its arrows, nothing else (the Hijri month goes under the title).
+    return (
+      <Row gap={0} style={{ backgroundColor: p.surface, borderRadius: Radii.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
+        <IconButton testID="month.prev" icon="back" label={s.prevMonth} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
+        <T variant="label" testID="month.label">
+          {formatMonth(st.month, st.locale)}
+        </T>
+        <IconButton testID="month.next" icon="forward" label={s.nextMonth} disabled={isCurrent} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, 1)), s.errLoad)} />
+      </Row>
+    );
+  }
   return (
     <Row style={{ justifyContent: 'center' }}>
       <IconButton testID="month.prev" icon="back" label={s.prevMonth} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />

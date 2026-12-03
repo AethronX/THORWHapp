@@ -288,6 +288,8 @@ export const Fonts = {
 const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
 
 export const Type = {
+  /** The one number on the home hero (D-064): read at arm's length, in one glance. */
+  hero: { fontFamily: Fonts.bold, fontSize: 46, lineHeight: 60, letterSpacing: -0.5, ...tabular },
   /** Hero amounts (left-over this month). */
   display: { fontFamily: Fonts.bold, fontSize: 32, lineHeight: 44, ...tabular },
   /** Screen titles. */

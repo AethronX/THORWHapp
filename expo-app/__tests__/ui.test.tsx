@@ -464,7 +464,8 @@ test('home: net cash flow is named, dated and defined — never presented as a b
   // its month and its definition one step down — still never a bank balance.
   expect(label('summary.net')).toContain(`${ar.monthLeft}، أكتوبر 2026`);
   expect(label('summary.net')).toContain(ar.netDefinition);
-  expect(screen.getByTestId('summary.definition').props.children).toBe(ar.todayBasis);
+  // The basis of today's figure is one tap away, not a paragraph on the hero (D-064).
+  expect(screen.getByTestId('summary.why')).toBeTruthy();
   expect(screen.getByTestId('summary.todayNote')).toBeTruthy();
   expect(screen.getByTestId('summary.dataNote').props.children).toBe(ar.dataNote);
 });
@@ -742,7 +743,7 @@ test('wealth principles: score on home, book + status + own numbers, action open
 
   app();
   // Judged: pay-yourself-first (good) and conscious spending (opportunity); the rest need data.
-  expect((await screen.findByTestId('home.principles.text')).props.children).toBe(ar.principlesEntry(1, 2));
+  expect((await screen.findByTestId('home.principles.text')).props.children).toBe(ar.tileOf(1, 2));
   press('home.principles');
   expect((await screen.findByTestId('principles.score')).props.children).toBe(ar.principlesScore(1, 2));
   expect(screen.getByTestId('principle.payYourselfFirst.status').props.children).toBe(ar.principleStatus.good);
@@ -768,7 +769,7 @@ test('investing: readiness from own data, holdings, cost of waiting on the user�
   const omr = (v: string) => `\u200E${v}\u200E\u00A0ر.ع.`;
   app();
   // No essential-spending history → cushion needs data; the 18 % card is an opportunity; no spending → surplus good.
-  expect((await screen.findByTestId('home.invest.text')).props.children).toBe(ar.investEntry(1));
+  expect((await screen.findByTestId('home.invest.text')).props.children).toBe(ar.tileOf(1, 5));
   press('home.invest');
   expect((await screen.findByTestId('invest.ready')).props.children).toBe(ar.readyNo(1));
   expect(screen.getByTestId('invest.r.emergency.status').props.children).toBe(ar.principleStatus.needsData);

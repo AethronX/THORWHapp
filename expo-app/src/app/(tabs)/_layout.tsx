@@ -60,7 +60,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: p.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ ...tab(s.navHome, 'home'), headerTitle: s.appTitle }} />
+      <Tabs.Screen name="index" options={{ ...tab(s.navHome, 'home'), headerTitle: s.appTitle, headerShown: false }} />
       <Tabs.Screen name="expenses" options={tab(s.navExpenses, 'expenses')} />
       <Tabs.Screen name="analytics" options={tab(s.navAnalytics, 'analytics')} />
       <Tabs.Screen name="goals" options={tab(s.navGoals, 'goals')} />
