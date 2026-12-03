@@ -155,11 +155,17 @@ function DebtItem({ debt }: { debt: Debt }) {
         ) : (
           <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md, gap: Space.xs }}>
             <T variant="small" testID={`debt.plan.${debt.id}`} color={plan.base.paysOff ? p.onSurface : p.negative}>
-              {plan.base.paysOff ? s.payoffBase(s.monthsCount(plan.base.months), when(plan.base.months), money(plan.base.totalInterestMinor)) : s.payoffNever}
+              {!plan.base.paysOff
+                ? s.payoffNever
+                : plan.base.totalInterestMinor > 0
+                  ? s.payoffBase(s.monthsCount(plan.base.months), when(plan.base.months), money(plan.base.totalInterestMinor))
+                  : s.payoffBaseNoInterest(s.monthsCount(plan.base.months), when(plan.base.months))}
             </T>
             {plan.base.paysOff && plan.withExtra?.paysOff && plan.withExtra.months < plan.base.months && (
               <T variant="small" color={p.positive} testID={`debt.extra.${debt.id}`}>
-                {s.payoffExtra(money(plan.extraMinor), s.monthsCount(plan.base.months - plan.withExtra.months), money(plan.base.totalInterestMinor - plan.withExtra.totalInterestMinor))}
+                {plan.base.totalInterestMinor > plan.withExtra.totalInterestMinor
+                  ? s.payoffExtra(money(plan.extraMinor), s.monthsCount(plan.base.months - plan.withExtra.months), money(plan.base.totalInterestMinor - plan.withExtra.totalInterestMinor))
+                  : s.payoffExtraNoInterest(money(plan.extraMinor), s.monthsCount(plan.base.months - plan.withExtra.months))}
               </T>
             )}
             <T variant="small" muted>

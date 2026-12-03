@@ -614,11 +614,25 @@ test('net worth: assets, an obligation with payoff plan, a payment logged as exp
   );
   expect(screen.getByTestId(`debt.extra.${debtId}`).props.children).toBe(ar.payoffExtra(m(15000), ar.monthsCount(base.months - extra.months), m(base.totalInterestMinor - extra.totalInterestMinor)));
 
+  // A 0 % instalment: the plan never talks about interest it does not have.
+  press('wealth.addDebt');
+  await screen.findByTestId('debtForm');
+  type('debt.name', 'قسط الهاتف');
+  type('debt.remaining', '240');
+  type('debt.payment', '20');
+  type('debt.rate', '0');
+  press('debt.save');
+  await waitFor(() => expect(screen.queryByTestId('debtForm')).toBeNull());
+  await waitFor(() => expect(screen.getByTestId('debt.plan.2').props.children).toBe(ar.payoffBaseNoInterest(ar.monthsCount(12), formatMonth(addMonths({ year: 2026, month: 10 }, 12), 'ar'))));
+  const phoneExtra = debtPayoff({ balanceMinor: 240000, annualRatePercent: 0, monthlyPaymentMinor: 22000 });
+  expect(screen.getByTestId('debt.extra.2').props.children).toBe(ar.payoffExtraNoInterest(m(2000), ar.monthsCount(12 - phoneExtra.months)));
+  await waitFor(() => expect(screen.getByTestId('wealth.debts').props.children).toBe(m(5040000)));
+
   // Record this month's payment (prefilled 150), also logged as an expense.
   press(`debt.pay.${debtId}`);
   expect((await screen.findByTestId('payment.amount')).props.value).toBe('150');
   press('payment.save');
-  await waitFor(() => expect(screen.getByTestId('wealth.debts').props.children).toBe(m(4650000)));
+  await waitFor(() => expect(screen.getByTestId('wealth.debts').props.children).toBe(m(4890000)));
   await nav((router) => router.push('/'));
   await waitFor(() => expect(label('summary.expenses')).toContain('150.000'));
 
