@@ -212,12 +212,19 @@ export function suggestCategory(note: string, history: readonly Expense[], categ
     return { categoryId: id, source: 'history' };
   }
 
-  // (2) Keywords → built-in category with that key. Longest keyword wins.
-  let best: [CategoryKey, string] | null = null;
-  for (const kw of KEYWORDS) if (contains(text, kw[1]) && (!best || kw[1].length > best[1].length)) best = kw;
-  if (!best) return null;
-  const cat = [...active.values()].find((c) => c.key === best![0]);
+  // (2) Keywords → built-in category with that key.
+  const key = keywordCategoryKey(text);
+  if (!key) return null;
+  const cat = [...active.values()].find((c) => c.key === key);
   return cat ? { categoryId: cat.id, source: 'keyword' } : null;
+}
+
+/** The built-in category a text names by keyword ("بيتزا" → food), or null. Longest keyword wins; whole words only. */
+export function keywordCategoryKey(text: string): CategoryKey | null {
+  const t = normalizeText(text);
+  let best: [CategoryKey, string] | null = null;
+  for (const kw of KEYWORDS) if (contains(t, kw[1]) && (!best || kw[1].length > best[1].length)) best = kw;
+  return best ? best[0] : null;
 }
 
 // -----------------------------------------------------------------------------

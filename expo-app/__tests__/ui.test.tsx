@@ -1013,6 +1013,43 @@ test('money machine: a subscription and a habit priced over a year; half of one 
   expect(screen.getByTestId('goal.target').props.value).toBe(minorToEditable(36000, { code: 'OMR', exponent: 3 }));
 });
 
+test('Ask Tharwati: a question in dialect is answered from the user’s own records, with the working shown', async () => {
+  const db = await mockDriver.current.open();
+  await migrate(db);
+  const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
+  await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
+  for (const d of [2, 5, 8]) await repo.addExpense({ amountMinor: 1500, categoryId: cat.get('food' as never)!, date: { year: 2026, month: 10, day: d }, note: 'قهوة' });
+  await repo.addExpense({ amountMinor: 12000, categoryId: cat.get('transport' as never)!, date: { year: 2026, month: 10, day: 4 }, note: 'بنزين' });
+  await db.close();
+
+  app();
+  await screen.findByTestId('dashboard');
+  // The home entry offers the note the user writes most as its example.
+  await waitFor(() => expect(label('home.ask')).toContain(ar.askQSpentOn('قهوة')));
+  press('home.ask');
+  await screen.findByTestId('ask');
+
+  type('ask.input', 'قديش صرفت عالقهوة هالشهر؟');
+  press('ask.send');
+  await screen.findByTestId('ask.answer.0');
+  expect(screen.getByTestId('ask.answer.0.head').props.children).toBe(ar.askSpentOn('قهوة', ar.askPeriod.month, screen.getByTestId('ask.answer.0.figure').props.children));
+  expect(screen.getByTestId('ask.answer.0.figure').props.children).toContain('4.500');
+  expect(screen.getByTestId('ask.answer.0.how')).toBeTruthy();
+
+  // A suggested question: free to spend today, with a link to its breakdown. 1000 − 16.500 over 23 days.
+  press('ask.q.0');
+  await waitFor(() => expect(screen.getByTestId('ask.answer.0.head').props.children).toBe(ar.askTodayHead));
+  expect(screen.getByTestId('ask.answer.0.figure').props.children).toContain('42.760');
+  expect(screen.getByTestId('ask.answer.1')).toBeTruthy(); // the first answer stays below
+
+  // Not understood: say so and offer questions it does understand.
+  type('ask.input', 'مرحبا');
+  press('ask.send');
+  await waitFor(() => expect(screen.getByTestId('ask.answer.0.head').props.children).toBe(ar.askUnknown));
+  expect(screen.getByTestId('ask.answer.0.q.0')).toBeTruthy();
+});
+
 test('Tharwati+ switched on: money machine shows the total and one line; the paywall is honest and buys nothing without a store', async () => {
   const { PlusConfig } = require('../src/domain/plus');
   PlusConfig.enabled = true;

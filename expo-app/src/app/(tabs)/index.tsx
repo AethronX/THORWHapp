@@ -27,6 +27,7 @@ import {
   spends,
   upcomingPayments,
 } from '../../state/selectors';
+import { askSuggestions } from '../../state/assistant';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, Card, EmptyState, Fab, Icon, IconName, LabeledProgress, MonthSwitcher, Row, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -208,6 +209,7 @@ export default function Dashboard() {
         {isViewingCurrentMonth(st) && <QuickBar />}
 
         {isViewingCurrentMonth(st) && <MoneyCard />}
+        {isViewingCurrentMonth(st) && <AskCard />}
 
         {isViewingCurrentMonth(st) && <Glance />}
 
@@ -570,6 +572,40 @@ function ToolRow({ testID, icon, title, text, to }: { testID: string; icon: Icon
         </View>
         <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
       </Row>
+    </PressScale>
+  );
+}
+
+/** Ask Tharwati entry, with a question from the user's own records as the example. */
+function AskCard() {
+  const st = useAppState();
+  const { s, p, say } = useUi();
+  const example = askSuggestions(st).find((x) => x.kind === 'spentOn');
+  const q = example?.kind === 'spentOn' ? s.askQSpentOn(example.label) : s.askQToday;
+  return (
+    <PressScale
+      testID="home.ask"
+      accessibilityRole="button"
+      accessibilityLabel={say(`${s.askTitle}: ${s.askEntry(q)}`)}
+      onPress={() => {
+        haptic.tap();
+        router.push('/ask');
+      }}
+    >
+      <Card>
+        <Row gap={Space.md}>
+          <View style={{ backgroundColor: p.primaryContainer, borderRadius: Radii.pill, padding: Space.sm }}>
+            <Icon name="smart" size={22} color={p.onPrimaryContainer} />
+          </View>
+          <View style={{ flex: 1, gap: Space.xxs }}>
+            <T variant="label" color={p.primary}>
+              {s.askTitle}
+            </T>
+            <T variant="subtitle">{s.askEntry(q)}</T>
+          </View>
+          <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
+        </Row>
+      </Card>
     </PressScale>
   );
 }
