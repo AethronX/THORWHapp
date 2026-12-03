@@ -85,7 +85,7 @@ export default function Ask() {
         if (a.count === 0) return { head: w ? s.askSpentNoneOn(w, period) : s.askSpentNoneAll(period), lines: basis(a.subject) };
         const many = a.days > 1;
         const lines = [many ? s.askCountAvg(a.count, money(Math.round(a.totalMinor / a.days))) : s.askCount(a.count), ...basis(a.subject)];
-        if (a.biggest && a.count > 1) lines.push(s.askBiggest(money(a.biggest.amountMinor), a.biggest.note.trim(), formatDate(a.biggest.date, st.locale)));
+        if (a.biggest && a.count > 1) lines.push(s.askBiggest(money(a.biggest.amountMinor), a.subject.kind === 'note' ? '' : a.biggest.note.trim(), formatDate(a.biggest.date, st.locale)));
         return { head: w ? s.askSpentOn(w, period, money(a.totalMinor)) : s.askSpentAll(period, money(a.totalMinor)), figure: money(a.totalMinor), lines };
       }
       case 'afford': {
@@ -128,6 +128,8 @@ export default function Ask() {
         const lines = [s.askForecastSoFar(money(a.spentMinor), a.daysLeft)];
         if (a.incomeMinor > 0) lines.push(a.forecastMinor <= a.incomeMinor ? s.askForecastLeft(money(a.incomeMinor - a.forecastMinor)) : s.askForecastOver(money(a.forecastMinor - a.incomeMinor)));
         lines.push(s.askForecastHow);
+        // A pace read from a few days swings a lot; say so instead of presenting it as settled.
+        if (a.daysElapsed < 7) lines.push(s.askForecastEarly(a.daysElapsed));
         return { head: s.askForecastHead, figure: money(a.forecastMinor), lines };
       }
       case 'budget': {

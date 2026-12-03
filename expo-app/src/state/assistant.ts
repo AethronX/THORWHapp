@@ -47,7 +47,7 @@ export type Answer =
   | { kind: 'today'; perDayMinor: number; spentTodayMinor: number; daysLeft: number; untilPayday: boolean }
   | { kind: 'top'; period: AskPeriod; totalMinor: number; items: { categoryId: number; totalMinor: number }[] }
   | { kind: 'compare'; subject: Subject; currentMinor: number; previousMinor: number; day: number }
-  | { kind: 'forecast'; forecastMinor: number; spentMinor: number; incomeMinor: number; daysLeft: number }
+  | { kind: 'forecast'; forecastMinor: number; spentMinor: number; incomeMinor: number; daysLeft: number; daysElapsed: number }
   | { kind: 'budget'; categoryId: number; limitMinor: number; spentMinor: number }
   | { kind: 'budgets'; items: { categoryId: number; limitMinor: number; spentMinor: number }[] }
   | { kind: 'noBudget'; categoryId: number | null }
@@ -198,7 +198,7 @@ function answer(s: AppState, intent: Intent): Answer {
     case 'forecast': {
       const f = monthEndForecast(s);
       if (f == null) return { kind: 'noSpending' };
-      return { kind: 'forecast', forecastMinor: f, spentMinor: expenseTotal(s), incomeMinor: incomeTotal(s), daysLeft: daysLeftInMonth(today) };
+      return { kind: 'forecast', forecastMinor: f, spentMinor: expenseTotal(s), incomeMinor: incomeTotal(s), daysLeft: daysLeftInMonth(today), daysElapsed: today.day };
     }
 
     case 'budget': {
