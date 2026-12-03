@@ -70,8 +70,13 @@ function Root() {
     if (st.appLock) setNeedsUnlock(true);
   }, [st.status, st.appLock]);
   const leftAt = useRef<number | null>(null);
+  // Privacy cover (THARWATI_AUDIT F-02): with the app lock on, the app-switcher
+  // snapshot must not show the user's money. iOS takes it on 'inactive', so
+  // cover the screen as soon as the app stops being active.
+  const [covered, setCovered] = useState(false);
   useEffect(() => {
     const sub = RNAppState.addEventListener('change', (state) => {
+      setCovered(state !== 'active' && lockOn.current);
       if (state === 'background') leftAt.current = Date.now();
       if (state === 'active' && lockOn.current && leftAt.current != null && Date.now() - leftAt.current > 60_000) setNeedsUnlock(true);
     });
@@ -133,6 +138,7 @@ function Root() {
       <StatusBar style={p.dark ? 'light' : 'dark'} />
       {content}
       <ToastHost />
+      {covered && <View testID="privacyCover" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: p.background }} />}
     </View>
   );
 }

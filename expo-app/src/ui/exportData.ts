@@ -12,8 +12,33 @@ async function shareFile(name: string, content: string, mimeType: string, uti: s
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
   file.write(content);
-  await Sharing.shareAsync(file.uri, { mimeType, UTI: uti, dialogTitle: title });
+  try {
+    await Sharing.shareAsync(file.uri, { mimeType, UTI: uti, dialogTitle: title });
+  } finally {
+    // The share sheet has handed the file over (or was dismissed): don't leave
+    // a plain-text copy of the user's finances in the cache (THARWATI_AUDIT F-03).
+    removeQuietly(file);
+  }
   return true;
+}
+
+function removeQuietly(file: File) {
+  try {
+    if (file.exists) file.delete();
+  } catch {
+    // Best effort: the OS may clear the cache on its own; never fail the user's action for this.
+  }
+}
+
+/** Deletes any export or picked-backup copies left in the cache (called on "delete all data"). */
+export function clearExportCache() {
+  try {
+    for (const item of Paths.cache.list()) {
+      if (item instanceof File && item.name.startsWith('tharwati-')) removeQuietly(item);
+    }
+  } catch {
+    // Same: best effort.
+  }
 }
 
 const stamp = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -38,5 +63,11 @@ export function shareExpensesCsv(args: { tables: Record<string, Record<string, u
 export async function pickBackupText(): Promise<string | null> {
   const r = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'public.json', '*/*'], copyToCacheDirectory: true, multiple: false });
   if (r.canceled || !r.assets?.[0]) return null;
-  return new File(r.assets[0].uri).text();
+  // The picker copied the file into our cache: read it, then remove the copy.
+  const copy = new File(r.assets[0].uri);
+  try {
+    return await copy.text();
+  } finally {
+    removeQuietly(copy);
+  }
 }

@@ -7,7 +7,7 @@ import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, hasNewSign } from '../../ui/format';
 import { Toggle, Button, Card, confirm, Icon, IconName, Row, runGuarded, Screen, T } from '../../ui/components';
-import { pickBackupText, shareExpensesCsv, shareJsonBackup } from '../../ui/exportData';
+import { clearExportCache, pickBackupText, shareExpensesCsv, shareJsonBackup } from '../../ui/exportData';
 import { parseBackup } from '../../domain/backup';
 import { SCHEMA_VERSION } from '../../data/schema';
 import { showToast } from '../../ui/toast';
@@ -91,7 +91,10 @@ export default function Settings() {
       cancelLabel: s.cancel,
       destructive: true,
     });
-    if (yes) await runGuarded(() => c.deleteAllData(), s.errGeneric);
+    if (yes) {
+      clearExportCache();
+      await runGuarded(() => c.deleteAllData(), s.errGeneric);
+    }
   }
 
   return (

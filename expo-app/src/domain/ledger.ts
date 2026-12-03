@@ -81,9 +81,29 @@ export class LedgerError extends Error {
   }
 }
 
+/**
+ * a × b ÷ c, rounded half away from zero, computed EXACTLY. A product such as
+ * 2 000 000 units (in millionths: 2e12) × a price of 50 000 minor units is
+ * 1e17 — past the 2^53 where JavaScript numbers stop being exact — so plain
+ * `Math.round(a * b / c)` silently loses money there. BigInt does not.
+ * Throws if the result itself is not a safe integer (THARWATI_AUDIT F-01).
+ */
+export function mulDivRound(a: number, b: number, c: number): number {
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || !Number.isSafeInteger(c) || c === 0) throw new LedgerError('invalid');
+  const n = BigInt(a) * BigInt(b);
+  const d = BigInt(c);
+  const neg = n < 0n !== d < 0n;
+  const an = n < 0n ? -n : n;
+  const ad = d < 0n ? -d : d;
+  const q = (an + ad / 2n) / ad;
+  const r = Number(neg ? -q : q);
+  if (!Number.isSafeInteger(r)) throw new LedgerError('invalid');
+  return r;
+}
+
 /** Cost of `quantityMicro` units at `priceMinor` each, rounded half away from zero. */
 export function lineValue(quantityMicro: number, priceMinor: number): number {
-  return Math.round((quantityMicro * priceMinor) / QTY_SCALE);
+  return mulDivRound(quantityMicro, priceMinor, QTY_SCALE);
 }
 
 /**
@@ -108,7 +128,7 @@ export function position(holding: Holding, txs: readonly LedgerTx[]): Position {
       case 'sell': {
         if (t.quantityMicro > qty) throw new LedgerError('sellMoreThanHeld');
         // The share of cost leaving with the units sold; the last sale takes the remainder exactly.
-        const removed = t.quantityMicro === qty ? cost : Math.round((cost * t.quantityMicro) / qty);
+        const removed = t.quantityMicro === qty ? cost : mulDivRound(cost, t.quantityMicro, qty);
         realized += lineValue(t.quantityMicro, t.priceMinor) - t.feeMinor - removed;
         cost -= removed;
         qty -= t.quantityMicro;
@@ -127,7 +147,7 @@ export function position(holding: Holding, txs: readonly LedgerTx[]): Position {
     holding,
     quantityMicro: qty,
     costMinor: cost,
-    averageCostMinor: qty > 0 ? Math.round((cost * QTY_SCALE) / qty) : null,
+    averageCostMinor: qty > 0 ? mulDivRound(cost, QTY_SCALE, qty) : null,
     realizedMinor: realized,
     dividendsMinor: dividends,
     feesMinor: fees,

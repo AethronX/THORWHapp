@@ -515,6 +515,17 @@ export class FinanceRepository {
       }
       await tx.run('DELETE FROM settings WHERE key = ?', [SettingKeys.appLock]);
       for (const r of keep) await tx.run('INSERT INTO settings (key, value) VALUES (?, ?)', [r.key, r.value]);
+      // Verify BEFORE commit (THARWATI_AUDIT F-04): every row landed and every
+      // reference points at a row that exists. Any doubt throws, and the
+      // transaction rolls back to the data the user had.
+      for (const t of BACKUP_TABLES) {
+        if (t === 'settings') continue;
+        const want = tables[t]?.length ?? 0;
+        const got = await tx.first<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`);
+        if ((got?.n ?? 0) !== want) throw new ValidationError(`Restore count mismatch in ${t}`);
+      }
+      const broken = await tx.all<{ table: string }>('PRAGMA foreign_key_check');
+      if (broken.length > 0) throw new ValidationError(`Restore left ${broken.length} broken reference(s)`);
     });
   }
 

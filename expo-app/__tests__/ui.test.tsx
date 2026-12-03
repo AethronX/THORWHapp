@@ -5,7 +5,7 @@
  * native confirm dialog (auto-answered).
  */
 import { SCHEMA_VERSION } from '../src/data/schema';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { FinanceRepository } from '../src/data/repository';
@@ -26,6 +26,7 @@ jest.mock('../src/data/expoDb', () => ({
 }));
 const mockFiles: { uri: string; content: string }[] = [];
 const mockShared: { uri: string; opts: { mimeType?: string } }[] = [];
+const mockDeleted: string[] = [];
 jest.mock('expo-file-system', () => ({
   Paths: { cache: 'file:///cache' },
   File: class {
@@ -36,6 +37,12 @@ jest.mock('expo-file-system', () => ({
     create() {}
     write(content: string) {
       mockFiles.push({ uri: this.uri, content });
+    }
+    get exists() {
+      return !mockDeleted.includes(this.uri);
+    }
+    delete() {
+      mockDeleted.push(this.uri);
     }
   },
 }));
@@ -373,6 +380,32 @@ test('app lock: enabling needs authentication; reopening shows the lock screen',
   await screen.findByTestId('dashboard');
 });
 
+test('app lock on: the app-switcher snapshot shows a blank cover, not the money (THARWATI_AUDIT F-02)', async () => {
+  // AppState.addEventListener is already a jest mock in this preset: read the
+  // listeners it was given instead of re-mocking it (re-mocking leaks into later tests).
+  const calls = (AppState.addEventListener as unknown as jest.Mock).mock.calls;
+  const from = calls.length;
+  mockAuth.success = true;
+  app();
+  await onboard('800');
+  await nav((router) => router.push('/settings'));
+  await screen.findByTestId('settings.appLock');
+  const fire = (state: string) =>
+    act(() => {
+      for (const [type, fn] of calls.slice(from)) if (type === 'change') fn(state);
+    });
+  // Lock off: nothing is covered.
+  fire('inactive');
+  expect(screen.queryByTestId('privacyCover')).toBeNull();
+  fire('active');
+  fireEvent(screen.getByTestId('settings.appLock'), 'valueChange', true);
+  await waitFor(() => expect(screen.getByTestId('settings.appLock').props.value).toBe(true));
+  fire('inactive');
+  expect(screen.getByTestId('privacyCover')).toBeTruthy();
+  fire('active');
+  expect(screen.queryByTestId('privacyCover')).toBeNull();
+});
+
 test('smart analytics: recurring payments, unusual expense, calendar and the formula', async () => {
   // Seed 3 months of history directly into the database the app will open.
   const db = await mockDriver.current.open();
@@ -632,6 +665,8 @@ test('export: full JSON backup and an Excel-ready CSV, via the share sheet', asy
   await waitFor(() => expect(mockShared).toHaveLength(2));
   expect(mockShared[1].uri).toBe('file:///cache/tharwati-expenses-2026-10-09.csv');
   expect(mockFiles[1].content).toBe(`﻿${ar.csvHeader.join(',')}\r\n2026-10-09,${ar.cat.food},12.500,OMR,"لولو, ""عروض"""\r\n`);
+  // No plain-text copy of the user's money is left in the cache after sharing (THARWATI_AUDIT F-03).
+  await waitFor(() => expect(mockDeleted).toEqual(expect.arrayContaining([mockShared[0].uri, mockShared[1].uri])));
 });
 
 test('beat the locals: one-tap shortcuts, "قهوة 500 بيسة" text entry, Arabic-Indic digits', async () => {

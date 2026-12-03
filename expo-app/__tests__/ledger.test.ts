@@ -133,3 +133,30 @@ test('the user-entered price carries the day it was entered', async () => {
   expect((await repo.holdings())[0]).toMatchObject({ priceMinor: 31500, priceDay: d(20, 11) });
   await db.close();
 });
+
+// -- exact arithmetic past 2^53 (THARWATI_AUDIT F-01) -------------------------
+
+import { lineValue, mulDivRound } from '../src/domain/ledger';
+
+test('large positions stay exact: no floating-point loss past 2^53', () => {
+  // 2,000,000 units at 50.001 → 100,002,000.000 exactly. The float product (2e12 × 50001 ≈ 1e17) is not exact.
+  expect(lineValue(2_000_000 * QTY_SCALE, 50001)).toBe(100_002_000_000);
+  // A case the old float formula got wrong by one minor unit (it gave 1,029,762,824,492).
+  expect(lineValue(3_140_574_047_673, 327_890)).toBe(1_029_762_824_491);
+});
+
+test('mulDivRound rounds half away from zero and refuses unsafe results', () => {
+  expect(mulDivRound(1, 1, 2)).toBe(1);
+  expect(mulDivRound(1, 1, 3)).toBe(0);
+  expect(mulDivRound(-1, 1, 2)).toBe(-1);
+  expect(() => mulDivRound(Number.MAX_SAFE_INTEGER, 10, 1)).toThrow(LedgerError);
+  expect(() => mulDivRound(1, 1, 0)).toThrow(LedgerError);
+  expect(() => mulDivRound(0.5, 1, 1)).toThrow(LedgerError);
+});
+
+test('a partial sale of a large position removes exactly its share of cost', () => {
+  const p = position(h(9), [tx(9, 'buy', 1, 3_000_000, 33_333), tx(9, 'sell', 2, 1_000_000, 40_000)]);
+  // cost 99,999,000,000; a third leaves: 33,333,000,000; realised = 40,000,000,000 − 33,333,000,000
+  expect(p.costMinor).toBe(66_666_000_000);
+  expect(p.realizedMinor).toBe(6_667_000_000);
+});

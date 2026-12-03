@@ -92,3 +92,11 @@ test("this phone's app lock survives a restore", async () => {
   await app.restoreBackup(file);
   expect(app.getState().appLock).toBe(true);
 });
+
+test('duplicate rows in a backup are refused and the current data stays (THARWATI_AUDIT F-04)', async () => {
+  const file = JSON.parse(await exportText());
+  file.tables.expenses.push({ ...file.tables.expenses[0] });
+  await expect(app.restoreBackup(JSON.stringify(file))).rejects.toThrow();
+  await app.setMonth({ year: 2026, month: 11 });
+  expect(app.getState().expenses).toHaveLength(2);
+});
