@@ -147,7 +147,9 @@ test('every suggested question is one the parser understands as intended, in bot
       const q =
         x.kind === 'today'
           ? s.askQToday
-          : x.kind === 'spentOn'
+          : x.kind === 'upcoming'
+            ? s.askQUpcoming
+            : x.kind === 'spentOn'
             ? s.askQSpentOn(x.label)
             : x.kind === 'afford'
               ? s.askQAfford(x.amount)
@@ -163,7 +165,7 @@ test('every suggested question is one the parser understands as intended, in bot
                         ? s.askQSubs
                         : s.askQGoal(x.name);
       const a = askAnswer(st, q, lbl);
-      const expected = { today: 'today', spentOn: 'spent', afford: 'afford', top: 'top', compare: 'compare', forecast: 'forecast', save: 'save', subscriptions: 'subscriptions', goal: 'goal' }[x.kind];
+      const expected = { today: 'today', upcoming: 'upcoming', spentOn: 'spent', afford: 'afford', top: 'top', compare: 'compare', forecast: 'forecast', save: 'save', subscriptions: 'subscriptions', goal: 'goal' }[x.kind];
       expect([locale, q, a.kind]).toEqual([locale, q, expected]);
     }
   }

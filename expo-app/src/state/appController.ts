@@ -1,3 +1,4 @@
+import { EMPTY_PREFS, type FeedPrefs, type FeedSignal, type FeedTopic, learn, parseFeedPrefs } from '../domain/feed';
 import { countryFromCode } from '../core/countries';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
@@ -35,6 +36,8 @@ export interface AppState {
   readonly arabicDigits: boolean;
   /** Guidance the user dismissed: id → month key "YYYY-MM". */
   readonly dismissedGuidance: Readonly<Record<string, string>>;
+  /** What the «For you» card learned from this user's taps (domain/feed.ts). Device only. */
+  readonly feedPrefs: FeedPrefs;
   readonly onboarded: boolean;
   /** The month being viewed. */
   readonly month: YearMonth;
@@ -96,6 +99,7 @@ export class AppController {
       plus: false,
       arabicDigits: false,
       dismissedGuidance: {},
+      feedPrefs: EMPTY_PREFS,
       onboarded: false,
       month: monthOf(today),
       today,
@@ -223,6 +227,7 @@ export class AppController {
       haptics: s[SettingKeys.haptics] !== '0',
       arabicDigits: s[SettingKeys.digits] === 'arab',
       dismissedGuidance: parseDismissed(s[SettingKeys.dismissedGuidance]),
+      feedPrefs: parseFeedPrefs(s[SettingKeys.feedPrefs]),
     };
     return patch;
   }
@@ -375,6 +380,25 @@ export class AppController {
     const dismissedGuidance = { ...kept, [id]: key };
     await this.r.setSetting(SettingKeys.dismissedGuidance, JSON.stringify(dismissedGuidance));
     this.set({ dismissedGuidance });
+  }
+
+  /**
+   * One signal for the «For you» card: the user opened a card of `topic`,
+   * asked about it, or said "less like this" (which also hides `itemId` for
+   * the month). Stored in the settings table only.
+   */
+  async feedLearn(topic: FeedTopic, signal: FeedSignal, itemId?: string) {
+    const now = monthOf(dayFromDate(this.clock()));
+    const key = `${now.year}-${String(now.month).padStart(2, '0')}`;
+    const feedPrefs = learn(this.state.feedPrefs, key, topic, signal, itemId);
+    await this.r.setSetting(SettingKeys.feedPrefs, JSON.stringify(feedPrefs));
+    this.set({ feedPrefs });
+  }
+
+  /** Forget everything the «For you» card learned. */
+  async feedReset() {
+    await this.r.setSetting(SettingKeys.feedPrefs, JSON.stringify(EMPTY_PREFS));
+    this.set({ feedPrefs: EMPTY_PREFS });
   }
 
   async setArabicDigits(arabicDigits: boolean) {

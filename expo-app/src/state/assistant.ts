@@ -15,7 +15,11 @@ import { type Category, type Expense, isGoalReached, type SavingsGoal } from '..
 import type { Leak } from '../domain/moneyMachine';
 import type { RecurringPayment } from '../domain/smart';
 import type { AppState } from './appController';
-import { expenseTotal, incomeTotal, isViewingCurrentMonth, moneyMachine, monthEndForecast, recentSpending, recurring, safeToSpend, spends } from './selectors';
+import type { BudgetOutlook, GoalEta } from '../domain/forecast';
+import { budgetOutlooks, expenseTotal, goalEtaOf, incomeTotal, isViewingCurrentMonth, moneyMachine, monthEndForecast, recentSpending, recurring, safeToSpend, spends, upcoming, type UpcomingPayment } from './selectors';
+
+/** How far ahead «what's coming» looks (the same window as the home screen). */
+export const UPCOMING_DAYS = 10;
 
 export type Subject = { kind: 'all' } | { kind: 'category'; categoryId: number; phrase?: string } | { kind: 'note'; label: string; words: string[] } | { kind: 'missing'; label: string };
 
@@ -28,6 +32,8 @@ export interface GoalAnswer {
   months: number;
   requiredMonthlyMinor: number;
   pace: { status: 'onTrack' | 'behind'; paceMonthlyMinor: number; gapMinor: number } | null;
+  /** The month it is reached at the actual pace (null: no pace yet, reached or overdue). */
+  eta: Exclude<GoalEta, { status: 'needsData' }> | null;
 }
 
 export type Answer =
@@ -48,7 +54,9 @@ export type Answer =
   | { kind: 'top'; period: AskPeriod; totalMinor: number; items: { categoryId: number; totalMinor: number }[] }
   | { kind: 'compare'; subject: Subject; currentMinor: number; previousMinor: number; day: number }
   | { kind: 'forecast'; forecastMinor: number; spentMinor: number; incomeMinor: number; daysLeft: number; daysElapsed: number }
-  | { kind: 'budget'; categoryId: number; limitMinor: number; spentMinor: number }
+  | { kind: 'budget'; categoryId: number; limitMinor: number; spentMinor: number; outlook: BudgetOutlook | null }
+  | { kind: 'upcoming'; items: UpcomingPayment[]; totalMinor: number; withinDays: number }
+  | { kind: 'noUpcoming'; withinDays: number }
   | { kind: 'budgets'; items: { categoryId: number; limitMinor: number; spentMinor: number }[] }
   | { kind: 'noBudget'; categoryId: number | null }
   | GoalAnswer
@@ -206,7 +214,7 @@ function answer(s: AppState, intent: Intent): Answer {
       if (intent.categoryId != null) {
         const sp = all.find((x) => x.category.id === intent.categoryId);
         if (!sp || sp.limitMinor == null || sp.limitMinor === 0) return { kind: 'noBudget', categoryId: intent.categoryId };
-        return { kind: 'budget', categoryId: intent.categoryId, limitMinor: sp.limitMinor, spentMinor: sp.spentMinor };
+        return { kind: 'budget', categoryId: intent.categoryId, limitMinor: sp.limitMinor, spentMinor: sp.spentMinor, outlook: budgetOutlooks(s).get(intent.categoryId) ?? null };
       }
       const items = all
         .filter((x) => x.limitMinor != null && x.limitMinor > 0)
@@ -230,7 +238,8 @@ function answer(s: AppState, intent: Intent): Answer {
         const p = goalPace({ requiredMonthlyMinor, recent90Minor: goal.recent90Minor ?? 0, ageDays: goal.ageDays });
         if (p.status !== 'needsData') pace = p;
       }
-      return { kind: 'goal', goal, reached, overdue, remainingMinor: Math.max(0, goal.targetMinor - goal.savedMinor), months, requiredMonthlyMinor, pace };
+      const eta = reached || overdue ? null : goalEtaOf(s, goal);
+      return { kind: 'goal', goal, reached, overdue, remainingMinor: Math.max(0, goal.targetMinor - goal.savedMinor), months, requiredMonthlyMinor, pace, eta: eta && eta.status !== 'needsData' ? eta : null };
     }
 
     case 'subscriptions': {
@@ -242,6 +251,12 @@ function answer(s: AppState, intent: Intent): Answer {
       const m = moneyMachine(s);
       if (!m || m.leaks.length === 0) return { kind: 'nothingToSave' };
       return { kind: 'save', leaks: m.leaks.slice(0, 3), annualMinor: m.annualMinor };
+    }
+
+    case 'upcoming': {
+      const items = upcoming(s, UPCOMING_DAYS);
+      if (!items.length) return { kind: 'noUpcoming', withinDays: UPCOMING_DAYS };
+      return { kind: 'upcoming', items, totalMinor: items.reduce((a, x) => a + x.amountMinor, 0), withinDays: UPCOMING_DAYS };
     }
 
     case 'longRange':
@@ -257,6 +272,7 @@ function answer(s: AppState, intent: Intent): Answer {
 
 export type Suggestion =
   | { kind: 'today' }
+  | { kind: 'upcoming' }
   | { kind: 'spentOn'; label: string }
   | { kind: 'afford'; amount: string }
   | { kind: 'top' }
@@ -284,6 +300,7 @@ export function askSuggestions(s: AppState): Suggestion[] {
   const out: Suggestion[] = [];
   const safe = safeToSpend(s);
   if (safe) out.push({ kind: 'today' });
+  if (upcoming(s, UPCOMING_DAYS).length) out.push({ kind: 'upcoming' });
 
   const month = monthOf(s.today);
   const counts = new Map<string, { label: string; n: number }>();

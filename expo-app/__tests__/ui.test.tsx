@@ -1050,6 +1050,57 @@ test('Ask Tharwati: a question in dialect is answered from the user’s own reco
   expect(screen.getByTestId('ask.answer.0.q.0')).toBeTruthy();
 });
 
+test('«For you»: urgent first, each line says why, "less like this" and opening a card teach it; the budget and glance look ahead', async () => {
+  const db = await mockDriver.current.open();
+  await migrate(db);
+  const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
+  await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
+  const food = cat.get('food' as never)!;
+  // 30.000 of food by the 9th against a 50.000 limit: at 3.333 a day it runs out on the 15th.
+  await repo.addExpense({ amountMinor: 30000, categoryId: food, date: { year: 2026, month: 10, day: 3 }, note: 'لولو' });
+  await repo.setBudget(food, 50000);
+  // A club fee around the 12th in Aug and Sep: expected again on 12 Oct.
+  for (const m of [8, 9]) await repo.addExpense({ amountMinor: 15000, categoryId: cat.get('entertainment' as never)!, date: { year: 2026, month: m, day: 12 }, note: 'النادي' });
+  // An instalment due tomorrow.
+  await repo.addDebt({ name: 'قرض السيارة', remainingMinor: 3000000, annualRatePercent: 0, monthlyPaymentMinor: 150000, dueDay: 10 });
+  await db.close();
+
+  app();
+  await screen.findByTestId('home.foryou');
+  // Due tomorrow leads, is marked as close, and cannot be hidden.
+  expect(screen.getByTestId('home.foryou.0.text').props.children).toContain('قرض السيارة');
+  expect(screen.getByTestId('home.foryou.0.why').props.children).toBe(ar.feedWhy.soon);
+  expect(screen.queryByTestId('home.foryou.0.less')).toBeNull();
+  expect(screen.getByTestId('home.foryou.1.text').props.children).toBe(ar.feedRunout(ar.cat.food, '15 أكتوبر'));
+  expect(screen.getByTestId('home.foryou.2.text').props.children).toContain(ar.glanceExpected('').trim());
+  // The glance row now also shows what the user's own pattern predicts.
+  expect(label('home.glance.due')).toContain('قرض السيارة');
+  expect(label('home.glance.due')).toContain('النادي');
+
+  // "Less like this" on the predicted club fee: gone for the month.
+  press('home.foryou.2.less');
+  const feedText = () => [0, 1, 2].map((i) => screen.queryByTestId(`home.foryou.${i}.text`)?.props.children ?? '').join(' | ');
+  await waitFor(() => expect(feedText()).not.toContain(ar.glanceExpected('').trim()));
+  // The next card takes its place: the same fee priced over a year (a saving, not a payment).
+  expect(screen.getByTestId('home.foryou.2.text').props.children).toContain('«النادي»');
+  expect(label('home.glance.due')).toContain('النادي'); // only the feed card is hidden
+  expect(screen.getByTestId('home.foryou.reset')).toBeTruthy();
+
+  // Opening the budget card goes to the budget, which says when it runs out.
+  press('home.foryou.1');
+  await screen.findByTestId('budgets');
+  expect(screen.getByTestId(`budget.outlook.${food}`).props.children).toBe(ar.budgetRunout('15 أكتوبر'));
+  await nav((r) => r.back());
+  // …and the card says what it learned.
+  await waitFor(() => expect(screen.getByTestId('home.foryou.learned').props.children).toBe(ar.feedLearned(ar.feedTopic.budgets)));
+
+  // Start over: nothing learned.
+  press('home.foryou.reset');
+  await waitFor(() => expect(screen.queryByTestId('home.foryou.learned')).toBeNull());
+  expect(screen.queryByTestId('home.foryou.reset')).toBeNull();
+});
+
 test('Tharwati+ switched on: money machine shows the total and one line; the paywall is honest and buys nothing without a store', async () => {
   const { PlusConfig } = require('../src/domain/plus');
   PlusConfig.enabled = true;

@@ -5,10 +5,11 @@ import { View } from 'react-native';
 import type { Category } from '../domain/models';
 import { type Answer, askAnswer, askSuggestions, type Subject, type Suggestion } from '../state/assistant';
 import { isViewingCurrentMonth } from '../state/selectors';
-import { useAppState, useUi } from '../ui/AppContext';
-import { Button, Card, CurrentMonthOnly, Field, Row, Screen, T } from '../ui/components';
+import { answerTopic } from '../state/feed';
+import { useAppState, useController, useUi } from '../ui/AppContext';
+import { Button, Card, CurrentMonthOnly, Field, Row, runGuarded, Screen, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
-import { categoryLabel, formatDate, formatPercent } from '../ui/format';
+import { categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../ui/format';
 import { Radii, Space } from '../ui/theme';
 
 interface Shown {
@@ -30,6 +31,7 @@ interface Shown {
  */
 export default function Ask() {
   const st = useAppState();
+  const c = useController();
   const { s, p, money, say } = useUi();
   const [text, setText] = useState('');
   const [log, setLog] = useState<{ q: string; a: Answer }[]>([]);
@@ -45,6 +47,8 @@ export default function Ask() {
     switch (x.kind) {
       case 'today':
         return s.askQToday;
+      case 'upcoming':
+        return s.askQUpcoming;
       case 'spentOn':
         return s.askQSpentOn(x.label);
       case 'afford':
@@ -68,7 +72,11 @@ export default function Ask() {
     const q = raw.trim();
     if (!q) return;
     haptic.tap();
-    setLog((l) => [{ q, a: askAnswer(st, q, label) }, ...l].slice(0, 12));
+    const a = askAnswer(st, q, label);
+    setLog((l) => [{ q, a }, ...l].slice(0, 12));
+    // Asking about a topic is interest: the «For you» card on home learns it (device only).
+    const topic = answerTopic(a);
+    if (topic) runGuarded(() => c.feedLearn(topic, 'ask'), s.errGeneric);
     setText('');
   };
 
@@ -138,7 +146,14 @@ export default function Ask() {
         return {
           head: left >= 0 ? s.askBudgetLeft(name, money(left)) : s.askBudgetOver(name, money(-left)),
           figure: money(Math.abs(left)),
-          lines: [s.askBudgetLine(money(a.limitMinor), money(a.spentMinor))],
+          lines: [
+            s.askBudgetLine(money(a.limitMinor), money(a.spentMinor)),
+            ...(a.outlook?.status === 'willExceed'
+              ? [s.budgetRunout(formatDayShort({ year: st.today.year, month: st.today.month, day: a.outlook.day }, st.locale))]
+              : a.outlook?.status === 'within'
+                ? [s.budgetWithin(money(a.outlook.projectedMinor))]
+                : []),
+          ],
           action: { label: s.askOpenBudgets, go: () => router.push({ pathname: '/budgets', params: { focus: String(a.categoryId) } }) },
         };
       }
@@ -162,6 +177,7 @@ export default function Ask() {
         if (a.overdue) lines.push(s.askGoalOverdue(date));
         else lines.push(s.askGoalNeed(money(a.requiredMonthlyMinor), a.months, date));
         if (a.pace) lines.push(a.pace.status === 'onTrack' ? s.askGoalPaceOn(money(a.pace.paceMonthlyMinor)) : s.askGoalPaceBehind(money(a.pace.paceMonthlyMinor), money(a.pace.gapMinor)));
+        if (a.eta) lines.push(a.eta.status === 'noPace' ? s.goalEtaNoPace : a.eta.onTime ? s.goalEta(formatMonth(a.eta.month, st.locale)) : s.goalEtaLate(formatMonth(a.eta.month, st.locale)));
         return { head: s.askGoalHead(a.goal.name), figure: money(a.remainingMinor), lines, action: go };
       }
       case 'noGoal':
@@ -175,6 +191,16 @@ export default function Ask() {
           lines: a.items.map((r) => s.askSubsLine(r.label.trim() || catName(r.categoryId), money(r.amountMinor), r.day, r.paidThisMonth)),
           action: { label: s.moneyTitle, go: () => router.push('/money') },
         };
+      case 'upcoming':
+        return {
+          head: s.askUpcomingHead(a.items.length, a.withinDays),
+          figure: money(a.totalMinor),
+          figureLabel: s.askUpcomingFigure,
+          lines: [...a.items.map((x) => s.askUpcomingLine(x.name.trim() || (x.categoryId != null ? catName(x.categoryId) : ''), money(x.amountMinor), s.inDays(x.inDays), x.kind === 'expected')), s.askUpcomingHow],
+          action: a.items.some((x) => x.kind === 'debt') ? { label: s.askOpenWealth, go: () => router.push('/wealth') } : undefined,
+        };
+      case 'noUpcoming':
+        return { head: s.askUpcomingNone(a.withinDays), lines: [s.askUpcomingNoneLine] };
       case 'save':
         return {
           head: s.askSaveHead(a.leaks[0].label),

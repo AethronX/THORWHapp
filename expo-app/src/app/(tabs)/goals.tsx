@@ -7,7 +7,8 @@ import { goalPace, goalProgress, requiredMonthlySaving } from '../../domain/fina
 import { isGoalReached, SavingsGoal } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, EmptyState, Fab, Icon, IconButton, LabeledProgress, Row, runGuarded, Screen, T } from '../../ui/components';
-import { formatDate, formatPercent } from '../../ui/format';
+import { formatDate, formatMonth, formatPercent } from '../../ui/format';
+import { goalEtaOf } from '../../state/selectors';
 import { AmountEditor } from '../../ui/InlineEditor';
 import { Radii, Space } from '../../ui/theme';
 
@@ -59,6 +60,7 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
   const required = requiredMonthlySaving({ targetMinor: goal.targetMinor, savedMinor: goal.savedMinor, months });
   const progress = goalProgress(goal.savedMinor, goal.targetMinor);
   const pace = goal.ageDays == null ? null : goalPace({ requiredMonthlyMinor: required, recent90Minor: goal.recent90Minor ?? 0, ageDays: goal.ageDays });
+  const eta = goalEtaOf(st, goal);
   const status = reached ? s.goalReached : overdue ? s.goalOverdue : s.monthsLeft(months);
 
   return (
@@ -115,6 +117,12 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
       {!reached && !overdue && !goal.paused && pace && (
         <T variant="small" color={pace.status === 'behind' ? p.warning : pace.status === 'onTrack' ? p.positive : p.onSurfaceMuted} testID={`goal.pace.${goal.id}`}>
           {pace.status === 'needsData' ? s.goalPaceNoData : pace.status === 'onTrack' ? s.goalOnTrack(money(pace.paceMonthlyMinor)) : s.goalBehind(money(pace.paceMonthlyMinor), money(pace.gapMinor))}
+        </T>
+      )}
+      {/* Looking ahead (D-062): the month it is reached if the pace holds. */}
+      {!reached && !overdue && !goal.paused && eta?.status === 'eta' && (
+        <T variant="small" color={eta.onTime ? p.positive : p.warning} testID={`goal.eta.${goal.id}`}>
+          {eta.onTime ? s.goalEta(formatMonth(eta.month, st.locale)) : s.goalEtaLate(formatMonth(eta.month, st.locale))}
         </T>
       )}
       {mode ? (

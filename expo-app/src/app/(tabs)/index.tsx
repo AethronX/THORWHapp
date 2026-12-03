@@ -25,16 +25,19 @@ import {
   savingsRate,
   shortcutCategories,
   spends,
-  upcomingPayments,
+  upcoming,
+  type UpcomingPayment,
 } from '../../state/selectors';
 import { askSuggestions } from '../../state/assistant';
+import { type FeedItem, personalFeed } from '../../state/feed';
+import { FEED_TOPICS, type FeedTopic, interest } from '../../domain/feed';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, Card, EmptyState, Fab, Icon, IconName, LabeledProgress, MonthSwitcher, Row, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { NextStepCard } from '../../ui/Guidance';
 import { principleScore } from '../../domain/principles';
 import { recordingStreak } from '../../domain/persona';
-import { categoryIcon, categoryLabel, formatMonth, formatPercent } from '../../ui/format';
+import { categoryIcon, categoryLabel, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
 import { ScoreRing, WeekBars } from '../../ui/charts';
 import { categoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
 import { PressScale } from '../../ui/motion';
@@ -208,6 +211,7 @@ export default function Dashboard() {
 
         {isViewingCurrentMonth(st) && <QuickBar />}
 
+        {isViewingCurrentMonth(st) && <ForYouCard />}
         {isViewingCurrentMonth(st) && <MoneyCard />}
         {isViewingCurrentMonth(st) && <AskCard />}
 
@@ -413,7 +417,12 @@ function Glance() {
   const { s, p, money, say } = useUi();
   const em = readiness(st).items.find((i) => i.key === 'emergency');
   const months = em && em.key === 'emergency' ? em.months : null;
-  const due = upcomingPayments(st);
+  // Recorded instalments and repeats predicted from the user's own months (D-062).
+  const due = upcoming(st);
+  const dueName = (x: UpcomingPayment) => {
+    const c = x.categoryId != null ? st.categoriesById.get(x.categoryId) : undefined;
+    return x.name.trim() || (c ? categoryLabel(c, s) : '');
+  };
   const hasWealth = st.assets.length > 0 || st.debts.length > 0;
   const line = (icon: IconName, title: string, text: string, to: '/goals' | '/wealth', testID: string, tone?: string) => (
     <PressScale testID={testID} accessibilityRole="button" accessibilityLabel={say(`${title}: ${text}`)} onPress={() => router.push(to)}>
@@ -448,7 +457,7 @@ function Glance() {
           ? s.glanceNoneDue
           : due
               .slice(0, 2)
-              .map((x) => s.glanceDueItem(x.debt.name, money(x.debt.monthlyPaymentMinor), x.inDays))
+              .map((x) => (x.kind === 'expected' ? s.glanceExpected(s.glanceDueItem(dueName(x), money(x.amountMinor), x.inDays)) : s.glanceDueItem(dueName(x), money(x.amountMinor), x.inDays)))
               .join(' · '),
         '/wealth',
         'home.glance.due',
@@ -577,6 +586,132 @@ function ToolRow({ testID, icon, title, text, to }: { testID: string; icon: Icon
 }
 
 /** Ask Tharwati entry, with a question from the user's own records as the example. */
+const FEED_ICON: Record<FeedTopic, IconName> = { bills: 'calendar', budgets: 'hourglass', goals: 'target', spending: 'trendUp', saving: 'handCoins' };
+
+/**
+ * «For you» (D-063): the few looks-ahead that matter most to THIS person now.
+ * Ranked by urgency × money at stake × what they open, learned on the device
+ * (domain/feed.ts). Each line says why it is shown; "less like this" teaches
+ * it, except on urgent items, which learning never hides.
+ */
+function ForYouCard() {
+  const st = useAppState();
+  const c = useController();
+  const { s, p, money, say } = useUi();
+  const feed = personalFeed(st);
+  if (!feed.length) return null;
+  const cat = (id: number | null) => {
+    const x = id != null ? st.categoriesById.get(id) : undefined;
+    return x ? categoryLabel(x, s) : '';
+  };
+  const text = (it: FeedItem): string => {
+    switch (it.kind) {
+      case 'due': {
+        const line = s.glanceDueItem(it.pay.name.trim() || cat(it.pay.categoryId), money(it.pay.amountMinor), it.pay.inDays);
+        return it.pay.kind === 'expected' ? s.glanceExpected(line) : line;
+      }
+      case 'runout':
+        return s.feedRunout(cat(it.categoryId), formatDayShort({ year: st.today.year, month: st.today.month, day: it.day }, st.locale));
+      case 'eta':
+        return it.onTime ? s.feedEta(it.name, formatMonth(it.month, st.locale)) : s.feedEtaLate(it.name, formatMonth(it.month, st.locale));
+      case 'forecast':
+        return it.forecastMinor > it.incomeMinor ? s.feedForecastOver(money(it.forecastMinor - it.incomeMinor)) : s.feedForecastLeft(money(it.incomeMinor - it.forecastMinor));
+      case 'leak':
+        return s.feedLeak(it.label, money(it.annualMinor));
+    }
+  };
+  const go = (it: FeedItem) => {
+    switch (it.kind) {
+      case 'due':
+        return it.pay.kind === 'debt' ? router.push('/wealth') : router.navigate('/expenses');
+      case 'runout':
+        // The list, not the editor: the row shows the run-out line; one more tap edits.
+        return router.push('/budgets');
+      case 'eta':
+        return router.navigate('/goals');
+      case 'forecast':
+        return router.navigate('/analytics');
+      case 'leak':
+        return router.push('/money');
+    }
+  };
+  // Shown back to the user: what the card believes they care about.
+  const learned = FEED_TOPICS.map((t) => ({ t, w: interest(st.feedPrefs, t) }))
+    .filter((x) => x.w >= 1.2)
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 2);
+  const reset = Object.keys(st.feedPrefs.topics).length > 0 || Object.keys(st.feedPrefs.hidden).length > 0;
+  return (
+    <Card title={s.feedTitle} testID="home.foryou">
+      <T variant="small" muted>
+        {s.feedSub}
+      </T>
+      {feed.map((r, i) => {
+        const line = text(r.item);
+        const tone = r.urgent ? p.warning : undefined;
+        return (
+          <Row key={r.item.id} gap={Space.xs}>
+            <PressScale
+              outerStyle={{ flex: 1 }}
+              testID={`home.foryou.${i}`}
+              accessibilityRole="button"
+              accessibilityLabel={say(`${line}. ${s.feedWhy[r.reason]}`)}
+              onPress={() => {
+                haptic.tap();
+                runGuarded(() => c.feedLearn(r.item.topic, 'open'), s.errGeneric);
+                go(r.item);
+              }}
+            >
+              <Row gap={Space.md} style={{ minHeight: MIN_TAP, paddingVertical: Space.xxs }}>
+                <Icon name={FEED_ICON[r.item.topic]} size={20} color={tone ?? p.primary} />
+                <View style={{ flex: 1 }}>
+                  <T variant="label" color={tone} testID={`home.foryou.${i}.text`}>
+                    {line}
+                  </T>
+                  <T variant="small" muted testID={`home.foryou.${i}.why`}>
+                    {s.feedWhy[r.reason]}
+                  </T>
+                </View>
+              </Row>
+            </PressScale>
+            {!r.urgent && (
+              <Pressable
+                testID={`home.foryou.${i}.less`}
+                accessibilityRole="button"
+                accessibilityLabel={s.feedLessLabel(line)}
+                hitSlop={Space.xs}
+                onPress={() => {
+                  haptic.tick();
+                  runGuarded(() => c.feedLearn(r.item.topic, 'less', r.item.id), s.errGeneric);
+                }}
+                style={{ width: MIN_TAP, height: MIN_TAP, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill }}
+              >
+                <Icon name="eyeOff" size={18} color={p.textSubtle} />
+              </Pressable>
+            )}
+          </Row>
+        );
+      })}
+      {reset && (
+        <Row gap={Space.sm} style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            {learned.length > 0 && (
+              <T variant="small" muted testID="home.foryou.learned">
+                {s.feedLearned(learned.map((x) => s.feedTopic[x.t]).join(s.listSep))}
+              </T>
+            )}
+          </View>
+          <Pressable testID="home.foryou.reset" accessibilityRole="button" hitSlop={Space.sm} onPress={() => runGuarded(() => c.feedReset(), s.errGeneric)} style={{ paddingVertical: Space.xxs }}>
+            <T variant="small" color={p.primary} style={{ textDecorationLine: 'underline' }}>
+              {s.feedReset}
+            </T>
+          </Pressable>
+        </Row>
+      )}
+    </Card>
+  );
+}
+
 function AskCard() {
   const st = useAppState();
   const { s, p, say } = useUi();

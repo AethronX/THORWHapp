@@ -33,6 +33,7 @@ export type Intent =
   | { kind: 'goal'; goalId: number | null }
   | { kind: 'subscriptions' }
   | { kind: 'save' }
+  | { kind: 'upcoming' }
   /** A year or several months: beyond the four months the app keeps loaded. */
   | { kind: 'longRange' }
   | { kind: 'unknown' };
@@ -83,6 +84,7 @@ const BUDGET = set('ميزانية', 'ميزانيتي', 'ميزانيات', 'م
 const GOAL = set('هدف', 'هدفي', 'لهدف', 'لهدفي', 'أهداف', 'أهدافي', 'أوصل', 'يوصل', 'goal', 'goals', 'reach');
 const SUBS = set('اشتراك', 'اشتراكات', 'اشتراكاتي', 'subscription', 'subscriptions');
 const SAVE = set('أوفر', 'وفر', 'نوفر', 'توفير', 'أدخر', 'أقتصد', 'save', 'saving', 'cut');
+const UPCOMING = set('قادم', 'قادمة', 'القادمة', 'جاي', 'جاية', 'الجاية', 'مستحق', 'مستحقة', 'مستحقات', 'التزامات', 'التزاماتي', 'أدفع', 'ندفع', 'upcoming', 'due', 'owe');
 const YEAR = set('سنة', 'السنة', 'العام', 'year');
 const MONTHS_PLURAL = set('شهور', 'أشهر', 'months');
 
@@ -100,7 +102,7 @@ const STOP = set(
   ...['هل', 'يا', 'ثروتي', 'أنا', 'لي', 'ليا', 'عليه', 'عليها', 'من', 'عن', 'إلى', 'هذا', 'هذه', 'هذي', 'ذا', 'شي', 'شيء', 'اللي', 'الي', 'كل', 'بس', 'لو', 'ممكن', 'ولا'],
   ...['i', 'did', 'do', 'does', 'me', 'my', 'of', 'is', 'a', 'an', 'the', 'to', 'have', 'with', 'this', 'in', 'so', 'far'],
 );
-const ALL_KNOWN = new Set([HOW_MUCH, SPENT, AFFORD, LEFT, FORECAST, COMPARE, MORE_LESS, QWORD, TOP, BUDGET, GOAL, SUBS, SAVE, YEAR, MONTHS_PLURAL, PERIOD, PREP, STOP].flatMap((x) => [...x]));
+const ALL_KNOWN = new Set([HOW_MUCH, SPENT, AFFORD, LEFT, FORECAST, COMPARE, MORE_LESS, QWORD, TOP, BUDGET, GOAL, SUBS, SAVE, UPCOMING, YEAR, MONTHS_PLURAL, PERIOD, PREP, STOP].flatMap((x) => [...x]));
 
 /** Category-level words for the built-in categories (items like «بنزين» are left to notes and keywords). */
 const SYN_RAW: Record<string, string[]> = {
@@ -264,6 +266,8 @@ export function parseQuestion(text: string, ctx: AskContext): Intent {
 
   if (amount != null && has(AFFORD)) return { kind: 'afford', amountMinor: amount, target: target() };
   if (has(SUBS)) return { kind: 'subscriptions' };
+  // «وش المدفوعات القادمة؟» — but «كم صرفت على الفواتير» stays a spending question.
+  if (has(UPCOMING) && !has(SPENT)) return { kind: 'upcoming' };
   if (has(GOAL)) return { kind: 'goal', goalId: findGoal(words, ctx.goals) };
   if (has(BUDGET)) {
     const t = target();

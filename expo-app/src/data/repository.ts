@@ -27,6 +27,8 @@ export const SettingKeys = {
   dismissedGuidance: 'dismissed_guidance',
   /** ISO 3166-1 alpha-2 of where the user lives; decides the weekend (D-055). */
   country: 'country',
+  /** JSON FeedPrefs (domain/feed.ts): what the «For you» card learned, on this device only. */
+  feedPrefs: 'feed_prefs',
 } as const;
 
 export class ValidationError extends Error {

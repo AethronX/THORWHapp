@@ -22,6 +22,7 @@ import { buildInsights, Insight } from '../domain/insights';
 import { moneyMachine as findMoney, MoneyMachine } from '../domain/moneyMachine';
 import { dailyTotals, detectRecurring, RecurringPayment, unusualExpense, UnusualExpense, weekdayPattern, WeekdayPattern } from '../domain/smart';
 import { suggestPlan } from '../domain/profile';
+import { budgetOutlook, BudgetOutlook, goalEta, GoalEta } from '../domain/forecast';
 import type { Category, CategorySpend } from '../domain/models';
 import type { AppState } from './appController';
 import { STRINGS } from '../ui/i18n';
@@ -307,4 +308,68 @@ export function dueBeforePayday(s: AppState, daysLeft: number): { name: string; 
 export function moneyMachine(s: AppState): MoneyMachine | null {
   if (!isViewingCurrentMonth(s)) return null;
   return findMoney({ history: s.history, today: s.today, billCategoryIds: fixedCategoryIds(s) });
+}
+
+// -- looking ahead (src/domain/forecast.ts, D-062) -------------------------------
+
+export interface UpcomingPayment {
+  /** 'debt': a recorded instalment with a due day. 'expected': read from the user's own repeats. */
+  kind: 'debt' | 'expected';
+  /** Stable key, e.g. "debt:3" or "rec:12:نتفليكس". */
+  key: string;
+  /** Debt name or the payment's note ('' → show the category). */
+  name: string;
+  categoryId: number | null;
+  amountMinor: number;
+  day: Day;
+  inDays: number;
+}
+
+/**
+ * What is about to be paid in the next `withinDays` days (today included),
+ * soonest first: debt instalments not yet paid for their due month, and
+ * monthly repeats (bills, subscriptions) predicted from the 3 months before.
+ * Current month only.
+ */
+export function upcoming(s: AppState, withinDays = 10): UpcomingPayment[] {
+  if (!isViewingCurrentMonth(s)) return [];
+  const out: UpcomingPayment[] = [];
+  for (const { debt, day, inDays } of upcomingPayments(s, withinDays)) {
+    if (debt.lastPaidDay && debt.lastPaidDay.year === day.year && debt.lastPaidDay.month === day.month) continue;
+    out.push({ kind: 'debt', key: `debt:${debt.id}`, name: debt.name, categoryId: null, amountMinor: Math.min(debt.monthlyPaymentMinor, debt.remainingMinor), day, inDays });
+  }
+  // Instalments recorded as expenses would also repeat: the debt's own schedule wins.
+  const debtCat = s.debts.some((d) => d.dueDay != null && d.remainingMinor > 0) ? [...s.categoriesById.values()].find((c) => c.key === 'debt')?.id : undefined;
+  const next = s.today.month === 12 ? { year: s.today.year + 1, month: 1 } : { year: s.today.year, month: s.today.month + 1 };
+  for (const r of recurring(s)) {
+    if (r.categoryId === debtCat) continue;
+    const m = r.paidThisMonth ? next : { year: s.today.year, month: s.today.month };
+    const day: Day = { ...m, day: Math.min(r.day, daysInMonth(m.year, m.month)) };
+    const inDays = Math.round((dayToDate(day).getTime() - dayToDate(s.today).getTime()) / 86400000);
+    if (inDays < 0 || inDays > withinDays) continue;
+    out.push({ kind: 'expected', key: `rec:${r.categoryId}:${r.label}`, name: r.label, categoryId: r.categoryId, amountMinor: r.amountMinor, day, inDays });
+  }
+  return out.sort((a, b) => a.inDays - b.inDays || b.amountMinor - a.amountMinor || a.key.localeCompare(b.key));
+}
+
+/**
+ * Budget run-out per category with a limit (current month only). Fixed bills
+ * (rent, utilities…) are paid once, so a daily pace means nothing for them:
+ * they get no outlook.
+ */
+export function budgetOutlooks(s: AppState): Map<number, BudgetOutlook> {
+  const out = new Map<number, BudgetOutlook>();
+  if (!isViewingCurrentMonth(s)) return out;
+  const fixed = fixedCategoryIds(s);
+  for (const x of spends(s)) {
+    if (x.limitMinor == null || x.limitMinor === 0 || fixed.has(x.category.id)) continue;
+    out.set(x.category.id, budgetOutlook({ spentMinor: x.spentMinor, limitMinor: x.limitMinor, today: s.today }));
+  }
+  return out;
+}
+
+/** When a goal is reached at the user's actual pace (null when reached or paused). */
+export function goalEtaOf(s: AppState, goal: AppState['goals'][number]): GoalEta | null {
+  if (goal.paused || goal.savedMinor >= goal.targetMinor || goal.ageDays == null) return null;
+  return goalEta({ targetMinor: goal.targetMinor, savedMinor: goal.savedMinor, recent90Minor: goal.recent90Minor ?? 0, ageDays: goal.ageDays, today: s.today, targetDate: goal.targetDate });
 }

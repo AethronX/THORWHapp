@@ -2,10 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { spends, totalBudget } from '../state/selectors';
+import { budgetOutlooks, spends, totalBudget } from '../state/selectors';
 import { useAppState, useController, useUi } from '../ui/AppContext';
 import { CategoryBadge, Row, runGuarded, Screen, T, TotalRow } from '../ui/components';
-import { categoryLabel } from '../ui/format';
+import { categoryLabel, formatDayShort } from '../ui/format';
 import { AmountEditor } from '../ui/InlineEditor';
 import { MIN_TAP, Space } from '../ui/theme';
 
@@ -19,6 +19,8 @@ export default function Budgets() {
   const [editing, setEditing] = useState<number | null>(focus ? Number(focus) : null);
   const suggested = suggest && /^\d+$/.test(suggest) ? Number(suggest) : undefined;
   const spentBy = new Map(spends(st).map((x) => [x.category.id, x.spentMinor]));
+  // Looking ahead (D-062): at this month's pace, does the limit hold? Current month, everyday categories only.
+  const outlook = budgetOutlooks(st);
 
   return (
     <Screen testID="budgets">
@@ -26,6 +28,7 @@ export default function Budgets() {
       {st.budgets.size > 0 && <TotalRow label={s.monthlyLimit} value={money(totalBudget(st))} />}
       {st.categories.map((cat) => {
         const limit = st.budgets.get(cat.id);
+        const o = limit != null ? outlook.get(cat.id) : undefined;
         if (editing === cat.id) {
           return (
             <AmountEditor
@@ -60,6 +63,16 @@ export default function Budgets() {
                 {limit != null && (
                   <T variant="small" muted>
                     {s.budgetUsage(money(spentBy.get(cat.id) ?? 0), money(limit))}
+                  </T>
+                )}
+                {o?.status === 'willExceed' && (
+                  <T variant="small" color={p.warning} testID={`budget.outlook.${cat.id}`}>
+                    {s.budgetRunout(formatDayShort({ year: st.today.year, month: st.today.month, day: o.day }, st.locale))}
+                  </T>
+                )}
+                {o?.status === 'within' && (
+                  <T variant="small" color={p.positive} testID={`budget.outlook.${cat.id}`}>
+                    {s.budgetWithin(money(o.projectedMinor))}
                   </T>
                 )}
               </View>
