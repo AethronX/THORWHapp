@@ -19,6 +19,7 @@ import { investReadiness } from '../domain/investing';
 import { Persona, readPersona } from '../domain/persona';
 import { netWorth, NetWorth } from '../domain/wealth';
 import { buildInsights, Insight } from '../domain/insights';
+import { moneyMachine as findMoney, MoneyMachine } from '../domain/moneyMachine';
 import { dailyTotals, detectRecurring, RecurringPayment, unusualExpense, UnusualExpense, weekdayPattern, WeekdayPattern } from '../domain/smart';
 import { suggestPlan } from '../domain/profile';
 import type { Category, CategorySpend } from '../domain/models';
@@ -300,4 +301,10 @@ export function dueBeforePayday(s: AppState, daysLeft: number): { name: string; 
   return upcomingPayments(s, Math.max(0, daysLeft - 1))
     .filter(({ debt, day }) => !(debt.lastPaidDay && debt.lastPaidDay.year === day.year && debt.lastPaidDay.month === day.month))
     .map(({ debt, day }) => ({ name: debt.name, day, amountMinor: Math.min(debt.monthlyPaymentMinor, debt.remainingMinor) }));
+}
+
+/** Money machine (آلة الفلوس): small repeats priced over a year. Current month only — it reads "the last 30 days". */
+export function moneyMachine(s: AppState): MoneyMachine | null {
+  if (!isViewingCurrentMonth(s)) return null;
+  return findMoney({ history: s.history, today: s.today, billCategoryIds: fixedCategoryIds(s) });
 }

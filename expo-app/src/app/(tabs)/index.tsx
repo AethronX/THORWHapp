@@ -11,6 +11,7 @@ import {
   guidance,
   persona,
   lastSevenDays,
+  moneyMachine,
   principles,
   readiness,
   wealth,
@@ -205,6 +206,8 @@ export default function Dashboard() {
         <NextStepCard items={steps} />
 
         {isViewingCurrentMonth(st) && <QuickBar />}
+
+        {isViewingCurrentMonth(st) && <MoneyCard />}
 
         {isViewingCurrentMonth(st) && <Glance />}
 
@@ -567,6 +570,40 @@ function ToolRow({ testID, icon, title, text, to }: { testID: string; icon: Icon
         </View>
         <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
       </Row>
+    </PressScale>
+  );
+}
+
+/** Money machine teaser (آلة الفلوس): the year's small repeats in one figure, one tap from the breakdown. */
+function MoneyCard() {
+  const st = useAppState();
+  const { s, p, money, say } = useUi();
+  const m = moneyMachine(st);
+  if (!m || m.annualMinor <= 0) return null;
+  return (
+    <PressScale
+      testID="home.money"
+      accessibilityRole="button"
+      accessibilityLabel={say(`${s.moneyTitle}: ${s.moneyEntry(money(m.annualMinor))}`)}
+      onPress={() => {
+        haptic.tap();
+        router.push('/money');
+      }}
+    >
+      <Card>
+        <Row gap={Space.md}>
+          <View style={{ backgroundColor: p.accentContainer, borderRadius: Radii.pill, padding: Space.sm }}>
+            <Icon name="handCoins" size={22} color={p.accentText} />
+          </View>
+          <View style={{ flex: 1, gap: Space.xxs }}>
+            <T variant="label" color={p.accentText}>
+              {s.moneyTitle}
+            </T>
+            <T variant="subtitle">{s.moneyEntry(money(m.annualMinor))}</T>
+          </View>
+          <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
+        </Row>
+      </Card>
     </PressScale>
   );
 }

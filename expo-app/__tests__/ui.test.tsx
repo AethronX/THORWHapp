@@ -975,3 +975,40 @@ test('"why this number?": the home headline taken apart line by line, from the s
   expect(screen.getByTestId('why.data')).toBeTruthy();
   expect(screen.getByTestId('why.note')).toBeTruthy();
 });
+
+test('money machine: a subscription and a habit priced over a year; half of one becomes a goal', async () => {
+  const { minorToEditable } = require('../src/core/amountParser');
+  const db = await mockDriver.current.open();
+  await migrate(db);
+  const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
+  await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
+  const add = (key: string, amountMinor: number, month: number, day: number, note = '') => repo.addExpense({ amountMinor, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note });
+  for (const m of [8, 9]) {
+    await add('entertainment', 4500, m, 12, 'نتفليكس');
+    await add('telecom', 15000, m, 5, 'Omantel'); // a bill: never counted
+  }
+  for (const [m, d] of [
+    [9, 20],
+    [9, 28],
+    [10, 3],
+    [10, 8],
+  ])
+    await add('food', 1500, m, d, 'قهوة');
+  await db.close();
+
+  app();
+  await screen.findByTestId('dashboard');
+  // Coffee 4 × 1.500 = 6.000 a month → 72.000; Netflix 4.500 → 54.000. Total 126.000.
+  await waitFor(() => expect(label('home.money')).toContain('126.000'));
+  press('home.money');
+  await screen.findByTestId('money');
+  expect(screen.getByTestId('money.total').props.children).toContain('126.000');
+  expect(screen.getByTestId('money.leak.0.math').props.children).toContain('72.000');
+  expect(screen.getByTestId('money.leak.1.math').props.children).toContain('54.000');
+  expect(screen.queryByTestId('money.leak.2')).toBeNull(); // Omantel is a bill
+  press('money.leak.0.goal');
+  await screen.findByTestId('goal.name');
+  expect(screen.getByTestId('goal.name').props.value).toBe(ar.moneyGoalName('قهوة'));
+  expect(screen.getByTestId('goal.target').props.value).toBe(minorToEditable(36000, { code: 'OMR', exponent: 3 }));
+});
