@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Keyboard, ScrollView, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { parseAmount } from '../core/amountParser';
 import { Day, dayFromDate, dayToDate } from '../core/dates';
@@ -31,9 +31,12 @@ export default function QuickAdd() {
   const c = useController();
   const { s, p, money, rtl, say } = useUi();
   // `cat`: opened from a home shortcut with the category already chosen.
-  const { cat } = useLocalSearchParams<{ cat?: string }>();
-  const [amount, setAmount] = useState('');
-  const [note, setNote] = useState('');
+  // `amount` and `note`: read from a bank message (bank-sms.tsx). Untrusted text
+  // (it can arrive in a link), so only a plain number is kept and nothing is saved
+  // until the user taps Save.
+  const { cat, amount: amount0, note: note0 } = useLocalSearchParams<{ cat?: string; amount?: string; note?: string }>();
+  const [amount, setAmount] = useState(() => (amount0 && /^\d{1,12}(\.\d{1,3})?$/.test(amount0) && parseAmount(amount0, st.currency).ok ? amount0 : ''));
+  const [note, setNote] = useState(() => (typeof note0 === 'string' ? note0.slice(0, 120) : ''));
   const [picked, setPicked] = useState<number | null>(cat && /^\d+$/.test(cat) ? Number(cat) : null);
   const [yesterday, setYesterday] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -87,7 +90,9 @@ export default function QuickAdd() {
       const before = st.expenses.filter((e) => e.categoryId === categoryId).reduce((t, e) => t + e.amountMinor, 0);
       if (limit != null && before <= limit && before + amountMinor > limit) haptic.warning();
       else haptic.success();
-      router.back();
+      // Opened from a link with nothing underneath: land on home rather than nowhere.
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
       const cat = st.categoriesById.get(categoryId);
       const id = newId;
       showToast({
@@ -153,14 +158,35 @@ export default function QuickAdd() {
           style={{ minHeight: MIN_TAP, borderRadius: Radii.md, borderWidth: 1, borderColor: p.borderStrong, backgroundColor: p.surface, paddingHorizontal: Space.md, fontFamily: Fonts.regular, fontSize: 16, color: p.onSurface, textAlign: rtl ? 'right' : 'left', writingDirection: 'auto' }}
           maxFontSizeMultiplier={2}
         />
-        {suggestion && picked == null && (
-          <Row gap={Space.xs} testID="quick.suggestion">
-            <Icon name="sparkle" size={16} color={p.accentText} />
-            <T variant="small" color={p.accentText}>
-              {suggestion.source === 'history' ? s.suggestedHistory : s.suggestedKeyword}
-            </T>
-          </Row>
-        )}
+        <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          {suggestion && picked == null ? (
+            <Row gap={Space.xs} testID="quick.suggestion">
+              <Icon name="sparkle" size={16} color={p.accentText} />
+              <T variant="small" color={p.accentText}>
+                {suggestion.source === 'history' ? s.suggestedHistory : s.suggestedKeyword}
+              </T>
+            </Row>
+          ) : (
+            <View />
+          )}
+          <Pressable
+            testID="quick.fromBank"
+            accessibilityRole="button"
+            onPress={() => {
+              haptic.tick();
+              router.replace('/bank-sms');
+            }}
+            hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+            style={{ minHeight: 28, justifyContent: 'center' }}
+          >
+            <Row gap={Space.xs}>
+              <Icon name="message" size={16} color={p.primary} />
+              <T variant="small" color={p.primary}>
+                {s.bankSmsEntry}
+              </T>
+            </Row>
+          </Pressable>
+        </Row>
       </View>
 
       {/* Categories */}

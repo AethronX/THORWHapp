@@ -129,6 +129,7 @@ function Root() {
           <Stack.Screen name="debt/[id]" options={{ ...modal, title: s.addDebt }} />
           <Stack.Screen name="asset/[id]" options={{ ...modal, title: s.addAsset }} />
           <Stack.Screen name="quick-add" options={{ ...modal, title: s.quickAdd }} />
+          <Stack.Screen name="bank-sms" options={{ ...modal, title: s.bankSmsTitle }} />
           <Stack.Screen name="goal/[id]" options={{ ...modal, title: s.addGoal }} />
         </Stack.Protected>
         <Stack.Protected guard={!st.onboarded}>

@@ -83,3 +83,4 @@ All are **Proposed**: nothing is implemented until the owner approves.
 | O-6 | Local notifications dependency? | 4.2 |
 | O-7 | iCloud backup of the DB: exclude or disclose? | 1.3 |
 | O-8 | Approve moving the Flutter app to `legacy/flutter-v0.1/` (git mv, history kept) and dropping its CI job? | 0.6 |
+| O-9 | Add a native module to receive text shared from the Messages app ("Share → Tharwati") for bank alerts? Needs a device test. Paste and the `tharwati://bank-sms` link already work without it (D-071). | Bank-message share sheet |
