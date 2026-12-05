@@ -6,7 +6,7 @@ import { compareDays, monthsUntil } from '../../core/dates';
 import { goalPace, goalProgress, requiredMonthlySaving } from '../../domain/financeEngine';
 import { isGoalReached, SavingsGoal } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, Card, EmptyState, Fab, Icon, IconButton, Row, runGuarded, Screen, ScreenHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, EmptyState, Fab, Icon, IconButton, ProgressBar, Row, runGuarded, Screen, ScreenHeader, T } from '../../ui/components';
 import { ProgressRing } from '../../ui/charts';
 import { useFabOnScroll } from '../../ui/fabScroll';
 import { formatDate, formatMonth, formatPercent } from '../../ui/format';
@@ -75,9 +75,7 @@ function GoalsSummary() {
         <AnimatedAmount minor={saved} variant="hero" fit />
         <T variant="small" muted>{`${s.goalsOf(money(target))} · ${s.goalsCount(st.goals.length)}`}</T>
       </View>
-      <View style={{ height: 10, borderRadius: Radii.pill, backgroundColor: p.surfaceMuted, overflow: 'hidden' }}>
-        <View style={{ height: 10, width: `${Math.round(share * 100)}%`, backgroundColor: p.progress, borderRadius: Radii.pill }} />
-      </View>
+      <ProgressBar value={share} height={10} />
     </View>
   );
 }

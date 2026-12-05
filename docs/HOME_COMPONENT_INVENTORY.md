@@ -13,10 +13,10 @@ All components live in `src/ui/`, use only palette tokens, support `ar`/`en` and
 
 | # | Component | Purpose | Source | Used by (home, then elsewhere) | RTL | Dark | A11y | Fixes | Risk |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `Screen` + `fabClearance` prop | Adds a bottom inset of FAB size + `Space.lg` to scroll content | **Extend** existing `Screen` (`ui/components.tsx:113`) | Home; Expenses and Goals (they also have a FAB) | n/a | n/a | Keeps the last control tappable | I1 | Low |
-| 2 | `ProgressBar` | Track + fill from the start edge; `tone`: progress / caution / danger / onHero; optional label slot | **Extract** from the hero bar (`index.tsx` ~L295) and `LabeledProgress` (`ui/components.tsx:429`), with identical thresholds | Hero, Budgets; Goals summary, budgets screen | Fill from the start | Track uses `surfaceMuted` or `onHero` at 14 % | `accessibilityValue` min/max/now | I2 | Low |
-| 3 | `IconChip` | Icon in a tinted circle with 4 tones only: primary, positive, warning, neutral | **New** (replaces the ad-hoc tints in `Tile`) | Overview, Feed, Alerts | Icon mirrors only if directional | `*Container` tokens | Decorative (`accessibilityElementsHidden`) | I3, I9 | Low |
-| 4 | Surface tokens `surfaceRaised`, `surfaceTonal` (light + dark) | Tonal layering instead of outlines | **Extend** `Palette` in `ui/theme.ts`; existing tokens untouched | All cards | — | Stepped surfaces | Contrast tests added | I2, I9 | Low |
+| 1 | `Screen` + FAB scroll behaviour ✅ (D-067) | Adds a bottom inset of FAB size + `Space.lg` to scroll content | **Extend** existing `Screen` (`ui/components.tsx:113`) | Home; Expenses and Goals (they also have a FAB) | n/a | n/a | Keeps the last control tappable | I1 | Low |
+| 2 | `ProgressBar` ✅ (D-068) | Track + fill from the start edge; `tone`: progress / caution / danger / onHero; optional label slot | **Extract** from the hero bar (`index.tsx` ~L295) and `LabeledProgress` (`ui/components.tsx:429`), with identical thresholds | Hero, Budgets; Goals summary, budgets screen | Fill from the start | Track uses `surfaceMuted` or `onHero` at 14 % | `accessibilityValue` min/max/now | I2 | Low |
+| 3 | `IconChip` ✅ (D-068) | Icon in a tinted circle with 4 tones only: primary, positive, warning, neutral | **New** (replaces the ad-hoc tints in `Tile`) | Overview, Feed, Alerts | Icon mirrors only if directional | `*Container` tokens | Decorative (`accessibilityElementsHidden`) | I3, I9 | Low |
+| 4 | Surface tokens `surfaceRaised`, `surfaceTonal` (light + dark) | Tonal layering instead of outlines | **Extend** `Palette` in `ui/theme.ts`; existing tokens untouched | All cards | — | Stepped surfaces | Contrast tests added | I2, I9 | Low. **`surfaceTonal` done (D-068)**; `surfaceRaised` moves to H6 with the dark-mode card pass |
 
 ## P1: signature and section system (increments H2–H3)
 

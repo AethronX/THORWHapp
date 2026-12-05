@@ -11,7 +11,7 @@ import { PressScale, useCountUp, useReducedMotion } from './motion';
 import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
 
-import { categoryTone, Elevation, Fonts, MIN_TAP, Motion, Radii, Space, Type, TypeVariant } from './theme';
+import { categoryTone, Elevation, Fonts, MIN_TAP, Motion, type Palette, Radii, Space, Type, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
 
@@ -458,12 +458,72 @@ export function Field({ label, error, hint, suffix, ltr, ...props }: TextInputPr
 
 // -- feedback & status --------------------------------------------------------
 
+export type BarTone = 'progress' | 'caution' | 'danger' | 'primary' | 'onHero';
+
+/**
+ * The one progress bar (home plan H1): same shape everywhere, a rounded fill
+ * from the start edge (right in Arabic), on the `surfaceTonal` track.
+ * - `onHero` sits on the deep-green hero: gold fill on a faint white track.
+ * - Without `label` it is decoration and hidden from screen readers; the caller
+ *   states the value in words.
+ * - With `label` it is announced as a progress bar with its percentage.
+ */
+export function ProgressBar({ value, tone = 'progress', height = 8, label, testID }: { value: number; tone?: BarTone; height?: 6 | 8 | 10; label?: string; testID?: string }) {
+  const { p } = useUi();
+  const pct = Math.round(Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0)) * 100);
+  const fill = { progress: p.progress, caution: p.cautionBar, danger: p.dangerBar, primary: p.primary, onHero: p.heroAccent }[tone];
+  const a11y = label
+    ? ({ accessible: true, accessibilityRole: 'progressbar', accessibilityLabel: label, accessibilityValue: { min: 0, max: 100, now: pct } } as const)
+    : ({ accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const);
+  return (
+    <View testID={testID} {...a11y} style={{ height, borderRadius: Radii.pill, overflow: 'hidden', backgroundColor: tone === 'onHero' ? undefined : p.surfaceTonal }}>
+      {tone === 'onHero' && <View style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: p.onHero, opacity: 0.14 }} />}
+      <View testID={testID ? `${testID}.fill` : undefined} style={{ height, width: `${pct}%`, backgroundColor: fill, borderRadius: Radii.pill }} />
+    </View>
+  );
+}
+
+/** The four icon-chip tones (home plan H1): brand identity, good, needs attention, not set up yet. */
+export type ChipTone = 'brand' | 'positive' | 'warning' | 'neutral';
+
+export function chipColors(p: Palette, tone: ChipTone): { fg: string; bg: string } {
+  switch (tone) {
+    case 'positive':
+      return { fg: p.positive, bg: p.positiveContainer };
+    case 'warning':
+      return { fg: p.warning, bg: p.warningContainer };
+    case 'neutral':
+      return { fg: p.onSurfaceMuted, bg: p.surfaceTonal };
+    default:
+      return { fg: p.primary, bg: p.primaryContainer };
+  }
+}
+
+/**
+ * An icon in a tinted circle, in one of four tones only, so a grid of tiles
+ * reads as one family instead of a rainbow. Decorative: the tile's words carry
+ * the meaning, never the colour alone.
+ */
+export function IconChip({ icon, tone = 'brand', size = 40, testID }: { icon: IconName; tone?: ChipTone; size?: number; testID?: string }) {
+  const { p } = useUi();
+  const c = chipColors(p, tone);
+  return (
+    <View
+      testID={testID}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Icon name={icon} size={Math.round(size * 0.55)} color={c.fg} />
+    </View>
+  );
+}
+
 /** Progress bar that always states its value in text (never colour alone). */
 export function LabeledProgress({ value, label, trailing, budget = false }: { value: number; label: string; trailing?: string; budget?: boolean }) {
   const { p, s, say } = useUi();
   const over = budget && value > 1;
   const near = budget && !over && value >= 0.8;
-  const color = over ? p.dangerBar : near ? p.cautionBar : p.progress;
   // Long trailing text (e.g. "350.000 ر.ع. من 360.000 ر.ع.") goes on its own line so amounts never break mid-way.
   const stacked = (trailing?.length ?? 0) > 16;
   const trailingText = trailing ? (
@@ -481,9 +541,7 @@ export function LabeledProgress({ value, label, trailing, budget = false }: { va
         </View>
         {!stacked && trailingText && <View style={{ flexShrink: 0 }}>{trailingText}</View>}
       </Row>
-      <View style={{ height: 8, borderRadius: Radii.pill, backgroundColor: p.surfaceMuted, overflow: 'hidden' }}>
-        <View style={{ height: 8, width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%`, backgroundColor: color }} />
-      </View>
+      <ProgressBar value={value} tone={over ? 'danger' : near ? 'caution' : 'progress'} />
     </View>
   );
 }

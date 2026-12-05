@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { CategoryKey } from '../domain/models';
 import { DEFAULT_PROFILE, IncomeType, MainGoal, Profile, SavingHabit } from '../domain/profile';
 import { useUi } from './AppContext';
-import { Button, Icon, IconName, Row, Screen, T } from './components';
+import { Button, Icon, IconName, ProgressBar, Row, Screen, T } from './components';
 import { categoryTone, MIN_TAP, Radii, Space } from './theme';
 
 /**
@@ -106,9 +106,7 @@ export function Quiz({ onDone, initial, skipLabel }: { onDone: (p: Profile | nul
         <T variant="label" muted testID="quiz.progress">
           {s.quizProgress(step + 1, steps.length)}
         </T>
-        <View style={{ height: 6, borderRadius: Radii.pill, backgroundColor: p.surfaceMuted, overflow: 'hidden' }}>
-          <View style={{ height: 6, width: `${((step + 1) / steps.length) * 100}%`, backgroundColor: p.primary, borderRadius: Radii.pill }} />
-        </View>
+        <ProgressBar value={(step + 1) / steps.length} tone="primary" height={6} />
       </View>
       <Screen testID={`quiz.${key}`}>
         {key === 'payday' ? (

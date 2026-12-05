@@ -33,13 +33,13 @@ import {
 } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { WeekBars } from '../../ui/charts';
-import { AnimatedAmount, Button, Card, Fab, Icon, IconName, LabeledProgress, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, type ChipTone, Fab, Icon, IconChip, IconName, LabeledProgress, ProgressBar, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
 import { useFabOnScroll } from '../../ui/fabScroll';
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale } from '../../ui/motion';
-import { categoryTone, type CategoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { categoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 /*
  * Home v2 (D-064). One question per band, in the order people ask them:
@@ -293,10 +293,7 @@ function Hero() {
        */}
       <View style={{ gap: Space.sm }}>
         {income > 0 && (
-          <View style={{ height: 8, borderRadius: Radii.pill, overflow: 'hidden' }} importantForAccessibility="no-hide-descendants">
-            <View style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: p.onHero, opacity: 0.14 }} />
-            <View style={{ height: 8, width: `${Math.round(used * 100)}%`, backgroundColor: p.heroAccent, borderRadius: Radii.pill }} />
-          </View>
+          <ProgressBar value={used} tone="onHero" testID="summary.bar" />
         )}
         <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
           {column(s.monthSpent, money(spent), 'summary.expenses', say(`${s.monthSpent}: ${money(spent)}`))}
@@ -651,7 +648,8 @@ type TileRoute = '/analytics' | '/money' | '/goals' | '/wealth' | '/persona' | '
 interface TileSpec {
   testID: string;
   icon: IconName;
-  tone: CategoryTone;
+  /** One of the four icon-chip tones (home plan H1). */
+  tone: ChipTone;
   title: string;
   value: string;
   sub?: string;
@@ -675,7 +673,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
   if (incomeTotal(st) > 0 || expenseTotal(st) > 0) {
     const h = health(st);
     const good = h.grade === 'excellent' || h.grade === 'good';
-    const tone = good ? { fg: p.positive, bg: p.positiveContainer } : h.grade === 'fair' ? { fg: p.warning, bg: p.warningContainer } : { fg: p.negative, bg: p.negativeContainer };
+    const tone: ChipTone = good ? 'positive' : 'warning';
     const grade = { excellent: s.gradeExcellent, good: s.gradeGood, fair: s.gradeFair, needsWork: s.gradeNeedsWork }[h.grade];
     tiles.push({ testID: 'dashboard.smart', icon: 'health', tone, title: s.healthTitle, value: grade, sub: s.healthOutOf(h.score), to: '/analytics' });
   }
@@ -695,7 +693,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
     tiles.push({
       testID: 'home.glance.due',
       icon: 'calendar',
-      tone: { fg: p.primary, bg: p.primaryContainer },
+      tone: due.length ? 'brand' : 'neutral',
       title: s.tileDue,
       value: dueValue,
       sub: due.length ? dueLine(due[0]) : undefined,
@@ -708,7 +706,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
     tiles.push({
       testID: 'home.glance.emergency',
       icon: 'shield',
-      tone: { fg: p.info, bg: p.infoContainer },
+      tone: months == null ? 'neutral' : months < 3 ? 'warning' : 'positive',
       title: s.glanceEmergency,
       value: months == null ? s.tileNeedsData : s.monthsApprox(Math.floor(months * 10) / 10),
       sub: months == null ? s.glanceEmergencyNoData : s.tileTarget3,
@@ -721,7 +719,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
     tiles.push({
       testID: 'home.money',
       icon: 'handCoins',
-      tone: { fg: p.accentText, bg: p.accentContainer },
+      tone: leaks > 0 ? 'brand' : 'neutral',
       title: s.moneyTitle,
       value: leaks > 0 ? s.tileLeaks(money(leaks)) : s.tileNeedsData,
       sub: leaks > 0 ? undefined : s.moneyEntryNone,
@@ -733,7 +731,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
     tiles.push({
       testID: 'home.wealth',
       icon: 'coins',
-      tone: p.categories.housing,
+      tone: hasWealth ? 'brand' : 'neutral',
       // "(recorded)": only what the user entered, never a bank figure.
       title: hasWealth ? s.glanceNet : s.wealthTitle,
       value: hasWealth ? money(wealth(st).netMinor) : s.tileAddWealth,
@@ -744,7 +742,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
     tiles.push({
       testID: 'home.invest',
       icon: 'chartUp',
-      tone: p.categories.telecom,
+      tone: 'brand',
       title: s.tileInvest,
       value: s.tileOf(rd.items.filter((i) => i.status === 'good').length, rd.items.length),
       to: '/invest',
@@ -754,7 +752,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
     tiles.push({
       testID: 'home.principles',
       icon: 'book',
-      tone: p.categories.education,
+      tone: score.judged === 0 ? 'neutral' : 'brand',
       title: s.principlesTitle,
       value: score.judged === 0 ? s.tileDiscover : s.tileOf(score.good, score.judged),
       to: '/principles',
@@ -764,14 +762,14 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
     tiles.push({
       testID: 'home.persona',
       icon: 'sparkle',
-      tone: p.categories.shopping,
+      tone: per.status === 'needsData' ? 'neutral' : 'brand',
       title: s.personaTitle,
       value: per.status === 'needsData' ? s.tileNeedsData : s.personaName[per.key],
       to: '/persona',
     });
 
     if (noBudgets) {
-      tiles.push({ testID: 'dashboard.budgets', icon: 'hourglass', tone: p.categories.food, title: s.budgetsTitle, value: s.setBudgets, to: '/budgets' });
+      tiles.push({ testID: 'dashboard.budgets', icon: 'hourglass', tone: 'brand', title: s.budgetsTitle, value: s.setBudgets, to: '/budgets' });
     }
   }
 
@@ -813,8 +811,8 @@ function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to }: T
         ...(p.dark ? null : Elevation.raised),
       }}
     >
-      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tone.bg, alignItems: 'center', justifyContent: 'center', marginBottom: Space.xs }}>
-        <Icon name={icon} size={22} color={tone.fg} />
+      <View style={{ marginBottom: Space.xs }}>
+        <IconChip icon={icon} tone={tone} testID={`${testID}.chip`} />
       </View>
       <T variant="small" muted numberOfLines={1}>
         {title}

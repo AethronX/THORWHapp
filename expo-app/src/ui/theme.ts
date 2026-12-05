@@ -56,8 +56,15 @@ export interface Palette {
   background: string;
   /** Cards, sheets, inputs. */
   surface: string;
-  /** Recessed areas: disclaimers, progress tracks, segmented controls. */
+  /** Recessed areas: disclaimers, segmented controls. */
   surfaceMuted: string;
+  /**
+   * Filled neutral layer: progress-bar tracks and neutral icon chips (home plan H1).
+   * It must read on the canvas and on a card in both themes. In dark it stands
+   * 1.3:1 against a card, where surfaceMuted is 1.1:1 and a track all but vanished.
+   * In light it equals surfaceMuted, so light screens look the same.
+   */
+  surfaceTonal: string;
   /** Signature hero (monthly summary): deep emerald. */
   hero: string;
   onHero: string;
@@ -133,6 +140,7 @@ export const light: Palette = {
   background: '#F7F5EF', // brand ivory
   surface: '#FFFFFF',
   surfaceMuted: '#EFEBE2',
+  surfaceTonal: '#EFEBE2',
   hero: '#0F513F', // brand deep green
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],
@@ -205,6 +213,7 @@ export const dark: Palette = {
   background: '#0D1210',
   surface: '#161B18',
   surfaceMuted: '#1F2422',
+  surfaceTonal: '#2A302D',
   hero: '#093F31', // v2: a step deeper than light's hero — same brand green without glare on near-black (white text 11.9:1)
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],
