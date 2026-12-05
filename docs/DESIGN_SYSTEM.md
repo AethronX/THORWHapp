@@ -168,3 +168,38 @@
 ## ما لم يُتحقق منه بعد
 - لم يُختبر على شاشات حقيقية (AMOLED/LCD) ولا تحت الشمس — يحتاج جلسة على أجهزة فعلية.
 - لم يُجرَ اختبار مع مستخدمين حقيقيين حول انطباع «الفخامة» — فرضية تُختبر في المرحلة B.
+
+---
+
+## English summary for engineers (added by the 2026-12-05 audit)
+
+This section only summarises; the Arabic rationale above stays authoritative.
+
+**Tokens** (`expo-app/src/ui/theme.ts`):
+- palette (light/dark; brand anchors D-030, AA-safe text shades);
+- `Type` (incl. `hero` 46/60 tabular);
+- `Space`, `Radii`, `Elevation`;
+- `Fonts` (IBM Plex Sans Arabic, subset D-049; currency-sign fonts D-038/D-044).
+
+Contrast is enforced in `__tests__/designSystem.test.ts`.
+
+**Components** (`ui/components.tsx` unless noted):
+- **Typography & layout:** `T` (variants, `fit`), `Row`, `Card`, `Screen`.
+- **Actions:** `Button` (filled/tonal/outlined/text, sm/md — D-056), `IconButton`, `Fab`.
+- **Money & headers:** `AnimatedAmount`, `MonthSwitcher` (compact), `ScreenHeader`, `SectionHeader`, `EmptyState`.
+- **Charts** (`ui/charts.tsx`): donut, bars, `ProgressRing`.
+- **Inputs & other** (separate files under `ui/`): `Chips`, `DateField`, `InlineEditor`, `Guidance`, `Quiz`, `toast`, `motion` (reduced-motion aware), `icons` (Phosphor duotone, local).
+
+**v2 patterns** (D-064/D-065):
+- one large hero number per screen;
+- a ScreenHeader with Hijri month;
+- sections instead of equal cards;
+- grouped list rows;
+- a pill search;
+- filled chips for the selected state.
+
+**RTL rules learned in practice:**
+- Set `direction` explicitly on the root.
+- For absolute positioning, use physical `left`/`right` chosen by `rtl`. RN-web maps `start`/`end` physically.
+
+**Planned (Phase 0.4, no visual change):** split `components.tsx` into one file per component family.
