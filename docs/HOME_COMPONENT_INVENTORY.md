@@ -22,7 +22,7 @@ All components live in `src/ui/`, use only palette tokens, support `ar`/`en` and
 
 | # | Component | Purpose | Source | Used by | RTL | Dark | A11y | Fixes | Risk |
 |---|---|---|---|---|---|---|---|---|---|
-| 5 | `ArchMotif` ✅ (D-069) | The Omani-arch signature: SVG arch outline plus the gold edge, decorative **[BRAND]** | **New** (`react-native-svg`, already a dependency) | Hero; later onboarding and empty states | Symmetric, not mirrored | Opacity per theme | Hidden from screen readers | I6 | Low |
+| 5 | `ArchMotif` ✗ reverted (D-070) | The Omani-arch signature: SVG arch outline plus the gold edge, decorative **[BRAND]** | **New** (`react-native-svg`, already a dependency) | Hero; later onboarding and empty states | Symmetric, not mirrored | Opacity per theme | Hidden from screen readers | I6 | Low |
 | 6 | `HeroCard` | The hero container (surface, motif, padding contract). **Content stays in `index.tsx`** | **Extract** the container part of `Hero()`; the numbers logic is not moved | Home; possibly the Analytics hero later | Logical padding | `hero` token per theme | Unchanged labels | I6 | Low–medium |
 | 7 | `SectionHeader` (contract) | One heading style outside containers: title, optional sub, optional action ("See all") | **Exists** (`ui/components.tsx:176`); add a spacing contract only | All home sections | Action on the end side | — | `accessibilityRole="header"` | I4 | Low |
 | 8 | `GroupedList` + `ListRow` | Grouped rows with first/last radii and inset hairlines | **Lift** from Expenses v2 (`app/(tabs)/expenses.tsx` row styling) into `ui/` | Alerts, Budgets; Expenses (same look) | Hairline inset by physical side under `rtl` (RN-web lesson) | `surface` + `outline` | Row label unchanged | I2, I4 | Low–medium |

@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addMonths } from '../core/dates';
 import { toArabicDigits } from '../core/digits';
 import { useAppState, useController, useUi } from './AppContext';
-import { ArchMotif } from './ArchMotif';
 import { categoryIcon, CURRENCY_SIGN_FONTS, formatMonth, hijriMonthLabel } from './format';
 import { PressScale, useCountUp, useReducedMotion } from './motion';
 import { IconName, PhIcon } from './icons';
@@ -710,8 +709,7 @@ export function HeroPanel({ children, testID }: { children: ReactNode; testID?: 
   const { p } = useUi();
   return (
     <View testID={testID} style={{ backgroundColor: p.hero, borderRadius: Radii.lg, padding: Space.xl, gap: Space.sm, overflow: 'hidden', ...Elevation.raised }}>
-      {/* The same signature as the home hero (H2), a size smaller. */}
-      <ArchMotif width={120} top={Space.lg} testID={testID ? `${testID}.arch` : undefined} />
+      <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
       {children}
     </View>
   );

@@ -32,7 +32,6 @@ import {
   wealth,
 } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { ArchMotif } from '../../ui/ArchMotif';
 import { WeekBars } from '../../ui/charts';
 import { AnimatedAmount, Button, Card, type ChipTone, Fab, Icon, IconChip, IconName, LabeledProgress, ProgressBar, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -235,8 +234,19 @@ function Hero() {
 
   return (
     <View style={{ backgroundColor: p.hero, borderRadius: Radii.xl, padding: Space.xl, gap: Space.lg, overflow: 'hidden', ...Elevation.raised }}>
-      {/* Signature (H2): the Omani arch from the app icon, its crown in gold (decorative). */}
-      <ArchMotif testID="summary.arch" top={Space.lg} inset={Space.xxxl} />
+      {/* Quiet depth: two large soft rings in the corner (decorative). */}
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        style={{ position: 'absolute', top: -70, end: -70, width: 220, height: 220, borderRadius: 110, borderWidth: 28, borderColor: p.onHero, opacity: 0.05 }}
+      />
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        style={{ position: 'absolute', bottom: -90, start: -60, width: 180, height: 180, borderRadius: 90, backgroundColor: p.onHero, opacity: 0.04 }}
+      />
+      {/* Signature detail: a fine gold rule along the top edge. */}
+      <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
 
       {/*
        * The headline answers the question people open the app with — "how
