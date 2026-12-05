@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { dayToDate } from '../../core/dates';
@@ -32,10 +32,11 @@ import {
   wealth,
 } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
+import { ArchMotif } from '../../ui/ArchMotif';
 import { WeekBars } from '../../ui/charts';
 import { AnimatedAmount, Button, Card, type ChipTone, Fab, Icon, IconChip, IconName, LabeledProgress, ProgressBar, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
-import { categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
+import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
 import { useFabOnScroll } from '../../ui/fabScroll';
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale } from '../../ui/motion';
@@ -105,7 +106,7 @@ export default function Dashboard() {
 
         {/* The next step already says "add income" — keep this card only for its "copy last month" shortcut. */}
         {st.incomes.length === 0 && (st.previousMonthHasIncome || top?.kind !== 'addIncome') && (
-          <Card title={s.income}>
+          <Section title={s.income}>
             <T>{s.noIncomeYet}</T>
             <Row style={{ flexWrap: 'wrap' }}>
               {st.previousMonthHasIncome && (
@@ -123,7 +124,7 @@ export default function Dashboard() {
               )}
               <Button kind="outlined" label={s.addIncome} onPress={() => router.push('/income')} testID="dashboard.addIncome" />
             </Row>
-          </Card>
+          </Section>
         )}
 
         {current && <QuickBar />}
@@ -131,7 +132,7 @@ export default function Dashboard() {
 
         {/* Alerts only when there is one: an "all good" card is a card to scroll past. */}
         {list.length > 0 && (
-          <Card title={s.insightsTitle} testID="insights">
+          <Section title={s.insightsTitle} testID="insights">
             {list.slice(0, 4).map((i, idx) => {
               const [icon, color] = insightIcon(i);
               return (
@@ -143,11 +144,11 @@ export default function Dashboard() {
                 </Row>
               );
             })}
-          </Card>
+          </Section>
         )}
 
         {budgeted.length > 0 && (
-          <Card title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
+          <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
             {budgeted.map((x) => (
               <LabeledProgress
                 key={x.category.id}
@@ -157,7 +158,7 @@ export default function Dashboard() {
                 trailing={x.spentMinor > x.limitMinor! ? s.overBy(money(x.spentMinor - x.limitMinor!)) : s.budgetUsage(money(x.spentMinor), money(x.limitMinor!))}
               />
             ))}
-          </Card>
+          </Section>
         )}
 
         {current && <WeekCard />}
@@ -165,6 +166,22 @@ export default function Dashboard() {
         <Overview noBudgets={budgeted.length === 0} />
       </Screen>
       <Fab label={s.addExpense} onPress={() => router.push('/quick-add')} testID="dashboard.addExpense" hidden={fab.hidden} />
+    </View>
+  );
+}
+
+// -- section ------------------------------------------------------------------
+
+/**
+ * One named block below the fold (home plan H3): the heading on the canvas,
+ * the content in one standard card. Every block reads the same way, so the
+ * eye learns the rhythm once.
+ */
+function Section({ title, action, testID, children }: { title: string; action?: ReactNode; testID?: string; children: ReactNode }) {
+  return (
+    <View testID={testID} style={{ gap: Space.md }}>
+      <SectionHeader title={title} action={action} />
+      <Card>{children}</Card>
     </View>
   );
 }
@@ -218,19 +235,8 @@ function Hero() {
 
   return (
     <View style={{ backgroundColor: p.hero, borderRadius: Radii.xl, padding: Space.xl, gap: Space.lg, overflow: 'hidden', ...Elevation.raised }}>
-      {/* Quiet depth: two large soft rings in the corner (decorative). */}
-      <View
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-        style={{ position: 'absolute', top: -70, end: -70, width: 220, height: 220, borderRadius: 110, borderWidth: 28, borderColor: p.onHero, opacity: 0.05 }}
-      />
-      <View
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-        style={{ position: 'absolute', bottom: -90, start: -60, width: 180, height: 180, borderRadius: 90, backgroundColor: p.onHero, opacity: 0.04 }}
-      />
-      {/* Signature detail: a fine gold rule along the top edge. */}
-      <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
+      {/* Signature (H2): the Omani arch from the app icon, its crown in gold (decorative). */}
+      <ArchMotif testID="summary.arch" top={Space.lg} inset={Space.xxxl} />
 
       {/*
        * The headline answers the question people open the app with — "how
@@ -331,6 +337,9 @@ function AskBar() {
   const { s, p, say } = useUi();
   const example = askSuggestions(st).find((x) => x.kind === 'spentOn');
   const q = example?.kind === 'spentOn' ? s.askQSpentOn(example.label) : s.askQToday;
+  // On screen the label (the user's own text, in either script) is isolated, so it
+  // cannot reorder the sentence around it (I8). Screen readers get the plain text.
+  const shown = example?.kind === 'spentOn' ? s.askQSpentOn(bidiIsolate(example.label)) : s.askQToday;
   return (
     <PressScale
       testID="home.ask"
@@ -347,10 +356,8 @@ function AskBar() {
         minHeight: 56,
         paddingHorizontal: Space.md,
         borderRadius: Radii.pill,
-        backgroundColor: p.surface,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: p.outline,
-        ...(p.dark ? null : Elevation.raised),
+        // A filled search field, not one more white card (home plan H3).
+        backgroundColor: p.surfaceTonal,
       }}
     >
       <Icon name="sparkle" size={20} color={p.primary} />
@@ -359,7 +366,7 @@ function AskBar() {
           {s.askTitle}
         </T>
         <T variant="small" color={p.textSubtle} numberOfLines={1}>
-          {s.askEntry(q)}
+          {s.askEntry(shown)}
         </T>
       </View>
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.primary, alignItems: 'center', justifyContent: 'center' }}>
@@ -532,18 +539,26 @@ function ForYou() {
         {feed.map((r, i) => {
           const line = text(r.item);
           const tone = r.urgent ? p.warning : p.primary;
+          // One card look for every item (home plan H3); urgency is a short edge mark and the chip's tone, not a full fill.
           return (
             <View
               key={r.item.id}
               style={{
                 width: cardWidth,
                 borderRadius: Radii.lg,
-                backgroundColor: r.urgent ? p.warningContainer : p.surface,
-                borderWidth: r.urgent ? 1 : StyleSheet.hairlineWidth,
-                borderColor: r.urgent ? p.warning : p.outline,
+                backgroundColor: p.surface,
+                borderWidth: StyleSheet.hairlineWidth,
+                borderColor: p.outline,
                 ...(p.dark ? null : Elevation.raised),
               }}
             >
+              {r.urgent && (
+                <View
+                  testID={`home.foryou.${i}.urgent`}
+                  // Physical side, not `start`: react-native-web maps logical sides physically inside an RTL view.
+                  style={{ position: 'absolute', top: Space.lg, bottom: Space.lg, width: 3, borderRadius: 2, backgroundColor: p.warning, ...(rtl ? { right: 0 } : { left: 0 }) }}
+                />
+              )}
               <PressScale
                 outerStyle={{ flex: 1 }}
                 style={{ flex: 1, padding: Space.lg, gap: Space.md, minHeight: 168 }}
@@ -556,9 +571,7 @@ function ForYou() {
                   go(r.item);
                 }}
               >
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: r.urgent ? p.surface : p.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={FEED_ICON[r.item.topic]} size={22} color={tone} />
-                </View>
+                <IconChip icon={FEED_ICON[r.item.topic]} tone={r.urgent ? 'warning' : 'brand'} />
                 <View style={{ flex: 1 }}>
                   <T variant="subtitle" testID={`home.foryou.${i}.text`}>
                     {line}
@@ -617,9 +630,10 @@ function WeekCard() {
   const name = (i: number) => (i === 6 ? s.weekToday : s.weekdays[dayToDate(days[i].day).getDay()]);
   const detail = (i: number) => s.weekDetail(name(i), money(days[i].totalMinor), days[i].count);
   return (
-    <Card title={s.weekTitle} testID="home.week">
+    <Section title={s.weekTitle} testID="home.week">
       <WeekBars
         testID="week.bars"
+        barHeight={56}
         days={days}
         selected={sel}
         onSelect={(i) => {
@@ -629,15 +643,16 @@ function WeekCard() {
         dayLabel={(i) => (i === 6 ? s.weekToday : s.weekdaysShort[dayToDate(days[i].day).getDay()])}
         dayName={(i) => say(detail(i))}
       />
-      <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md }}>
+      {/* The selected day in words, right under the bars: no extra box (home plan H5). */}
+      <View style={{ gap: Space.xxs }}>
         <T variant="label" testID="week.detail">
           {detail(sel)}
         </T>
-        <T variant="small" muted>
+        <T variant="small" color={p.textSubtle}>
           {s.weekHint}
         </T>
       </View>
-    </Card>
+    </Section>
   );
 }
 

@@ -252,3 +252,13 @@ export function amountErrorText(e: AmountError | null, c: Currency, s: Strings):
       return s.errAmountPositive;
   }
 }
+
+/**
+ * Wraps user text (a category name or a note) in Unicode direction isolates
+ * (FSI … PDI), so an Arabic note inside English copy, or English inside Arabic,
+ * keeps its own direction and does not reorder the sentence around it (home
+ * plan H2, issue I8). For display only: never for text that is parsed or stored.
+ */
+export function bidiIsolate(text: string): string {
+  return `⁨${text}⁩`;
+}

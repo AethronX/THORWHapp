@@ -211,9 +211,12 @@ export const light: Palette = {
 export const dark: Palette = {
   dark: true,
   background: '#0D1210',
-  surface: '#161B18',
-  surfaceMuted: '#1F2422',
-  surfaceTonal: '#2A302D',
+  // H6 (D-069): a card is one tonal step above the canvas, so it reads as a layer
+  // without leaning on its outline (was #161B18, 1.08:1; now 1.14:1). Muted and
+  // tonal move up with it and keep their distance from the card.
+  surface: '#1A201D',
+  surfaceMuted: '#232926',
+  surfaceTonal: '#2E3431',
   hero: '#093F31', // v2: a step deeper than light's hero — same brand green without glare on near-black (white text 11.9:1)
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],

@@ -99,7 +99,7 @@ export function NextStepCard({ items }: { items: Guidance[] }) {
 
   const [top, ...rest] = items;
   return (
-    <Card testID="nextStep" style={{ borderColor: p.primary, borderWidth: 1 }}>
+    <Card testID="nextStep" variant="tonal">
       <Row gap={Space.xs}>
         <Icon name="flag" size={18} color={p.primary} />
         <T variant="label" color={p.primary}>
@@ -164,7 +164,7 @@ function Step({ g, text, onAct, onDismiss, prominent = false }: { g: Guidance; t
         </View>
       )}
       <Row style={{ flexWrap: 'wrap' }}>
-        <Button kind={prominent ? 'filled' : 'tonal'} label={text.action} onPress={onAct} testID={`guidance.${g.id}.act`} />
+        <Button kind={prominent ? 'filled' : 'outlined'} label={text.action} onPress={onAct} testID={`guidance.${g.id}.act`} />
         <Button size="sm" kind="text" label={s.notNow} onPress={onDismiss} testID={`guidance.${g.id}.dismiss`} />
       </Row>
     </View>

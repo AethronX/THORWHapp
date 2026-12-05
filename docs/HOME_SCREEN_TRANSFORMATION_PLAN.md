@@ -213,15 +213,15 @@ Full detail, with priority, risk and the exact source of each component, is in [
 | Step | Content | Fixes | Risk |
 |---|---|---|---|
 | H1 | Foundations: FAB clearance, `ProgressBar`, `IconChip`, surface tokens + contrast tests. **Done:** FAB hides while scrolling down and returns on scroll up, at the top and at the end (D-067). `ProgressBar`, four-tone `IconChip` on the overview, `surfaceTonal` layer (D-068). The card-level layer moves to H6 | I1, I3 (icon tints) | Low |
-| H2 | Hero: `ArchMotif` + gold edge, header English one-line Hijri, Ask bar placeholder isolation | I6, I7, I8 | Low–medium (most-seen element) **[BRAND]** |
-| H3 | Section system: `SectionHeader` contract, `GroupedList`/`ListRow` for Alerts and Budgets, unified `FeedCard`, tonal Next-step surface | I2, I4 | Medium |
+| H2 | Hero: `ArchMotif` + gold edge, header English one-line Hijri, Ask bar placeholder isolation. **Done (D-069):** arch on the home hero and on `HeroPanel`; one-line Hijri with a compact month pill; isolated user text in the Ask example | I6, I7, I8 | Low–medium (most-seen element) **[BRAND]** |
+| H3 | Section system: `SectionHeader` contract, `GroupedList`/`ListRow` for Alerts and Budgets, unified `FeedCard`, tonal Next-step surface. **Done (D-069):** two card styles (`surface`, `tonal`), headings outside cards, one feed-card style with an urgency edge, tonal Ask field | I2, I4 | Medium |
 | H4 | Overview: `MetricTile` with neutral chips + status tone | I3 | Medium |
-| H5 | `WeekStrip` compact | I5 | Low |
-| H6 | Full dark-mode pass + RTL/LTR + font-scale pass; device check on one Android and one iPhone (owner) | I9 | Low |
+| H5 | `WeekStrip` compact. **Done (D-069):** 56 pt bars, zero days as dots | I5 | Low |
+| H6 | Full dark-mode pass + RTL/LTR + font-scale pass; device check on one Android and one iPhone (owner). **Done in code (D-069):** dark cards one tonal step above the canvas; AR/EN × light/dark captured. Device check and font-scale pass remain with the owner | I9 | Low |
 
 ### Open questions (owner)
 1. Please share `THARWATI_BRAND_DIRECTION.md` and `HOME_SCREEN_BASELINE.md`, or confirm that §1 and `docs/home-baseline/` are the baseline.
-2. **[BRAND]** Is the Omani arch approved as the hero's signature shape?
+2. **[BRAND]** Is the Omani arch approved as the hero's signature shape? **Approved (D-069).**
 3. I10: when a due payment is already in «لك», should the "Due soon" tile show the *next* one instead, or stay as is? Today it stays (no functional change without approval).
 4. Seasonal accent states (Ramadan, Eid): in scope for H2, or later?
 5. If you have a real-device screenshot that is "the" reference, please attach it. The baseline here is a web render of the same code.

@@ -349,6 +349,7 @@ export function WeekBars({
   dayLabel,
   dayName,
   testID,
+  barHeight = 96,
 }: {
   days: { totalMinor: number; count: number }[];
   selected: number;
@@ -358,15 +359,19 @@ export function WeekBars({
   /** Full spoken label for screen readers. */
   dayName: (i: number) => string;
   testID?: string;
+  /** Tallest bar, in points. The home week strip uses 56 (home plan H5). */
+  barHeight?: number;
 }) {
   const { p } = useUi();
   const grow = useDrawIn(600);
   const max = Math.max(1, ...days.map((d) => d.totalMinor));
-  const H = 96;
+  const H = barHeight;
   return (
     <View testID={testID} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: Space.xs }}>
       {days.map((d, i) => {
-        const h = d.totalMinor === 0 ? 4 : Math.max(8, (d.totalMinor / max) * H);
+        // A day with no spending is a dot, not a stub of a bar: "nothing" should look like nothing.
+        const zero = d.totalMinor === 0;
+        const h = zero ? 6 : Math.max(8, (d.totalMinor / max) * H);
         const on = i === selected;
         return (
           <Pressable
@@ -380,12 +385,12 @@ export function WeekBars({
           >
             <Animated.View
               style={{
-                width: '70%',
+                width: zero ? 6 : '70%',
                 maxWidth: 28,
-                height: grow.interpolate({ inputRange: [0, 1], outputRange: [2, h] }),
-                borderRadius: Radii.sm,
-                backgroundColor: on ? p.primary : d.totalMinor === 0 ? p.outline : p.progress,
-                opacity: on || d.totalMinor === 0 ? 1 : 0.55,
+                height: zero ? h : grow.interpolate({ inputRange: [0, 1], outputRange: [2, h] }),
+                borderRadius: zero ? 3 : Radii.sm,
+                backgroundColor: on ? p.primary : zero ? p.borderStrong : p.progress,
+                opacity: on || zero ? 1 : 0.55,
               }}
             />
             <T variant="small" center color={on ? p.primary : p.onSurfaceMuted}>

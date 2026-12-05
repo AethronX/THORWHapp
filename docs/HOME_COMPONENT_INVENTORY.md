@@ -1,6 +1,6 @@
 # Home Component Inventory (prioritized)
 
-Companion to [HOME_SCREEN_TRANSFORMATION_PLAN](HOME_SCREEN_TRANSFORMATION_PLAN.md). **Proposal only; nothing is implemented.**
+Companion to [HOME_SCREEN_TRANSFORMATION_PLAN](HOME_SCREEN_TRANSFORMATION_PLAN.md). Items marked ✅ are implemented; the rest are proposals.
 
 **Columns:**
 - **Source**: whether the component exists, is extracted from current code, or is new.
@@ -16,26 +16,26 @@ All components live in `src/ui/`, use only palette tokens, support `ar`/`en` and
 | 1 | `Screen` + FAB scroll behaviour ✅ (D-067) | Adds a bottom inset of FAB size + `Space.lg` to scroll content | **Extend** existing `Screen` (`ui/components.tsx:113`) | Home; Expenses and Goals (they also have a FAB) | n/a | n/a | Keeps the last control tappable | I1 | Low |
 | 2 | `ProgressBar` ✅ (D-068) | Track + fill from the start edge; `tone`: progress / caution / danger / onHero; optional label slot | **Extract** from the hero bar (`index.tsx` ~L295) and `LabeledProgress` (`ui/components.tsx:429`), with identical thresholds | Hero, Budgets; Goals summary, budgets screen | Fill from the start | Track uses `surfaceMuted` or `onHero` at 14 % | `accessibilityValue` min/max/now | I2 | Low |
 | 3 | `IconChip` ✅ (D-068) | Icon in a tinted circle with 4 tones only: primary, positive, warning, neutral | **New** (replaces the ad-hoc tints in `Tile`) | Overview, Feed, Alerts | Icon mirrors only if directional | `*Container` tokens | Decorative (`accessibilityElementsHidden`) | I3, I9 | Low |
-| 4 | Surface tokens `surfaceRaised`, `surfaceTonal` (light + dark) | Tonal layering instead of outlines | **Extend** `Palette` in `ui/theme.ts`; existing tokens untouched | All cards | — | Stepped surfaces | Contrast tests added | I2, I9 | Low. **`surfaceTonal` done (D-068)**; `surfaceRaised` moves to H6 with the dark-mode card pass |
+| 4 | Surface tokens `surfaceRaised`, `surfaceTonal` (light + dark) | Tonal layering instead of outlines | **Extend** `Palette` in `ui/theme.ts`; existing tokens untouched | All cards | — | Stepped surfaces | Contrast tests added | I2, I9 | Low. **`surfaceTonal` done (D-068)**. H6 raised the dark `surface` itself (D-069), so no separate `surfaceRaised` token was needed |
 
 ## P1: signature and section system (increments H2–H3)
 
 | # | Component | Purpose | Source | Used by | RTL | Dark | A11y | Fixes | Risk |
 |---|---|---|---|---|---|---|---|---|---|
-| 5 | `ArchMotif` | The Omani-arch signature: SVG arch outline plus the gold edge, decorative **[BRAND]** | **New** (`react-native-svg`, already a dependency) | Hero; later onboarding and empty states | Symmetric, not mirrored | Opacity per theme | Hidden from screen readers | I6 | Low |
+| 5 | `ArchMotif` ✅ (D-069) | The Omani-arch signature: SVG arch outline plus the gold edge, decorative **[BRAND]** | **New** (`react-native-svg`, already a dependency) | Hero; later onboarding and empty states | Symmetric, not mirrored | Opacity per theme | Hidden from screen readers | I6 | Low |
 | 6 | `HeroCard` | The hero container (surface, motif, padding contract). **Content stays in `index.tsx`** | **Extract** the container part of `Hero()`; the numbers logic is not moved | Home; possibly the Analytics hero later | Logical padding | `hero` token per theme | Unchanged labels | I6 | Low–medium |
 | 7 | `SectionHeader` (contract) | One heading style outside containers: title, optional sub, optional action ("See all") | **Exists** (`ui/components.tsx:176`); add a spacing contract only | All home sections | Action on the end side | — | `accessibilityRole="header"` | I4 | Low |
 | 8 | `GroupedList` + `ListRow` | Grouped rows with first/last radii and inset hairlines | **Lift** from Expenses v2 (`app/(tabs)/expenses.tsx` row styling) into `ui/` | Alerts, Budgets; Expenses (same look) | Hairline inset by physical side under `rtl` (RN-web lesson) | `surface` + `outline` | Row label unchanged | I2, I4 | Low–medium |
-| 9 | `FeedCard` | One card style for «لك»: surface + `IconChip` + tone edge + "why" line | **Extract** from `ForYou()` render; ranking untouched | Home | Tone edge on the start side | Tokens | Existing labels and "less" button | I2 | Low |
+| 9 | `FeedCard` ✅ in place (D-069) | One card style for «لك»: surface + `IconChip` + tone edge + "why" line | **Extract** from `ForYou()` render; ranking untouched | Home | Tone edge on the start side | Tokens | Existing labels and "less" button | I2 | Low |
 | 10 | `AskBar` | Search-style entry with suggestion text; direction-isolated user note | **Move** `AskBar()` to `ui/` | Home; possibly the Ask screen header | Isolation for mixed scripts | Tonal surface | Unchanged | I8 | Low |
-| 11 | `ScreenHeader` (variant) | One-line Hijri with truncation; pill shrinks to content | **Exists**; layout tweak | All tabs | — | — | Full Hijri text in the a11y label | I7 | Low |
+| 11 | `ScreenHeader` (variant) ✅ (D-069) | One-line Hijri with truncation; pill shrinks to content | **Exists**; layout tweak | All tabs | — | — | Full Hijri text in the a11y label | I7 | Low |
 
 ## P2: redesigned blocks (increments H4–H5)
 
 | # | Component | Purpose | Source | Used by | RTL | Dark | A11y | Fixes | Risk |
 |---|---|---|---|---|---|---|---|---|---|
 | 12 | `MetricTile` | Neutral `IconChip`, label, value, sub, status tone; same tap targets and routes | **Refactor** of local `Tile()` (`index.tsx:789`) | Overview grid | Logical | Tokens | Existing `a11y` strings | I3 | Medium (8 testIDs) |
-| 13 | `WeekStrip` | Compact 7-day columns, zero days as dots, today highlighted, tap a day for detail | **Variant** of `WeekBars` (`ui/charts.tsx`) | Home week | Day order follows the locale (as today) | `progress`, `textSubtle`, `accent` | Per-day labels kept | I5 | Low |
+| 13 | `WeekStrip` ✅ as `WeekBars barHeight` (D-069) | Compact 7-day columns, zero days as dots, today highlighted, tap a day for detail | **Variant** of `WeekBars` (`ui/charts.tsx`) | Home week | Day order follows the locale (as today) | `progress`, `textSubtle`, `accent` | Per-day labels kept | I5 | Low |
 | 14 | `CategoryRing` | Quick-bar circle with category tone at one saturation | **Extract** from `QuickBar()` | Home; Quick add | — | Category colours (dark set) | Unchanged | I3 | Low |
 
 ## Not needed (considered and rejected)

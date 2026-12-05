@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addMonths } from '../core/dates';
 import { toArabicDigits } from '../core/digits';
 import { useAppState, useController, useUi } from './AppContext';
+import { ArchMotif } from './ArchMotif';
 import { categoryIcon, CURRENCY_SIGN_FONTS, formatMonth, hijriMonthLabel } from './format';
 import { PressScale, useCountUp, useReducedMotion } from './motion';
 import { IconName, PhIcon } from './icons';
@@ -155,11 +156,13 @@ export function ScreenHeader({ title, month = true, action }: { title: string; m
   const hijri = month ? hijriMonthLabel(st.month, st.locale) : null;
   return (
     <Row style={{ justifyContent: 'space-between', paddingTop: insets.top, minHeight: MIN_TAP + insets.top }}>
-      <View style={{ flexShrink: 1 }} accessibilityRole="header">
+      <View style={{ flex: 1, minWidth: 0 }} accessibilityRole="header">
         <T variant="headline">{title}</T>
-        {/* The Hijri month (D-055): many users live by it; nothing depends on it being there. */}
+        {/* The Hijri month (D-055): many users live by it; nothing depends on it being there.
+            One line (H2, I7): a two-month span in English ends in a dot rather than wrapping
+            under the title; a screen reader still reads the whole text. */}
         {hijri && (
-          <T variant="small" muted testID="month.hijri">
+          <T variant="small" muted numberOfLines={1} testID="month.hijri">
             {hijri}
           </T>
         )}
@@ -187,16 +190,20 @@ export function SectionHeader({ title, sub, action, testID }: { title: string; s
   );
 }
 
-export function Card({ title, action, children, style, testID }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
+/**
+ * The two container styles (home plan H3):
+ * - `surface` (default): white card, hairline, soft shadow. Everything that is content.
+ * - `tonal`: filled brand-tint panel, no line, no shadow. The one thing to act on now.
+ * Five different card looks on one screen read as noise; two read as a rhythm.
+ */
+export function Card({ title, action, children, style, testID, variant = 'surface' }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; variant?: 'surface' | 'tonal' }) {
   const { p } = useUi();
+  const look: ViewStyle =
+    variant === 'tonal'
+      ? { backgroundColor: p.primaryContainer }
+      : { backgroundColor: p.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, ...(p.dark ? null : Elevation.raised) };
   return (
-    <View
-      testID={testID}
-      style={[
-        { backgroundColor: p.surface, borderRadius: Radii.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, padding: Space.lg, gap: Space.md, ...(p.dark ? null : Elevation.raised) },
-        style,
-      ]}
-    >
+    <View testID={testID} style={[{ borderRadius: Radii.lg, padding: Space.lg, gap: Space.md, ...look }, style]}>
       {title != null && (
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }} accessibilityRole="header">
@@ -283,8 +290,14 @@ export function Button({
   );
 }
 
-export function IconButton({ icon, label, onPress, disabled, testID }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; testID?: string }) {
+/**
+ * `compact` (H2): a 36 × 40 pt glyph for tight rows such as the month pill. Its
+ * hit slop keeps the touch target at 48 × 48 pt, so only the drawing shrinks.
+ */
+export function IconButton({ icon, label, onPress, disabled, testID, compact = false }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; testID?: string; compact?: boolean }) {
   const { p } = useUi();
+  const w = compact ? 36 : MIN_TAP;
+  const h = compact ? 40 : MIN_TAP;
   return (
     <Pressable
       testID={testID}
@@ -293,10 +306,10 @@ export function IconButton({ icon, label, onPress, disabled, testID }: { icon: I
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => ({ width: MIN_TAP, height: MIN_TAP, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}
+      hitSlop={compact ? { top: (MIN_TAP - h) / 2, bottom: (MIN_TAP - h) / 2, left: (MIN_TAP - w) / 2, right: (MIN_TAP - w) / 2 } : 4}
+      style={({ pressed }) => ({ width: w, height: h, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}
     >
-      <Icon name={icon} color={p.onSurface} />
+      <Icon name={icon} size={compact ? 20 : undefined} color={p.onSurface} />
     </Pressable>
   );
 }
@@ -603,12 +616,13 @@ export function MonthSwitcher({ compact = false }: { compact?: boolean } = {}) {
   if (compact) {
     // A pill for a screen header: the month and its arrows, nothing else (the Hijri month goes under the title).
     return (
-      <Row gap={0} style={{ backgroundColor: p.surface, borderRadius: Radii.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
-        <IconButton testID="month.prev" icon="back" label={s.prevMonth} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
+      // H2: the pill hugs its content (compact arrows), so the title side keeps room for the Hijri line.
+      <Row gap={0} style={{ flexShrink: 0, backgroundColor: p.surface, borderRadius: Radii.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
+        <IconButton compact testID="month.prev" icon="back" label={s.prevMonth} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
         <T variant="label" testID="month.label">
           {formatMonth(st.month, st.locale)}
         </T>
-        <IconButton testID="month.next" icon="forward" label={s.nextMonth} disabled={isCurrent} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, 1)), s.errLoad)} />
+        <IconButton compact testID="month.next" icon="forward" label={s.nextMonth} disabled={isCurrent} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, 1)), s.errLoad)} />
       </Row>
     );
   }
@@ -696,7 +710,8 @@ export function HeroPanel({ children, testID }: { children: ReactNode; testID?: 
   const { p } = useUi();
   return (
     <View testID={testID} style={{ backgroundColor: p.hero, borderRadius: Radii.lg, padding: Space.xl, gap: Space.sm, overflow: 'hidden', ...Elevation.raised }}>
-      <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
+      {/* The same signature as the home hero (H2), a size smaller. */}
+      <ArchMotif width={120} top={Space.lg} testID={testID ? `${testID}.arch` : undefined} />
       {children}
     </View>
   );

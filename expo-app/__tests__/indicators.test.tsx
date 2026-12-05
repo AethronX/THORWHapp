@@ -56,6 +56,40 @@ for (const [name, p] of [
   });
 }
 
+// H3: the Next-step card is a filled tonal panel (primaryContainer) instead of a
+// white card with a green line. Everything drawn on it must still read.
+for (const [name, p] of [
+  ['light', light],
+  ['dark', dark],
+] as const) {
+  describe(`${name}: the tonal Next-step card`, () => {
+    test.each([
+      ['title (onSurface)', p.onSurface],
+      ['secondary text (onSurfaceMuted)', p.onSurfaceMuted],
+      ['links and labels (primary)', p.primary],
+      ['onPrimaryContainer', p.onPrimaryContainer],
+    ])('text %s on primaryContainer >= 4.5:1', (_n, fg) => {
+      expect(contrast(fg, p.primaryContainer)).toBeGreaterThanOrEqual(AA_TEXT);
+    });
+
+    test('the filled action button stands out from the panel (>= 3:1)', () => {
+      expect(contrast(p.primary, p.primaryContainer)).toBeGreaterThanOrEqual(AA_UI);
+    });
+
+    test('the panel is told apart from the canvas', () => {
+      expect(contrast(p.primaryContainer, p.background)).toBeGreaterThan(1.05);
+    });
+  });
+}
+
+test('dark (H6): a card is a tonal step above the canvas, and the layers keep their order', () => {
+  const lum = (c: string) => contrast(c, '#000000');
+  expect(contrast(dark.surface, dark.background)).toBeGreaterThanOrEqual(1.12);
+  expect(lum(dark.background)).toBeLessThan(lum(dark.surface));
+  expect(lum(dark.surface)).toBeLessThan(lum(dark.surfaceMuted));
+  expect(lum(dark.surfaceMuted)).toBeLessThan(lum(dark.surfaceTonal));
+});
+
 test('light screens keep their look: surfaceTonal equals the old track colour', () => {
   expect(light.surfaceTonal).toBe(light.surfaceMuted);
 });
