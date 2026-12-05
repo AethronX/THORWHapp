@@ -212,7 +212,7 @@ Full detail, with priority, risk and the exact source of each component, is in [
 
 | Step | Content | Fixes | Risk |
 |---|---|---|---|
-| H1 | Foundations: FAB clearance inset, `ProgressBar`, `IconChip`, surface tokens + contrast tests | I1 | Low |
+| H1 | Foundations: FAB clearance, `ProgressBar`, `IconChip`, surface tokens + contrast tests. **FAB part done (D-067):** the button hides while scrolling down and returns on scroll up, at the top and at the end | I1 | Low |
 | H2 | Hero: `ArchMotif` + gold edge, header English one-line Hijri, Ask bar placeholder isolation | I6, I7, I8 | Low–medium (most-seen element) **[BRAND]** |
 | H3 | Section system: `SectionHeader` contract, `GroupedList`/`ListRow` for Alerts and Budgets, unified `FeedCard`, tonal Next-step surface | I2, I4 | Medium |
 | H4 | Overview: `MetricTile` with neutral chips + status tone | I3 | Medium |

@@ -1,18 +1,17 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Switch, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Easing, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, Switch, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addMonths } from '../core/dates';
 import { toArabicDigits } from '../core/digits';
 import { useAppState, useController, useUi } from './AppContext';
 import { categoryIcon, CURRENCY_SIGN_FONTS, formatMonth, hijriMonthLabel } from './format';
-import { PressScale, useCountUp } from './motion';
+import { PressScale, useCountUp, useReducedMotion } from './motion';
 import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
-import { useState } from 'react';
 
-import { categoryTone, Elevation, Fonts, MIN_TAP, Radii, Space, Type, TypeVariant } from './theme';
+import { categoryTone, Elevation, Fonts, MIN_TAP, Motion, Radii, Space, Type, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
 
@@ -110,10 +109,11 @@ export function Icon({ name, size = 22, color, weight }: { name: IconName; size?
 /** Widest a single column of text and amounts should ever get. */
 export const READABLE_WIDTH = 720;
 
-export function Screen({ children, testID }: { children: ReactNode; testID?: string }) {
+/** `onScroll` lets a floating button step aside while the user reads (see `useFabOnScroll`). */
+export function Screen({ children, testID, onScroll }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void }) {
   const { p } = useUi();
   return (
-    <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg }} keyboardShouldPersistTaps="handled">
+    <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
       {children}
     </ScrollView>
   );
@@ -327,11 +327,44 @@ export function liquidGlass(): boolean {
  */
 const FAB_SIZE = 56;
 
-export function Fab({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
-  const { p } = useUi();
+/**
+ * `hidden` (from `useFabOnScroll`) fades and slides the button away while the user
+ * scrolls down, so it never covers the line being read (home plan, issue I1).
+ * Hidden, it takes no touches and is hidden from screen readers. With Reduce
+ * Motion it switches without animation.
+ */
+export function Fab({ label, onPress, testID, hidden = false }: { label: string; onPress: () => void; testID?: string; hidden?: boolean }) {
+  const { p, rtl } = useUi();
+  const reduced = useReducedMotion();
+  const [shown] = useState(() => new Animated.Value(hidden ? 0 : 1));
+  useEffect(() => {
+    const to = hidden ? 0 : 1;
+    if (reduced) {
+      shown.setValue(to);
+      return;
+    }
+    const anim = Animated.timing(shown, { toValue: to, duration: Motion.base, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
+    anim.start();
+    return () => anim.stop();
+  }, [hidden, reduced, shown]);
   const round = { width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, alignItems: 'center', justifyContent: 'center' } as const;
+  // Native resolves `end` inside the RTL root view (left in Arabic); react-native-web
+  // maps `end` to the right even there, so the web preview takes the physical side.
+  const side = Platform.OS === 'web' ? (rtl ? { left: Space.lg } : { right: Space.lg }) : { end: Space.lg };
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', bottom: Space.lg, end: Space.lg }}>
+    <Animated.View
+      testID={testID ? `${testID}.wrap` : undefined}
+      pointerEvents={hidden ? 'none' : 'box-none'}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+      style={{
+        position: 'absolute',
+        bottom: Space.lg,
+        ...side,
+        opacity: shown,
+        transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [FAB_SIZE / 2, 0] }) }, { scale: shown.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }],
+      }}
+    >
       <PressScale testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
         {liquidGlass() ? (
           <GlassView glassEffectStyle="regular" tintColor={p.primary} isInteractive style={round}>
@@ -343,7 +376,7 @@ export function Fab({ label, onPress, testID }: { label: string; onPress: () => 
           </View>
         )}
       </PressScale>
-    </View>
+    </Animated.View>
   );
 }
 

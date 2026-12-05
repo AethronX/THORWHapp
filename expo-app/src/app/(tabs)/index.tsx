@@ -36,6 +36,7 @@ import { WeekBars } from '../../ui/charts';
 import { AnimatedAmount, Button, Card, Fab, Icon, IconName, LabeledProgress, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
+import { useFabOnScroll } from '../../ui/fabScroll';
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale } from '../../ui/motion';
 import { categoryTone, type CategoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
@@ -56,6 +57,7 @@ export default function Dashboard() {
   const st = useAppState();
   const c = useController();
   const { s, p, money } = useUi();
+  const fab = useFabOnScroll();
   const current = isViewingCurrentMonth(st);
   // Next step first; alerts below skip whatever the top step already says.
   const [copying, setCopying] = useState(false);
@@ -93,7 +95,7 @@ export default function Dashboard() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen testID="dashboard">
+      <Screen testID="dashboard" onScroll={fab.onScroll}>
         <ScreenHeader title={s.appTitle} />
         <Hero />
         {current && <AskBar />}
@@ -162,7 +164,7 @@ export default function Dashboard() {
 
         <Overview noBudgets={budgeted.length === 0} />
       </Screen>
-      <Fab label={s.addExpense} onPress={() => router.push('/quick-add')} testID="dashboard.addExpense" />
+      <Fab label={s.addExpense} onPress={() => router.push('/quick-add')} testID="dashboard.addExpense" hidden={fab.hidden} />
     </View>
   );
 }

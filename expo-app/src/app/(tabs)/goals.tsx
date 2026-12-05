@@ -8,6 +8,7 @@ import { isGoalReached, SavingsGoal } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, Card, EmptyState, Fab, Icon, IconButton, Row, runGuarded, Screen, ScreenHeader, T } from '../../ui/components';
 import { ProgressRing } from '../../ui/charts';
+import { useFabOnScroll } from '../../ui/fabScroll';
 import { formatDate, formatMonth, formatPercent } from '../../ui/format';
 import { goalEtaOf } from '../../state/selectors';
 import { AmountEditor } from '../../ui/InlineEditor';
@@ -23,6 +24,7 @@ const NEAR_DONE = 0.5;
 export default function Goals() {
   const st = useAppState();
   const { s } = useUi();
+  const fab = useFabOnScroll();
   /*
    * Closest to done first (D-052). People push hardest near the finish line
    * (the goal-gradient effect), so the goal with the least left to put in is
@@ -34,7 +36,7 @@ export default function Goals() {
   const ordered = [...st.goals].sort((a, b) => rank(a) - rank(b) || left(a) - left(b) || a.id - b.id);
   return (
     <View style={{ flex: 1 }}>
-      <Screen testID="goals">
+      <Screen testID="goals" onScroll={fab.onScroll}>
         <ScreenHeader title={s.navGoals} month={false} />
         {st.goals.length > 0 && <GoalsSummary />}
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
@@ -47,7 +49,7 @@ export default function Goals() {
           ordered.map((g, i) => <GoalCard key={g.id} goal={g} nearest={i === 0 && ordered.length > 1 && !isGoalReached(g) && !g.paused && goalProgress(g.savedMinor, g.targetMinor) >= NEAR_DONE} />)
         )}
       </Screen>
-      <Fab label={s.addGoal} onPress={() => router.push('/goal/new')} testID="goals.add" />
+      <Fab label={s.addGoal} onPress={() => router.push('/goal/new')} testID="goals.add" hidden={fab.hidden} />
     </View>
   );
 }
