@@ -67,6 +67,9 @@ Status key:
 | Document | Purpose | Status |
 |---|---|---|
 | [DESIGN_SYSTEM](DESIGN_SYSTEM.md) | Tokens, colour, type, components (Arabic + English summary) | **Canonical** |
+| [HOME_SCREEN_TRANSFORMATION_PLAN](HOME_SCREEN_TRANSFORMATION_PLAN.md) | Home screen visual plan: keep / improve / redesign, dark mode, RTL, guardrails | Proposal (awaiting approval) |
+| [HOME_COMPONENT_INVENTORY](HOME_COMPONENT_INVENTORY.md) | Prioritized components (P0–P2) for the home plan | Proposal (awaiting approval) |
+| [`home-baseline/`](home-baseline/) | Home screenshots of the current code: Arabic/English × light/dark | Reference (baseline) |
 | [DESIGN_RESEARCH_2026](DESIGN_RESEARCH_2026.md) | Design research | Reference |
 | [COPY_AR](COPY_AR.md) | Arabic marketing copy | Reference |
 
