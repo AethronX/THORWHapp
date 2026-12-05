@@ -8,9 +8,10 @@ import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, CategoryBadge, EmptyState, Fab, Icon, READABLE_WIDTH, Row, ScreenHeader, T } from '../../ui/components';
+import { Aurora, useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { useFabOnScroll } from '../../ui/fabScroll';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { categoryTone, Elevation, Fonts, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { categoryTone, Fonts, glassOf, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
 
 /** Categories named in the summary bar; the rest share one "other" segment. */
 const BAR_TOP = 3;
@@ -30,6 +31,9 @@ interface DaySection {
 export default function Expenses() {
   const st = useAppState();
   const { s, p, money, rtl, say } = useUi();
+  const glass = useGlassCard();
+  const reduce = useReduceTransparency();
+  const g = glassOf(p);
   const fab = useFabOnScroll();
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
@@ -83,10 +87,12 @@ export default function Expenses() {
    * list header.
    */
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: p.background }}>
+      {/* The glass canvas (D-072): fixed, the list scrolls over it. */}
+      <Aurora />
       <SectionList<Expense, DaySection>
         testID="expenses"
-        style={{ backgroundColor: p.background }}
+        style={{ backgroundColor: 'transparent' }}
         contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
         onScroll={fab.onScroll}
@@ -106,13 +112,10 @@ export default function Expenses() {
                 testID="expenses.total"
                 accessibilityLabel={say(`${s.spentIn(month)}: ${money(total)}${s.listSep}${s.txCount(st.expenses.length)}${s.listSep}${segments.map((x) => `${x.label} ${formatPercent(x.amount / total)}`).join(s.listSep)}`)}
                 style={{
-                  backgroundColor: p.surface,
                   borderRadius: Radii.xl,
-                  borderWidth: StyleSheet.hairlineWidth,
-                  borderColor: p.outline,
                   padding: Space.xl,
                   gap: Space.md,
-                  ...(p.dark ? null : Elevation.raised),
+                  ...glass,
                 }}
               >
                 <View>
@@ -252,8 +255,10 @@ export default function Expenses() {
                 minHeight: MIN_TAP,
                 paddingHorizontal: Space.lg,
                 paddingVertical: Space.md,
-                backgroundColor: pressed ? p.surfaceMuted : p.surface,
-                borderColor: p.outline,
+                // Glass rows (D-072): one frosted group per day.
+                backgroundColor: pressed ? p.surfaceMuted : reduce ? p.surface : withAlpha(g.fill.color, g.fill.alpha),
+                borderColor: reduce ? p.outline : g.rim,
+                borderTopColor: first && !reduce ? g.rimTop : reduce ? p.outline : g.rim,
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderRightWidth: StyleSheet.hairlineWidth,
                 borderTopWidth: first ? StyleSheet.hairlineWidth : 0,

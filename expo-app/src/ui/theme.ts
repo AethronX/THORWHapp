@@ -345,6 +345,101 @@ export const Elevation = {
 } as const;
 
 // -----------------------------------------------------------------------------
+// 5b. Glass (D-072). A soft aurora on the canvas and translucent cards with a
+// bright top rim. Every number below is checked in __tests__/glass.test.tsx:
+// text that passes AA on the plain canvas still passes on the brightest or
+// darkest point of the aurora, and on a card over that point. The aurora is
+// smooth gradients only, so nothing sharp ever sits behind text.
+// -----------------------------------------------------------------------------
+export interface Orb {
+  color: string;
+  /** Peak opacity at the centre; it fades to nothing at the edge. */
+  opacity: number;
+  /** Centre as a share of the canvas width and height; radius as a share of the width. */
+  cx: number;
+  cy: number;
+  r: number;
+}
+export interface GlassTheme {
+  /** The canvas runs from `background` at the top (so it meets the header) to this. */
+  canvasBottom: string;
+  orbs: readonly Orb[];
+  /** A card: this colour at this opacity over the canvas. */
+  fill: { color: string; alpha: number };
+  /** The Next-step card: `primaryContainer` at this opacity. */
+  tintAlpha: number;
+  /** Rim of a card: brighter along the top, where the light catches it. */
+  rimTop: string;
+  rim: string;
+  shadow: { shadowColor: string; shadowOpacity: number; shadowRadius: number; shadowOffset: { width: number; height: number }; elevation: number } | null;
+  /** The hero floats on a soft glow of its own green, framed by a fine rim. */
+  heroGlow: { shadowColor: string; shadowOpacity: number; shadowRadius: number; shadowOffset: { width: number; height: number }; elevation: number };
+  heroRimTop: string;
+  heroRim: string;
+  /** Peak opacity of the white sheen in the hero's top end corner, behind the eye button only. */
+  heroSheen: number;
+  /** A soft glow around the hero's big number (dark only; on light it would blur the edge). */
+  heroTextGlow: string | null;
+}
+
+export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
+  light: {
+    canvasBottom: '#F2F4EF',
+    // Light but saturated washes: the colour shows, the canvas stays bright enough for every text token.
+    orbs: [
+      { color: '#B4F0D6', opacity: 0.46, cx: 1.0, cy: 0.02, r: 0.95 }, // mint, a halo around the hero
+      { color: '#FBE3A4', opacity: 0.5, cx: 0.0, cy: 0.46, r: 0.85 }, // frankincense gold
+      { color: '#AEEBF0', opacity: 0.36, cx: 1.0, cy: 0.88, r: 0.95 }, // sea glass
+    ],
+    fill: { color: '#FFFFFF', alpha: 0.55 },
+    tintAlpha: 0.82,
+    rimTop: 'rgba(255,255,255,0.95)',
+    rim: 'rgba(15,81,63,0.09)',
+    shadow: { shadowColor: '#0B3D2E', shadowOpacity: 0.08, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
+    heroGlow: { shadowColor: '#0F513F', shadowOpacity: 0.32, shadowRadius: 26, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
+    heroRimTop: 'rgba(255,255,255,0.30)',
+    heroRim: 'rgba(255,255,255,0.12)',
+    heroSheen: 0.12,
+    heroTextGlow: null,
+  },
+  dark: {
+    canvasBottom: '#0A0F0D',
+    // Northern-light glows: emerald, cyan and a touch of indigo. Dark enough for every text token.
+    orbs: [
+      { color: '#1FA67A', opacity: 0.2, cx: 1.0, cy: 0.02, r: 0.95 }, // emerald, a halo around the hero
+      { color: '#16B8C9', opacity: 0.16, cx: 0.0, cy: 0.48, r: 0.85 }, // cyan
+      { color: '#5B5BF0', opacity: 0.24, cx: 1.0, cy: 0.9, r: 0.95 }, // indigo
+    ],
+    fill: { color: '#FFFFFF', alpha: 0.055 },
+    tintAlpha: 0.72,
+    rimTop: 'rgba(255,255,255,0.20)',
+    rim: 'rgba(255,255,255,0.07)',
+    shadow: null,
+    heroGlow: { shadowColor: '#1FA67A', shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
+    heroRimTop: 'rgba(138,211,183,0.45)',
+    heroRim: 'rgba(138,211,183,0.16)',
+    heroSheen: 0.1,
+    heroTextGlow: 'rgba(138,211,183,0.55)',
+  },
+};
+
+/** The glass of the palette's theme. */
+export const glassOf = (p: Palette): GlassTheme => (p.dark ? GLASS.dark : GLASS.light);
+
+/** `#RRGGBB` at an opacity, as `rgba()`. */
+export function withAlpha(hex: string, alpha: number): string {
+  const h = hex.replace('#', '');
+  return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${alpha})`;
+}
+
+/** The solid colour `top` at `alpha` over `bottom` makes (both `#RRGGBB`). For contrast checks. */
+export function composite(top: string, alpha: number, bottom: string): string {
+  const ch = (c: string, i: number) => parseInt(c.replace('#', '').slice(i, i + 2), 16);
+  const mix = (i: number) => Math.round(alpha * ch(top, i) + (1 - alpha) * ch(bottom, i));
+  return `#${[0, 2, 4].map((i) => mix(i).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+// -----------------------------------------------------------------------------
 // 6. Motion. Short and calm; respect the OS "reduce motion" setting.
 // -----------------------------------------------------------------------------
 export const Motion = { fast: 120, base: 200, slow: 320 } as const;

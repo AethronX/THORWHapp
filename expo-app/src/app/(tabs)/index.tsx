@@ -39,7 +39,8 @@ import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort, formatMonth }
 import { useFabOnScroll } from '../../ui/fabScroll';
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale } from '../../ui/motion';
-import { categoryTone, Elevation, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { heroGlowText, HeroSheen, useGlassCard } from '../../ui/glass';
+import { categoryTone, glassOf, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 /*
  * Home v2 (D-064). One question per band, in the order people ask them:
@@ -233,108 +234,114 @@ function Hero() {
   );
 
   return (
-    <View style={{ backgroundColor: p.hero, borderRadius: Radii.xl, padding: Space.xl, gap: Space.lg, overflow: 'hidden', ...Elevation.raised }}>
-      {/* Quiet depth: two large soft rings in the corner (decorative). */}
-      <View
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-        style={{ position: 'absolute', top: -70, end: -70, width: 220, height: 220, borderRadius: 110, borderWidth: 28, borderColor: p.onHero, opacity: 0.05 }}
-      />
-      <View
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-        style={{ position: 'absolute', bottom: -90, start: -60, width: 180, height: 180, borderRadius: 90, backgroundColor: p.onHero, opacity: 0.04 }}
-      />
-      {/* Signature detail: a fine gold rule along the top edge. */}
-      <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
+    // Glass look (D-072): the panel floats on a soft glow of its own green, framed by a fine rim.
+    // The glow is on an outer view because iOS clips the shadow of a view that clips its content.
+    <View style={{ borderRadius: Radii.xl, backgroundColor: p.hero, ...glassOf(p).heroGlow }}>
+      <View style={{ backgroundColor: p.hero, borderRadius: Radii.xl, padding: Space.xl, gap: Space.lg, overflow: 'hidden', borderWidth: 1, borderColor: glassOf(p).heroRim, borderTopColor: glassOf(p).heroRimTop }}>
+        {/* Quiet depth: two large soft rings in the corner (decorative). */}
+        <View
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', top: -70, end: -70, width: 220, height: 220, borderRadius: 110, borderWidth: 28, borderColor: p.onHero, opacity: 0.05 }}
+        />
+        <View
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', bottom: -90, start: -60, width: 180, height: 180, borderRadius: 90, backgroundColor: p.onHero, opacity: 0.04 }}
+        />
+        {/* Light on the glass: a sheen in the eye button's corner (D-072). */}
+        <HeroSheen />
+        {/* Signature detail: a fine gold rule along the top edge. */}
+        <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
 
-      {/*
-       * The headline answers the question people open the app with — "how
-       * much can I spend today?" (D-051) — and it is the only large number on
-       * the screen (D-064). Past months and a month with no income keep the
-       * month's net flow as the headline, since a daily figure means nothing there.
-       */}
-      {safe ? (
-        <View style={{ gap: Space.sm }}>
-          <Row style={{ alignItems: 'flex-start' }}>
-            <View
-              accessible
-              accessibilityLabel={say(`${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
-              testID="summary.today"
-              style={{ flex: 1 }}
+        {/*
+         * The headline answers the question people open the app with — "how
+         * much can I spend today?" (D-051) — and it is the only large number on
+         * the screen (D-064). Past months and a month with no income keep the
+         * month's net flow as the headline, since a daily figure means nothing there.
+         */}
+        {safe ? (
+          <View style={{ gap: Space.sm }}>
+            <Row style={{ alignItems: 'flex-start' }}>
+              <View
+                accessible
+                accessibilityLabel={say(`${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
+                testID="summary.today"
+                style={{ flex: 1 }}
+              >
+                <T variant="label" color={p.heroAccent}>
+                  {s.todayAvailable}
+                </T>
+                <AnimatedAmount minor={safe.perDayMinor} variant="hero" color={p.onHero} fit style={heroGlowText(p)} />
+                <T variant="small" color={p.onHeroMuted} testID="summary.todayNote">
+                  {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
+                </T>
+              </View>
+              {eye}
+            </Row>
+            {/* F-21: the headline is checkable — one tap shows every line behind it. */}
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.push('/why')}
+              hitSlop={Space.sm}
+              testID="summary.why"
+              style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.heroAccent, paddingHorizontal: Space.md, paddingVertical: Space.xxs }}
             >
               <T variant="label" color={p.heroAccent}>
-                {s.todayAvailable}
+                {s.whyLink}
               </T>
-              <AnimatedAmount minor={safe.perDayMinor} variant="hero" color={p.onHero} fit />
-              <T variant="small" color={p.onHeroMuted} testID="summary.todayNote">
-                {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
+              <Icon name="forward" weight="regular" size={14} color={p.heroAccent} />
+            </Pressable>
+          </View>
+        ) : (
+          <Row style={{ alignItems: 'flex-start' }}>
+            <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(net)}. ${s.netDefinition}`)} testID="summary.net" style={{ flex: 1 }}>
+              <T variant="label" color={p.heroAccent}>
+                {`${s.net} · ${month}`}
+              </T>
+              <AnimatedAmount minor={net} variant="hero" color={p.onHero} fit style={heroGlowText(p)} />
+              <T variant="small" color={p.onHeroMuted} testID="summary.definition">
+                {s.netDefinition}
               </T>
             </View>
             {eye}
           </Row>
-          {/* F-21: the headline is checkable — one tap shows every line behind it. */}
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push('/why')}
-            hitSlop={Space.sm}
-            testID="summary.why"
-            style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.heroAccent, paddingHorizontal: Space.md, paddingVertical: Space.xxs }}
-          >
-            <T variant="label" color={p.heroAccent}>
-              {s.whyLink}
-            </T>
-            <Icon name="forward" weight="regular" size={14} color={p.heroAccent} />
-          </Pressable>
+        )}
+
+        {/*
+         * The month in one bar: how much of the income is already spent, with
+         * what is LEFT on the end side — a remaining amount is read as something
+         * to protect, a spent total as something already gone.
+         */}
+        <View style={{ gap: Space.sm }}>
+          {income > 0 && (
+            <ProgressBar value={used} tone="onHero" testID="summary.bar" />
+          )}
+          <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
+            {column(s.monthSpent, money(spent), 'summary.expenses', say(`${s.monthSpent}: ${money(spent)}`))}
+            {safe
+              ? column(
+                  s.monthLeft,
+                  money(net),
+                  'summary.net',
+                  say(`${s.monthLeft}${s.listSep}${month}: ${money(net)}. ${s.netDefinition} ${s.income}: ${money(income)}`),
+                  `${s.income}: ${money(income)}`,
+                  true,
+                )
+              : column(s.income, money(income), 'summary.income', say(`${s.income}: ${money(income)}`), undefined, true)}
+          </Row>
         </View>
-      ) : (
-        <Row style={{ alignItems: 'flex-start' }}>
-          <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(net)}. ${s.netDefinition}`)} testID="summary.net" style={{ flex: 1 }}>
-            <T variant="label" color={p.heroAccent}>
-              {`${s.net} · ${month}`}
-            </T>
-            <AnimatedAmount minor={net} variant="hero" color={p.onHero} fit />
-            <T variant="small" color={p.onHeroMuted} testID="summary.definition">
-              {s.netDefinition}
+
+        {/* Honest about the data: only what the user recorded. */}
+        <Row gap={Space.xs} style={{ alignItems: 'flex-start' }}>
+          <Icon name="info" size={14} color={p.onHeroMuted} weight="regular" />
+          <View style={{ flex: 1 }}>
+            <T variant="small" color={p.onHeroMuted} testID="summary.dataNote">
+              {s.dataNote}
             </T>
           </View>
-          {eye}
-        </Row>
-      )}
-
-      {/*
-       * The month in one bar: how much of the income is already spent, with
-       * what is LEFT on the end side — a remaining amount is read as something
-       * to protect, a spent total as something already gone.
-       */}
-      <View style={{ gap: Space.sm }}>
-        {income > 0 && (
-          <ProgressBar value={used} tone="onHero" testID="summary.bar" />
-        )}
-        <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
-          {column(s.monthSpent, money(spent), 'summary.expenses', say(`${s.monthSpent}: ${money(spent)}`))}
-          {safe
-            ? column(
-                s.monthLeft,
-                money(net),
-                'summary.net',
-                say(`${s.monthLeft}${s.listSep}${month}: ${money(net)}. ${s.netDefinition} ${s.income}: ${money(income)}`),
-                `${s.income}: ${money(income)}`,
-                true,
-              )
-            : column(s.income, money(income), 'summary.income', say(`${s.income}: ${money(income)}`), undefined, true)}
         </Row>
       </View>
-
-      {/* Honest about the data: only what the user recorded. */}
-      <Row gap={Space.xs} style={{ alignItems: 'flex-start' }}>
-        <Icon name="info" size={14} color={p.onHeroMuted} weight="regular" />
-        <View style={{ flex: 1 }}>
-          <T variant="small" color={p.onHeroMuted} testID="summary.dataNote">
-            {s.dataNote}
-          </T>
-        </View>
-      </Row>
     </View>
   );
 }
@@ -343,6 +350,7 @@ function Hero() {
 
 /** Ask Tharwati as a search bar, with a question from the user's own records as the placeholder. */
 function AskBar() {
+  const glass = useGlassCard();
   const st = useAppState();
   const { s, p, say } = useUi();
   const example = askSuggestions(st).find((x) => x.kind === 'spentOn');
@@ -366,8 +374,8 @@ function AskBar() {
         minHeight: 56,
         paddingHorizontal: Space.md,
         borderRadius: Radii.pill,
-        // A filled search field, not one more white card (home plan H3).
-        backgroundColor: p.surfaceTonal,
+        // A glass pill over the aurora (D-072), not one more white card (home plan H3).
+        ...glass,
       }}
     >
       <Icon name="sparkle" size={20} color={p.primary} />
@@ -476,6 +484,7 @@ const FEED_ICON: Record<FeedTopic, IconName> = { bills: 'calendar', budgets: 'ho
  * never hides.
  */
 function ForYou() {
+  const glass = useGlassCard();
   const st = useAppState();
   const c = useController();
   const { s, p, money, say, rtl } = useUi();
@@ -556,10 +565,7 @@ function ForYou() {
               style={{
                 width: cardWidth,
                 borderRadius: Radii.lg,
-                backgroundColor: p.surface,
-                borderWidth: StyleSheet.hairlineWidth,
-                borderColor: p.outline,
-                ...(p.dark ? null : Elevation.raised),
+                ...glass,
               }}
             >
               {r.urgent && (
@@ -812,6 +818,7 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
 }
 
 function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to }: TileSpec) {
+  const glass = useGlassCard();
   const { s, p, say } = useUi();
   return (
     <PressScale
@@ -830,10 +837,7 @@ function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to }: T
         padding: Space.lg,
         gap: Space.xs,
         borderRadius: Radii.lg,
-        backgroundColor: p.surface,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: p.outline,
-        ...(p.dark ? null : Elevation.raised),
+        ...glass,
       }}
     >
       <View style={{ marginBottom: Space.xs }}>

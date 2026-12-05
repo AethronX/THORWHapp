@@ -11,7 +11,8 @@ import { PressScale, useCountUp, useReducedMotion } from './motion';
 import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
 
-import { categoryTone, Elevation, Fonts, MIN_TAP, Motion, type Palette, Radii, Space, Type, TypeVariant } from './theme';
+import { Aurora, HeroSheen, useGlassCard } from './glass';
+import { categoryTone, Elevation, Fonts, glassOf, MIN_TAP, Motion, type Palette, Radii, Space, Type, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
 
@@ -113,9 +114,13 @@ export const READABLE_WIDTH = 720;
 export function Screen({ children, testID, onScroll }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void }) {
   const { p } = useUi();
   return (
-    <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
-      {children}
-    </ScrollView>
+    // The aurora stays put; the content scrolls over it (D-072).
+    <View style={{ flex: 1, backgroundColor: p.background }}>
+      <Aurora />
+      <ScrollView testID={testID} style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
+        {children}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -196,11 +201,8 @@ export function SectionHeader({ title, sub, action, testID }: { title: string; s
  * Five different card looks on one screen read as noise; two read as a rhythm.
  */
 export function Card({ title, action, children, style, testID, variant = 'surface' }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; variant?: 'surface' | 'tonal' }) {
-  const { p } = useUi();
-  const look: ViewStyle =
-    variant === 'tonal'
-      ? { backgroundColor: p.primaryContainer }
-      : { backgroundColor: p.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, ...(p.dark ? null : Elevation.raised) };
+  // Frosted glass over the aurora (D-072); the opaque card when transparency is reduced.
+  const look = useGlassCard(variant);
   return (
     <View testID={testID} style={[{ borderRadius: Radii.lg, padding: Space.lg, gap: Space.md, ...look }, style]}>
       {title != null && (
@@ -393,11 +395,11 @@ export function Fab({ label, onPress, testID, hidden = false }: { label: string;
 }
 
 /** An amount that counts up to its new value (static with Reduce Motion). */
-export function AnimatedAmount({ minor, variant = 'display', color, testID, fit }: { minor: number; variant?: Variant; color?: string; testID?: string; fit?: boolean }) {
+export function AnimatedAmount({ minor, variant = 'display', color, testID, fit, style }: { minor: number; variant?: Variant; color?: string; testID?: string; fit?: boolean; style?: StyleProp<TextStyle> }) {
   const { money } = useUi();
   const shown = useCountUp(minor);
   return (
-    <T variant={variant} color={color} testID={testID} fit={fit}>
+    <T variant={variant} color={color} testID={testID} fit={fit} style={style}>
       {money(shown)}
     </T>
   );
@@ -707,10 +709,15 @@ export function Toggle({ value, onValueChange, testID, accessibilityLabel }: { v
 /** Brand hero panel (deep green, gold rule) — the same look on every screen that opens with a summary. */
 export function HeroPanel({ children, testID }: { children: ReactNode; testID?: string }) {
   const { p } = useUi();
+  const g = glassOf(p);
+  // The glow sits on an outer view: iOS clips a shadow drawn by a view that clips its content.
   return (
-    <View testID={testID} style={{ backgroundColor: p.hero, borderRadius: Radii.lg, padding: Space.xl, gap: Space.sm, overflow: 'hidden', ...Elevation.raised }}>
-      <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
-      {children}
+    <View style={{ borderRadius: Radii.lg, backgroundColor: p.hero, ...g.heroGlow }}>
+      <View testID={testID} style={{ backgroundColor: p.hero, borderRadius: Radii.lg, padding: Space.xl, gap: Space.sm, overflow: 'hidden', borderWidth: 1, borderColor: g.heroRim, borderTopColor: g.heroRimTop }}>
+        <HeroSheen />
+        <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
+        {children}
+      </View>
     </View>
   );
 }
