@@ -11,7 +11,7 @@ import { PressScale, useCountUp, useReducedMotion } from './motion';
 import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
 
-import { Aurora, HeroSheen, useGlassCard } from './glass';
+import { HeroSheen, useGlassCard } from './glass';
 import { categoryTone, Elevation, Fonts, glassOf, MIN_TAP, Motion, type Palette, Radii, Space, Type, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
@@ -114,13 +114,9 @@ export const READABLE_WIDTH = 720;
 export function Screen({ children, testID, onScroll }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void }) {
   const { p } = useUi();
   return (
-    // The aurora stays put; the content scrolls over it (D-072).
-    <View style={{ flex: 1, backgroundColor: p.background }}>
-      <Aurora />
-      <ScrollView testID={testID} style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
-        {children}
-      </ScrollView>
-    </View>
+    <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
+      {children}
+    </ScrollView>
   );
 }
 

@@ -8,7 +8,7 @@ import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, CategoryBadge, EmptyState, Fab, Icon, READABLE_WIDTH, Row, ScreenHeader, T } from '../../ui/components';
-import { Aurora, useGlassCard, useReduceTransparency } from '../../ui/glass';
+import { useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { useFabOnScroll } from '../../ui/fabScroll';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
 import { categoryTone, Fonts, glassOf, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
@@ -87,12 +87,10 @@ export default function Expenses() {
    * list header.
    */
   return (
-    <View style={{ flex: 1, backgroundColor: p.background }}>
-      {/* The glass canvas (D-072): fixed, the list scrolls over it. */}
-      <Aurora />
+    <View style={{ flex: 1 }}>
       <SectionList<Expense, DaySection>
         testID="expenses"
-        style={{ backgroundColor: 'transparent' }}
+        style={{ backgroundColor: p.background }}
         contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
         onScroll={fab.onScroll}

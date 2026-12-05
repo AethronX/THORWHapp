@@ -1,13 +1,13 @@
 /**
- * The glass look (D-072): the aurora canvas and frosted cards must keep every
- * piece of text as readable as on the plain canvas, and turn off entirely when
- * the system asks for reduced transparency.
+ * The glass look (D-072, D-073): frosted cards on the plain canvas must keep
+ * every piece of text readable, and turn off entirely when the system asks for
+ * reduced transparency.
  */
 import { AccessibilityInfo } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 
-import { Card } from '../src/ui/components';
-import { Aurora, glassCard } from '../src/ui/glass';
+import { Card, Screen } from '../src/ui/components';
+import { glassCard } from '../src/ui/glass';
 import { composite, contrast, dark, GLASS, glassOf, light, type Palette, withAlpha } from '../src/ui/theme';
 
 const mockUi: { p: Palette } = { p: light };
@@ -34,15 +34,11 @@ for (const [name, p] of [
   ['dark', dark],
 ] as const) {
   const g = glassOf(p);
-  // Every point the canvas can take: plain, the bottom of its fall, and the centre of each orb (where it is strongest).
-  const canvases = [p.background, g.canvasBottom, ...g.orbs.map((o) => composite(o.color, o.opacity, p.background)), ...g.orbs.map((o) => composite(o.color, o.opacity, g.canvasBottom))];
+  // The canvas is the theme's plain background (D-073: no colour washes).
+  const canvases = [p.background];
 
   describe(`${name}: text stays readable on the glass`, () => {
-    test.each(TEXT)('%s on every point of the aurora >= 4.5:1', (k) => {
-      for (const c of canvases) expect(contrast(p[k], c)).toBeGreaterThanOrEqual(AA);
-    });
-
-    test.each(TEXT)('%s on a glass card over every point of the aurora >= 4.5:1', (k) => {
+    test.each(TEXT)('%s on a glass card >= 4.5:1', (k) => {
       for (const c of canvases) expect(contrast(p[k], composite(g.fill.color, g.fill.alpha, c))).toBeGreaterThanOrEqual(AA);
     });
 
@@ -52,10 +48,6 @@ for (const [name, p] of [
 
     test('the filled button still stands out on the tinted glass (>= 3:1)', () => {
       for (const c of canvases) expect(contrast(p.primary, composite(p.primaryContainer, g.tintAlpha, c))).toBeGreaterThanOrEqual(3);
-    });
-
-    test('the orbs stay soft: at its strongest each is a wash of colour, not a block', () => {
-      for (const o of g.orbs) expect(contrast(composite(o.color, o.opacity, p.background), p.background)).toBeLessThanOrEqual(1.4);
     });
   });
 }
@@ -89,12 +81,14 @@ describe('components', () => {
     expect(flat(screen.getByTestId('card').props.style).backgroundColor).toBe(withAlpha('#FFFFFF', GLASS.light.fill.alpha));
   });
 
-  test('the aurora is decoration: hidden from screen readers and never touchable', () => {
-    render(<Aurora />);
-    expect(screen.queryByTestId('aurora')).toBeNull();
-    const a = screen.getByTestId('aurora', { includeHiddenElements: true });
-    expect(a.props.pointerEvents).toBe('none');
-    expect(a.props.accessibilityElementsHidden).toBe(true);
+  test('screens sit on the plain canvas: no colour washes behind the cards', () => {
+    render(
+      <Screen testID="screen">
+        <></>
+      </Screen>,
+    );
+    expect(flat(screen.getByTestId('screen').props.style).backgroundColor).toBe(light.background);
+    expect(screen.queryByTestId('aurora', { includeHiddenElements: true })).toBeNull();
   });
 
   test('turning on Reduce Transparency switches every card back to opaque', async () => {

@@ -345,25 +345,12 @@ export const Elevation = {
 } as const;
 
 // -----------------------------------------------------------------------------
-// 5b. Glass (D-072). A soft aurora on the canvas and translucent cards with a
-// bright top rim. Every number below is checked in __tests__/glass.test.tsx:
-// text that passes AA on the plain canvas still passes on the brightest or
-// darkest point of the aurora, and on a card over that point. The aurora is
-// smooth gradients only, so nothing sharp ever sits behind text.
+// 5b. Glass (D-072, D-073). Translucent cards with a bright top rim on the
+// plain canvas (no colour washes behind them: the owner found them noisy), and
+// a glow on the hero. Every number below is checked in __tests__/glass.test.tsx:
+// text on a card still passes AA.
 // -----------------------------------------------------------------------------
-export interface Orb {
-  color: string;
-  /** Peak opacity at the centre; it fades to nothing at the edge. */
-  opacity: number;
-  /** Centre as a share of the canvas width and height; radius as a share of the width. */
-  cx: number;
-  cy: number;
-  r: number;
-}
 export interface GlassTheme {
-  /** The canvas runs from `background` at the top (so it meets the header) to this. */
-  canvasBottom: string;
-  orbs: readonly Orb[];
   /** A card: this colour at this opacity over the canvas. */
   fill: { color: string; alpha: number };
   /** The Next-step card: `primaryContainer` at this opacity. */
@@ -384,14 +371,7 @@ export interface GlassTheme {
 
 export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
   light: {
-    canvasBottom: '#F2F4EF',
-    // Light but saturated washes: the colour shows, the canvas stays bright enough for every text token.
-    orbs: [
-      { color: '#B4F0D6', opacity: 0.46, cx: 1.0, cy: 0.02, r: 0.95 }, // mint, a halo around the hero
-      { color: '#FBE3A4', opacity: 0.5, cx: 0.0, cy: 0.46, r: 0.85 }, // frankincense gold
-      { color: '#AEEBF0', opacity: 0.36, cx: 1.0, cy: 0.88, r: 0.95 }, // sea glass
-    ],
-    fill: { color: '#FFFFFF', alpha: 0.55 },
+    fill: { color: '#FFFFFF', alpha: 0.75 },
     tintAlpha: 0.82,
     rimTop: 'rgba(255,255,255,0.95)',
     rim: 'rgba(15,81,63,0.09)',
@@ -403,13 +383,6 @@ export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
     heroTextGlow: null,
   },
   dark: {
-    canvasBottom: '#0A0F0D',
-    // Northern-light glows: emerald, cyan and a touch of indigo. Dark enough for every text token.
-    orbs: [
-      { color: '#1FA67A', opacity: 0.2, cx: 1.0, cy: 0.02, r: 0.95 }, // emerald, a halo around the hero
-      { color: '#16B8C9', opacity: 0.16, cx: 0.0, cy: 0.48, r: 0.85 }, // cyan
-      { color: '#5B5BF0', opacity: 0.24, cx: 1.0, cy: 0.9, r: 0.95 }, // indigo
-    ],
     fill: { color: '#FFFFFF', alpha: 0.055 },
     tintAlpha: 0.72,
     rimTop: 'rgba(255,255,255,0.20)',

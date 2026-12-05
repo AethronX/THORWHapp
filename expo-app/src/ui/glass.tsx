@@ -1,17 +1,17 @@
 import { useId, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useUi } from './AppContext';
 import { Elevation, glassOf, type Palette, withAlpha } from './theme';
 
 /*
- * The glass look (D-072): a soft aurora behind every main screen, and cards of
- * frosted glass over it. Tokens and their contrast checks live in theme.ts and
+ * The glass look (D-072, D-073): cards of frosted glass on the plain canvas,
+ * and a glow on the hero. Tokens and their contrast checks live in theme.ts and
  * __tests__/glass.test.tsx.
  *
- * "Reduce transparency" (iOS accessibility) turns all of it off: a plain
- * canvas and the opaque cards from before. One subscription for the whole app.
+ * "Reduce transparency" (iOS accessibility) turns it off: the opaque cards
+ * from before. One subscription for the whole app.
  */
 let reduceTransparency = false;
 let started = false;
@@ -76,55 +76,6 @@ export function glassCard(p: Palette, variant: 'surface' | 'tonal', reduce: bool
 export function useGlassCard(variant: 'surface' | 'tonal' = 'surface'): ViewStyle {
   const { p } = useUi();
   return glassCard(p, variant, useReduceTransparency());
-}
-
-/**
- * The canvas: the theme's background at the top (it meets the header without a
- * seam), a gentle fall to a slightly deeper tone, and three soft orbs of brand
- * colour. Fixed behind the content, which scrolls over it. Decoration only.
- */
-export function Aurora() {
-  const { p } = useUi();
-  const reduce = useReduceTransparency();
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  // Gradient ids must be unique in the page (web keeps earlier screens mounted).
-  const id = `aurora${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const g = glassOf(p);
-  return (
-    <View
-      testID="aurora"
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
-      onLayout={(e) => {
-        const { width: w, height: h } = e.nativeEvent.layout;
-        if (w !== size.w || h !== size.h) setSize({ w, h });
-      }}
-    >
-      {!reduce && size.w > 0 && (
-        <Svg width={size.w} height={size.h}>
-          <Defs>
-            <LinearGradient id={`${id}base`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={p.background} />
-              <Stop offset="1" stopColor={g.canvasBottom} />
-            </LinearGradient>
-            {g.orbs.map((o, i) => (
-              <RadialGradient key={i} id={`${id}orb${i}`} cx={o.cx * size.w} cy={o.cy * size.h} r={o.r * size.w} gradientUnits="userSpaceOnUse">
-                <Stop offset="0" stopColor={o.color} stopOpacity={o.opacity} />
-                <Stop offset="0.5" stopColor={o.color} stopOpacity={o.opacity * 0.45} />
-                <Stop offset="1" stopColor={o.color} stopOpacity={0} />
-              </RadialGradient>
-            ))}
-          </Defs>
-          <Rect width={size.w} height={size.h} fill={`url(#${id}base)`} />
-          {g.orbs.map((_, i) => (
-            <Rect key={i} width={size.w} height={size.h} fill={`url(#${id}orb${i})`} />
-          ))}
-        </Svg>
-      )}
-    </View>
-  );
 }
 
 /**
