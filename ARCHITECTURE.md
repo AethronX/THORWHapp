@@ -1,5 +1,7 @@
 # Architecture — Tharwati v0.1
 
+> **Historical (legacy Flutter v0.1).** The live Expo app is described in [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md). This file is kept unchanged below for history ([docs/INDEX.md](docs/INDEX.md)).
+
 ## Shape
 
 Local-first Flutter app. No backend, no account, no network in release builds.

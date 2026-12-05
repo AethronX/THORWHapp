@@ -1,6 +1,6 @@
 # Decision Log (ADR index)
 
-The full decision history (D-001 … D-065, Arabic and English) lives in the root **`DECISIONS.md`**, which stays the source of truth. This file is an English index of the architecture-relevant decisions, plus new ADRs from the 2026-12-05 audit.
+The full decision history (D-001 … D-066, Arabic and English) lives in the root **`DECISIONS.md`**, which stays the source of truth. This file is an English index of the architecture-relevant decisions, plus new ADRs from the 2026-12-05 audit.
 
 ## A. Architecture decisions already in force
 
@@ -30,7 +30,7 @@ The full decision history (D-001 … D-065, Arabic and English) lives in the roo
 
 All are **Proposed**: nothing is implemented until the owner approves.
 
-### ADR-020 — Canonical documentation set *(Accepted with this audit: docs only)*
+### ADR-020 — Canonical documentation set *(Accepted; index in `docs/INDEX.md`, D-066)*
 - **Context:** about 40 overlapping docs.
 - **Decision:** `PROJECT_AUDIT.md` plus the 12 files in `docs/` listed in the audit are canonical. Older docs stay as history; nothing is deleted.
 - **Consequences:** one entry point. Stale docs are marked "historical" in Phase 0.5.
@@ -57,9 +57,19 @@ All are **Proposed**: nothing is implemented until the owner approves.
 - **Decision:** move `lib/`, `test/`, `android/`, `ios/` and `pubspec.*` to `legacy/flutter/` and remove the Flutter CI job.
 - **Reversible:** yes.
 
-### ADR-026 — One rounding helper for money (`core/money.ts`) *(Proposed)*
+### ADR-026 — One rounding helper for money (`core/money.ts`) *(Proposed — deferred, D-066)*
 - **Decision:** all minor-unit rounding goes through one module.
 - **Behaviour:** unchanged.
+- **Phase 0 outcome:** not implemented. First, `__tests__/precision.test.ts` locks today's results, so the later move can prove it changed nothing. See [FINANCIAL_PRECISION_REVIEW](FINANCIAL_PRECISION_REVIEW.md).
+
+### ADR-027 — ESLint from Expo's own SDK 57 template, report-only in CI *(Accepted, D-066)*
+- **Decision:** `eslint@^9` and `eslint-config-expo ~57.0.2` as dev dependencies, `eslint.config.js` taken verbatim from Expo's template, and an `npm run lint` script.
+- **CI:** CI runs lint with `continue-on-error`.
+- **Why not a gate yet:** all 38 errors come from React Compiler rules in animation and app-lock code. Fixing them in bulk would change runtime behaviour, so each is fixed in a reviewed step ([CODE_QUALITY_PLAN](CODE_QUALITY_PLAN.md)).
+
+### ADR-028 — Restore must validate every integer column, not only `*_minor` *(Proposed, next phase — D-066)*
+- **Context:** `parseBackup` accepts `quantity_micro: 1.5`. The ledger then throws when it reads that holding.
+- **Decision:** add an explicit integer-column list per table, with regression tests first.
 
 ## C. Open owner decisions
 
@@ -72,3 +82,4 @@ All are **Proposed**: nothing is implemented until the owner approves.
 | O-5 | Loan payment = expense, debt reduction, or both? | 3.4 |
 | O-6 | Local notifications dependency? | 4.2 |
 | O-7 | iCloud backup of the DB: exclude or disclose? | 1.3 |
+| O-8 | Approve moving the Flutter app to `legacy/flutter-v0.1/` (git mv, history kept) and dropping its CI job? | 0.6 |

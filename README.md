@@ -1,5 +1,7 @@
 # ثروتي — Tharwati
 
+> **Documentation index:** [docs/INDEX.md](docs/INDEX.md): every document, with its status (canonical, reference or historical).
+
 > **Active app: [`expo-app/`](expo-app/README.md)** (Expo / React Native, runs in Expo Go, APK via EAS Build).
 > The Flutter implementation below is kept for reference — see DECISIONS D-019.
 

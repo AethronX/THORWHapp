@@ -36,6 +36,8 @@
     "@types/react": "~19.2.2",
     "@types/sql.js": "^1.4.11",
     "babel-plugin-react-compiler": "^1.0.0",
+    "eslint": "^9",
+    "eslint-config-expo": "~57.0.2",
     "jest": "^29.7.0",
     "jest-expo": "~57.0.5",
     "phosphor-react-native": "^3.0.6",
@@ -50,7 +52,8 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "check": "tsc --noEmit && jest"
+    "check": "tsc --noEmit && jest",
+    "lint": "expo lint"
   },
   "private": true,
   "jest": {

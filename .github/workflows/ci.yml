@@ -41,3 +41,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx jest --ci
+      # Phase 0 (D-066): lint reports only. 38 known react-hooks v7 findings in
+      # animation / lock code are tracked in docs/CODE_QUALITY_PLAN.md and are
+      # fixed in reviewed steps, not in bulk; this becomes a gate once they are 0.
+      - name: Lint (report only)
+        run: npx eslint .
+        continue-on-error: true
