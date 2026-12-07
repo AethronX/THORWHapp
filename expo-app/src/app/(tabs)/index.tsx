@@ -43,7 +43,7 @@ import { AnimatedAmount, Button, Card, type ChipTone, Icon, IconChip, IconName, 
 import { haptic } from '../../ui/feedback';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
 import { NextStepCard } from '../../ui/Guidance';
-import { PressScale } from '../../ui/motion';
+import { PressScale, Reveal } from '../../ui/motion';
 import { heroGlowText, useGlassCard } from '../../ui/glass';
 import { iconTone, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
 
@@ -102,13 +102,26 @@ export default function Dashboard() {
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
         <HomeTop />
-        <MonthCard />
+        {/* D-087: the cards settle in one after another (skipped under reduce motion). */}
+        <Reveal index={1}>
+          <MonthCard />
+        </Reveal>
         {/* Logging is the daily job: one tap sits right under the month, not below the fold. */}
-        {current && <QuickBar />}
-        {current && weeklyReviewDue(st) && <WeeklyReviewCard />}
+        {current && (
+          <Reveal index={2}>
+            <QuickBar />
+          </Reveal>
+        )}
+        {current && weeklyReviewDue(st) && (
+          <Reveal index={3}>
+            <WeeklyReviewCard />
+          </Reveal>
+        )}
 
         {/* One decision before any list: the step comes first, the tools after (D-051). */}
-        <NextStepCard items={steps} />
+        <Reveal index={4}>
+          <NextStepCard items={steps} />
+        </Reveal>
 
         {/* The next step already says "add income" — keep this card only for its "copy last month" shortcut. */}
         {st.incomes.length === 0 && (st.previousMonthHasIncome || top?.kind !== 'addIncome') && (
@@ -133,7 +146,9 @@ export default function Dashboard() {
           </Section>
         )}
 
-        <RecentCard />
+        <Reveal index={5}>
+          <RecentCard />
+        </Reveal>
         {current && <AskBar />}
         {current && <ForYou />}
 
@@ -253,14 +268,14 @@ function HomeTop() {
             testID="summary.today"
             style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}
           >
-            <AnimatedAmount minor={safe.perDayMinor} variant="hero" color={p.onHero} fit style={[{ textAlign: 'center' }, heroGlowText(p)]} />
+            <AnimatedAmount minor={safe.perDayMinor} variant="hero" color={p.onHero} fit style={[HEADLINE, heroGlowText(p)]} />
             <T variant="small" center color={p.onHeroMuted} testID="summary.todayNote">
               {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
             </T>
           </View>
         ) : (
           <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(net)}. ${s.netDefinition}`)} testID="summary.net" style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}>
-            <AnimatedAmount minor={net} variant="hero" color={p.onHero} fit style={[{ textAlign: 'center' }, heroGlowText(p)]} />
+            <AnimatedAmount minor={net} variant="hero" color={p.onHero} fit style={[HEADLINE, heroGlowText(p)]} />
             <T variant="small" center color={p.onHeroMuted} testID="summary.definition">
               {s.netDefinition}
             </T>
@@ -295,7 +310,10 @@ function HomeTop() {
  */
 const FADE = 96;
 
-/** The deep-green wallpaper behind the header: brand green with a soft gold and teal light, fading into the canvas. */
+/** D-087: the one number people open the app for, set larger than any other figure (shrinks to fit). */
+const HEADLINE = { textAlign: 'center', fontSize: 44, lineHeight: 58, letterSpacing: -0.8 } as const;
+
+/** The deep-green wallpaper behind the header: brand green lit from the top, fading into the canvas. */
 function Wallpaper() {
   const { p } = useUi();
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -316,8 +334,10 @@ function Wallpaper() {
           <Defs>
             <LinearGradient id={`base${id}`} x1="0" y1="0" x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
               {/* D-086: one clean vertical light on the brand green — no coloured glows. */}
-              <Stop offset="0" stopColor={p.dark ? '#0E4A3A' : '#16654F'} />
-              <Stop offset="1" stopColor={p.hero} />
+              {/* D-087: deep emerald, lit from the top — the depth of a premium card, not a flat fill. */}
+              <Stop offset="0" stopColor={p.dark ? '#0F4B3B' : '#17694F'} />
+              <Stop offset="0.55" stopColor={p.dark ? '#093F31' : '#0F513F'} />
+              <Stop offset="1" stopColor={p.dark ? '#062A20' : '#0B4334'} />
             </LinearGradient>
             <LinearGradient id={`fade${id}`} x1="0" y1={size.h - FADE} x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
               {/* Eased, not linear: a straight blend of green into cream reads as a grey band. */}

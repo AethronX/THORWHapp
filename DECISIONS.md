@@ -1005,3 +1005,9 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Header: one clean vertical gradient on the brand green; the gold and teal glows are gone.
 - Segmented controls follow the platform pattern: neutral track, raised white thumb, selected label in medium weight. Search is a filled field, not an outlined pill. The next-step card is a plain card, not tinted.
 - Brand green stays the only accent; semantic red/green/amber unchanged.
+
+## D-087 — Home: depth, a larger headline, cards that settle in
+- Owner asked for luxury, futurism, wow, trust, control, visual comfort, harmony, order, ease, clarity and speed.
+- Header: three-stop deep emerald lit from the top (depth of a premium card, not a flat fill).
+- The headline figure is 44pt (was 34), still shrinking to fit; it is the only large number on the screen.
+- Month card, quick log, weekly review, next step and latest records settle in one after another (Reveal: 320ms, 60ms stagger; skipped under reduce motion and in tests).
