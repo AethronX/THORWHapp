@@ -3,7 +3,8 @@ import { createContext, ReactNode, useContext, useMemo, useSyncExternalStore } f
 import { useColorScheme } from 'react-native';
 
 import type { AppController, AppState } from '../state/appController';
-import { STRINGS, Strings } from './i18n';
+import { Strings } from './i18n';
+import { stringsFor } from './voice';
 import { currencySymbol, formatMoney, speakSigns } from './format';
 import { dark, light, Palette } from './theme';
 
@@ -47,7 +48,7 @@ export function useUi(): UiKit {
   const isDark = st.themeMode === 'dark' || (st.themeMode === 'system' && scheme === 'dark');
   return useMemo(
     () => ({
-      s: STRINGS[st.locale],
+      s: stringsFor(st.locale),
       p: isDark ? dark : light,
       rtl: st.locale === 'ar',
       money: (minor: number, signed = false) =>
