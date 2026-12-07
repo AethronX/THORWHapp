@@ -17,7 +17,8 @@ import { nextSeason, SeasonKey } from '../domain/seasons';
 import { essentialMonthTotals, evaluatePrinciples, liquidSavings, PrincipleResult } from '../domain/principles';
 import { investReadiness } from '../domain/investing';
 import { freedom as findFreedom, Freedom } from '../domain/freedom';
-import { Persona, readPersona } from '../domain/persona';
+import { reviewDue, weekSummary, type WeekSummary } from '../domain/weeklyReview';
+import { Persona, readPersona, weekendDays } from '../domain/persona';
 import { netWorth, NetWorth } from '../domain/wealth';
 import { buildInsights, Insight } from '../domain/insights';
 import { moneyMachine as findMoney, MoneyMachine } from '../domain/moneyMachine';
@@ -235,6 +236,22 @@ export function freedom(s: AppState): Freedom {
     plannedSavingMinor: s.profile ? suggestPlan(s.profile, incomeTotal(s), s.currency).monthlySavingMinor : 0,
   });
 }
+
+// -- weekly review (src/domain/weeklyReview.ts, D-075) ---------------------------
+
+/** Days of history that count as "recently active" for the weekly review card. */
+const REVIEW_ACTIVE_DAYS = 28;
+
+/** Whether this week's review is waiting: current month, some recent records, not done or skipped this week. */
+export function weeklyReviewDue(s: AppState): boolean {
+  if (!isViewingCurrentMonth(s)) return false;
+  const since = dayKey(addDays(s.today, -(REVIEW_ACTIVE_DAYS - 1)));
+  if (!s.history.some((e) => dayKey(e.date) >= since)) return false;
+  return reviewDue(s.today, s.reviewLog, weekendDays(s.country, s.currency.code));
+}
+
+/** The last 7 days against the user's usual week. */
+export const weekInReview = (s: AppState): WeekSummary => weekSummary(s.history, s.today);
 
 // -- wealth (src/domain/wealth.ts) -------------------------------------------------
 

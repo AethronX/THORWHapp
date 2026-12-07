@@ -29,6 +29,8 @@ export const SettingKeys = {
   country: 'country',
   /** JSON FeedPrefs (domain/feed.ts): what the «For you» card learned, on this device only. */
   feedPrefs: 'feed_prefs',
+  /** JSON ReviewLog (domain/weeklyReview.ts): the last weekly review, its streak and the freedom days then. */
+  weeklyReview: 'weekly_review',
 } as const;
 
 export class ValidationError extends Error {

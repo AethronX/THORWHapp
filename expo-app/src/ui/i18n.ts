@@ -28,6 +28,11 @@ function arMonthsCount(n: number) {
   return arPlural(n, { zero: '0 شهر', one: 'شهر واحد', two: 'شهرين', few: `${n} أشهر`, many: `${n} شهرًا`, other: `${n} شهر` });
 }
 
+/** "أسبوع واحد" / "أسبوعين" / "3 أسابيع" / "11 أسبوعًا" */
+function arWeeks(n: number) {
+  return arPlural(n, { zero: '0 أسبوع', one: 'أسبوع واحد', two: 'أسبوعين', few: `${n} أسابيع`, many: `${n} أسبوعًا`, other: `${n} أسبوع` });
+}
+
 const en = {
   appTitle: 'Tharwati',
   onbTitle1: 'Know where your money goes',
@@ -312,6 +317,27 @@ const en = {
   freedomShareText: (level: string, days: string) => `I've reached "${level}" in Tharwati: ${days} of financial freedom. What's your number?`,
   freedomHow: 'How it is worked out: your quick-access savings (goals, or cash and bank, whichever is larger) ÷ your average essential spending in recent months. Only what you record in Tharwati.',
   freedomFirst: 'First step: one week',
+  // The weekly review (domain/weeklyReview.ts, D-075): two calm minutes when the weekend starts.
+  reviewTitle: 'Weekly review',
+  reviewReady: 'Your weekly review is ready',
+  reviewReadyBody: 'Two minutes: your week, your freedom days, and what is due next.',
+  reviewStart: 'Start',
+  reviewStreak: (n: number) => (n === 1 ? '1 week in a row' : `${n} weeks in a row`),
+  reviewSpent: (count: string) => `spent in the last 7 days (${count})`,
+  reviewUnder: (amount: string) => `${amount} less than your usual week`,
+  reviewOver: (amount: string) => `${amount} more than your usual week`,
+  reviewUsual: 'Close to your usual week',
+  reviewNoUsual: 'After two weeks of records, it is compared with your usual week.',
+  reviewTop: (cat: string, amount: string) => `Most of it: ${cat} (${amount})`,
+  reviewFreedomUp: (days: string) => `Up ${days} since your last review.`,
+  reviewFreedomDown: (days: string) => `Down ${days} since your last review. Heavy weeks happen; the direction is what counts.`,
+  reviewFreedomSame: 'The same as at your last review.',
+  reviewFreedomFirst: 'At your next review you will see how it moved.',
+  reviewSaved: (amount: string, days: string) => `You spent ${amount} less than usual. Move it to a goal and it adds ${days} of freedom.`,
+  reviewToGoals: 'Go to goals',
+  reviewNext: 'The next 7 days',
+  reviewNothingDue: 'Nothing known is due in the next 7 days.',
+  reviewDone: 'Review done',
   // Ask Tharwati (domain/ask.ts, state/assistant.ts): answered on the device from the user's own records.
   askTitle: 'Ask Tharwati',
   askIntro: 'Ask about your money in your own words. Answers are worked out on this phone from your own records; nothing is sent anywhere.',
@@ -1270,6 +1296,26 @@ const ar: Strings = {
   freedomShareText: (level, days) => `وصلت إلى «${level}» في ثروتي: ${days} من الحرية المالية. كم رقمك أنت؟`,
   freedomHow: 'كيف نحسبها: مالك السريع (الأهداف، أو النقد والحساب البنكي، الأكبر منهما) ÷ متوسط مصروفك الأساسي في الأشهر الأخيرة. مما تسجّله في ثروتي فقط.',
   freedomFirst: 'الخطوة الأولى: أسبوع',
+  reviewTitle: 'مراجعة الأسبوع',
+  reviewReady: 'مراجعة الأسبوع جاهزة',
+  reviewReadyBody: 'دقيقتان: أسبوعك، وأيام حريتك، وما يستحق الأسبوع القادم.',
+  reviewStart: 'ابدأ',
+  reviewStreak: (n) => `${arWeeks(n)} على التوالي`,
+  reviewSpent: (count) => `صرفتها في آخر 7 أيام (${count})`,
+  reviewUnder: (amount) => `أقل من أسبوعك المعتاد بـ ${amount}`,
+  reviewOver: (amount) => `أكثر من أسبوعك المعتاد بـ ${amount}`,
+  reviewUsual: 'قريب من أسبوعك المعتاد',
+  reviewNoUsual: 'بعد أسبوعين من التسجيل نقارنه بأسبوعك المعتاد.',
+  reviewTop: (cat, amount) => `أكثر ما صرفت عليه: ${cat} (${amount})`,
+  reviewFreedomUp: (days) => `زادت ${days} منذ مراجعتك الماضية.`,
+  reviewFreedomDown: (days) => `نقصت ${days} منذ مراجعتك الماضية. الأسابيع الثقيلة تحدث، والمهم الاتجاه.`,
+  reviewFreedomSame: 'كما كانت في مراجعتك الماضية.',
+  reviewFreedomFirst: 'في المراجعة القادمة ترى كيف تحرّك الرقم.',
+  reviewSaved: (amount, days) => `صرفت أقل من المعتاد بـ ${amount}. انقله إلى هدف فيضيف ${days} من الحرية.`,
+  reviewToGoals: 'إلى الأهداف',
+  reviewNext: 'الأيام السبعة القادمة',
+  reviewNothingDue: 'لا مستحقات معروفة في الأيام السبعة القادمة.',
+  reviewDone: 'تمّت المراجعة',
   askTitle: 'اسأل ثروتي',
   askIntro: 'اسأل عن مالك بكلامك، بالفصحى أو باللهجة. أحسب الجواب على هاتفك من أرقامك أنت، ولا يُرسَل شيء إلى أي مكان.',
   askLabel: 'سؤالك',

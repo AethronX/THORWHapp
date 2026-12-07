@@ -1,4 +1,6 @@
 import { EMPTY_PREFS, type FeedPrefs, type FeedSignal, type FeedTopic, learn, parseFeedPrefs } from '../domain/feed';
+import { weekendDays } from '../domain/persona';
+import { completeReview, EMPTY_LOG, parseReviewLog, type ReviewLog, serializeReviewLog } from '../domain/weeklyReview';
 import { countryFromCode } from '../core/countries';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
@@ -38,6 +40,8 @@ export interface AppState {
   readonly dismissedGuidance: Readonly<Record<string, string>>;
   /** What the «For you» card learned from this user's taps (domain/feed.ts). Device only. */
   readonly feedPrefs: FeedPrefs;
+  /** The weekly review (domain/weeklyReview.ts, D-075). Device only. */
+  readonly reviewLog: ReviewLog;
   readonly onboarded: boolean;
   /** The month being viewed. */
   readonly month: YearMonth;
@@ -100,6 +104,7 @@ export class AppController {
       arabicDigits: false,
       dismissedGuidance: {},
       feedPrefs: EMPTY_PREFS,
+      reviewLog: EMPTY_LOG,
       onboarded: false,
       month: monthOf(today),
       today,
@@ -228,6 +233,7 @@ export class AppController {
       arabicDigits: s[SettingKeys.digits] === 'arab',
       dismissedGuidance: parseDismissed(s[SettingKeys.dismissedGuidance]),
       feedPrefs: parseFeedPrefs(s[SettingKeys.feedPrefs]),
+      reviewLog: parseReviewLog(s[SettingKeys.weeklyReview]),
     };
     return patch;
   }
@@ -399,6 +405,20 @@ export class AppController {
   async feedReset() {
     await this.r.setSetting(SettingKeys.feedPrefs, JSON.stringify(EMPTY_PREFS));
     this.set({ feedPrefs: EMPTY_PREFS });
+  }
+
+  /** The weekly review is done: remember the day, the streak and the freedom days now (D-075). */
+  async completeWeeklyReview(freedomDays: number | null) {
+    const reviewLog = completeReview(this.state.reviewLog, dayFromDate(this.clock()), weekendDays(this.state.country, this.state.currency.code), freedomDays);
+    await this.r.setSetting(SettingKeys.weeklyReview, serializeReviewLog(reviewLog));
+    this.set({ reviewLog });
+  }
+
+  /** "Not now" on the weekly review: hidden until next week; the streak is kept as it is. */
+  async skipWeeklyReview() {
+    const reviewLog = { ...this.state.reviewLog, skipped: dayFromDate(this.clock()) };
+    await this.r.setSetting(SettingKeys.weeklyReview, serializeReviewLog(reviewLog));
+    this.set({ reviewLog });
   }
 
   async setArabicDigits(arabicDigits: boolean) {

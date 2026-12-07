@@ -31,6 +31,7 @@ import {
   upcoming,
   type UpcomingPayment,
   wealth,
+  weeklyReviewDue,
 } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { WeekBars } from '../../ui/charts';
@@ -101,6 +102,7 @@ export default function Dashboard() {
         <ScreenHeader title={s.appTitle} />
         <Hero />
         {current && <AskBar />}
+        {current && weeklyReviewDue(st) && <WeeklyReviewCard />}
 
         {/* One decision before any list: the step comes first, the tools after (D-051). */}
         <NextStepCard items={steps} />
@@ -392,6 +394,49 @@ function AskBar() {
         <Icon name="search" size={18} weight="regular" color={p.onPrimary} />
       </View>
     </PressScale>
+  );
+}
+
+// -- weekly review (D-075) -------------------------------------------------------
+
+/** Shown from the start of the weekend until this week's review is done or put off. */
+function WeeklyReviewCard() {
+  const glass = useGlassCard();
+  const st = useAppState();
+  const c = useController();
+  const { s, p } = useUi();
+  return (
+    <View testID="home.review" style={{ borderRadius: Radii.lg, padding: Space.lg, gap: Space.md, ...glass }}>
+      <Row gap={Space.md} style={{ alignItems: 'flex-start' }}>
+        <IconChip icon="calendar" tone="brand" />
+        <View style={{ flex: 1, gap: Space.xxs }}>
+          <T variant="subtitle">{s.reviewReady}</T>
+          <T variant="small" muted>
+            {s.reviewReadyBody}
+          </T>
+          {st.reviewLog.streak > 0 && (
+            <Row gap={Space.xs}>
+              <Icon name="sparkle" size={14} color={p.primary} />
+              <T variant="small" color={p.primary} testID="home.review.streak">
+                {s.reviewStreak(st.reviewLog.streak)}
+              </T>
+            </Row>
+          )}
+        </View>
+      </Row>
+      <Row gap={Space.sm} style={{ flexWrap: 'wrap' }}>
+        <Button
+          size="sm"
+          label={s.reviewStart}
+          onPress={() => {
+            haptic.tap();
+            router.push('/review');
+          }}
+          testID="home.review.start"
+        />
+        <Button size="sm" kind="text" label={s.notNow} onPress={() => runGuarded(() => c.skipWeeklyReview(), s.errGeneric)} testID="home.review.skip" />
+      </Row>
+    </View>
   );
 }
 
