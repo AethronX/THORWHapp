@@ -6,12 +6,12 @@ import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { Day } from '../../core/dates';
 import { isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, Field, Icon, runGuarded, Screen, T } from '../../ui/components';
+import { Button, DangerZone, Field, Icon, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { DateField } from '../../ui/DateField';
 import { amountErrorText, categoryIcon, categoryLabel, currencySymbol } from '../../ui/format';
-import { categoryTone, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { categoryTone, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 /** Add (`/expense/new`) or edit (`/expense/<id>`) an expense. */
 export default function ExpenseForm() {
@@ -90,7 +90,7 @@ export default function ExpenseForm() {
                   onPress={() => setCategoryId(cat.id)}
                   style={{ minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: 1, borderColor: selected ? p.primary : p.borderStrong, backgroundColor: selected ? p.primaryContainer : p.surface }}
                 >
-                  <Icon name={selected ? 'check' : categoryIcon(cat)} size={18} color={selected ? p.onPrimaryContainer : categoryTone(p, cat.key, cat.iconCode).fg} />
+                  <Icon name={selected ? 'check' : categoryIcon(cat)} size={IconSize.md} color={selected ? p.onPrimaryContainer : categoryTone(p, cat.key, cat.iconCode).fg} />
                   <T color={selected ? p.onPrimaryContainer : p.onSurface}>{categoryLabel(cat, s)}</T>
                 </Pressable>
               );
@@ -106,7 +106,11 @@ export default function ExpenseForm() {
         <DateField label={s.date} value={date} onChange={setDate} max={st.today} testID="expense.date" />
         <Field testID="expense.note" label={s.note} hint={s.noteHint} value={note} onChangeText={setNote} maxLength={120} />
         <Button label={s.save} onPress={save} disabled={busy} testID="expense.save" />
-        {existing && <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="expense.delete" />}
+        {existing && (
+          <DangerZone>
+            <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="expense.delete" />
+          </DangerZone>
+        )}
       </Screen>
     </>
   );

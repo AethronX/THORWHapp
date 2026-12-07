@@ -10,9 +10,9 @@ import { wealth } from '../state/selectors';
 import { useAppState, useController, useUi } from '../ui/AppContext';
 import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, Icon, IconButton, LabeledProgress, Row, runGuarded, Screen, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
-import { formatDate, formatMonth } from '../ui/format';
+import { formatDate, formatDateNear, formatMonth } from '../ui/format';
 import { AmountEditor } from '../ui/InlineEditor';
-import { MIN_TAP, Radii, Space } from '../ui/theme';
+import { IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
 
 /**
  * Net worth = recorded assets − remaining recorded obligations. Every number
@@ -61,7 +61,7 @@ export default function Wealth() {
         )}
       </HeroPanel>
       <Row style={{ alignItems: 'flex-start' }} gap={Space.xs}>
-        <Icon name="info" size={16} color={p.textSubtle} />
+        <Icon name="info" size={IconSize.sm} color={p.textSubtle} />
         <View style={{ flex: 1 }}>
           <T variant="small" muted>
             {s.wealthGoalsNote}
@@ -90,7 +90,7 @@ export default function Wealth() {
                 <View style={{ flex: 1 }}>
                   <T>{a.name}</T>
                   <T variant="small" muted>
-                    {`${s.assetKind[a.kind]} · ${s.valueAsOf(formatDate(a.updatedDay, st.locale))}`}
+                    {`${s.assetKind[a.kind]} · ${s.valueAsOf(formatDateNear(a.updatedDay, st.locale, st.today))}`}
                   </T>
                 </View>
                 {a.isEstimate && (

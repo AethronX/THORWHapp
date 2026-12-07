@@ -7,7 +7,7 @@ import { useAppState, useUi } from '../ui/AppContext';
 import { Button, Card, EmptyState, HeroPanel, Icon, LabeledProgress, Row, Screen, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { categoryLabel, formatPercent } from '../ui/format';
-import { Radii, Space } from '../ui/theme';
+import { IconSize, Radii, Space } from '../ui/theme';
 
 /**
  * "Your money personality" (D-045): the pattern in the user's own everyday
@@ -56,7 +56,7 @@ export default function Persona() {
     <Screen testID="persona">
       <HeroPanel>
         <Row gap={Space.xs}>
-          <Icon name="sparkle" size={20} color={p.heroAccent} />
+          <Icon name="sparkle" size={IconSize.lg} color={p.heroAccent} />
           <T variant="label" color={p.heroAccent}>
             {s.personaTitle}
           </T>
@@ -69,7 +69,7 @@ export default function Persona() {
         </T>
         {r.status === 'provisional' && (
           <Row gap={Space.xs} testID="persona.provisional">
-            <Icon name="hourglass" size={14} color={p.heroAccent} />
+            <Icon name="hourglass" size={IconSize.xs} color={p.heroAccent} />
             <View style={{ flex: 1 }}>
               <T variant="small" color={p.heroAccent}>
                 {`${s.personaProvisional} · ${s.personaProvisionalNote(r.days, MIN_SPAN_DAYS)}`}
@@ -81,7 +81,7 @@ export default function Persona() {
 
       <Card testID="persona.tip">
         <Row gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-          <Icon name="tip" size={18} color={p.primary} />
+          <Icon name="tip" size={IconSize.md} color={p.primary} />
           <View style={{ flex: 1 }}>
             <T variant="small">{s.personaTip[r.key]}</T>
           </View>
@@ -124,7 +124,7 @@ function TraitRow({ t }: { t: Trait }) {
     <View testID={`persona.t.${t.key}`} style={{ gap: Space.xs }}>
       <LabeledProgress value={t.share} label={title} trailing={formatPercent(t.share)} />
       <Row gap={Space.xs}>
-        <Icon name={t.strong ? 'trendUp' : 'scales'} size={14} color={t.strong ? p.primary : p.textSubtle} />
+        <Icon name={t.strong ? 'trendUp' : 'scales'} size={IconSize.xs} color={t.strong ? p.primary : p.textSubtle} />
         <View style={{ flex: 1 }}>
           <T variant="small" muted testID={`persona.t.${t.key}.text`}>
             {`${t.strong ? s.traitStrong : s.traitNormal} · ${s.traitText(formatPercent(t.share), formatPercent(t.baseline))}`}

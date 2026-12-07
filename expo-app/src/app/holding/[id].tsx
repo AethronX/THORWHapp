@@ -9,7 +9,7 @@ import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Chips } from '../../ui/Chips';
 import { Button, Card, confirm, Field, Row, runGuarded, Screen, T } from '../../ui/components';
 import { DateField } from '../../ui/DateField';
-import { formatDate, formatQuantity } from '../../ui/format';
+import { formatDateNear, formatQuantity } from '../../ui/format';
 import { haptic } from '../../ui/feedback';
 import { Radii, Space } from '../../ui/theme';
 
@@ -162,7 +162,7 @@ function HoldingDetail({ id }: { id: number }) {
 
         <Card title={s.holdingPrice} testID="holding.priceCard">
           <T variant="small" muted testID="holding.priceAsOf">
-            {holding.priceMinor != null && holding.priceDay ? `${m(holding.priceMinor)} · ${s.holdingPriceAsOf(formatDate(holding.priceDay, st.locale))}` : s.holdingNoPrice}
+            {holding.priceMinor != null && holding.priceDay ? `${m(holding.priceMinor)} · ${s.holdingPriceAsOf(formatDateNear(holding.priceDay, st.locale, st.today))}` : s.holdingNoPrice}
           </T>
           <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
             <View style={{ flex: 1 }}>
@@ -207,7 +207,7 @@ function HoldingDetail({ id }: { id: number }) {
                     {t.kind === 'buy' || t.kind === 'sell' ? s.txLine(s.txKind[t.kind], formatQuantity(t.quantityMicro), m(t.priceMinor)) : `${s.txKind[t.kind]} ${m(t.amountMinor)}`}
                   </T>
                   <T variant="small" muted>
-                    {formatDate(t.day, st.locale)}
+                    {formatDateNear(t.day, st.locale, st.today)}
                   </T>
                 </Row>
                 {t.reason !== '' && (

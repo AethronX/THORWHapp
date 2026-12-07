@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { PLUS_PRODUCTS, type PlusProductId } from '../domain/plus';
 import { useAppState, useController, useUi } from '../ui/AppContext';
 import { Button, Card, HeroPanel, Icon, Row, runGuarded, Screen, T } from '../ui/components';
-import { Radii, Space } from '../ui/theme';
+import { IconSize, Radii, Space } from '../ui/theme';
 
 /**
  * Tharwati+ paywall. Deliberately plain: what Plus adds (only features that
@@ -52,7 +52,7 @@ export default function Plus() {
       <Card title={s.plusGetTitle} testID="plus.features">
         {[s.plusFeatMoney, s.plusFeatLedger].map((f) => (
           <Row key={f} gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-            <Icon name="check" size={18} color={p.accentText} />
+            <Icon name="check" size={IconSize.md} color={p.accentText} />
             <T style={{ flex: 1 }}>{f}</T>
           </Row>
         ))}

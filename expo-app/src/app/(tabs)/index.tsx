@@ -42,7 +42,7 @@ import { useFabOnScroll } from '../../ui/fabScroll';
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale } from '../../ui/motion';
 import { heroGlowText, HeroSheen, useGlassCard } from '../../ui/glass';
-import { categoryTone, glassOf, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { categoryTone, glassOf, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 /*
  * Home v2 (D-064). One question per band, in the order people ask them:
@@ -293,7 +293,7 @@ function Hero() {
               <T variant="label" color={p.heroAccent}>
                 {s.whyLink}
               </T>
-              <Icon name="forward" weight="regular" size={14} color={p.heroAccent} />
+              <Icon name="forward" weight="regular" size={IconSize.xs} color={p.heroAccent} />
             </Pressable>
           </View>
         ) : (
@@ -337,7 +337,7 @@ function Hero() {
 
         {/* Honest about the data: only what the user recorded. */}
         <Row gap={Space.xs} style={{ alignItems: 'flex-start' }}>
-          <Icon name="info" size={14} color={p.onHeroMuted} weight="regular" />
+          <Icon name="info" size={IconSize.xs} color={p.onHeroMuted} weight="regular" />
           <View style={{ flex: 1 }}>
             <T variant="small" color={p.onHeroMuted} testID="summary.dataNote">
               {s.dataNote}
@@ -381,7 +381,7 @@ function AskBar() {
         ...glass,
       }}
     >
-      <Icon name="sparkle" size={20} color={p.primary} />
+      <Icon name="sparkle" size={IconSize.lg} color={p.primary} />
       <View style={{ flex: 1 }}>
         <T variant="label" color={p.primary}>
           {s.askTitle}
@@ -391,7 +391,7 @@ function AskBar() {
         </T>
       </View>
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.primary, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="search" size={18} weight="regular" color={p.onPrimary} />
+        <Icon name="search" size={IconSize.md} weight="regular" color={p.onPrimary} />
       </View>
     </PressScale>
   );
@@ -416,7 +416,7 @@ function WeeklyReviewCard() {
           </T>
           {st.reviewLog.streak > 0 && (
             <Row gap={Space.xs}>
-              <Icon name="sparkle" size={14} color={p.primary} />
+              <Icon name="sparkle" size={IconSize.xs} color={p.primary} />
               <T variant="small" color={p.primary} testID="home.review.streak">
                 {s.reviewStreak(st.reviewLog.streak)}
               </T>
@@ -462,7 +462,7 @@ function QuickBar() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Space.md, rowGap: Space.xxs }}>
             {streak >= 2 ? (
               <Row gap={Space.xs}>
-                <Icon name="sparkle" size={14} color={p.primary} />
+                <Icon name="sparkle" size={IconSize.xs} color={p.primary} />
                 <T variant="small" color={p.primary} testID="quickBar.streak">
                   {s.streakDays(streak)}
                 </T>
@@ -504,7 +504,7 @@ function QuickBar() {
                 }}
               >
                 <View style={{ flex: 1, borderRadius: 29, backgroundColor: tone ? tone.bg : p.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={c ? categoryIcon(c) : 'add'} size={26} color={tone ? tone.fg : p.primary} />
+                  <Icon name={c ? categoryIcon(c) : 'add'} size={IconSize.xl} color={tone ? tone.fg : p.primary} />
                 </View>
               </View>
               <T variant="small" center numberOfLines={2}>
@@ -640,7 +640,7 @@ function ForYou() {
                   </T>
                 </View>
                 <Row gap={Space.xs}>
-                  <Icon name={r.reason === 'interest' ? 'sparkle' : r.reason === 'soon' ? 'calendar' : r.reason === 'big' ? 'coins' : 'trendUp'} size={14} weight="regular" color={tone} />
+                  <Icon name={r.reason === 'interest' ? 'sparkle' : r.reason === 'soon' ? 'calendar' : r.reason === 'big' ? 'coins' : 'trendUp'} size={IconSize.xs} weight="regular" color={tone} />
                   <View style={{ flex: 1 }}>
                     <T variant="small" color={r.urgent ? p.warning : p.textSubtle} testID={`home.foryou.${i}.why`}>
                       {s.feedWhy[r.reason]}
@@ -660,7 +660,7 @@ function ForYou() {
                   // Physical side, not `end`: react-native-web maps `end` to the right even inside an RTL view.
                   style={{ position: 'absolute', top: Space.xs, ...(rtl ? { left: Space.xs } : { right: Space.xs }), width: MIN_TAP, height: MIN_TAP, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill }}
                 >
-                  <Icon name="eyeOff" size={18} weight="regular" color={p.textSubtle} />
+                  <Icon name="eyeOff" size={IconSize.md} weight="regular" color={p.textSubtle} />
                 </Pressable>
               )}
             </View>
@@ -669,7 +669,7 @@ function ForYou() {
       </ScrollView>
       {learned.length > 0 && (
         <Row gap={Space.xs}>
-          <Icon name="sparkle" size={14} color={p.primary} />
+          <Icon name="sparkle" size={IconSize.xs} color={p.primary} />
           <View style={{ flex: 1 }}>
             <T variant="small" muted testID="home.foryou.learned">
               {s.feedLearned(learned.map((x) => s.feedTopic[x.t]).join(s.listSep))}

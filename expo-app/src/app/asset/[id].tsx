@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { ASSET_KINDS, AssetKind } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Toggle, Button, confirm, Field, Row, runGuarded, Screen, T } from '../../ui/components';
+import { Button, confirm, DangerZone, Field, Row, runGuarded, Screen, T, Toggle } from '../../ui/components';
 import { amountErrorText, currencySymbol } from '../../ui/format';
 import { Radii, Space } from '../../ui/theme';
 
@@ -86,7 +86,11 @@ export default function AssetForm() {
           <Toggle testID="asset.estimate" value={estimate} onValueChange={setEstimate} accessibilityLabel={s.assetIsEstimate} />
         </Row>
         <Button label={s.save} onPress={save} disabled={busy} testID="asset.save" />
-        {existing && <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="asset.delete" />}
+        {existing && (
+          <DangerZone>
+            <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="asset.delete" />
+          </DangerZone>
+        )}
       </Screen>
     </>
   );

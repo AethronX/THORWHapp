@@ -12,7 +12,7 @@ import { useAppState, useUi } from '../ui/AppContext';
 import { Button, Card, CurrentMonthOnly, EmptyState, Field, HeroPanel, Icon, LabeledProgress, Row, Screen, StatusChip, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { currencySymbol, formatPercent, formatQuantity } from '../ui/format';
-import { MIN_TAP, Radii, Space } from '../ui/theme';
+import { IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
 
 /**
  * Investing (D-041): readiness from the user's own data, what they hold,
@@ -35,7 +35,7 @@ export default function Invest() {
     <Screen testID="invest">
       <HeroPanel>
         <Row gap={Space.xs}>
-          <Icon name="chartUp" size={20} color={p.heroAccent} />
+          <Icon name="chartUp" size={IconSize.lg} color={p.heroAccent} />
           <T variant="label" color={p.heroAccent}>
             {s.investTitle}
           </T>
@@ -50,7 +50,7 @@ export default function Invest() {
 
       <Card testID="invest.notice">
         <Row gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-          <Icon name="info" size={18} color={p.textSubtle} />
+          <Icon name="info" size={IconSize.md} color={p.textSubtle} />
           <View style={{ flex: 1 }}>
             <T variant="small" muted testID="invest.disclaimer">
               {s.investDisclaimer}
@@ -75,7 +75,7 @@ export default function Invest() {
       <Card title={s.safetyTitle} testID="invest.safety">
         {s.safety.map((t, i) => (
           <Row key={i} gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-            <Icon name="shield" size={18} color={p.primary} />
+            <Icon name="shield" size={IconSize.md} color={p.primary} />
             <View style={{ flex: 1 }}>
               <T variant="small">{t}</T>
             </View>
@@ -334,7 +334,7 @@ function Concepts() {
             >
               <Row style={{ justifyContent: 'space-between' }}>
                 <T variant="label">{x.title}</T>
-                <Icon name={expanded ? 'remove' : 'add'} size={18} color={p.textSubtle} />
+                <Icon name={expanded ? 'remove' : 'add'} size={IconSize.md} color={p.textSubtle} />
               </Row>
             </Pressable>
             {expanded && (
@@ -441,7 +441,7 @@ function Learn() {
             >
               <Row style={{ justifyContent: 'space-between' }}>
                 <T variant="label">{x.title}</T>
-                <Icon name={expanded ? 'remove' : 'add'} size={18} color={p.textSubtle} />
+                <Icon name={expanded ? 'remove' : 'add'} size={IconSize.md} color={p.textSubtle} />
               </Row>
             </Pressable>
             {expanded && (

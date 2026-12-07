@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUi } from './AppContext';
 import { Icon, Row, T } from './components';
 import { haptic } from './feedback';
-import { MIN_TAP, Radii, Space } from './theme';
+import { IconSize, MIN_TAP, Radii, Space } from './theme';
 
 /**
  * One short message at the bottom ("snackbar"), optionally with one action —
@@ -102,7 +102,7 @@ export function ToastHost() {
               }}
             >
               <Row gap={Space.xs}>
-                <Icon name="repeat" size={16} color={p.inversePrimary} />
+                <Icon name="repeat" size={IconSize.sm} color={p.inversePrimary} />
                 <T variant="label" color={p.inversePrimary}>
                   {toast.actionLabel}
                 </T>

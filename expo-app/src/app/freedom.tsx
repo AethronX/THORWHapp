@@ -7,7 +7,7 @@ import { useAppState, useUi } from '../ui/AppContext';
 import { Button, Card, CurrentMonthOnly, HeroPanel, Icon, ProgressBar, Row, Screen, SectionHeader, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { formatPercent } from '../ui/format';
-import { MIN_TAP, Radii, Space } from '../ui/theme';
+import { IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
 
 /**
  * «أيام حريتك» (D-074): how long the user's quick-access savings would carry
@@ -48,7 +48,7 @@ export default function Freedom() {
             <T color={p.onHero}>{r.days > 0 ? s.freedomLead(s.freedomDays(r.days)) : s.freedomZero}</T>
             {reached && (
               <Row gap={Space.xs} testID="freedom.reached">
-                <Icon name="trophy" size={18} color={p.heroAccent} />
+                <Icon name="trophy" size={IconSize.md} color={p.heroAccent} />
                 <T variant="subtitle" color={p.heroAccent}>
                   {s.freedomLevel[reached]}
                 </T>
@@ -166,7 +166,7 @@ export default function Freedom() {
               borderColor: p.outline,
             }}
           >
-            <Icon name={done ? 'check' : next ? 'flag' : 'freedom'} size={16} color={tint} />
+            <Icon name={done ? 'check' : next ? 'flag' : 'freedom'} size={IconSize.sm} color={tint} />
           </View>
           <View style={{ flex: 1 }}>
             <T variant={next ? 'subtitle' : 'body'} color={done || next ? undefined : p.onSurfaceMuted}>
@@ -206,9 +206,9 @@ export default function Freedom() {
         style={({ pressed }) => ({ minHeight: MIN_TAP, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
       >
         <Row gap={Space.md}>
-          <Icon name={icon} size={20} color={p.primary} />
+          <Icon name={icon} size={IconSize.lg} color={p.primary} />
           <T style={{ flex: 1 }}>{text}</T>
-          <Icon name="forward" weight="regular" size={16} color={p.onSurfaceMuted} />
+          <Icon name="forward" weight="regular" size={IconSize.sm} color={p.onSurfaceMuted} />
         </Row>
       </Pressable>
     );

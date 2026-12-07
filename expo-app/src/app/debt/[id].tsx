@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { parsePercent } from '../../core/percent';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, confirm, Field, runGuarded, Screen } from '../../ui/components';
+import { Button, confirm, DangerZone, Field, runGuarded, Screen } from '../../ui/components';
 import { amountErrorText, currencySymbol } from '../../ui/format';
 
 /** Add (`/debt/new`) or edit (`/debt/<id>`) an obligation. Editing sets the amount remaining NOW. */
@@ -69,7 +69,11 @@ export default function DebtForm() {
         <Field testID="debt.rate" label={s.debtRateLabel} keyboardType="decimal-pad" value={rate} onChangeText={setRate} suffix="%" error={errors.rate} ltr />
         <Field testID="debt.due" label={s.debtDueLabel} keyboardType="number-pad" value={due} onChangeText={setDue} error={errors.due} ltr maxLength={2} />
         <Button label={s.save} onPress={save} disabled={busy} testID="debt.save" />
-        {existing && <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="debt.delete" />}
+        {existing && (
+          <DangerZone>
+            <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="debt.delete" />
+          </DangerZone>
+        )}
       </Screen>
     </>
   );

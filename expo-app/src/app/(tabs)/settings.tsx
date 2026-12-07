@@ -7,7 +7,7 @@ import type { Locale, ThemeMode } from '../../state/appController';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, hasNewSign } from '../../ui/format';
-import { Toggle, Button, Card, confirm, Icon, IconName, Row, runGuarded, Screen, T } from '../../ui/components';
+import { Toggle, Button, Card, confirm, DangerZone, Icon, IconName, Row, runGuarded, Screen, T } from '../../ui/components';
 import { clearExportCache, pickBackupText, shareExpensesCsv, shareJsonBackup } from '../../ui/exportData';
 import { parseBackup } from '../../domain/backup';
 import { SCHEMA_VERSION } from '../../data/schema';
@@ -15,7 +15,7 @@ import { showToast } from '../../ui/toast';
 import { haptic } from '../../ui/feedback';
 import { categoryLabel } from '../../ui/format';
 import { authenticate, canUseLock } from '../../ui/lock';
-import { MIN_TAP, Radii, Space } from '../../ui/theme';
+import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 export default function Settings() {
   const st = useAppState();
@@ -145,40 +145,7 @@ export default function Settings() {
        * where someone actually is.
        */}
       <Card title={s.countryTitle}>
-        <View accessibilityRole="radiogroup" style={{ gap: Space.xxs }}>
-          {COUNTRIES.map((x) => {
-            const selected = (st.country ?? countryForCurrency(st.currency.code)?.code) === x.code;
-            return (
-              <Pressable
-                key={x.code}
-                testID={`settings.country.${x.code}`}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                onPress={() => runGuarded(() => c.setCountry(x.code), s.errGeneric)}
-                style={{
-                  minHeight: MIN_TAP,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: Space.sm,
-                  paddingHorizontal: Space.sm,
-                  borderRadius: Radii.md,
-                  backgroundColor: selected ? p.primaryContainer : 'transparent',
-                }}
-              >
-                <Icon name={selected ? 'radioOn' : 'radioOff'} color={selected ? p.primary : p.onSurfaceMuted} />
-                <View style={{ flex: 1 }}>
-                  <T>{countryName(x.code, st.locale)}</T>
-                </View>
-                <T variant="small" muted>
-                  {x.weekend[0] === 5 ? s.weekendFriSat : s.weekendSatSun}
-                </T>
-              </Pressable>
-            );
-          })}
-        </View>
-        <T variant="small" muted>
-          {s.countryNote}
-        </T>
+        <CountryRow />
       </Card>
 
       <Card title={s.theme}>
@@ -243,7 +210,9 @@ export default function Settings() {
             {s.exportRestoreNote}
           </T>
         </View>
-        <Button kind="danger" icon="delete" label={s.deleteAllData} onPress={deleteAll} testID="settings.deleteAll" />
+        <DangerZone>
+          <Button kind="danger" icon="delete" label={s.deleteAllData} onPress={deleteAll} testID="settings.deleteAll" />
+        </DangerZone>
       </Card>
       <Card title={s.about}>
         <T>{s.aboutBody}</T>
@@ -255,8 +224,40 @@ export default function Settings() {
   );
 }
 
+/** The chosen country as one row (D-076); the full list has its own screen. */
+function CountryRow() {
+  const st = useAppState();
+  const { s, p } = useUi();
+  const code = st.country ?? countryForCurrency(st.currency.code)?.code;
+  const x = COUNTRIES.find((k) => k.code === code);
+  const name = x ? countryName(x.code, st.locale) : '';
+  const weekend = x ? (x.weekend[0] === 5 ? s.weekendFriSat : s.weekendSatSun) : '';
+  return (
+    <Pressable
+      testID="settings.country"
+      accessibilityRole="button"
+      accessibilityLabel={[s.countryTitle, name, weekend].filter(Boolean).join(s.listSep)}
+      onPress={() => router.push('/country')}
+      style={({ pressed }) => ({ minHeight: MIN_TAP, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+    >
+      <Row>
+        <Icon name="flag" color={p.primary} />
+        <View style={{ flex: 1 }}>
+          <T>{name}</T>
+          {weekend !== '' && (
+            <T variant="small" muted>
+              {weekend}
+            </T>
+          )}
+        </View>
+        <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
+      </Row>
+    </Pressable>
+  );
+}
+
 function NavRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
-  const { p, rtl } = useUi();
+  const { p } = useUi();
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
       <Row>
@@ -264,7 +265,7 @@ function NavRow({ icon, label, onPress, testID }: { icon: IconName; label: strin
         <View style={{ flex: 1 }}>
           <T>{label}</T>
         </View>
-        <Icon name="forward" weight="regular" size={18} color={p.onSurfaceMuted} />
+        <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
       </Row>
     </Pressable>
   );

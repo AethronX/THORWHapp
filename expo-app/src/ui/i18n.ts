@@ -511,6 +511,8 @@ const en = {
   vsLastMonth: 'Compared with last month',
   samePeriodNote: (day: number) => `Spending compares days 1–${day} of both months.`,
   changeUp: (pct: string) => `${pct} more`,
+  /** Past +100 % a percentage is noise (5247 % after a quiet start); say it plainly (D-076). */
+  changeOverDouble: 'More than double',
   changeDown: (pct: string) => `${pct} less`,
   changeSame: 'About the same',
   changeNew: 'New this month',
@@ -1484,6 +1486,7 @@ const ar: Strings = {
   vsLastMonth: 'مقارنة بالشهر الماضي',
   samePeriodNote: (day) => `المصروفات تُقارن بنفس الفترة (من 1 إلى ${day}) في الشهرين.`,
   changeUp: (pct) => `أكثر بنسبة ${pct}`,
+  changeOverDouble: 'أكثر من الضعف',
   changeDown: (pct) => `أقل بنسبة ${pct}`,
   changeSame: 'تقريبًا كما هو',
   changeNew: 'جديد هذا الشهر',

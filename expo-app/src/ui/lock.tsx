@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { useUi } from './AppContext';
 import { Button, Icon, T } from './components';
-import { Space } from './theme';
+import { IconSize, Space } from './theme';
 
 /**
  * App lock with the device's own security (Face ID / fingerprint / passcode).
@@ -40,7 +40,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   return (
     <View testID="lockScreen" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Space.xl, padding: Space.xl, backgroundColor: p.background }}>
       <View style={{ width: 96, height: 96, borderRadius: 32, backgroundColor: p.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="lock" size={48} color={p.primary} />
+        <Icon name="lock" size={IconSize.hero} color={p.primary} />
       </View>
       <T variant="headline" center>
         {s.lockedTitle}

@@ -11,7 +11,7 @@ import { Button, Card, Icon, Row, Screen, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { bidiIsolate } from '../ui/format';
 import type { IconName } from '../ui/icons';
-import { Fonts, Radii, Space } from '../ui/theme';
+import { Fonts, IconSize, Radii, Space } from '../ui/theme';
 
 /** The longest text accepted, pasted or from a link. A bank alert is far shorter. */
 export const BANK_SMS_MAX = 1000;
@@ -60,7 +60,7 @@ export default function BankSms() {
       <View style={{ gap: Space.xs }}>
         <T>{s.bankSmsIntro}</T>
         <Row gap={Space.xs}>
-          <Icon name="shield" size={16} color={p.positive} />
+          <Icon name="shield" size={IconSize.sm} color={p.positive} />
           <T variant="small" muted style={{ flex: 1 }}>
             {s.bankSmsPrivacy}
           </T>
@@ -156,7 +156,7 @@ function Field({ label, value, muted = false, testID }: { label: string; value: 
 function Note({ icon, color, text, testID }: { icon: IconName; color: string; text: string; testID?: string }) {
   return (
     <Row gap={Space.xs} style={{ alignItems: 'flex-start' }} testID={testID}>
-      <Icon name={icon} size={16} color={color} />
+      <Icon name={icon} size={IconSize.sm} color={color} />
       <T variant="small" color={color} style={{ flex: 1 }}>
         {text}
       </T>

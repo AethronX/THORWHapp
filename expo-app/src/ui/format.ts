@@ -182,6 +182,10 @@ export const formatMonth = (m: YearMonth, l: Locale) => `${MONTHS[l][m.month - 1
 export const formatDayShort = (d: Day, l: Locale) => (l === 'ar' ? `${d.day} ${MONTHS.ar[d.month - 1]}` : `${MONTHS.en[d.month - 1].slice(0, 3)} ${d.day}`);
 export const formatDate = (d: Day, l: Locale) => (l === 'ar' ? `${d.day} ${MONTHS.ar[d.month - 1]} ${d.year}` : `${MONTHS.en[d.month - 1].slice(0, 3)} ${d.day}, ${d.year}`);
 
+/** A date without its year when it falls in the current year, as Mail and Messages show it (D-076). */
+export const formatDateNear = (d: Day, l: Locale, today: Day) =>
+  d.year !== today.year ? formatDate(d, l) : l === 'ar' ? `${d.day} ${MONTHS.ar[d.month - 1]}` : `${MONTHS.en[d.month - 1].slice(0, 3)} ${d.day}`;
+
 /**
  * The Umm al-Qura (Hijri) date for a day, or null when the device cannot
  * produce one (D-055).

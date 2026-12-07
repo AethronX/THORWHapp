@@ -15,7 +15,7 @@ import { showToast } from '../ui/toast';
 import { PhIcon } from '../ui/icons';
 import { categoryIcon, categoryLabel, currencySymbol } from '../ui/format';
 import { PressScale } from '../ui/motion';
-import { categoryTone, Fonts, MIN_TAP, Radii, Space } from '../ui/theme';
+import { categoryTone, Fonts, IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
 
 const LRM = '‎';
 const group = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -161,7 +161,7 @@ export default function QuickAdd() {
         <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
           {suggestion && picked == null ? (
             <Row gap={Space.xs} testID="quick.suggestion">
-              <Icon name="sparkle" size={16} color={p.accentText} />
+              <Icon name="sparkle" size={IconSize.sm} color={p.accentText} />
               <T variant="small" color={p.accentText}>
                 {suggestion.source === 'history' ? s.suggestedHistory : s.suggestedKeyword}
               </T>
@@ -180,7 +180,7 @@ export default function QuickAdd() {
             style={{ minHeight: 28, justifyContent: 'center' }}
           >
             <Row gap={Space.xs}>
-              <Icon name="message" size={16} color={p.primary} />
+              <Icon name="message" size={IconSize.sm} color={p.primary} />
               <T variant="small" color={p.primary}>
                 {s.bankSmsEntry}
               </T>
@@ -207,7 +207,7 @@ export default function QuickAdd() {
               }}
               style={{ minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: 1.5, borderColor: selected ? p.primary : p.outline, backgroundColor: selected ? p.primaryContainer : p.surface }}
             >
-              <Icon name={categoryIcon(cat)} size={18} color={selected ? p.onPrimaryContainer : tone.fg} />
+              <Icon name={categoryIcon(cat)} size={IconSize.md} color={selected ? p.onPrimaryContainer : tone.fg} />
               <T color={selected ? p.onPrimaryContainer : p.onSurface}>{categoryLabel(cat, s)}</T>
             </PressScale>
           );
@@ -239,7 +239,7 @@ export default function QuickAdd() {
                     style={{ height: 54, borderRadius: Radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: p.surface, borderWidth: 1, borderColor: p.outline }}
                     scaleTo={0.94}
                   >
-                    {k === 'back' ? <PhIcon name="backspace" size={26} color={p.onSurface} rtl={false} /> : <T variant="title">{k}</T>}
+                    {k === 'back' ? <PhIcon name="backspace" size={IconSize.xl} color={p.onSurface} rtl={false} /> : <T variant="title">{k}</T>}
                   </PressScale>
                 ),
               )}

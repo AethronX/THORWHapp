@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { safeToSpend } from '../state/selectors';
 import { useAppState, useUi } from '../ui/AppContext';
 import { Card, EmptyState, Row, Screen, T } from '../ui/components';
-import { formatDate } from '../ui/format';
+import { formatDateNear } from '../ui/format';
 import { Radii, Space } from '../ui/theme';
 
 /** Below this many expenses in the month, the figure is flagged as resting on thin data. */
@@ -57,7 +57,7 @@ export default function Why() {
       <Card testID="why.lines">
         {line('why.income', s.whyIncome, `+ ${money(safe.incomeMinor)}`, s.whyTagEntered, p.positive)}
         {line('why.spent', s.whySpent, `− ${money(safe.spentMinor)}`, s.whyTagRecorded(safe.expenseCount), p.primary)}
-        {safe.reserved.map((r, i) => line(`why.reserved.${i}`, s.whyReserved(r.name, formatDate(r.day, st.locale)), `− ${money(r.amountMinor)}`, s.whyTagOwed, p.negative))}
+        {safe.reserved.map((r, i) => line(`why.reserved.${i}`, s.whyReserved(r.name, formatDateNear(r.day, st.locale, st.today)), `− ${money(r.amountMinor)}`, s.whyTagOwed, p.negative))}
         {safe.plannedSavingMinor > 0 && line('why.saving', s.whySaving, `− ${money(safe.plannedSavingMinor)}`, s.whyTagPlan, p.primary)}
         {line('why.left', s.whyRemaining, money(Math.max(0, left)), null, p.onSurface, true)}
         {line('why.days', s.whyDays(safe.daysLeft), '', null, p.onSurface)}

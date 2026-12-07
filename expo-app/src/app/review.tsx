@@ -7,7 +7,7 @@ import { useAppState, useController, useUi } from '../ui/AppContext';
 import { Button, Card, CurrentMonthOnly, HeroPanel, Icon, Row, runGuarded, Screen, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { categoryLabel } from '../ui/format';
-import { Space } from '../ui/theme';
+import { IconSize, Space } from '../ui/theme';
 
 /** Payments due within this many days are "next week". */
 const NEXT_DAYS = 7;
@@ -105,7 +105,7 @@ export default function Review() {
         {due.length ? (
           due.map((x, i) => (
             <Row key={`${x.kind}.${i}`} gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-              <Icon name="calendar" size={18} color={p.primary} />
+              <Icon name="calendar" size={IconSize.md} color={p.primary} />
               <T style={{ flex: 1 }} testID={`review.due.${i}`}>
                 {dueLine(x)}
               </T>

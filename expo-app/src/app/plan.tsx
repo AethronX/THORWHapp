@@ -6,7 +6,7 @@ import { compareScenarios, FinanceInputError, FutureValueResult, realValue } fro
 import { useAppState, useUi } from '../ui/AppContext';
 import { Card, Field, Icon, Row, Screen, T } from '../ui/components';
 import { amountErrorText, currencySymbol } from '../ui/format';
-import { Fonts, Radii, Space } from '../ui/theme';
+import { Fonts, IconSize, Radii, Space } from '../ui/theme';
 
 const num = (s: string) => {
   const t = normalizeDigits(s.trim());
@@ -75,7 +75,7 @@ export default function Plan() {
       )}
 
       <Row style={{ alignItems: 'flex-start', backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md }}>
-        <Icon name="info" size={16} color={p.onSurfaceMuted} />
+        <Icon name="info" size={IconSize.sm} color={p.onSurfaceMuted} />
         <View style={{ flex: 1 }}>
           <T variant="small" muted testID="calc.disclaimer">
             {s.calcDisclaimer}

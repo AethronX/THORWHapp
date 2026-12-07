@@ -333,6 +333,19 @@ export const Radii = { xs: 6, sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as con
 /** Minimum interactive target (Material 48dp; WCAG 2.5.8). */
 export const MIN_TAP = 48;
 
+/**
+ * Icon sizes (D-076): one scale for the whole app, after Material 3 (18 / 20 /
+ * 24 dp) and Apple's small / medium / large symbol scales. Screens never pass
+ * a raw number (a test enforces it).
+ * - xs 14: beside small text (meta lines, notes).
+ * - sm 16: beside labels and inside chips.
+ * - md 18: beside body text in lists.
+ * - lg 20: inside buttons, fields and compact controls.
+ * - xl 24: standalone icons (the default; the Material standard).
+ * - feature / hero / display: inside large badges and illustrations.
+ */
+export const IconSize = { xs: 14, sm: 16, md: 18, lg: 20, xl: 24, feature: 40, hero: 48, display: 72 } as const;
+
 // -----------------------------------------------------------------------------
 // 5. Elevation. Luxury = restraint: hairlines first, shadows barely there and
 //    tinted with the brand ink (never grey-black smudges).

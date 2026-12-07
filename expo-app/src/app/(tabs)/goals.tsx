@@ -12,7 +12,7 @@ import { useFabOnScroll } from '../../ui/fabScroll';
 import { formatDate, formatMonth, formatPercent } from '../../ui/format';
 import { goalEtaOf } from '../../state/selectors';
 import { AmountEditor } from '../../ui/InlineEditor';
-import { Elevation, Radii, Space } from '../../ui/theme';
+import { Elevation, IconSize, Radii, Space } from '../../ui/theme';
 
 /**
  * "Closest to done" is only said about a goal that really is near the end: the
@@ -110,7 +110,7 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
             <T variant="subtitle">{goal.name}</T>
           </View>
           <Row gap={Space.xs}>
-            <Icon name={reached ? 'success' : overdue ? 'warning' : 'calendar'} size={14} weight="regular" color={reached ? p.positive : overdue ? p.warning : p.textSubtle} />
+            <Icon name={reached ? 'success' : overdue ? 'warning' : 'calendar'} size={IconSize.xs} weight="regular" color={reached ? p.positive : overdue ? p.warning : p.textSubtle} />
             <View style={{ flex: 1 }}>
               <T variant="small" muted>{`${s.goalDue(formatDate(goal.targetDate, st.locale))} · ${status}`}</T>
             </View>
@@ -123,7 +123,7 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
           testID={nearest ? `goal.nearest.${goal.id}` : undefined}
           style={{ alignSelf: 'flex-start', backgroundColor: reached ? p.accentContainer : p.primaryContainer, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}
         >
-          <Icon name={reached ? 'trophy' : 'target'} size={16} color={reached ? p.accentText : p.onPrimaryContainer} />
+          <Icon name={reached ? 'trophy' : 'target'} size={IconSize.sm} color={reached ? p.accentText : p.onPrimaryContainer} />
           <T variant="label" color={reached ? p.accentText : p.onPrimaryContainer}>
             {reached ? s.goalReached : s.goalNearest}
           </T>
@@ -140,7 +140,7 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
       </Row>
       {goal.paused && (
         <Row testID={`goal.paused.${goal.id}`} style={{ alignItems: 'flex-start' }} gap={Space.xs}>
-          <Icon name="info" size={16} color={p.onSurfaceMuted} />
+          <Icon name="info" size={IconSize.sm} color={p.onSurfaceMuted} />
           <View style={{ flex: 1 }}>
             <T variant="small" muted>
               {s.goalPausedNote}

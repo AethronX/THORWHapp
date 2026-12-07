@@ -11,7 +11,7 @@ import { AnimatedAmount, Button, CategoryBadge, EmptyState, Fab, Icon, READABLE_
 import { useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { useFabOnScroll } from '../../ui/fabScroll';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { categoryTone, Fonts, glassOf, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
+import { categoryTone, Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
 
 /** Categories named in the summary bar; the rest share one "other" segment. */
 const BAR_TOP = 3;
@@ -147,7 +147,7 @@ export default function Expenses() {
             {st.expenses.length > 0 && (
               <View style={{ gap: Space.sm }}>
                 <Row gap={Space.xs} style={{ minHeight: MIN_TAP, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.borderStrong, backgroundColor: p.surface, paddingHorizontal: Space.lg }}>
-                  <Icon name="search" size={20} color={p.onSurfaceMuted} />
+                  <Icon name="search" size={IconSize.lg} color={p.onSurfaceMuted} />
                   <TextInput
                     keyboardAppearance={p.dark ? 'dark' : 'light'}
                     selectionColor={p.primary}
@@ -164,7 +164,7 @@ export default function Expenses() {
                   />
                   {query !== '' && (
                     <Pressable testID="expenses.search.clear" accessibilityRole="button" accessibilityLabel={s.clearSearch} onPress={() => setQuery('')} hitSlop={14}>
-                      <Icon name="clear" size={20} color={p.onSurfaceMuted} />
+                      <Icon name="clear" size={IconSize.lg} color={p.onSurfaceMuted} />
                     </Pressable>
                   )}
                 </Row>
@@ -199,7 +199,7 @@ export default function Expenses() {
                           backgroundColor: selected ? p.primary : p.surface,
                         }}
                       >
-                        {c && <Icon name={categoryIcon(c)} size={16} color={selected ? p.onPrimary : categoryTone(p, c.key, c.iconCode).fg} />}
+                        {c && <Icon name={categoryIcon(c)} size={IconSize.sm} color={selected ? p.onPrimary : categoryTone(p, c.key, c.iconCode).fg} />}
                         <T variant="label" color={selected ? p.onPrimary : p.onSurface}>
                           {label}
                         </T>
@@ -221,9 +221,12 @@ export default function Expenses() {
             <T variant="label" muted>
               {dayTitle(section.day)}
             </T>
-            <T variant="label" muted>
-              {money(section.totalMinor)}
-            </T>
+            {/* A one-expense day already shows its amount on the row (D-076). */}
+            {section.data.length > 1 && (
+              <T variant="label" muted>
+                {money(section.totalMinor)}
+              </T>
+            )}
           </Row>
         )}
         ListEmptyComponent={

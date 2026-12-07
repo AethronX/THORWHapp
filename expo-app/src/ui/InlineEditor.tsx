@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 
 import { minorToEditable, parseAmount } from '../core/amountParser';
 import { useAppState, useUi } from './AppContext';
-import { Button, Card, Field, Row } from './components';
+import { Button, Card, DangerZone, Field, Row } from './components';
 import { amountErrorText, currencySymbol } from './format';
 
 /**
@@ -87,8 +87,12 @@ export function AmountEditor({
       <Row style={{ flexWrap: 'wrap' }}>
         <Button label={s.save} onPress={save} disabled={busy} testID={`${testID}.save`} />
         <Button kind="text" label={s.cancel} onPress={onCancel} testID={`${testID}.cancel`} />
-        {onDelete && <Button kind="danger" label={deleteLabel ?? s.delete} onPress={onDelete} testID={`${testID}.delete`} />}
       </Row>
+      {onDelete && (
+        <DangerZone>
+          <Button kind="danger" label={deleteLabel ?? s.delete} onPress={onDelete} testID={`${testID}.delete`} />
+        </DangerZone>
+      )}
     </Card>
   );
 }

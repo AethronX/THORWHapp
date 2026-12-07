@@ -11,7 +11,7 @@ import { haptic } from './feedback';
 import type { Locale } from '../state/appController';
 import { categoryLabel, formatDate, formatPercent } from './format';
 import type { Strings } from './i18n';
-import { Radii, Space } from './theme';
+import { IconSize, Radii, Space } from './theme';
 
 interface Text {
   title: string;
@@ -101,7 +101,7 @@ export function NextStepCard({ items }: { items: Guidance[] }) {
   return (
     <Card testID="nextStep" variant="tonal">
       <Row gap={Space.xs}>
-        <Icon name="flag" size={18} color={p.primary} />
+        <Icon name="flag" size={IconSize.md} color={p.primary} />
         <T variant="label" color={p.primary}>
           {s.nextStepTitle}
         </T>
@@ -143,7 +143,7 @@ function Step({ g, text, onAct, onDismiss, prominent = false }: { g: Guidance; t
       </T>
       <Pressable testID={`guidance.${g.id}.why`} accessibilityRole="button" accessibilityState={{ expanded: why }} onPress={() => setWhy(!why)} hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
         <Row gap={Space.xs}>
-          <Icon name="info" size={16} color={p.primary} />
+          <Icon name="info" size={IconSize.sm} color={p.primary} />
           <T variant="small" color={p.primary}>
             {s.whyThis}
           </T>

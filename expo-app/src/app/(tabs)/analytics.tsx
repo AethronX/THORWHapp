@@ -24,7 +24,7 @@ import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } fr
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
-import { categoryTone, Elevation, Palette, Radii, Space } from '../../ui/theme';
+import { categoryTone, Elevation, IconSize, Palette, Radii, Space } from '../../ui/theme';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
   ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
@@ -100,7 +100,7 @@ export default function Analytics() {
   };
 
   const changeText = (c: Change) =>
-    c.pct == null ? (c.deltaMinor === 0 ? s.changeSame : s.changeNew) : Math.abs(c.pct) < 0.02 ? s.changeSame : c.pct > 0 ? s.changeUp(formatPercent(c.pct)) : s.changeDown(formatPercent(-c.pct));
+    c.pct == null ? (c.deltaMinor === 0 ? s.changeSame : s.changeNew) : Math.abs(c.pct) < 0.02 ? s.changeSame : c.pct > 1 ? s.changeOverDouble : c.pct > 0 ? s.changeUp(formatPercent(c.pct)) : s.changeDown(formatPercent(-c.pct));
   const month = formatMonth(st.month, st.locale);
   const over = income > 0 && forecast != null && forecast > income;
 
@@ -139,7 +139,7 @@ export default function Analytics() {
                 const bg = same ? p.surfaceMuted : good ? p.positiveContainer : p.warningContainer;
                 return (
                   <Row key={key} gap={Space.xs} style={{ backgroundColor: bg, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
-                    <Icon name={same ? 'remove' : c.deltaMinor > 0 ? 'trendUp' : 'trendDown'} size={16} weight="regular" color={fg} />
+                    <Icon name={same ? 'remove' : c.deltaMinor > 0 ? 'trendUp' : 'trendDown'} size={IconSize.sm} weight="regular" color={fg} />
                     <T variant="label" color={fg}>{`${label}: ${changeText(c)}`}</T>
                   </Row>
                 );
@@ -153,7 +153,7 @@ export default function Analytics() {
         {/* Month-end forecast (current month only). */}
         {forecast != null && (
           <Row testID="analytics.forecast" style={{ alignItems: 'flex-start', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
-            <Icon name={over ? 'warning' : 'chartUp'} size={20} color={over ? p.warning : p.info} />
+            <Icon name={over ? 'warning' : 'chartUp'} size={IconSize.lg} color={over ? p.warning : p.info} />
             <View style={{ flex: 1, gap: Space.xxs }}>
               <T>{s.projectionBody(money(forecast))}</T>
               {over && (
@@ -171,7 +171,7 @@ export default function Analytics() {
         <Card testID="analytics.safe">
           <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="wallet" size={22} color={p.primary} />
+              <Icon name="wallet" size={IconSize.xl} color={p.primary} />
             </View>
             <View style={{ flex: 1, gap: Space.xxs }}>
               <T variant="small" muted>
@@ -190,7 +190,7 @@ export default function Analytics() {
                 style={{ marginTop: Space.xs }}
               >
                 <Row gap={Space.xs}>
-                  <Icon name="info" size={16} color={p.primary} />
+                  <Icon name="info" size={IconSize.sm} color={p.primary} />
                   <T variant="label" color={p.primary}>
                     {s.safeHow}
                   </T>
@@ -333,7 +333,7 @@ export default function Analytics() {
             </T>
             {habit && (
               <Row style={{ alignItems: 'flex-start' }}>
-                <Icon name="calendar" size={18} color={p.info} />
+                <Icon name="calendar" size={IconSize.md} color={p.info} />
                 <View style={{ flex: 1 }}>
                   <T variant="small" testID="analytics.weekday">
                     {s.weekdayInsight(s.weekdays[habit.weekday], formatPercent(habit.share))}

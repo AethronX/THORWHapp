@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { ActivityIndicator, Alert, Animated, Easing, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, Switch, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
 
 import { HeroSheen, useGlassCard } from './glass';
-import { categoryTone, Elevation, Fonts, glassOf, MIN_TAP, Motion, type Palette, Radii, Space, Type, TypeVariant } from './theme';
+import { categoryTone, Elevation, Fonts, glassOf, IconSize, MIN_TAP, Motion, Radii, Space, Type, type Palette, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
 
@@ -99,7 +99,7 @@ function withArabicDigits(c: ReactNode): ReactNode {
 }
 
 /** App icon (Phosphor duotone by default); mirrors directional icons in RTL. */
-export function Icon({ name, size = 22, color, weight }: { name: IconName; size?: number; color?: string; weight?: 'duotone' | 'regular' }) {
+export function Icon({ name, size = IconSize.xl, color, weight }: { name: IconName; size?: number; color?: string; weight?: 'duotone' | 'regular' }) {
   const { p, rtl } = useUi();
   return <PhIcon name={name} size={size} color={color ?? p.onSurface} weight={weight} rtl={rtl} />;
 }
@@ -230,20 +230,52 @@ export function Button({
   kind = 'filled',
   icon,
   disabled,
+  loading,
   testID,
   style,
   size = 'md',
 }: {
   label: string;
-  onPress: () => void;
+  /** May return a promise: the button then waits for it (D-076). */
+  onPress: () => unknown;
   kind?: ButtonKind;
   icon?: IconName;
   disabled?: boolean;
+  /** Shows the spinner and blocks presses, for work the screen tracks itself. */
+  loading?: boolean;
   testID?: string;
   style?: StyleProp<ViewStyle>;
   size?: 'md' | 'sm';
 }) {
   const { p } = useUi();
+  /*
+   * One press, one action (D-076, as Wise and Revolut do it): while the promise
+   * an onPress returns is pending, the button shows a spinner and ignores
+   * presses. The ref blocks a second tap that lands before the re-render.
+   */
+  const inFlight = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const [pending, setPending] = useState(false);
+  const busy = !!loading || pending;
+  const press = () => {
+    if (inFlight.current || busy) return;
+    const r = onPress();
+    if (r && typeof (r as Promise<unknown>).then === 'function') {
+      inFlight.current = true;
+      setPending(true);
+      const done = () => {
+        inFlight.current = false;
+        if (mounted.current) setPending(false);
+      };
+      (r as Promise<unknown>).then(done, done);
+    }
+  };
   // Disabled is drawn with its own neutral tokens, not by fading the brand colour (which reads as "light", not "off").
   const bg = disabled && (kind === 'filled' || kind === 'tonal') ? p.disabledContainer : { filled: p.primary, tonal: p.primaryContainer, outlined: 'transparent', text: 'transparent', danger: 'transparent' }[kind];
   const fg = disabled ? p.onDisabled : { filled: p.onPrimary, tonal: p.onPrimaryContainer, outlined: p.primary, text: p.primary, danger: p.negative }[kind];
@@ -258,9 +290,9 @@ export function Button({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
-      onPress={onPress}
+      accessibilityState={{ disabled: !!disabled || busy, busy }}
+      disabled={disabled || busy}
+      onPress={press}
       hitSlop={small ? { top: 4, bottom: 4, left: 4, right: 4 } : undefined}
       style={({ pressed }) => [
         {
@@ -279,11 +311,29 @@ export function Button({
         style,
       ]}
     >
-      {icon && <Icon name={icon} size={small ? 18 : 20} color={fg} />}
+      {busy ? (
+        <ActivityIndicator testID={testID ? `${testID}.busy` : undefined} size="small" color={fg} />
+      ) : (
+        icon && <Icon name={icon} size={small ? IconSize.md : IconSize.lg} color={fg} />
+      )}
       <T variant={small ? 'body' : 'subtitle'} color={fg} center style={labelStyle}>
         {label}
       </T>
     </Pressable>
+  );
+}
+
+/**
+ * Destructive actions sit apart from the main one (D-076, spec §5.4, as in
+ * Apple's and Google's own settings): a hairline and space above, alone on
+ * their line, never beside "Save".
+ */
+export function DangerZone({ children, testID }: { children: ReactNode; testID?: string }) {
+  const { p } = useUi();
+  return (
+    <View testID={testID} style={{ marginTop: Space.sm, paddingTop: Space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, alignItems: 'stretch' }}>
+      {children}
+    </View>
   );
 }
 
@@ -306,7 +356,7 @@ export function IconButton({ icon, label, onPress, disabled, testID, compact = f
       hitSlop={compact ? { top: (MIN_TAP - h) / 2, bottom: (MIN_TAP - h) / 2, left: (MIN_TAP - w) / 2, right: (MIN_TAP - w) / 2 } : 4}
       style={({ pressed }) => ({ width: w, height: h, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}
     >
-      <Icon name={icon} size={compact ? 20 : undefined} color={p.onSurface} />
+      <Icon name={icon} size={compact ? IconSize.lg : undefined} color={p.onSurface} />
     </Pressable>
   );
 }
@@ -378,11 +428,11 @@ export function Fab({ label, onPress, testID, hidden = false }: { label: string;
       <PressScale testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
         {liquidGlass() ? (
           <GlassView glassEffectStyle="regular" tintColor={p.primary} isInteractive style={round}>
-            <Icon name="add" size={26} color={p.onPrimary} />
+            <Icon name="add" size={IconSize.xl} color={p.onPrimary} />
           </GlassView>
         ) : (
           <View style={{ ...round, backgroundColor: p.primary, ...Elevation.overlay }}>
-            <Icon name="add" size={26} color={p.onPrimary} />
+            <Icon name="add" size={IconSize.xl} color={p.onPrimary} />
           </View>
         )}
       </PressScale>
@@ -544,7 +594,7 @@ export function LabeledProgress({ value, label, trailing, budget = false }: { va
   return (
     <View accessible accessibilityLabel={say([label, trailing].filter(Boolean).join(s.listSep))} style={{ gap: Space.xs }}>
       <Row style={{ alignItems: 'flex-start' }}>
-        {over && <Icon name="warning" size={18} color={p.negative} />}
+        {over && <Icon name="warning" size={IconSize.md} color={p.negative} />}
         <View style={{ flex: 1 }}>
           <T>{label}</T>
           {stacked && trailingText}
@@ -728,7 +778,7 @@ export function StatusChip({ status, testID }: { status: Status; testID?: string
   const color = status === 'good' ? p.positive : status === 'opportunity' ? p.accentText : p.textSubtle;
   return (
     <Row gap={Space.xs} style={{ borderWidth: 1, borderColor: color, borderRadius: Radii.pill, paddingHorizontal: Space.sm, paddingVertical: Space.xxs }}>
-      <Icon name={STATUS_ICONS[status]} size={14} color={color} />
+      <Icon name={STATUS_ICONS[status]} size={IconSize.xs} color={color} />
       <T variant="small" color={color} testID={testID}>
         {s.principleStatus[status]}
       </T>

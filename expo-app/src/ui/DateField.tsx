@@ -6,7 +6,7 @@ import { Day, dayFromDate, dayToDate } from '../core/dates';
 import { useAppState, useUi } from './AppContext';
 import { Icon, T } from './components';
 import { formatDate } from './format';
-import { MIN_TAP, Radii, Space } from './theme';
+import { IconSize, MIN_TAP, Radii, Space } from './theme';
 
 /** Calendar-day picker. Values are `Day`s, never time-zoned Dates. */
 export function DateField({
@@ -58,7 +58,7 @@ export function DateField({
           </T>
           <T>{formatDate(value, st.locale)}</T>
         </View>
-        <Icon name="edit" size={18} color={p.onSurfaceMuted} />
+        <Icon name="edit" size={IconSize.md} color={p.onSurfaceMuted} />
       </Pressable>
       {Platform.OS !== 'android' && iosOpen && (
         <View style={{ backgroundColor: p.surface, borderRadius: Radii.md, borderWidth: 1, borderColor: p.borderStrong, overflow: 'hidden' }}>

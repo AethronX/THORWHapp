@@ -6,7 +6,7 @@ import type { CategoryKey } from '../domain/models';
 import { DEFAULT_PROFILE, IncomeType, MainGoal, Profile, SavingHabit } from '../domain/profile';
 import { useUi } from './AppContext';
 import { Button, Icon, IconName, ProgressBar, Row, Screen, T } from './components';
-import { categoryTone, MIN_TAP, Radii, Space } from './theme';
+import { categoryTone, IconSize, MIN_TAP, Radii, Space } from './theme';
 
 /**
  * The 5-question profile quiz, shared by first-run onboarding and
@@ -136,12 +136,12 @@ export function Quiz({ onDone, initial, skipLabel }: { onDone: (p: Profile | nul
                   })}
                 >
                   <View style={{ width: 40, height: 40, borderRadius: Radii.sm, backgroundColor: p.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name={o.icon} size={24} color={o.tone ?? p.primary} />
+                    <Icon name={o.icon} size={IconSize.xl} color={o.tone ?? p.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <T variant="subtitle">{o.label}</T>
                   </View>
-                  <Icon name="forward" weight="regular" size={18} color={p.textSubtle} />
+                  <Icon name="forward" weight="regular" size={IconSize.md} color={p.textSubtle} />
                 </Pressable>
               ))}
             </View>

@@ -8,7 +8,7 @@ import { Button, Card, CurrentMonthOnly, HeroPanel, Icon, Row, Screen, StatusChi
 import { haptic } from '../ui/feedback';
 import { categoryLabel } from '../ui/format';
 import { principleText } from '../ui/principlesText';
-import { Radii, Space } from '../ui/theme';
+import { IconSize, Radii, Space } from '../ui/theme';
 
 /**
  * "Wealth principles": six well-known ideas from popular money books, each
@@ -31,7 +31,7 @@ export default function Principles() {
     <Screen testID="principles">
       <HeroPanel>
         <Row gap={Space.xs}>
-          <Icon name="book" size={20} color={p.heroAccent} />
+          <Icon name="book" size={IconSize.lg} color={p.heroAccent} />
           <T variant="label" color={p.heroAccent}>
             {s.principlesTitle}
           </T>
@@ -87,7 +87,7 @@ function PrincipleCard({ r }: { r: PrincipleResult }) {
         <View style={{ flex: 1, gap: Space.xs }}>
           <T variant="subtitle">{s.principleIdea[r.key]}</T>
           <Row gap={Space.xs}>
-            <Icon name="book" size={14} color={p.textSubtle} />
+            <Icon name="book" size={IconSize.xs} color={p.textSubtle} />
             <View style={{ flex: 1 }}>
               <T variant="small" muted>
                 {s.principleBook[r.key]}

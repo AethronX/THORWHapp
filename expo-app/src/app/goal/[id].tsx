@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { Day, parseDayKey } from '../../core/dates';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, confirm, Field, runGuarded, Screen } from '../../ui/components';
+import { Button, confirm, DangerZone, Field, runGuarded, Screen } from '../../ui/components';
 import { DateField } from '../../ui/DateField';
 import { amountErrorText, currencySymbol } from '../../ui/format';
 
@@ -66,7 +66,11 @@ export default function GoalForm() {
         )}
         <DateField label={s.goalTargetDate} value={date} onChange={setDate} min={existing ? undefined : st.today} testID="goal.date" />
         <Button label={s.save} onPress={save} disabled={busy} testID="goal.save" />
-        {existing && <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="goal.delete" />}
+        {existing && (
+          <DangerZone>
+            <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="goal.delete" />
+          </DangerZone>
+        )}
       </Screen>
     </>
   );

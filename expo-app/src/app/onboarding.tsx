@@ -10,7 +10,7 @@ import { useAppState, useController, useUi } from '../ui/AppContext';
 import { Toggle, Button, Card, Field, Icon, IconName, Row, runGuarded, Screen, T } from '../ui/components';
 import { Quiz } from '../ui/Quiz';
 import { amountErrorText, currencyName, currencySymbol, formatMoney, formatPercent } from '../ui/format';
-import { Elevation, MIN_TAP, Radii, Space } from '../ui/theme';
+import { Elevation, IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
 import { useReducedMotion } from '../ui/motion';
 
 /**
@@ -115,7 +115,7 @@ function IntroArt({ icon, accents }: { icon: IconName; accents: [IconName, IconN
         transform: [{ translateY: t }, { scale: enter }],
       }}
     >
-      <Icon name={name} size={24} color={gold ? p.accentText : p.primary} />
+      <Icon name={name} size={IconSize.xl} color={gold ? p.accentText : p.primary} />
     </Animated.View>
   );
   return (
@@ -134,7 +134,7 @@ function IntroArt({ icon, accents }: { icon: IconName; accents: [IconName, IconN
           opacity: enter,
         }}
       >
-        <Icon name={icon} size={72} color={p.primary} />
+        <Icon name={icon} size={IconSize.display} color={p.primary} />
       </Animated.View>
       {badge(accents[0], { top: 4, start: 14 }, up, true)}
       {badge(accents[1], { top: 40, end: 0 }, down)}
@@ -243,7 +243,7 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
           ltr
         />
         <Row style={{ alignItems: 'flex-start' }}>
-          <Icon name="lock" size={20} color={p.primary} />
+          <Icon name="lock" size={IconSize.lg} color={p.primary} />
           <View style={{ flex: 1 }}>
             <T variant="small" muted>
               {s.onbPrivacy}
@@ -303,7 +303,7 @@ function PlanReview({ profile, currency, incomeMinor, onBack }: { profile: Profi
       <Screen testID="plan.review">
         <View style={{ alignItems: 'center', gap: Space.md }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: p.accentContainer, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="smart" size={38} color={p.accentText} />
+            <Icon name="smart" size={IconSize.feature} color={p.accentText} />
           </View>
           <T variant="headline" center>
             {s.planTitle2}
@@ -353,7 +353,7 @@ function PlanReview({ profile, currency, incomeMinor, onBack }: { profile: Profi
         )}
 
         <Row style={{ alignItems: 'flex-start' }}>
-          <Icon name="info" size={16} color={p.textSubtle} />
+          <Icon name="info" size={IconSize.sm} color={p.textSubtle} />
           <View style={{ flex: 1 }}>
             <T variant="small" muted>
               {s.planRuleNote}
