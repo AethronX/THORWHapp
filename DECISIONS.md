@@ -981,6 +981,6 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 
 **Fix:** `ui/notifier.ts` no longer imports expo-notifications at the top level. It checks for the native module with `requireOptionalNativeModule` and only then loads the library. Without it, reminders report «unsupported»: the reminders screen shows «التذكيرات تحتاج آخر نسخة من التطبيق من المتجر» with the switch disabled, the review's «ذكّرني» button is hidden, and nothing else changes.
 
-**Recommended, needs the owner:** switch `runtimeVersion.policy` to `fingerprint`, so an update never reaches a build with different native code. This changes which installs receive updates, and a new store or internal build is needed after the change.
+**Runtime version (owner said «رأيك», applied):** `runtimeVersion.policy` is now `fingerprint`, so an update only reaches builds whose native code matches it. The app is not in the stores yet, so only internal and test installs are affected. They need one new build (`eas build --profile preview`, or `development`) and then receive updates as before. The guard above stays as a second safety net.
 
 **Tests added:** `notifier.test.ts` (builds with and without the native module), `screensFlows.test.tsx` (income add/edit/delete/copy, categories add/rename/delete/archive, persona, ask, reminders settings incl. refused permission and older build, settings navigation, month carry-over on the home screen). The iOS and Android production bundles export cleanly; expo-doctor 19/21 (the other two need Expo's servers, unreachable from here).
