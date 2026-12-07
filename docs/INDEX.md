@@ -27,6 +27,8 @@ Status key:
 | [MASTER_PRODUCT_BLUEPRINT](MASTER_PRODUCT_BLUEPRINT.md) | Capability map with status per capability | **Canonical** |
 | [IMPLEMENTATION_ROADMAP](IMPLEMENTATION_ROADMAP.md) | Phases 0–5 with exit criteria and approvals | **Canonical** |
 | [METRICS](METRICS.md) | Metric definitions and hypotheses | Reference |
+| [retention/](retention/RETENTION_AUDIT.md) — AUDIT, STRATEGY, ROADMAP, ANALYTICS_SPEC, NOTIFICATION_STRATEGY, ONBOARDING_OPTIMIZATION, AB_TESTING_PLAN, DASHBOARD_SPEC, PRIVACY_AND_DATA_POLICY | Retention audit and 90-day plan; awaiting owner approval (D1–D5) | **Proposed** |
+| [VOICE_GUIDE](VOICE_GUIDE.md) | Neutral Gulf Arabic voice (D-080) | **Canonical** |
 | [MONETIZATION](MONETIZATION.md) | Tharwati+ principles (not activated) | Reference |
 | [VISION_GULF](VISION_GULF.md), [STRATEGY_3Y](STRATEGY_3Y.md), [ROADMAP_2027](ROADMAP_2027.md), [TRANSFORMATION_PLAN](TRANSFORMATION_PLAN.md), [`ROADMAP.md`](../ROADMAP.md), [`TASKS.md`](../TASKS.md) | Earlier strategy and plans | Historical |
 | [COMPETITIVE_ANALYSIS](COMPETITIVE_ANALYSIS.md), [COMPETITORS_LOCAL](COMPETITORS_LOCAL.md), [ARC_FEASIBILITY](ARC_FEASIBILITY.md), [BEHAVIORAL_STUDY](BEHAVIORAL_STUDY.md) | Research inputs | Historical (research) |
