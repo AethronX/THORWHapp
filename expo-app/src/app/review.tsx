@@ -7,7 +7,7 @@ import { freedom, isViewingCurrentMonth, upcoming, weekInReview, weekReviewExtra
 import { useAppState, useController, useUi } from '../ui/AppContext';
 import { Button, Card, CurrentMonthOnly, HeroPanel, Icon, Row, runGuarded, Screen, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
-import { requestPermission } from '../ui/notifier';
+import { remindersAvailable, requestPermission } from '../ui/notifier';
 import { categoryLabel, formatPercent } from '../ui/format';
 import { IconSize, Space } from '../ui/theme';
 
@@ -181,7 +181,7 @@ export default function Review() {
 
       <View style={{ gap: Space.sm }}>
         <Button icon="check" label={s.reviewDone} onPress={done} testID="review.done" />
-        {!st.notifyPrefs.enabled && (
+        {!st.notifyPrefs.enabled && remindersAvailable() && (
           <Button kind="text" icon="message" label={s.notifyRemindWeekly} onPress={remindWeekly} testID="review.remind" style={{ alignSelf: 'center' }} />
         )}
         {st.reviewLog.streak > 0 && (

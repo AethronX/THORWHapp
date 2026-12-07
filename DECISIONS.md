@@ -974,3 +974,13 @@ IBM Plex Sans Arabic أصلًا عربي/لاتيني فقط؛ معظم الحج
 **Not changed:** goal deposits are not expenses (as before), so money moved into a goal is not taken out of the carry. If that matters to the owner, it is a separate decision.
 
 Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in the controller).
+
+## D-083 — Pre-release sweep: reminders must not crash older installs on an OTA update
+
+**Found:** `runtimeVersion.policy` is `sdkVersion`, so an EAS Update published now reaches every installed build on SDK 57, including builds made before `expo-notifications` was added (D-081). `expo-notifications` calls `requireNativeModule` at import, which throws when the native code is missing: the app would crash at start on those phones.
+
+**Fix:** `ui/notifier.ts` no longer imports expo-notifications at the top level. It checks for the native module with `requireOptionalNativeModule` and only then loads the library. Without it, reminders report «unsupported»: the reminders screen shows «التذكيرات تحتاج آخر نسخة من التطبيق من المتجر» with the switch disabled, the review's «ذكّرني» button is hidden, and nothing else changes.
+
+**Recommended, needs the owner:** switch `runtimeVersion.policy` to `fingerprint`, so an update never reaches a build with different native code. This changes which installs receive updates, and a new store or internal build is needed after the change.
+
+**Tests added:** `notifier.test.ts` (builds with and without the native module), `screensFlows.test.tsx` (income add/edit/delete/copy, categories add/rename/delete/archive, persona, ask, reminders settings incl. refused permission and older build, settings navigation, month carry-over on the home screen). The iOS and Android production bundles export cleanly; expo-doctor 19/21 (the other two need Expo's servers, unreachable from here).

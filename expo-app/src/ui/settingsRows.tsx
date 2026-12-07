@@ -45,7 +45,7 @@ export function Segmented<V extends string>({ value, options, onChange, testID }
   );
 }
 
-export function ToggleRow({ icon, label, hint, value, onChange, testID }: { icon: IconName; label: string; hint: string; value: boolean; onChange: (v: boolean) => void; testID: string }) {
+export function ToggleRow({ icon, label, hint, value, onChange, testID, disabled }: { icon: IconName; label: string; hint: string; value: boolean; onChange: (v: boolean) => void; testID: string; disabled?: boolean }) {
   const { p } = useUi();
   return (
     <Row style={{ alignItems: 'flex-start' }}>
@@ -56,7 +56,7 @@ export function ToggleRow({ icon, label, hint, value, onChange, testID }: { icon
           {hint}
         </T>
       </View>
-      <Toggle testID={testID} value={value} onValueChange={onChange} accessibilityLabel={label} />
+      <Toggle testID={testID} value={value} onValueChange={onChange} accessibilityLabel={label} disabled={disabled} />
     </Row>
   );
 }

@@ -740,12 +740,13 @@ export function CategoryBadge({ category, size = 40 }: { category: Category | un
 }
 
 /** Brand switch: emerald when on, clear track when off, white thumb on Android (iOS draws its own). */
-export function Toggle({ value, onValueChange, testID, accessibilityLabel }: { value: boolean; onValueChange: (v: boolean) => void; testID?: string; accessibilityLabel?: string }) {
+export function Toggle({ value, onValueChange, testID, accessibilityLabel, disabled = false }: { value: boolean; onValueChange: (v: boolean) => void; testID?: string; accessibilityLabel?: string; disabled?: boolean }) {
   const { p } = useUi();
   return (
     <Switch
       testID={testID}
       accessibilityLabel={accessibilityLabel}
+      disabled={disabled}
       value={value}
       onValueChange={onValueChange}
       trackColor={{ true: p.primary, false: p.borderStrong }}

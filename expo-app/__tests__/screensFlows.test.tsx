@@ -1,0 +1,302 @@
+/**
+ * End-to-end flows for the screens with the least coverage (pre-release
+ * sweep): income, categories, persona, ask, settings, reminders, and the
+ * month carry-over (D-082) on the real routes, controller and SQLite.
+ * Every amount is synthetic.
+ */
+import { Alert } from 'react-native';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+
+import { FinanceRepository } from '../src/data/repository';
+import { migrate } from '../src/data/schema';
+import { STRINGS } from '../src/ui/i18n';
+import { SqlJsDriver } from './helpers/sqlJsDriver';
+
+jest.setTimeout(60000);
+
+const mockDriver = { current: new SqlJsDriver() };
+jest.mock('../src/core/currency', () => ({ ...jest.requireActual('../src/core/currency'), CLASSIC_SIGN_BY_DEFAULT: true }));
+jest.mock('../src/data/expoDb', () => ({
+  expoDbDriver: {
+    open: () => mockDriver.current.open(),
+    destroy: () => mockDriver.current.destroy(),
+  },
+}));
+jest.mock('expo-file-system', () => ({ Paths: { cache: 'file:///cache' }, File: class {} }));
+jest.mock('expo-sharing', () => ({ isAvailableAsync: async () => true, shareAsync: async () => undefined }));
+jest.mock('expo-local-authentication', () => ({
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
+  hasHardwareAsync: async () => true,
+  getEnrolledLevelAsync: async () => 3,
+  authenticateAsync: async () => ({ success: true }),
+}));
+jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, default: () => null, DateTimePickerAndroid: { open: jest.fn() } }));
+// The reminders layer is tested on its own (notifier.test.ts); here: permission granted.
+const mockNotifier = { available: true, granted: true };
+jest.mock('../src/ui/notifier', () => ({
+  remindersAvailable: () => mockNotifier.available,
+  permission: async () => (!mockNotifier.available ? 'unsupported' : mockNotifier.granted ? 'granted' : 'denied'),
+  requestPermission: async () => mockNotifier.available && mockNotifier.granted,
+  reschedule: jest.fn(async () => undefined),
+  onReminderOpened: () => () => undefined,
+  ROUTE: {},
+}));
+
+const ar = STRINGS.ar;
+// Wednesday 9 December 2026.
+const NOW = () => new Date(2026, 11, 9, 10);
+
+let alertSpy: jest.SpyInstance;
+/** Answers the next confirm() with its confirm button. */
+const acceptAlerts = () =>
+  alertSpy.mockImplementation((_t, _b, buttons?: { style?: string; onPress?: () => void }[]) => {
+    buttons?.find((b) => b.style !== 'cancel')?.onPress?.();
+  });
+beforeEach(() => {
+  mockDriver.current = new SqlJsDriver();
+  mockNotifier.available = true;
+  mockNotifier.granted = true;
+  alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+  jest.setSystemTime(NOW());
+});
+afterEach(() => {
+  alertSpy.mockRestore();
+  jest.useRealTimers();
+});
+
+const open = (url: string) => renderRouter('./src/app', { initialUrl: url });
+const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+const typeIn = (id: string, v: string) => fireEvent.changeText(screen.getByTestId(id), v);
+const allText = () => JSON.stringify(screen.toJSON());
+
+/** Onboarded, OMR, salary 1,000 this month unless `income` is null; `expenses` per [key, omr, month, day]. */
+async function seed(opts: { income?: number | null; prevIncome?: number; expenses?: [string, number, number, number][] } = {}) {
+  const db = await mockDriver.current.open();
+  await migrate(db);
+  const repo = new FinanceRepository(db, NOW);
+  const income = opts.income === undefined ? 1000 : opts.income;
+  await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 12 }, incomeMinor: (income ?? 0) * 1000, incomeLabel: 'راتب' });
+  if (income === null) for (const i of await repo.incomesFor({ year: 2026, month: 12 })) await repo.deleteIncome(i.id);
+  if (opts.prevIncome) await repo.addIncome({ year: 2026, month: 11 }, opts.prevIncome * 1000, 'راتب');
+  const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
+  for (const [key, omr, month, day] of opts.expenses ?? []) await repo.addExpense({ amountMinor: omr * 1000, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note: '' });
+  await db.close();
+  return cat;
+}
+
+describe('income', () => {
+  test('add a second line, edit it, delete it; the total follows', async () => {
+    await seed();
+    open('/income');
+    await screen.findByTestId('income');
+    expect(allText()).toContain('1,000.000');
+    press('income.add');
+    typeIn('income.editor.amount', '250');
+    typeIn('income.editor.text', 'عمل حر');
+    press('income.editor.save');
+    await waitFor(() => expect(allText()).toContain('1,250.000'));
+    const row = screen.getAllByTestId(/^income\.row\./).at(-1)!;
+    fireEvent.press(row);
+    typeIn('income.editor.amount', '300');
+    press('income.editor.save');
+    await waitFor(() => expect(allText()).toContain('1,300.000'));
+    acceptAlerts();
+    fireEvent.press(screen.getAllByTestId(/^income\.row\./).at(-1)!);
+    press('income.editor.delete');
+    await waitFor(() => expect(screen.getAllByTestId(/^income\.row\./)).toHaveLength(1));
+    expect(allText()).toContain('1,000.000');
+  });
+
+  test('an empty amount is refused, not saved as zero', async () => {
+    await seed();
+    open('/income');
+    await screen.findByTestId('income');
+    press('income.add');
+    typeIn('income.editor.amount', '');
+    press('income.editor.save');
+    await act(async () => undefined);
+    expect(screen.getByTestId('income.editor')).toBeTruthy();
+    expect(screen.getAllByTestId(/^income\.row\./)).toHaveLength(1);
+  });
+
+  test('a new month without income offers last month’s and copies it', async () => {
+    await seed({ income: null, prevIncome: 900 });
+    open('/income');
+    await screen.findByTestId('income.copy');
+    press('income.copy');
+    await waitFor(() => expect(screen.getAllByTestId(/^income\.row\./)).toHaveLength(1));
+    expect(allText()).toContain('900.000');
+  });
+});
+
+describe('month carry-over (D-082) on the home screen', () => {
+  test('November’s leftover keeps the day figure alive before December’s salary', async () => {
+    await seed({ income: null, prevIncome: 1000, expenses: [['food', 600, 11, 10]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    expect(screen.getByTestId('summary.today')).toBeTruthy();
+    // 400 left over, 0 spent in December, 23 days left (9–31 December).
+    expect(allText()).toContain('400.000');
+    expect(allText()).toContain(ar.carriedShort);
+    press('summary.why');
+    await screen.findByTestId('why.carried');
+    expect(screen.getByTestId('why.result')).toBeTruthy();
+  });
+
+  test('an overspent November carries nothing into December', async () => {
+    await seed({ income: null, prevIncome: 500, expenses: [['food', 800, 11, 10]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('summary.today')).toBeNull();
+    expect(allText()).not.toContain(ar.carriedShort);
+  });
+});
+
+describe('categories', () => {
+  test('add, rename, and delete a custom category; an empty name is refused', async () => {
+    await seed();
+    open('/categories');
+    await screen.findByTestId('categories');
+    press('categories.add');
+    press('category.save');
+    await screen.findByText(ar.errNameEmpty);
+    typeIn('category.name', 'هدايا');
+    press('category.save');
+    await screen.findByText('هدايا');
+    const id = screen
+      .getAllByTestId(/^category\.rename\./)
+      .map((x) => x.props.testID as string)
+      .at(-1)!
+      .split('.')
+      .at(-1);
+    press(`category.rename.${id}`);
+    typeIn('category.name', 'هدايا وعزائم');
+    press('category.save');
+    await screen.findByText('هدايا وعزائم');
+    acceptAlerts();
+    press(`category.delete.${id}`);
+    await waitFor(() => expect(screen.queryByText('هدايا وعزائم')).toBeNull());
+  });
+
+  test('a category with expenses is archived, not deleted, and the user is told', async () => {
+    const cat = await seed({ expenses: [['food', 5, 12, 2]] });
+    open('/categories');
+    await screen.findByTestId('categories');
+    acceptAlerts();
+    press(`category.delete.${cat.get('food' as never)}`);
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(ar.categoryArchivedNote));
+  });
+});
+
+describe('persona', () => {
+  test('too little data: an honest empty state with a way to add', async () => {
+    await seed();
+    open('/persona');
+    await screen.findByTestId('persona.empty');
+    expect(screen.getByTestId('persona.add')).toBeTruthy();
+  });
+
+  test('with enough history: a name, traits and their basis', async () => {
+    const days: [string, number, number, number][] = [];
+    for (const m of [9, 10, 11]) for (const d of [2, 5, 9, 12, 16, 19, 23, 26]) days.push([d % 2 ? 'food' : 'transport', 4 + (d % 5), m, d]);
+    await seed({ expenses: days });
+    open('/persona');
+    await screen.findByTestId('persona');
+    await waitFor(() => expect(screen.queryByTestId('persona.empty')).toBeNull());
+    expect(screen.getByTestId('persona.name')).toBeTruthy();
+    expect(screen.getByTestId('persona.basis')).toBeTruthy();
+  });
+});
+
+describe('ask', () => {
+  test('a typed question gets an answer card; suggestions are offered', async () => {
+    await seed({ expenses: [['food', 12, 12, 3], ['food', 8, 12, 7]] });
+    open('/ask');
+    await screen.findByTestId('ask');
+    expect(screen.getByTestId('ask.try')).toBeTruthy();
+    typeIn('ask.input', 'كم صرفت على الأكل هذا الشهر؟');
+    press('ask.send');
+    await screen.findByTestId('ask.answer.0');
+    expect(allText()).toContain('20.000');
+  });
+
+  test('nonsense gets "didn’t understand" plus examples, not a made-up number', async () => {
+    await seed();
+    open('/ask');
+    await screen.findByTestId('ask');
+    typeIn('ask.input', 'قوس قزح');
+    press('ask.send');
+    await screen.findByTestId('ask.answer.0');
+    expect(allText()).toContain(ar.askUnknown);
+  });
+
+  test('the send button stays off for an empty question', async () => {
+    await seed();
+    open('/ask');
+    await screen.findByTestId('ask');
+    typeIn('ask.input', '   ');
+    press('ask.send');
+    expect(screen.queryByTestId('ask.answer.0')).toBeNull();
+  });
+});
+
+describe('reminders', () => {
+  test('settings → reminders: off by default, on asks permission, kinds and morning time show', async () => {
+    await seed();
+    open('/settings');
+    await screen.findByTestId('settings');
+    press('settings.notifications');
+    await screen.findByTestId('notifications');
+    expect(screen.getByTestId('notify.enabled').props.value).toBe(false);
+    expect(screen.queryByTestId('notify.kinds')).toBeNull();
+    fireEvent(screen.getByTestId('notify.enabled'), 'valueChange', true);
+    await screen.findByTestId('notify.kinds');
+    expect(screen.queryByTestId('notify.morningAt')).toBeNull();
+    fireEvent(screen.getByTestId('notify.kind.morning'), 'valueChange', true);
+    // Four times, all outside quiet hours; picking one is kept.
+    await screen.findByTestId('notify.morningAt.480');
+    press('notify.morningAt.570');
+    await waitFor(() => expect(screen.getByTestId('notify.morningAt.570').props.accessibilityState.selected).toBe(true));
+  });
+
+  test('permission refused: stays off and says where to turn it on', async () => {
+    mockNotifier.granted = false;
+    await seed();
+    open('/notifications');
+    await screen.findByTestId('notifications');
+    fireEvent(screen.getByTestId('notify.enabled'), 'valueChange', true);
+    await screen.findByTestId('notify.denied');
+    expect(screen.getByTestId('notify.enabled').props.value).toBe(false);
+  });
+
+  test('an older app build without reminders: a clear note and the switch disabled', async () => {
+    mockNotifier.available = false;
+    await seed();
+    open('/notifications');
+    await screen.findByTestId('notify.unavailable');
+    expect(screen.getByTestId('notify.enabled').props.disabled).toBe(true);
+  });
+});
+
+describe('settings', () => {
+  test('every row opens or toggles without an error', async () => {
+    await seed();
+    open('/settings');
+    await screen.findByTestId('settings');
+    for (const [row, target] of [
+      ['settings.income', 'income'],
+      ['settings.categories', 'categories'],
+      ['settings.budgets', 'budgets'],
+    ] as const) {
+      press(row);
+      await screen.findByTestId(target);
+      act(() => router.back());
+      await screen.findByTestId('settings');
+    }
+    press('settings.hideAmounts');
+    press('settings.haptics');
+    expect(alertSpy).not.toHaveBeenCalledWith(ar.errGeneric);
+  });
+});

@@ -41,7 +41,12 @@ export default function NotificationsScreen() {
     <Screen testID="notifications">
       <T muted>{s.notifyIntro}</T>
       <Card>
-        <ToggleRow icon="message" label={s.notifyEnable} hint={s.notifyLimits} value={prefs.enabled} onChange={setEnabled} testID="notify.enabled" />
+        <ToggleRow icon="message" label={s.notifyEnable} hint={s.notifyLimits} value={prefs.enabled && perm !== 'unsupported'} onChange={setEnabled} disabled={perm === 'unsupported'} testID="notify.enabled" />
+        {perm === 'unsupported' && (
+          <T variant="small" muted testID="notify.unavailable">
+            {s.notifyUnavailable}
+          </T>
+        )}
         {perm === 'denied' && (
           <T variant="small" muted testID="notify.denied">
             {s.notifyDenied}
