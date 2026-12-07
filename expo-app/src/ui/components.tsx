@@ -155,19 +155,22 @@ export function SectionTitle({ children, testID }: { children: string; testID?: 
  * month switcher as a compact pill on the other side. Replaces the navigator's
  * header bar plus a full-width month row, so the screen's main number starts higher.
  */
-export function ScreenHeader({ title, month = true, action }: { title: string; month?: boolean; action?: ReactNode }) {
+export function ScreenHeader({ title, month = true, action, onHero = false }: { title: string; month?: boolean; action?: ReactNode; onHero?: boolean }) {
   const st = useAppState();
+  const { p } = useUi();
   const insets = useSafeAreaInsets();
   const hijri = month ? hijriMonthLabel(st.month, st.locale) : null;
   return (
     <Row style={{ justifyContent: 'space-between', paddingTop: insets.top, minHeight: MIN_TAP + insets.top }}>
       <View style={{ flex: 1, minWidth: 0 }} accessibilityRole="header">
-        <T variant="headline">{title}</T>
+        <T variant="headline" color={onHero ? p.onHero : undefined}>
+          {title}
+        </T>
         {/* The Hijri month (D-055): many users live by it; nothing depends on it being there.
             One line (H2, I7): a two-month span in English ends in a dot rather than wrapping
             under the title; a screen reader still reads the whole text. */}
         {hijri && (
-          <T variant="small" muted numberOfLines={1} testID="month.hijri">
+          <T variant="small" muted={!onHero} color={onHero ? p.onHeroMuted : undefined} numberOfLines={1} testID="month.hijri">
             {hijri}
           </T>
         )}

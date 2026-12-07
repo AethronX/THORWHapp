@@ -984,3 +984,8 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 **Runtime version (owner said «رأيك», applied):** `runtimeVersion.policy` is now `fingerprint`, so an update only reaches builds whose native code matches it. The app is not in the stores yet, so only internal and test installs are affected. They need one new build (`eas build --profile preview`, or `development`) and then receive updates as before. The guard above stays as a second safety net.
 
 **Tests added:** `notifier.test.ts` (builds with and without the native module), `screensFlows.test.tsx` (income add/edit/delete/copy, categories add/rename/delete/archive, persona, ask, reminders settings incl. refused permission and older build, settings navigation, month carry-over on the home screen). The iOS and Android production bundles export cleanly; expo-doctor 19/21 (the other two need Expo's servers, unreachable from here).
+
+## D-084 — Revolut-inspired home header (identity kept)
+- Home top is now a full-bleed green wallpaper (brand green + soft gold/teal glows) with a large centred "available today" number, a "why this number?" pill and four round quick actions (add, income, budgets, goals).
+- Month figures moved to a flat card under the header; a "Latest" card lists the 4 newest expenses with category icons.
+- Name, colours (#0F513F, gold) and all existing testIDs are unchanged. Other screens not yet restyled.
