@@ -12,7 +12,7 @@ import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
 
 import { HeroSheen, useGlassCard } from './glass';
-import { categoryTone, Elevation, Fonts, glassOf, IconSize, MIN_TAP, Motion, Radii, Space, Type, type Palette, TypeVariant } from './theme';
+import { iconTone, Elevation, Fonts, glassOf, IconSize, MIN_TAP, Motion, Radii, Space, Type, type Palette, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
 
@@ -734,7 +734,7 @@ export async function runGuarded(op: () => Promise<unknown>, errorText: string):
 /** Category icon in its own tinted badge (colour + icon, never colour alone). */
 export function CategoryBadge({ category, size = 40 }: { category: Category | undefined; size?: number }) {
   const { p } = useUi();
-  const tone = categoryTone(p, category?.key ?? null, category?.iconCode ?? 11);
+  const tone = iconTone(p);
   return (
     <View importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: Radii.sm, backgroundColor: tone.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={category ? categoryIcon(category) : 'catOther'} size={Math.round(size * 0.55)} color={tone.fg} />

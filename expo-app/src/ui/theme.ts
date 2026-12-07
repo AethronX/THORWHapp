@@ -282,6 +282,15 @@ export const dark: Palette = {
 };
 
 /** Tone for a category: built-ins by key; custom ones by their icon slot. */
+/**
+ * D-086: category ICONS are monochrome — ink on a neutral disc — as professional
+ * finance apps draw them. Colour is kept for data (charts, the spending bar),
+ * where it carries meaning; on every row it only added noise.
+ */
+export function iconTone(p: Palette, onCard = true): CategoryTone {
+  return { fg: p.onSurface, bg: onCard ? p.surfaceMuted : p.surface };
+}
+
 export function categoryTone(p: Palette, key: string | null, iconCode: number): CategoryTone {
   const k = (key && (CATEGORY_KEYS as readonly string[]).includes(key) ? key : CATEGORY_KEYS[iconCode]) as CategoryKey | undefined;
   return p.categories[k ?? 'other'];

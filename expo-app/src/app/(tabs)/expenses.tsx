@@ -142,7 +142,7 @@ export default function Expenses() {
             )}
             {st.expenses.length > 0 && (
               <View style={{ gap: Space.sm }}>
-                <Row gap={Space.xs} style={{ minHeight: MIN_TAP, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.borderStrong, backgroundColor: p.surface, paddingHorizontal: Space.lg }}>
+                <Row gap={Space.xs} style={{ minHeight: MIN_TAP, borderRadius: Radii.md, backgroundColor: p.dark ? p.surface : p.surfaceMuted, paddingHorizontal: Space.md }}>
                   <Icon name="search" size={IconSize.lg} color={p.onSurfaceMuted} />
                   <TextInput
                     keyboardAppearance={p.dark ? 'dark' : 'light'}
@@ -195,7 +195,7 @@ export default function Expenses() {
                           backgroundColor: selected ? p.primary : p.surface,
                         }}
                       >
-                        {c && <Icon name={categoryIcon(c)} size={IconSize.sm} color={selected ? p.onPrimary : categoryTone(p, c.key, c.iconCode).fg} />}
+                        {c && <Icon name={categoryIcon(c)} size={IconSize.sm} color={selected ? p.onPrimary : p.onSurfaceMuted} />}
                         <T variant="label" color={selected ? p.onPrimary : p.onSurface}>
                           {label}
                         </T>

@@ -99,7 +99,7 @@ export function NextStepCard({ items }: { items: Guidance[] }) {
 
   const [top, ...rest] = items;
   return (
-    <Card testID="nextStep" variant="tonal">
+    <Card testID="nextStep">
       <Row gap={Space.xs}>
         <Icon name="flag" size={IconSize.md} color={p.primary} />
         <T variant="label" color={p.primary}>

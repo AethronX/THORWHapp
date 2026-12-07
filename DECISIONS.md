@@ -998,3 +998,10 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Light cards are near-solid (glass fill 0.94) with a quieter shadow; the home wallpaper's gold and teal glows are much softer.
 - Quick-log buttons are filled tinted discs instead of coloured rings.
 - Brand green #0F513F, gold, semantic colours and category colours are unchanged; every contrast rule in designSystem.test.ts still passes.
+
+## D-086 — One accent, monochrome chrome
+- Owner: «الألوان والتناسق مستوى مبتدئ». Diagnosis: too many hues on one screen (a pastel per category on every row, tinted cards, tinted segmented controls, gold and teal glows on the header).
+- Category icons on rows, quick log, chips and pickers are now ink on a neutral disc (`iconTone`). Category colour stays only where it is data: charts and the spending bar.
+- Header: one clean vertical gradient on the brand green; the gold and teal glows are gone.
+- Segmented controls follow the platform pattern: neutral track, raised white thumb, selected label in medium weight. Search is a filled field, not an outlined pill. The next-step card is a plain card, not tinted.
+- Brand green stays the only accent; semantic red/green/amber unchanged.

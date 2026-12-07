@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTrack } from '../../ui/useTrack';
 import { ReactNode, useId, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { dayToDate } from '../../core/dates';
 import { FEED_TOPICS, type FeedTopic, interest } from '../../domain/feed';
@@ -45,7 +45,7 @@ import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort, formatMonth }
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale } from '../../ui/motion';
 import { heroGlowText, useGlassCard } from '../../ui/glass';
-import { categoryTone, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
+import { iconTone, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
 
 /*
  * Home v2 (D-064). One question per band, in the order people ask them:
@@ -315,17 +315,10 @@ function Wallpaper() {
         <Svg width={size.w} height={size.h}>
           <Defs>
             <LinearGradient id={`base${id}`} x1="0" y1="0" x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor={p.hero} />
+              {/* D-086: one clean vertical light on the brand green — no coloured glows. */}
+              <Stop offset="0" stopColor={p.dark ? '#0E4A3A' : '#16654F'} />
               <Stop offset="1" stopColor={p.hero} />
             </LinearGradient>
-            <RadialGradient id={`gold${id}`} cx={size.w * 0.85} cy={size.h * 0.12} r={size.w * 0.7} gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor={p.brandGold} stopOpacity={p.dark ? 0.1 : 0.14} />
-              <Stop offset="1" stopColor={p.brandGold} stopOpacity={0} />
-            </RadialGradient>
-            <RadialGradient id={`teal${id}`} cx={size.w * 0.05} cy={size.h * 0.55} r={size.w * 0.75} gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor="#2FA383" stopOpacity={p.dark ? 0.14 : 0.24} />
-              <Stop offset="1" stopColor="#2FA383" stopOpacity={0} />
-            </RadialGradient>
             <LinearGradient id={`fade${id}`} x1="0" y1={size.h - FADE} x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
               {/* Eased, not linear: a straight blend of green into cream reads as a grey band. */}
               <Stop offset="0" stopColor={p.background} stopOpacity={0} />
@@ -335,8 +328,6 @@ function Wallpaper() {
             </LinearGradient>
           </Defs>
           <Rect width={size.w} height={size.h} fill={`url(#base${id})`} />
-          <Rect width={size.w} height={size.h} fill={`url(#gold${id})`} />
-          <Rect width={size.w} height={size.h} fill={`url(#teal${id})`} />
           <Rect width={size.w} height={size.h} fill={`url(#fade${id})`} />
         </Svg>
       )}
@@ -448,7 +439,7 @@ function RecentCard() {
       <Card style={{ paddingVertical: Space.sm, gap: 0 }}>
         {recent.map((e, i) => {
           const cat = st.categoriesById.get(e.categoryId);
-          const tone = cat ? categoryTone(p, cat.key, cat.iconCode) : null;
+          const tone = cat ? iconTone(p) : null;
           const title = e.note.trim() || (cat ? categoryLabel(cat, s) : '');
           const when = formatDayShort(e.date, st.locale);
           return (
@@ -614,7 +605,7 @@ function QuickBar() {
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -Space.gutter }} contentContainerStyle={{ paddingHorizontal: Space.gutter, gap: Space.md }}>
         {[...cats, null].map((c) => {
-          const tone = c ? categoryTone(p, c.key, c.iconCode) : null;
+          const tone = c ? iconTone(p, false) : null;
           return (
             <PressScale
               key={c?.id ?? 'more'}
@@ -624,7 +615,7 @@ function QuickBar() {
               onPress={() => router.push(c ? { pathname: '/quick-add', params: { cat: String(c.id) } } : '/quick-add')}
               style={{ width: 86, alignItems: 'center', gap: Space.xs }}
             >
-              {/* A filled tinted disc (D-085): calmer than a coloured ring, as wallet apps draw them. */}
+              {/* A plain white disc with an ink icon (D-086), as wallet apps draw them. */}
               <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: tone ? tone.bg : p.surface, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={c ? categoryIcon(c) : 'add'} size={IconSize.xl} color={tone ? tone.fg : p.primary} />
               </View>

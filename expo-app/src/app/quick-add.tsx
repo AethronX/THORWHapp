@@ -15,7 +15,7 @@ import { showToast } from '../ui/toast';
 import { PhIcon } from '../ui/icons';
 import { categoryIcon, categoryLabel, currencySymbol } from '../ui/format';
 import { PressScale } from '../ui/motion';
-import { categoryTone, Fonts, IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
+import { iconTone, Fonts, IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
 
 const LRM = '‎';
 const group = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -193,7 +193,7 @@ export default function QuickAdd() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: Space.sm, paddingVertical: Space.xxs }} accessibilityRole="radiogroup">
         {ordered.map((cat) => {
           const selected = cat.id === categoryId;
-          const tone = categoryTone(p, cat.key, cat.iconCode);
+          const tone = iconTone(p);
           return (
             <PressScale
               key={cat.id}

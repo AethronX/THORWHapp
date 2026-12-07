@@ -22,7 +22,8 @@ export function NavRow({ icon, label, onPress, testID }: { icon: IconName; label
 export function Segmented<V extends string>({ value, options, onChange, testID }: { value: V; options: [V, string][]; onChange: (v: V) => void; testID?: string }) {
   const { p } = useUi();
   return (
-    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', borderWidth: 1, borderColor: p.outline, borderRadius: Radii.md, overflow: 'hidden' }}>
+    // D-086: the platform segmented control — a neutral track with a raised thumb, no tinted fill.
+    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', padding: 3, gap: 3, backgroundColor: p.surfaceMuted, borderRadius: Radii.md }}>
       {options.map(([v, label]) => {
         const selected = v === value;
         return (
@@ -33,9 +34,18 @@ export function Segmented<V extends string>({ value, options, onChange, testID }
             accessibilityState={{ selected }}
             accessibilityLabel={label}
             onPress={() => onChange(v)}
-            style={{ flex: 1, minHeight: MIN_TAP, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Space.xs, backgroundColor: selected ? p.primaryContainer : 'transparent' }}
+            style={{
+              flex: 1,
+              minHeight: MIN_TAP - 6,
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingHorizontal: Space.xs,
+              borderRadius: Radii.md - 3,
+              backgroundColor: selected ? (p.dark ? p.surfaceTonal : p.surface) : 'transparent',
+              ...(selected && !p.dark ? { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 } : null),
+            }}
           >
-            <T center color={selected ? p.onPrimaryContainer : p.onSurface}>
+            <T center variant={selected ? 'label' : 'body'} color={selected ? p.onSurface : p.onSurfaceMuted}>
               {label}
             </T>
           </Pressable>

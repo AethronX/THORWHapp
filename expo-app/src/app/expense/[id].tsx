@@ -11,7 +11,7 @@ import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { DateField } from '../../ui/DateField';
 import { amountErrorText, categoryIcon, categoryLabel, currencySymbol } from '../../ui/format';
-import { categoryTone, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 /** Add (`/expense/new`) or edit (`/expense/<id>`) an expense. */
 export default function ExpenseForm() {
@@ -90,7 +90,7 @@ export default function ExpenseForm() {
                   onPress={() => setCategoryId(cat.id)}
                   style={{ minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: 1, borderColor: selected ? p.primary : p.borderStrong, backgroundColor: selected ? p.primaryContainer : p.surface }}
                 >
-                  <Icon name={selected ? 'check' : categoryIcon(cat)} size={IconSize.md} color={selected ? p.onPrimaryContainer : categoryTone(p, cat.key, cat.iconCode).fg} />
+                  <Icon name={selected ? 'check' : categoryIcon(cat)} size={IconSize.md} color={selected ? p.onPrimaryContainer : p.onSurfaceMuted} />
                   <T color={selected ? p.onPrimaryContainer : p.onSurface}>{categoryLabel(cat, s)}</T>
                 </Pressable>
               );
