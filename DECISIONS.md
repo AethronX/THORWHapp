@@ -1018,3 +1018,10 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The home quick actions are glass discs with a fine white rim.
 - Background stays one plain colour (D-073 holds: the owner did not want colour washes). On the plain light canvas the glass reads through its gloss, edge and shadow; it shows fully where something sits behind it (the month card over the green header, and dark mode).
 - Reduce Transparency still turns all of it into opaque cards. Contrast rules in glass.test.tsx pass with the new fill.
+
+## D-089 — Simplify: fewer words, one block of essentials, a lighter goal card
+- From a new-user review: the app "talks a lot", the home is long, two prompts in a row read as pressure, goal cards are dense.
+- Shorter lines: «لين راتبك بعد ١٨ يومًا» (the savings-plan clause lives in «ليش هذا الرقم؟»), «من تسجيلاتك فقط، لا من رصيد البنك.», «مقارنة بأول ٧ أيام من الشهر الماضي.»; quick log shows one line (streak + today), the 7-day figure stays in analytics.
+- Home: the essentials (number, month, quick log, next step, latest) come first; everything else sits under a quiet «المزيد لك» heading. The weekly review is now one slim row (start / close) instead of a second full card. Nothing was removed — every feature and testID stays.
+- Goal card: ring, name and date, saved/target and what is left, one line of what the date needs a month, a warning only when behind; the «nearest» chip, the plan panel and the ETA line are gone; withdraw is a text button.
+- Home action label: «صافي الثروة» (was «الثروة»).

@@ -8,8 +8,7 @@ import { isGoalReached, SavingsGoal } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, Card, EmptyState, Icon, IconButton, ProgressBar, Row, runGuarded, Screen, ScreenHeader, T } from '../../ui/components';
 import { ProgressRing } from '../../ui/charts';
-import { formatDate, formatMonth, formatPercent } from '../../ui/format';
-import { goalEtaOf } from '../../state/selectors';
+import { formatDate, formatPercent } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
 import { Elevation, IconSize, Radii, Space } from '../../ui/theme';
 
@@ -88,7 +87,6 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
   const required = requiredMonthlySaving({ targetMinor: goal.targetMinor, savedMinor: goal.savedMinor, months });
   const progress = goalProgress(goal.savedMinor, goal.targetMinor);
   const pace = goal.ageDays == null ? null : goalPace({ requiredMonthlyMinor: required, recent90Minor: goal.recent90Minor ?? 0, ageDays: goal.ageDays });
-  const eta = goalEtaOf(st, goal);
   const status = reached ? s.goalReached : overdue ? s.goalOverdue : s.monthsLeft(months);
   const active = !reached && !overdue && !goal.paused;
 
@@ -115,17 +113,6 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
         </View>
         <IconButton icon="edit" label={s.edit} onPress={() => router.push(`/goal/${goal.id}`)} testID={`goal.edit.${goal.id}`} />
       </Row>
-      {(nearest || reached) && (
-        <Row
-          testID={nearest ? `goal.nearest.${goal.id}` : undefined}
-          style={{ alignSelf: 'flex-start', backgroundColor: reached ? p.accentContainer : p.primaryContainer, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}
-        >
-          <Icon name={reached ? 'trophy' : 'target'} size={IconSize.sm} color={reached ? p.accentText : p.onPrimaryContainer} />
-          <T variant="label" color={reached ? p.accentText : p.onPrimaryContainer}>
-            {reached ? s.goalReached : s.goalNearest}
-          </T>
-        </Row>
-      )}
       {/* What is in, and what is left to put in. */}
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <T variant="amount">{s.goalSaved(money(goal.savedMinor), money(goal.targetMinor))}</T>
@@ -145,21 +132,15 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
           </View>
         </Row>
       )}
-      {/* The plan in one panel: what the date needs, the user's actual pace (D-061) and
-          the month it is reached if that pace holds (D-062) — a reading, never a promise. */}
+      {/* One line of plan (D-089): what the date needs a month — and only a warning if the pace falls behind. */}
       {active && (
-        <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md, gap: Space.xs }}>
-          <T variant="subtitle" testID={`goal.required.${goal.id}`}>
+        <View style={{ gap: Space.xxs }}>
+          <T variant="small" muted testID={`goal.required.${goal.id}`}>
             {s.goalRequiredMonthly(money(required))}
           </T>
-          {pace && (
-            <T variant="small" color={pace.status === 'behind' ? p.warning : pace.status === 'onTrack' ? p.positive : p.onSurfaceMuted} testID={`goal.pace.${goal.id}`}>
-              {pace.status === 'needsData' ? s.goalPaceNoData : pace.status === 'onTrack' ? s.goalOnTrack(money(pace.paceMonthlyMinor)) : s.goalBehind(money(pace.paceMonthlyMinor), money(pace.gapMinor))}
-            </T>
-          )}
-          {eta?.status === 'eta' && (
-            <T variant="small" color={eta.onTime ? p.positive : p.warning} testID={`goal.eta.${goal.id}`}>
-              {eta.onTime ? s.goalEta(formatMonth(eta.month, st.locale)) : s.goalEtaLate(formatMonth(eta.month, st.locale))}
+          {pace?.status === 'behind' && (
+            <T variant="small" color={p.warning} testID={`goal.pace.${goal.id}`}>
+              {s.goalBehind(money(pace.paceMonthlyMinor), money(pace.gapMinor))}
             </T>
           )}
         </View>
@@ -178,7 +159,7 @@ function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: bool
       ) : (
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
           <Button size="sm" kind="filled" icon="add" label={s.addMoney} onPress={() => setMode('add')} testID={`goal.add.${goal.id}`} />
-          {goal.savedMinor > 0 && <Button size="sm" kind="outlined" icon="remove" label={s.withdraw} onPress={() => setMode('withdraw')} testID={`goal.withdraw.${goal.id}`} />}
+          {goal.savedMinor > 0 && <Button size="sm" kind="text" label={s.withdraw} onPress={() => setMode('withdraw')} testID={`goal.withdraw.${goal.id}`} />}
           {!reached && (
             <Button
               size="sm"

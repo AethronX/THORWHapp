@@ -39,7 +39,7 @@ import {
 } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { WeekBars } from '../../ui/charts';
-import { AnimatedAmount, Button, Card, type ChipTone, Icon, IconChip, IconName, LabeledProgress, ProgressBar, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, type ChipTone, Icon, IconButton, IconChip, IconName, LabeledProgress, ProgressBar, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, SectionTitle, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
 import { NextStepCard } from '../../ui/Guidance';
@@ -117,9 +117,7 @@ export default function Dashboard() {
             <WeeklyReviewCard />
           </Reveal>
         )}
-
-        {/* One decision before any list: the step comes first, the tools after (D-051). */}
-        <Reveal index={4}>
+        <Reveal index={3}>
           <NextStepCard items={steps} />
         </Reveal>
 
@@ -146,9 +144,12 @@ export default function Dashboard() {
           </Section>
         )}
 
-        <Reveal index={5}>
+        <Reveal index={4}>
           <RecentCard />
         </Reveal>
+
+        {/* The essentials end here; the rest is there for whoever scrolls on (D-089). */}
+        <SectionTitle>{s.homeMore}</SectionTitle>
         {current && <AskBar />}
         {current && <ForYou />}
 
@@ -550,37 +551,28 @@ function WeeklyReviewCard() {
   const c = useController();
   const { s, p } = useUi();
   return (
-    <View testID="home.review" style={{ borderRadius: Radii.lg, padding: Space.lg, gap: Space.md, ...glass }}>
-      <Row gap={Space.md} style={{ alignItems: 'flex-start' }}>
-        <IconChip icon="calendar" tone="brand" />
-        <View style={{ flex: 1, gap: Space.xxs }}>
-          <T variant="subtitle">{s.reviewReady}</T>
-          <T variant="small" muted>
-            {s.reviewReadyBody}
+    // D-089: one slim row, not a second full card under the next step — a nudge, not a demand.
+    <Row testID="home.review" gap={Space.sm} style={{ borderRadius: Radii.lg, paddingVertical: Space.sm, paddingStart: Space.md, paddingEnd: Space.xs, ...glass }}>
+      <IconChip icon="calendar" tone="brand" />
+      <View style={{ flex: 1 }}>
+        <T variant="label">{s.reviewReady}</T>
+        {st.reviewLog.streak > 0 && (
+          <T variant="small" color={p.primary} testID="home.review.streak">
+            {s.reviewStreak(st.reviewLog.streak)}
           </T>
-          {st.reviewLog.streak > 0 && (
-            <Row gap={Space.xs}>
-              <Icon name="sparkle" size={IconSize.xs} color={p.primary} />
-              <T variant="small" color={p.primary} testID="home.review.streak">
-                {s.reviewStreak(st.reviewLog.streak)}
-              </T>
-            </Row>
-          )}
-        </View>
-      </Row>
-      <Row gap={Space.sm} style={{ flexWrap: 'wrap' }}>
-        <Button
-          size="sm"
-          label={s.reviewStart}
-          onPress={() => {
-            haptic.tap();
-            router.push('/review');
-          }}
-          testID="home.review.start"
-        />
-        <Button size="sm" kind="text" label={s.notNow} onPress={() => runGuarded(() => c.skipWeeklyReview(), s.errGeneric)} testID="home.review.skip" />
-      </Row>
-    </View>
+        )}
+      </View>
+      <Button
+        size="sm"
+        label={s.reviewStart}
+        onPress={() => {
+          haptic.tap();
+          router.push('/review');
+        }}
+        testID="home.review.start"
+      />
+      <IconButton icon="clear" label={s.notNow} onPress={() => runGuarded(() => c.skipWeeklyReview(), s.errGeneric)} testID="home.review.skip" />
+    </Row>
   );
 }
 
@@ -619,7 +611,6 @@ function QuickBar() {
                 {s.nothingToday}
               </T>
             )}
-            {r.weekMinor > 0 && <T variant="small" muted testID="quickBar.week">{`${s.last7Label} ${money(r.weekMinor)}`}</T>}
           </View>
         }
       />
