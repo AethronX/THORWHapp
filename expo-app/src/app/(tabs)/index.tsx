@@ -493,7 +493,7 @@ function QuickBar() {
               accessibilityRole="button"
               accessibilityLabel={c ? `${s.addExpense}: ${categoryLabel(c, s)}` : s.addExpense}
               onPress={() => router.push(c ? { pathname: '/quick-add', params: { cat: String(c.id) } } : '/quick-add')}
-              style={{ width: 72, alignItems: 'center', gap: Space.xs }}
+              style={{ width: 86, alignItems: 'center', gap: Space.xs }}
             >
               {/* A thin ring in the category's colour around a tinted disc. */}
               <View

@@ -282,7 +282,7 @@ function CostOfWaiting() {
     <Card title={s.waitTitle} testID="invest.wait">
       <Field testID="wait.monthly" label={s.waitMonthly} keyboardType="decimal-pad" value={monthly} onChangeText={setMonthly} suffix={sym} ltr />
       <Field testID="wait.rate" label={s.waitRate} keyboardType="decimal-pad" value={rate} onChangeText={setRate} ltr />
-      <Row gap={Space.sm}>
+      <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
         <View style={{ flex: 1 }}>
           <Field testID="wait.years" label={s.waitYears} keyboardType="number-pad" value={years} onChangeText={setYears} ltr />
         </View>
@@ -397,7 +397,7 @@ function Calculators() {
       </T>
       <Chips testID="calc.kind" value={kind} onChange={setKind} options={(['fees', 'inflation', 'loss'] as const).map((k) => [k, s.lcKind[k]] as const)} />
       <Field testID="calc.amount" label={kind === 'fees' ? s.lcMonthly : s.lcAmount} keyboardType="decimal-pad" value={amount} onChangeText={setAmount} suffix={sym} ltr />
-      <Row gap={Space.sm}>
+      <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
         <View style={{ flex: 1 }}>
           <Field testID="calc.rate" label={kind === 'fees' ? s.lcReturn : kind === 'inflation' ? s.lcInflation : s.lcDrop} keyboardType="decimal-pad" value={rate} onChangeText={setRate} ltr />
         </View>

@@ -569,7 +569,7 @@ const en = {
   } as Record<string, string>,
   // Quick add
   quickAdd: 'Quick add',
-  quickNoteHint: 'Type or dictate: "coffee 1.5" — or use the keypad',
+  quickNoteHint: 'e.g. coffee 1.5',
   amountFromText: 'Amount read from your text',
   // Bank message → expense (bank-sms.tsx, D-071).
   bankSmsTitle: 'From a bank message',
@@ -1572,7 +1572,7 @@ const ar: Strings = {
     other: 'أخرى',
   },
   quickAdd: 'إضافة سريعة',
-  quickNoteHint: 'اكتب أو تكلّم: «قهوة 1.5» أو «قهوة 500 بيسة»، أو استخدم الأرقام',
+  quickNoteHint: 'مثلًا: قهوة 1.5 أو قهوة 500 بيسة',
   amountFromText: 'المبلغ مأخوذ من النص',
   bankSmsTitle: 'من رسالة البنك',
   bankSmsEntry: 'من رسالة البنك',

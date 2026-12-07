@@ -175,7 +175,7 @@ function HoldingDetail({ id }: { id: number }) {
         <Card title={s.txTitle} testID="holding.tx">
           <Chips testID="tx.kind" value={kind} onChange={setKind} options={(['buy', 'sell', 'dividend', 'fee'] as const).map((k) => [k, s.txKind[k]] as const)} />
           {kind === 'buy' || kind === 'sell' ? (
-            <Row gap={Space.sm}>
+            <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
               <View style={{ flex: 1 }}>
                 <Field testID="tx.units" label={s.txUnits} keyboardType="decimal-pad" value={units} onChangeText={setUnits} ltr />
               </View>
