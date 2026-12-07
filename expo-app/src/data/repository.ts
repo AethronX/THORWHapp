@@ -193,6 +193,15 @@ export class FinanceRepository {
     }));
   }
 
+  /** Income and expense totals of every month before `month` that has any data (oldest first). */
+  async totalsBefore(month: YearMonth): Promise<MonthTotals[]> {
+    const exp = await this.db.all<{ m: string; total: number }>('SELECT substr(day, 1, 7) AS m, SUM(amount_minor) AS total FROM expenses WHERE day < ? GROUP BY m', [firstDayKey(month)]);
+    const inc = await this.db.all<{ m: string; total: number }>('SELECT month AS m, SUM(amount_minor) AS total FROM incomes WHERE month < ? GROUP BY m', [monthKey(month)]);
+    const e = new Map(exp.map((r) => [r.m, r.total]));
+    const i = new Map(inc.map((r) => [r.m, r.total]));
+    return [...new Set([...e.keys(), ...i.keys()])].sort().map((k) => ({ month: parseMonthKey(k), incomeMinor: i.get(k) ?? 0, expensesMinor: e.get(k) ?? 0 }));
+  }
+
   // -- categories ------------------------------------------------------------
 
   async categories(includeArchived = false): Promise<Category[]> {

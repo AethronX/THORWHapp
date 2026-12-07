@@ -16,6 +16,8 @@ import {
   guidance,
   health,
   incomeTotal,
+  availableTotal,
+  monthRemaining,
   insights,
   isViewingCurrentMonth,
   freedom,
@@ -195,11 +197,14 @@ function Hero() {
   const { s, p, money, say } = useUi();
   const net = netCashFlow(st);
   const safe = safeToSpend(st);
+  const available = availableTotal(st);
+  const remaining = monthRemaining(st);
+  const carried = st.carryOverMinor;
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const income = incomeTotal(st);
   const spent = expenseTotal(st);
   const month = formatMonth(st.month, st.locale);
-  const used = income > 0 ? Math.max(0, Math.min(1, spent / income)) : 0;
+  const used = available > 0 ? Math.max(0, Math.min(1, spent / available)) : 0;
 
   // Privacy in public: mask every amount with one tap.
   const eye = (
@@ -316,7 +321,7 @@ function Hero() {
          * to protect, a spent total as something already gone.
          */}
         <View style={{ gap: Space.sm }}>
-          {income > 0 && (
+          {available > 0 && (
             <ProgressBar value={used} tone="onHero" testID="summary.bar" />
           )}
           <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
@@ -324,10 +329,10 @@ function Hero() {
             {safe
               ? column(
                   s.monthLeft,
-                  money(net),
+                  money(remaining),
                   'summary.net',
-                  say(`${s.monthLeft}${s.listSep}${month}: ${money(net)}. ${s.netDefinition} ${s.income}: ${money(income)}`),
-                  `${s.income}: ${money(income)}`,
+                  say(`${s.monthLeft}${s.listSep}${month}: ${money(remaining)}. ${carried > 0 ? `${s.income}: ${money(income)}${s.listSep}${s.carriedOver}: ${money(carried)}` : `${s.netDefinition} ${s.income}: ${money(income)}`}`),
+                  carried > 0 ? (income > 0 ? `${s.income}: ${money(income)}\n${s.carriedShort}: ${money(carried)}` : `${s.carriedShort}: ${money(carried)}`) : `${s.income}: ${money(income)}`,
                   true,
                 )
               : column(s.income, money(income), 'summary.income', say(`${s.income}: ${money(income)}`), undefined, true)}

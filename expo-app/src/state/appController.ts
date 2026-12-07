@@ -14,7 +14,7 @@ import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../
 import { noBilling, type Billing } from './billing';
 import { FinanceRepository, SettingKeys } from '../data/repository';
 import { migrate } from '../data/schema';
-import type { MonthTotals } from '../domain/analytics';
+import { carriedIn, type MonthTotals } from '../domain/analytics';
 import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
 import { parseProfile, Profile } from '../domain/profile';
 import type { Day as DayT } from '../core/dates';
@@ -68,6 +68,8 @@ export interface AppState {
   readonly holdings: readonly Holding[];
   readonly holdingTxs: readonly LedgerTx[];
   readonly previousMonthHasIncome: boolean;
+  /** Left over from earlier months and rolled into the viewed one (D-082). */
+  readonly carryOverMinor: number;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
   /** 6 months of totals ending at the viewed month (oldest first). */
@@ -130,6 +132,7 @@ export class AppController {
       holdings: [],
       holdingTxs: [],
       previousMonthHasIncome: false,
+      carryOverMinor: 0,
       profile: null,
       trend: [],
       previousSamePeriodExpensesMinor: null,
@@ -193,7 +196,7 @@ export class AppController {
     const isCurrentMonth = sameMonth(month, monthOf(today));
     // Independent reads run together: SQLite still serialises them, but the
     // awaits no longer queue one after another (performance review #16).
-    const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs] = await Promise.all([
+    const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs, before] = await Promise.all([
       r.categories(true),
       r.incomesFor(month),
       r.expensesBetween(addMonths(month, -3), month),
@@ -206,6 +209,7 @@ export class AppController {
       isCurrentMonth ? r.expensesUntil(addMonths(month, -1), today.day) : Promise.resolve(null),
       r.holdings(),
       r.holdingTxs(),
+      r.totalsBefore(month),
     ]);
     return {
       month,
@@ -219,6 +223,7 @@ export class AppController {
       debts,
       assets,
       previousMonthHasIncome: incomes.length === 0 && prevIncomes.length > 0,
+      carryOverMinor: carriedIn(before),
       trend,
       previousSamePeriodExpensesMinor: prevSamePeriod,
       holdings,

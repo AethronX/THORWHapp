@@ -29,7 +29,7 @@ export default function Why() {
       </Screen>
     );
 
-  const left = safe.incomeMinor - safe.spentMinor - safe.reservedMinor - safe.plannedSavingMinor;
+  const left = safe.availableMinor - safe.spentMinor - safe.reservedMinor - safe.plannedSavingMinor;
   const tag = (text: string, color: string) => (
     <View style={{ alignSelf: 'flex-start', backgroundColor: p.surfaceMuted, borderRadius: Radii.sm, paddingHorizontal: Space.sm, paddingVertical: 2 }}>
       <T variant="small" color={color}>
@@ -58,6 +58,7 @@ export default function Why() {
       <T muted>{safe.untilPayday ? s.whyIntro : s.whyIntroMonth}</T>
       <Card testID="why.lines">
         {line('why.income', s.whyIncome, `+ ${money(safe.incomeMinor)}`, s.whyTagEntered, p.positive)}
+        {safe.carriedMinor > 0 && line('why.carried', s.carriedOver, `+ ${money(safe.carriedMinor)}`, s.whyTagCarried, p.positive)}
         {line('why.spent', s.whySpent, `− ${money(safe.spentMinor)}`, s.whyTagRecorded(safe.expenseCount), p.primary)}
         {safe.reserved.map((r, i) => line(`why.reserved.${i}`, s.whyReserved(r.name, formatDateNear(r.day, st.locale, st.today)), `− ${money(r.amountMinor)}`, s.whyTagOwed, p.negative))}
         {safe.plannedSavingMinor > 0 && line('why.saving', s.whySaving, `− ${money(safe.plannedSavingMinor)}`, s.whyTagPlan, p.primary)}

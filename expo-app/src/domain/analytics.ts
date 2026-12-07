@@ -176,6 +176,19 @@ export interface MonthTotals {
   expensesMinor: number;
 }
 
+/**
+ * Money left over from earlier months that rolls into the next one (D-082).
+ * `months` are every month before the viewed one, oldest first. Each month's
+ * leftover is its income plus what it carried in, minus what it spent; an
+ * overspent month carries nothing (the excess came from savings, not from the
+ * next salary), so the carry never goes below zero.
+ */
+export function carriedIn(months: readonly MonthTotals[]): number {
+  let carry = 0;
+  for (const m of months) carry = Math.max(0, carry + m.incomeMinor - m.expensesMinor);
+  return carry;
+}
+
 /** Average monthly spending over months that have any data (null if none). */
 export function averageSpending(trend: MonthTotals[]): number | null {
   const withData = trend.filter((m) => m.expensesMinor > 0 || m.incomeMinor > 0);

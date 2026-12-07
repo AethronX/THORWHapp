@@ -16,7 +16,7 @@ import type { Leak } from '../domain/moneyMachine';
 import type { RecurringPayment } from '../domain/smart';
 import type { AppState } from './appController';
 import type { BudgetOutlook, GoalEta } from '../domain/forecast';
-import { budgetOutlooks, expenseTotal, goalEtaOf, incomeTotal, isViewingCurrentMonth, moneyMachine, monthEndForecast, recentSpending, recurring, safeToSpend, spends, upcoming, type UpcomingPayment } from './selectors';
+import { availableTotal, budgetOutlooks, expenseTotal, goalEtaOf, isViewingCurrentMonth, moneyMachine, monthEndForecast, recentSpending, recurring, safeToSpend, spends, upcoming, type UpcomingPayment } from './selectors';
 
 /** How far ahead «what's coming» looks (the same window as the home screen). */
 export const UPCOMING_DAYS = 10;
@@ -148,7 +148,7 @@ function answer(s: AppState, intent: Intent): Answer {
     case 'afford': {
       const safe = safeToSpend(s);
       if (!safe) return { kind: 'needIncome' };
-      const left = safe.incomeMinor - safe.spentMinor - safe.reservedMinor - safe.plannedSavingMinor;
+      const left = safe.availableMinor - safe.spentMinor - safe.reservedMinor - safe.plannedSavingMinor;
       const after = left - intent.amountMinor;
       const verdict = after >= 0 ? 'yes' : safe.plannedSavingMinor > 0 && after + safe.plannedSavingMinor >= 0 ? 'fromSaving' : 'no';
       let budget: { categoryId: number; leftAfterMinor: number } | null = null;
@@ -206,7 +206,7 @@ function answer(s: AppState, intent: Intent): Answer {
     case 'forecast': {
       const f = monthEndForecast(s);
       if (f == null) return { kind: 'noSpending' };
-      return { kind: 'forecast', forecastMinor: f, spentMinor: expenseTotal(s), incomeMinor: incomeTotal(s), daysLeft: daysLeftInMonth(today), daysElapsed: today.day };
+      return { kind: 'forecast', forecastMinor: f, spentMinor: expenseTotal(s), incomeMinor: availableTotal(s), daysLeft: daysLeftInMonth(today), daysElapsed: today.day };
     }
 
     case 'budget': {

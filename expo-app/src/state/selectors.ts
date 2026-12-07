@@ -34,6 +34,10 @@ export const incomeTotal = (s: AppState) => fe.sumMinor(s.incomes.map((i) => i.a
 export const expenseTotal = (s: AppState) => fe.sumMinor(s.expenses.map((e) => e.amountMinor));
 export const netCashFlow = (s: AppState) => fe.netCashFlow(incomeTotal(s), expenseTotal(s));
 export const savingsRate = (s: AppState) => fe.savingsRate(incomeTotal(s), expenseTotal(s));
+/** What this month has to live on: its income plus what earlier months left over (D-082). */
+export const availableTotal = (s: AppState) => incomeTotal(s) + s.carryOverMinor;
+/** What is left of that after this month's spending (may be negative). */
+export const monthRemaining = (s: AppState) => availableTotal(s) - expenseTotal(s);
 export const totalBudget = (s: AppState) => fe.sumMinor(s.budgets.values());
 export const isViewingCurrentMonth = (s: AppState) => sameMonth(s.month, monthOf(s.today));
 
@@ -87,6 +91,10 @@ export interface SafeToSpend {
   untilPayday: boolean;
   plannedSavingMinor: number;
   incomeMinor: number;
+  /** Left over from earlier months (D-082). */
+  carriedMinor: number;
+  /** incomeMinor + carriedMinor: what the spending is measured against. */
+  availableMinor: number;
   spentMinor: number;
   /** Instalments due before payday and not yet paid this month: already spoken for. */
   reserved: { name: string; day: Day; amountMinor: number }[];
@@ -96,12 +104,14 @@ export interface SafeToSpend {
 }
 
 /**
- * Only for the current month with income recorded. Uses the payday from the
+ * Only for the current month, once it has money to live on: income recorded
+ * this month or money left over from earlier months (D-082). Uses the payday from the
  * questionnaire when set, otherwise the days left in the month.
  */
 export function safeToSpend(s: AppState): SafeToSpend | null {
   const income = incomeTotal(s);
-  if (!isViewingCurrentMonth(s) || income === 0) return null;
+  const available = availableTotal(s);
+  if (!isViewingCurrentMonth(s) || available <= 0) return null;
   const payday = s.profile?.payday ?? null;
   // On payday itself the salary must last until the NEXT payday.
   const daysLeft = payday != null ? daysUntilPayday(s.today, payday) || daysToNextPayday(s.today, payday) : daysLeftInMonth(s.today);
@@ -109,11 +119,13 @@ export function safeToSpend(s: AppState): SafeToSpend | null {
   const reserved = dueBeforePayday(s, daysLeft);
   const reservedMinor = reserved.reduce((a, r) => a + r.amountMinor, 0);
   return {
-    perDayMinor: safeToSpendPerDay({ incomeMinor: income, spentMinor: expenseTotal(s), plannedSavingMinor, daysLeft, reservedMinor }),
+    perDayMinor: safeToSpendPerDay({ incomeMinor: available, spentMinor: expenseTotal(s), plannedSavingMinor, daysLeft, reservedMinor }),
     daysLeft,
     untilPayday: payday != null,
     plannedSavingMinor,
     incomeMinor: income,
+    carriedMinor: s.carryOverMinor,
+    availableMinor: available,
     spentMinor: expenseTotal(s),
     reserved,
     reservedMinor,

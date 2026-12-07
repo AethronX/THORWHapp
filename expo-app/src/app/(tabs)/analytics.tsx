@@ -198,7 +198,7 @@ export default function Analytics() {
               </Pressable>
               {showHow && (
                 <T variant="small" muted testID="analytics.safe.explain">
-                  {s.safeExplain(money(safe.incomeMinor), money(safe.spentMinor), money(safe.plannedSavingMinor), String(Math.max(1, safe.daysLeft)))}
+                  {s.safeExplain(money(safe.availableMinor), money(safe.spentMinor), money(safe.plannedSavingMinor), String(Math.max(1, safe.daysLeft)))}
                 </T>
               )}
             </View>

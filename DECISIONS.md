@@ -960,3 +960,17 @@ IBM Plex Sans Arabic أصلًا عربي/لاتيني فقط؛ معظم الحج
 - **الإذن:** يُطلب فقط عند تفعيل التذكيرات من «الإعدادات ← التذكيرات» أو من زر «ذكّرني كل أسبوع» في المراجعة، وليس عند أول فتح.
 - **لم يتغير:** لا خادم، لا تتبع، لا بيانات تخرج من الجهاز. القرارات D2–D5 ما زالت بانتظار المالك.
 - **لم يُتحقق منه على جهاز حقيقي:** وصول التذكيرات وفتحها على iOS/Android (يحتاج build تطوير)؛ تم التحقق بالاختبارات ومعاينة الويب فقط.
+
+## D-082 — Leftover money rolls into the next month (bug fix, owner report)
+
+**Problem (owner):** a salary recorded in one month, with money still left at the month's end, showed nothing in the next month: «الباقي» and «متاح لك اليوم» started from zero until a new salary was recorded. Income is stored per month and nothing carried it forward.
+
+**Decision:** each month starts with what earlier months left over.
+- `carriedIn(months)` (domain/analytics.ts): month by month, `carry = max(0, carry + income − expenses)`. An overspent month carries nothing: the excess came from savings, not from the next salary, so it never eats into the next month's income.
+- Repository `totalsBefore(month)` reads the totals of every earlier month. State gains `carryOverMinor`. No schema change and no migration.
+- `availableTotal = income + carry`. «الباقي هذا الشهر», the progress bar, «متاح لك اليوم», the «ليش هذا الرقم؟» lines (new line: «متبقي من الشهر الماضي»), the analytics explanation, the month-end forecast card and the assistant's "can I afford" all measure against it.
+- The planned saving is still taken from this month's recorded income only. Net cash flow, savings rate and the trend charts stay per month.
+
+**Not changed:** goal deposits are not expenses (as before), so money moved into a goal is not taken out of the carry. If that matters to the owner, it is a separate decision.
+
+Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in the controller).

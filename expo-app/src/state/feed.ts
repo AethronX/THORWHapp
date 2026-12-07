@@ -8,7 +8,7 @@ import { type FeedCandidate, type FeedTopic, rankFeed, type Ranked } from '../do
 import { requiredMonthlySaving } from '../domain/financeEngine';
 import type { Answer } from './assistant';
 import type { AppState } from './appController';
-import { budgetOutlooks, goalEtaOf, incomeTotal, isViewingCurrentMonth, moneyMachine, monthEndForecast, spends, upcoming, type UpcomingPayment } from './selectors';
+import { budgetOutlooks, availableTotal, goalEtaOf, incomeTotal, isViewingCurrentMonth, moneyMachine, monthEndForecast, spends, upcoming, type UpcomingPayment } from './selectors';
 
 export type FeedItem = FeedCandidate &
   (
@@ -75,7 +75,7 @@ export function feedCandidates(s: AppState): FeedItem[] {
     });
   }
 
-  const income = incomeTotal(s);
+  const income = availableTotal(s);
   const f = monthEndForecast(s);
   if (f != null && income > 0 && today.day >= FORECAST_MIN_DAY) {
     const over = f > income;
