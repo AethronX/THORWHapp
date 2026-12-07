@@ -7,9 +7,8 @@ import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, CategoryBadge, EmptyState, Fab, Icon, READABLE_WIDTH, Row, ScreenHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, CategoryBadge, EmptyState, Icon, READABLE_WIDTH, Row, ScreenHeader, T } from '../../ui/components';
 import { useGlassCard, useReduceTransparency } from '../../ui/glass';
-import { useFabOnScroll } from '../../ui/fabScroll';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
 import { categoryTone, Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
 
@@ -34,7 +33,6 @@ export default function Expenses() {
   const glass = useGlassCard();
   const reduce = useReduceTransparency();
   const g = glassOf(p);
-  const fab = useFabOnScroll();
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
 
@@ -93,8 +91,6 @@ export default function Expenses() {
         style={{ backgroundColor: p.background }}
         contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
-        onScroll={fab.onScroll}
-        scrollEventThrottle={16}
         sections={sections}
         keyExtractor={(e) => String(e.id)}
         stickySectionHeadersEnabled={false}
@@ -290,7 +286,6 @@ export default function Expenses() {
           );
         }}
       />
-      <Fab label={s.addExpense} onPress={() => router.push('/quick-add')} testID="expenses.add" hidden={fab.hidden} />
     </View>
   );
 }

@@ -1,13 +1,13 @@
-import { GlassView } from 'expo-glass-effect';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { liquidGlass } from '../../ui/components';
 import { useUi } from '../../ui/AppContext';
 import { PhIcon, type IconName } from '../../ui/icons';
+import { FloatingTabBar, type TabBarAdd } from '../../ui/tabBar';
 import { Fonts } from '../../ui/theme';
+
+/** The testIDs the floating add buttons had before they moved into the bar (D-079). */
+const ADD_ID: Record<string, string> = { index: 'dashboard.addExpense', expenses: 'expenses.add', goals: 'goals.add' };
 
 /**
  * Five tabs max (Material / iOS HIG guidance). Active tab: duotone icon with
@@ -16,7 +16,6 @@ import { Fonts } from '../../ui/theme';
  */
 export default function TabsLayout() {
   const { s, p, rtl } = useUi();
-  const insets = useSafeAreaInsets();
   const tab = (title: string, icon: IconName) => ({
     title,
     tabBarAccessibilityLabel: title,
@@ -24,39 +23,25 @@ export default function TabsLayout() {
       <PhIcon name={icon} size={size} color={String(color)} weight={focused ? 'duotone' : 'regular'} fillOpacity={0.28} rtl={rtl} />
     ),
   });
+  /** The add circle beside the tabs: a goal on Goals, an expense everywhere else. */
+  const addFor = (route: string): TabBarAdd =>
+    route === 'goals'
+      ? { label: s.addGoal, testID: ADD_ID.goals, onPress: () => router.push('/goal/new') }
+      : { label: s.addExpense, testID: ADD_ID[route] ?? 'tabs.add', onPress: () => router.push('/quick-add') };
   /*
-   * Apple's material on the navigation layer only (D-057): the tab bar floats
-   * over content, which is exactly what it is designed for. Content stays
-   * opaque — glass behind text is where it starts hurting readability. On
-   * anything that cannot draw it, the bar is simply solid.
+   * Apple's material on the navigation layer only (D-057): the bar floats over
+   * content, which is exactly what it is designed for. Content stays opaque —
+   * glass behind text is where it starts hurting readability. On anything
+   * that cannot draw it, the bar is simply solid (src/ui/tabBar.tsx, D-079).
    */
-  const glass = liquidGlass();
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} add={addFor(props.state.routes[props.state.index].name)} />}
       screenOptions={{
         headerStyle: { backgroundColor: p.background },
         headerTintColor: p.onSurface,
         headerTitleStyle: { fontFamily: Fonts.medium, fontSize: 17 },
         headerShadowVisible: false,
-        tabBarActiveTintColor: p.primary,
-        tabBarInactiveTintColor: p.textSubtle,
-        // IBM Plex Sans Arabic has tall line metrics: the library's 49 pt bar
-        // clips the labels, so the bar is taller and the line height explicit.
-        tabBarStyle: {
-          backgroundColor: glass ? 'transparent' : p.surface,
-          borderTopColor: glass ? 'transparent' : p.outline,
-          height: 64 + insets.bottom,
-          paddingTop: 6,
-          position: glass ? 'absolute' : 'relative',
-        },
-        tabBarBackground: glass
-          ? () => (
-              <GlassView glassEffectStyle="regular" style={{ flex: 1 }}>
-                <View style={{ flex: 1 }} />
-              </GlassView>
-            )
-          : undefined,
-        tabBarLabelStyle: { fontFamily: Fonts.medium, fontSize: 12, lineHeight: 18 },
         sceneStyle: { backgroundColor: p.background },
       }}
     >
