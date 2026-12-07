@@ -6,7 +6,7 @@ import { compareScenarios, FinanceInputError, FutureValueResult, realValue } fro
 import { useAppState, useUi } from '../ui/AppContext';
 import { Card, Field, Icon, Row, Screen, T } from '../ui/components';
 import { amountErrorText, currencySymbol } from '../ui/format';
-import { Fonts, IconSize, Radii, Space } from '../ui/theme';
+import { IconSize, Radii, Space } from '../ui/theme';
 
 const num = (s: string) => {
   const t = normalizeDigits(s.trim());
@@ -93,7 +93,7 @@ function ResultRow({ label, value, emphasize, muted, testID }: { label: string; 
       <T variant={muted ? 'small' : 'body'} muted={muted}>
         {label}
       </T>
-      <T variant={emphasize ? 'subtitle' : muted ? 'small' : 'body'} muted={muted} color={emphasize ? p.primary : undefined} style={emphasize ? { fontFamily: Fonts.bold } : undefined}>
+      <T variant={emphasize ? 'subtitle' : muted ? 'small' : 'body'} muted={muted} color={emphasize ? p.primary : undefined}>
         {value}
       </T>
     </View>

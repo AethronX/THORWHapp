@@ -9,7 +9,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Button, DangerZone } from '../src/ui/components';
 import { formatDate, formatDateNear } from '../src/ui/format';
-import { contrast, dark, IconSize, light } from '../src/ui/theme';
+import { contrast, dark, Fonts, IconSize, light, Type } from '../src/ui/theme';
 
 jest.mock('../src/ui/AppContext', () => ({
   useUi: () => ({ p: jest.requireActual('../src/ui/theme').light, rtl: true, s: {}, say: (x: string) => x, money: String, hidden: false, arabicDigits: false }),
@@ -114,4 +114,30 @@ test.each([
 ] as const)('%s: the boundary of fields and outlined controls is visible (WCAG 2.2, 1.4.11: >= 3:1)', (_, p) => {
   expect(contrast(p.borderStrong, p.surface)).toBeGreaterThanOrEqual(3);
   expect(contrast(p.borderStrong, p.background)).toBeGreaterThanOrEqual(3);
+});
+
+describe('type: one calm scale (D-077)', () => {
+  // Apple's default Dynamic Type sizes (HIG): Large Title … Caption 2.
+  const APPLE = [34, 28, 22, 20, 17, 16, 15, 13, 12, 11];
+  const ORDER = ['hero', 'display', 'headline', 'title', 'subtitle', 'body', 'small'] as const;
+
+  test('every size is one of Apple’s standard sizes', () => {
+    for (const [k, v] of Object.entries(Type)) expect([k, APPLE.includes(v.fontSize)]).toEqual([k, true]);
+  });
+
+  test('nothing is bold: large text is Medium, reading text Regular', () => {
+    for (const [k, v] of Object.entries(Type)) expect([k, v.fontFamily]).not.toEqual([k, Fonts.bold]);
+    expect(Type.body.fontFamily).toBe(Fonts.regular);
+    expect(Type.small.fontFamily).toBe(Fonts.regular);
+  });
+
+  test('a clear hierarchy, and Arabic-friendly line heights', () => {
+    const sizes = ORDER.map((k) => Type[k].fontSize);
+    expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
+    for (const [k, v] of Object.entries(Type)) expect([k, v.lineHeight / v.fontSize >= 1.35]).toEqual([k, true]);
+  });
+
+  test('the main number of a screen is no bigger than a Large Title', () => {
+    expect(Type.hero.fontSize).toBeLessThanOrEqual(34);
+  });
 });

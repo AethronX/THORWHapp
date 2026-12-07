@@ -299,25 +299,33 @@ export const Fonts = {
 
 const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
 
+/**
+ * The type scale (D-077). Every size is one of Apple's default Dynamic Type
+ * sizes (HIG: Large Title 34, Title 1 28, Title 2 22, Title 3 20, Callout 16,
+ * Subheadline 15, Footnote 13). As in Apple's and Material 3's own scales,
+ * nothing is bold: large text is set in Medium and gets its weight from its
+ * size, so a screen reads calm instead of loud. Line heights are ~1.4–1.6 ×
+ * the size, which Arabic needs for its marks. A test holds all of this.
+ */
 export const Type = {
-  /** The one number on the home hero (D-064): read at arm's length, in one glance. */
-  hero: { fontFamily: Fonts.bold, fontSize: 46, lineHeight: 60, letterSpacing: -0.5, ...tabular },
-  /** Hero amounts (left-over this month). */
-  display: { fontFamily: Fonts.bold, fontSize: 32, lineHeight: 44, ...tabular },
-  /** Screen titles. */
-  headline: { fontFamily: Fonts.bold, fontSize: 24, lineHeight: 34 },
-  /** Card titles, onboarding titles. */
-  title: { fontFamily: Fonts.bold, fontSize: 20, lineHeight: 30 },
-  /** Emphasised rows, buttons, amounts in lists. */
-  subtitle: { fontFamily: Fonts.medium, fontSize: 16, lineHeight: 26 },
-  /** Default reading text. */
+  /** The one main number of a screen (Large Title 34). */
+  hero: { fontFamily: Fonts.medium, fontSize: 34, lineHeight: 46, letterSpacing: -0.3, ...tabular },
+  /** Secondary large amounts (Title 1, 28). */
+  display: { fontFamily: Fonts.medium, fontSize: 28, lineHeight: 40, ...tabular },
+  /** Screen titles (Title 2, 22). */
+  headline: { fontFamily: Fonts.medium, fontSize: 22, lineHeight: 32 },
+  /** Section titles on the canvas, onboarding titles (Title 3, 20). */
+  title: { fontFamily: Fonts.medium, fontSize: 20, lineHeight: 30 },
+  /** Card titles, buttons, emphasised rows (Callout, 16). */
+  subtitle: { fontFamily: Fonts.medium, fontSize: 16, lineHeight: 24 },
+  /** Default reading text (Subheadline, 15). */
   body: { fontFamily: Fonts.regular, fontSize: 15, lineHeight: 24 },
-  /** Metadata, helper and error text. */
+  /** Metadata, helper and error text (Footnote, 13). */
   small: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 20 },
-  /** Field labels, chips, tab labels. */
+  /** Field labels, chips (Footnote, 13, Medium). */
   label: { fontFamily: Fonts.medium, fontSize: 13, lineHeight: 20 },
-  /** Amount in a list row. */
-  amount: { fontFamily: Fonts.bold, fontSize: 16, lineHeight: 24, ...tabular },
+  /** Amount in a list row (Callout, 16, Medium, tabular figures). */
+  amount: { fontFamily: Fonts.medium, fontSize: 16, lineHeight: 24, ...tabular },
 } satisfies Record<string, TextStyle>;
 
 export type TypeVariant = keyof typeof Type;

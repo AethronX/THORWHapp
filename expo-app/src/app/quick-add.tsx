@@ -112,7 +112,7 @@ export default function QuickAdd() {
       {/* Amount */}
       <View style={{ alignItems: 'center', paddingTop: Space.lg, gap: Space.sm }}>
         <View accessible accessibilityLiveRegion="polite" accessibilityLabel={say(`${s.amount}: ${amount === '' ? money(0) : display}`)}>
-          <T testID="quick.amount" variant="display" center color={amount === '' && !usingText ? p.textSubtle : p.onSurface} style={{ fontSize: 44, lineHeight: 60 }}>
+          <T testID="quick.amount" variant="display" center color={amount === '' && !usingText ? p.textSubtle : p.onSurface} style={{ fontSize: 40, lineHeight: 54 }}>
             {display}
           </T>
         </View>

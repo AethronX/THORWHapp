@@ -36,7 +36,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: p.background },
         headerTintColor: p.onSurface,
-        headerTitleStyle: { fontFamily: Fonts.bold },
+        headerTitleStyle: { fontFamily: Fonts.medium, fontSize: 17 },
         headerShadowVisible: false,
         tabBarActiveTintColor: p.primary,
         tabBarInactiveTintColor: p.textSubtle,

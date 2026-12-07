@@ -612,7 +612,7 @@ export function TotalRow({ label, value, testID }: { label: string; value: strin
   return (
     <View accessible accessibilityLabel={say(`${label}: ${value}`)} testID={testID} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: Space.sm }}>
       <T>{label}</T>
-      <T variant="subtitle" style={{ fontFamily: Fonts.bold }}>
+      <T variant="subtitle">
         {value}
       </T>
     </View>
