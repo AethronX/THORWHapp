@@ -43,10 +43,10 @@
 
 ## 3. الطبقات
 - **L0 (الآن):** Play Console (User acquisition, Retained installers, Vitals) وApp Store Connect (App Analytics: Retention, Sources, Campaigns للمستخدمين الموافقين). تعطي Retention حسب الدولة والمنصة والمصدر دون أي كود.
-- **L1 (Phase 1):** `events` محلي في SQLite. يُحذف مع حذف البيانات، يُصدَّر ضمن النسخة الاحتياطية فقط إذا اختار المستخدم.
+- **L1 (منفذ، D-081):** `src/domain/events.ts` — عدّادات يومية لكل حدث + أول وقت حدوث، في إعداد `usage_events` على الجهاز (120 يومًا). بلا خصائص (`props`) في هذه المرحلة. يُحذف مع حذف البيانات، ويُضمَّن في النسخة الاحتياطية التي يصدّرها المستخدم فقط. `notification_received` و`monthly_report_viewed` و`registration_*` و`subscription_*` غير مسجلة بعد (لا مصدر لها حاليًا).
 - **L2 (يتطلب D2):** عدّادات يومية مجمعة واختيارية: `{day, app_version, platform, country, counts{event:n}}` بلا معرّف؛ تُرسل لخادم يملكه المالك؛ شاشة موافقة واضحة ويمكن سحبها.
 
-## 4. واجهة الكود (مقترحة)
+## 4. واجهة الكود (المنفذة: `controller.track(name)`؛ المقترحة لـL2 أدناه)
 ```ts
 interface Analytics { track(name: EventName, props?: SafeProps): void }
 // الافتراضي: LocalAnalytics (L1). NoopAnalytics في الاختبارات.

@@ -73,6 +73,7 @@ export default function Ask() {
     if (!q) return;
     haptic.tap();
     const a = askAnswer(st, q, label);
+    void c.track('assistant_used');
     setLog((l) => [{ q, a }, ...l].slice(0, 12));
     // Asking about a topic is interest: the «For you» card on home learns it (device only).
     const topic = answerTopic(a);

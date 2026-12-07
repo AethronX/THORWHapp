@@ -1,5 +1,5 @@
 import { addDays, compareDays, dayKey, dayToDate, parseDayKey, type Day } from '../core/dates';
-import type { Expense } from './models';
+import type { Expense, SavingsGoal } from './models';
 
 /*
  * The weekly review (D-075): two calm minutes once a week, when the weekend
@@ -112,4 +112,72 @@ export function weekSummary(history: readonly Expense[], today: Day): WeekSummar
   for (const e of week) byCat.set(e.categoryId, (byCat.get(e.categoryId) ?? 0) + e.amountMinor);
   const best = [...byCat.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
   return { spentMinor: spent, count: week.length, usualMinor: usual, verdict, top: best ? { categoryId: best[0], amountMinor: best[1] } : null };
+}
+
+// -- review v2 (D-081): last week, budgets, savings, one idea -----------------
+
+/** Within ±5 % of last week reads as "about the same". */
+const SAME_BAND = 0.05;
+/** A budget at 80 % or more is "close to its limit". */
+const NEAR_LIMIT = 0.8;
+
+export type WeekTip =
+  | { kind: 'overBudget'; categoryId: number }
+  | { kind: 'nearBudget'; categoryId: number }
+  | { kind: 'setLimit'; categoryId: number };
+
+export interface WeekExtras {
+  /** Spent in the 7 days before this week; null when nothing was recorded then (no comparison). */
+  lastWeekMinor: number | null;
+  /** (this − last) ÷ last, as a fraction; null without a last week. */
+  change: number | null;
+  /** 'down' / 'up' only outside ±5 %. */
+  direction: 'down' | 'up' | 'same' | null;
+  /** Budgets this month so far: how many are still within their limit. Null without budgets. */
+  budgets: { within: number; total: number } | null;
+  /** Active goals together. Null without active goals. */
+  savings: { savedMinor: number; targetMinor: number; fraction: number; addedThisWeek: boolean } | null;
+  /** One practical idea, or null when there is nothing worth saying. */
+  tip: WeekTip | null;
+}
+
+export function weekExtras(args: {
+  history: readonly Expense[];
+  monthExpenses: readonly Expense[];
+  budgets: ReadonlyMap<number, number>;
+  goals: readonly SavingsGoal[];
+  today: Day;
+  week: WeekSummary;
+}): WeekExtras {
+  const { history, monthExpenses, budgets, goals, today, week } = args;
+  const from = dayKey(addDays(today, -13));
+  const to = dayKey(addDays(today, -7));
+  const last = history.filter((e) => dayKey(e.date) >= from && dayKey(e.date) <= to).reduce((t, e) => t + e.amountMinor, 0);
+  const lastWeekMinor = last > 0 ? last : null;
+  const change = lastWeekMinor == null ? null : (week.spentMinor - lastWeekMinor) / lastWeekMinor;
+  const direction = change == null ? null : change < -SAME_BAND ? 'down' : change > SAME_BAND ? 'up' : 'same';
+
+  const spentBy = new Map<number, number>();
+  for (const e of monthExpenses) spentBy.set(e.categoryId, (spentBy.get(e.categoryId) ?? 0) + e.amountMinor);
+  const limits = [...budgets.entries()].filter(([, limit]) => limit > 0);
+  const budgetsLine = limits.length ? { within: limits.filter(([id, limit]) => (spentBy.get(id) ?? 0) <= limit).length, total: limits.length } : null;
+
+  const active = goals.filter((g) => !g.paused && g.targetMinor > 0);
+  const weekStart = dayKey(addDays(today, -6));
+  const savedMinor = active.reduce((t, g) => t + Math.min(g.savedMinor, g.targetMinor), 0);
+  const targetMinor = active.reduce((t, g) => t + g.targetMinor, 0);
+  const savings = active.length
+    ? { savedMinor, targetMinor, fraction: savedMinor / targetMinor, addedThisWeek: active.some((g) => !!g.lastContributionDay && dayKey(g.lastContributionDay) >= weekStart) }
+    : null;
+
+  // One idea, most useful first: a budget already over, one close to its limit,
+  // then a limit for the biggest category of the week when there are no budgets.
+  const ratio = ([id, limit]: [number, number]) => (spentBy.get(id) ?? 0) / limit;
+  const byRatio = [...limits].sort((a, b) => ratio(b) - ratio(a) || a[0] - b[0]);
+  let tip: WeekTip | null = null;
+  if (byRatio.length && ratio(byRatio[0]) > 1) tip = { kind: 'overBudget', categoryId: byRatio[0][0] };
+  else if (byRatio.length && ratio(byRatio[0]) >= NEAR_LIMIT) tip = { kind: 'nearBudget', categoryId: byRatio[0][0] };
+  else if (!limits.length && week.top) tip = { kind: 'setLimit', categoryId: week.top.categoryId };
+
+  return { lastWeekMinor, change, direction, budgets: budgetsLine, savings, tip };
 }

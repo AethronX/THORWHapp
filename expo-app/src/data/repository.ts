@@ -31,6 +31,10 @@ export const SettingKeys = {
   feedPrefs: 'feed_prefs',
   /** JSON ReviewLog (domain/weeklyReview.ts): the last weekly review, its streak and the freedom days then. */
   weeklyReview: 'weekly_review',
+  /** JSON EventLog (domain/events.ts): per-day event counts, device only (D-081). */
+  events: 'usage_events',
+  /** JSON NotifyPrefs (domain/notifyPlan.ts): which local reminders are on (D-081). */
+  notify: 'notify_prefs',
 } as const;
 
 export class ValidationError extends Error {

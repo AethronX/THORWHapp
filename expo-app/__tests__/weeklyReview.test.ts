@@ -73,3 +73,43 @@ test('the week against the usual week: a verdict only outside ±10 %, never on t
   expect(weekSummary([ex(1, 30, 9, 27), ex(1, 10, 10, 5)], today)).toMatchObject({ usualMinor: null, verdict: null });
   expect(weekSummary([], today)).toEqual({ spentMinor: 0, count: 0, usualMinor: null, verdict: null, top: null });
 });
+
+describe('review v2 extras (D-081)', () => {
+  const { weekExtras, weekSummary } = jest.requireActual('../src/domain/weeklyReview') as typeof import('../src/domain/weeklyReview');
+  const day = (d: number) => ({ year: 2026, month: 10, day: d });
+  const ex = (d: number, amountMinor: number, categoryId = 1) => ({ id: d * 100 + categoryId, amountMinor, categoryId, date: day(d), note: '' });
+  const today = day(20);
+  const goal = (savedMinor: number, targetMinor: number, last: number | null, paused = false) => ({ id: 1, name: 'g', targetMinor, savedMinor, targetDate: day(28), paused, lastContributionDay: last ? day(last) : null });
+  const run = (history: ReturnType<typeof ex>[], budgets = new Map<number, number>(), goals: ReturnType<typeof goal>[] = []) =>
+    weekExtras({ history, monthExpenses: history, budgets, goals, today, week: weekSummary(history, today) });
+
+  it('compares with last week only when last week had spending', () => {
+    expect(run([ex(18, 5000)]).change).toBeNull();
+    const down = run([ex(10, 10000), ex(18, 8800)]);
+    expect(down.lastWeekMinor).toBe(10000);
+    expect(down.direction).toBe('down');
+    expect(down.change).toBeCloseTo(-0.12);
+    expect(run([ex(10, 10000), ex(18, 10300)]).direction).toBe('same');
+    expect(run([ex(10, 10000), ex(18, 13000)]).direction).toBe('up');
+  });
+
+  it('counts budgets within their limit this month', () => {
+    const r = run([ex(18, 9000, 1), ex(18, 3000, 2)], new Map([[1, 8000], [2, 5000]]));
+    expect(r.budgets).toEqual({ within: 1, total: 2 });
+    expect(r.tip).toEqual({ kind: 'overBudget', categoryId: 1 });
+  });
+
+  it('suggests watching a budget near its limit, or setting one when there are none', () => {
+    expect(run([ex(18, 4200, 2)], new Map([[2, 5000]])).tip).toEqual({ kind: 'nearBudget', categoryId: 2 });
+    expect(run([ex(18, 1000, 2)], new Map([[2, 5000]])).tip).toBeNull();
+    expect(run([ex(18, 1000, 3)]).tip).toEqual({ kind: 'setLimit', categoryId: 3 });
+    expect(run([]).tip).toBeNull();
+  });
+
+  it('sums active goals and notices a contribution this week', () => {
+    const r = run([], new Map(), [goal(300, 1000, 17), goal(100, 1000, 2), goal(900, 1000, 19, true)]);
+    expect(r.savings).toEqual({ savedMinor: 400, targetMinor: 2000, fraction: 0.2, addedThisWeek: true });
+    expect(run([], new Map(), [goal(100, 1000, 2)]).savings?.addedThisWeek).toBe(false);
+    expect(run([]).savings).toBeNull();
+  });
+});

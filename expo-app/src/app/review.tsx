@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
+import { useTrack } from '../ui/useTrack';
 import { View } from 'react-native';
 
 import { daysFor } from '../domain/freedom';
-import { freedom, isViewingCurrentMonth, upcoming, weekInReview, type UpcomingPayment } from '../state/selectors';
+import { freedom, isViewingCurrentMonth, upcoming, weekInReview, weekReviewExtras, type UpcomingPayment } from '../state/selectors';
 import { useAppState, useController, useUi } from '../ui/AppContext';
 import { Button, Card, CurrentMonthOnly, HeroPanel, Icon, Row, runGuarded, Screen, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
-import { categoryLabel } from '../ui/format';
+import { requestPermission } from '../ui/notifier';
+import { categoryLabel, formatPercent } from '../ui/format';
 import { IconSize, Space } from '../ui/theme';
 
 /** Payments due within this many days are "next week". */
@@ -23,9 +25,20 @@ export default function Review() {
   const st = useAppState();
   const c = useController();
   const { s, p, money, say } = useUi();
+  useTrack('weekly_review_viewed');
   if (!isViewingCurrentMonth(st)) return <Screen testID="review">{<CurrentMonthOnly />}</Screen>;
 
   const w = weekInReview(st);
+  const x = weekReviewExtras(st);
+  const tipCat = x.tip ? st.categoriesById.get(x.tip.categoryId) : undefined;
+  const tipText =
+    x.tip && tipCat
+      ? x.tip.kind === 'overBudget'
+        ? s.reviewTipOver(categoryLabel(tipCat, s))
+        : x.tip.kind === 'nearBudget'
+          ? s.reviewTipNear(categoryLabel(tipCat, s))
+          : s.reviewTipSetLimit(categoryLabel(tipCat, s))
+      : null;
   const r = freedom(st).runway;
   const last = st.reviewLog.days;
   const top = w.top ? st.categoriesById.get(w.top.categoryId) : undefined;
@@ -38,7 +51,7 @@ export default function Review() {
     return x.kind === 'expected' ? s.glanceExpected(line) : line;
   };
   const versus =
-    w.verdict === 'under' ? s.reviewUnder(money(under)) : w.verdict === 'over' && w.usualMinor != null ? s.reviewOver(money(w.spentMinor - w.usualMinor)) : w.verdict === 'usual' ? s.reviewUsual : s.reviewNoUsual;
+    w.verdict === 'under' ? s.reviewUnder(money(under)) : w.verdict === 'over' && w.usualMinor != null ? s.reviewOver(money(w.spentMinor - w.usualMinor)) : w.verdict === 'usual' ? s.reviewUsual : x.direction ? null : s.reviewNoUsual;
 
   let change: string | null = null;
   if (r.status === 'ok') {
@@ -46,6 +59,14 @@ export default function Review() {
     else if (r.days > last) change = s.reviewFreedomUp(s.freedomDays(r.days - last));
     else if (r.days < last) change = s.reviewFreedomDown(s.freedomDays(last - r.days));
     else change = s.reviewFreedomSame;
+  }
+
+  /** Contextual opt-in (D-081): only the weekly reminder, and only after the user asks for it. */
+  async function remindWeekly() {
+    if (!(await requestPermission().catch(() => false))) return;
+    const prefs = st.notifyPrefs;
+    await runGuarded(() => c.setNotifyPrefs({ ...prefs, enabled: true, kinds: { ...prefs.kinds, weeklyReview: true } }), s.errGeneric);
+    haptic.success();
   }
 
   async function done() {
@@ -66,9 +87,16 @@ export default function Review() {
           {money(w.spentMinor)}
         </T>
         <T color={p.onHero}>{s.reviewSpent(s.txCount(w.count))}</T>
-        <T variant="subtitle" color={w.verdict === 'under' ? p.heroAccent : p.onHero} testID="review.versus">
-          {versus}
-        </T>
+        {versus && (
+          <T variant="subtitle" color={w.verdict === 'under' ? p.heroAccent : p.onHero} testID="review.versus">
+            {versus}
+          </T>
+        )}
+        {x.direction && x.change != null && (
+          <T variant="small" color={p.onHeroMuted} testID="review.lastWeek">
+            {s.reviewVsLastWeek(x.direction, formatPercent(Math.abs(x.change)))}
+          </T>
+        )}
         {top && w.top && (
           <T variant="small" color={p.onHeroMuted} testID="review.top">
             {s.reviewTop(categoryLabel(top, s), money(w.top.amountMinor))}
@@ -80,6 +108,39 @@ export default function Review() {
         <Card variant="tonal" testID="review.saved">
           <T>{s.reviewSaved(money(under), s.freedomDays(underDays))}</T>
           <Button icon="savings" label={s.reviewToGoals} onPress={() => router.push('/goals')} testID="review.toGoals" />
+        </Card>
+      )}
+
+      {(x.budgets || x.savings) && (
+        <Card testID="review.progress">
+          {x.budgets && (
+            <View style={{ gap: Space.xs }}>
+              <T variant="label" muted>
+                {s.reviewBudgetsTitle}
+              </T>
+              <T testID="review.budgets">{s.reviewBudgetsLine(x.budgets.within, x.budgets.total)}</T>
+            </View>
+          )}
+          {x.savings && (
+            <View style={{ gap: Space.xs }}>
+              <T variant="label" muted>
+                {s.reviewSavingsTitle}
+              </T>
+              <T testID="review.savings">{s.reviewSavingsLine(money(x.savings.savedMinor), money(x.savings.targetMinor), formatPercent(x.savings.fraction))}</T>
+              {x.savings.addedThisWeek && (
+                <T variant="small" color={p.positive} testID="review.savingsAdded">
+                  {s.reviewSavingsAdded}
+                </T>
+              )}
+            </View>
+          )}
+        </Card>
+      )}
+
+      {tipText && (
+        <Card variant="tonal" title={s.reviewTipTitle} testID="review.tip">
+          <T>{tipText}</T>
+          <Button kind="text" icon="wallet" label={s.gReviewBudgets} onPress={() => router.push('/budgets')} testID="review.tip.open" style={{ alignSelf: 'flex-start' }} />
         </Card>
       )}
 
@@ -120,6 +181,9 @@ export default function Review() {
 
       <View style={{ gap: Space.sm }}>
         <Button icon="check" label={s.reviewDone} onPress={done} testID="review.done" />
+        {!st.notifyPrefs.enabled && (
+          <Button kind="text" icon="message" label={s.notifyRemindWeekly} onPress={remindWeekly} testID="review.remind" style={{ alignSelf: 'center' }} />
+        )}
         {st.reviewLog.streak > 0 && (
           <T variant="small" muted center testID="review.streak">
             {s.reviewStreak(st.reviewLog.streak)}

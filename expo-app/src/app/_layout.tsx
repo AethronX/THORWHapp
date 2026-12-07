@@ -38,6 +38,7 @@ export default function RootLayout() {
     // Follow a month rollover when the app returns to the foreground.
     const sub = RNAppState.addEventListener('change', (s) => {
       if (s === 'active') controller.onResumed();
+      else if (s === 'background') controller.onBackgrounded();
     });
     return () => {
       sub.remove();
@@ -128,6 +129,7 @@ function Root() {
           <Stack.Screen name="invest" options={{ title: s.investTitle }} />
           <Stack.Screen name="freedom" options={{ title: s.freedomTitle }} />
           <Stack.Screen name="review" options={{ title: s.reviewTitle }} />
+          <Stack.Screen name="notifications" options={{ title: s.notifyTitle }} />
           <Stack.Screen name="country" options={{ title: s.countryTitle }} />
           <Stack.Screen name="holding/[id]" options={{ title: s.ledgerTitle }} />
           <Stack.Screen name="plan" options={{ title: s.planTitle }} />

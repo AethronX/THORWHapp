@@ -17,9 +17,13 @@
 - **الإنترنت:** يتطلبها نظام تحديثات التطبيق التقني فقط؛ التطبيق لا يرسل بياناتك عبرها.
 - **الاهتزاز:** لاستجابة اللمس، ويمكن إيقافه من الإعدادات.
 - **البصمة / Face ID (اختياري):** لقفل التطبيق. يتحقق نظام الهاتف ويعطي التطبيق نتيجة «نجح/لم ينجح» فقط؛ لا نحفظ أي بيانات بيومترية.
+- **الإشعارات (اختياري، مطفأة افتراضيًا):** تذكيرات محلية يجدولها التطبيق على جهازك (التزام قريب، يوم الراتب، المراجعة الأسبوعية، خطة الصباح). لا تحتوي مبالغ أو أسماء، ولا نستخدم خدمة إشعارات خارجية ولا نطلب معرّف Push. يمكن إيقاف كل نوع من الإعدادات.
 
 ## 5. التصدير والمشاركة
 عند اختيارك «تصدير بياناتك»، يُنشئ التطبيق ملفًا على جهازك ويفتح قائمة المشاركة في هاتفك؛ أنت من يختار أين يُرسل الملف. بعد ذلك يخضع الملف لسياسة الجهة التي اخترتها (مثل البريد أو التخزين السحابي).
+
+## 5.1 إحصاءات الاستخدام على جهازك
+يحفظ التطبيق على جهازك فقط عدد مرات بعض الأفعال في كل يوم (مثل فتح التطبيق أو إضافة مصروف) لآخر 120 يومًا، بلا مبالغ ولا نصوص ولا معرّفات. لا تُرسل إلى أي مكان، وتُحذف مع «حذف جميع بياناتي»، وتُضمَّن في النسخة الاحتياطية التي تصدّرها أنت فقط.
 
 ## 6. الاحتفاظ والحذف
 تبقى بياناتك حتى تحذفها. يمكنك حذف أي عملية أو هدف، أو حذف **كل بياناتك** من الإعدادات ← الخصوصية، أو حذف التطبيق. لا توجد نسخة لدينا لأننا لا نستلم بياناتك أصلًا. النسخ الاحتياطي السحابي لنظام أندرويد معطّل لبيانات التطبيق.
@@ -41,7 +45,7 @@
 # Privacy Policy — Tharwati (draft, English summary)
 Tharwati runs entirely on your phone. No account, no server, no analytics, no ads. Everything you enter stays in the
 app's on-device database and is never sent to us or third parties. Permissions: Internet (technical app-update
-mechanism only), vibration (haptics, optional), biometrics (optional app lock; the OS checks, no biometric data
+mechanism only), vibration (haptics, optional), notifications (optional, off by default: local reminders with no amounts or names, no push service), biometrics (optional app lock; the OS checks, no biometric data
 stored). Export creates a file on your device and opens your share sheet; you choose its destination. Delete
 everything from Settings → Privacy, or uninstall. Figures and suggestions are planning aids based only on what
 you record — not financial advice. Contact: [email].

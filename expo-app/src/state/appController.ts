@@ -2,11 +2,13 @@ import { EMPTY_PREFS, type FeedPrefs, type FeedSignal, type FeedTopic, learn, pa
 import { weekendDays } from '../domain/persona';
 import { completeReview, EMPTY_LOG, parseReviewLog, type ReviewLog, serializeReviewLog } from '../domain/weeklyReview';
 import { countryFromCode } from '../core/countries';
+import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/notifyPlan';
+import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents, record, serializeEvents } from '../domain/events';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
 import { SCHEMA_VERSION } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
-import { addMonths, Day, dayFromDate, monthOf, sameMonth, YearMonth } from '../core/dates';
+import { addMonths, Day, dayFromDate, dayKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
@@ -16,6 +18,9 @@ import type { MonthTotals } from '../domain/analytics';
 import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
 import { parseProfile, Profile } from '../domain/profile';
 import type { Day as DayT } from '../core/dates';
+
+/** Away at least this long before a return counts as a new visit. */
+const MIN_AWAY_MS = 30_000;
 
 export type LoadStatus = 'loading' | 'ready' | 'error';
 export type Locale = 'ar' | 'en';
@@ -42,6 +47,10 @@ export interface AppState {
   readonly feedPrefs: FeedPrefs;
   /** The weekly review (domain/weeklyReview.ts, D-075). Device only. */
   readonly reviewLog: ReviewLog;
+  /** On-device usage counts (domain/events.ts, D-081). Never leaves the device. */
+  readonly events: EventLog;
+  /** Local reminders the user turned on (domain/notifyPlan.ts, D-081). */
+  readonly notifyPrefs: NotifyPrefs;
   readonly onboarded: boolean;
   /** The month being viewed. */
   readonly month: YearMonth;
@@ -105,6 +114,8 @@ export class AppController {
       dismissedGuidance: {},
       feedPrefs: EMPTY_PREFS,
       reviewLog: EMPTY_LOG,
+      events: EMPTY_EVENTS,
+      notifyPrefs: DEFAULT_NOTIFY,
       onboarded: false,
       month: monthOf(today),
       today,
@@ -160,6 +171,7 @@ export class AppController {
       this.repo = new FinanceRepository(db, this.clock);
       const patch = await this.readSettings();
       this.set({ ...patch, ...(await this.load(this.state.month)), status: 'ready' });
+      void this.track('app_opened');
     } catch {
       // Never log the error: it may contain user amounts.
       // Close the handle and drop the repository: a failure after the database
@@ -234,6 +246,8 @@ export class AppController {
       dismissedGuidance: parseDismissed(s[SettingKeys.dismissedGuidance]),
       feedPrefs: parseFeedPrefs(s[SettingKeys.feedPrefs]),
       reviewLog: parseReviewLog(s[SettingKeys.weeklyReview]),
+      events: parseEvents(s[SettingKeys.events]),
+      notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
     };
     return patch;
   }
@@ -298,6 +312,13 @@ export class AppController {
     return sameMonth(this.state.month, monthOf(dayFromDate(this.clock())));
   }
 
+  private backgroundedAt: number | null = null;
+
+  /** The app went to the background (counts the next return as a visit, D-081). */
+  onBackgrounded() {
+    this.backgroundedAt = this.clock().getTime();
+  }
+
   /** On return to foreground: follow a month rollover if viewing "now". */
   async onResumed() {
     const now = monthOf(dayFromDate(this.clock()));
@@ -310,13 +331,50 @@ export class AppController {
       return;
     }
     this.lastSeenCurrentMonth = now;
+    // A return from a system sheet (Face ID, share, a permission prompt) is not a visit.
+    if (this.backgroundedAt != null && this.clock().getTime() - this.backgroundedAt >= MIN_AWAY_MS) void this.track('app_opened');
+    this.backgroundedAt = null;
     if (!sameMonth(now, prev) && sameMonth(this.state.month, prev)) await this.setMonth(now);
     else this.set({});
   }
 
+  // -- on-device usage log (D-081) --------------------------------------------
+
+  /** "Viewed" events count once per day: a re-render is not a visit. */
+  private viewedToday = new Set<string>();
+  private trackQueue: Promise<void> = Promise.resolve();
+
+  /**
+   * Counts `name` for today in the on-device log. Never throws and never
+   * blocks the caller: usage counts must not break or slow a money action.
+   */
+  track(name: EventName): Promise<void> {
+    if (name.endsWith('_viewed')) {
+      const key = `${dayKey(dayFromDate(this.clock()))}:${name}`;
+      if (this.viewedToday.has(key)) return Promise.resolve();
+      this.viewedToday.add(key);
+    }
+    this.trackQueue = this.trackQueue.then(async () => {
+      if (!this.repo || this.state.status !== 'ready') return;
+      try {
+        const events = record(this.state.events, name, this.clock());
+        await this.r.setSetting(SettingKeys.events, serializeEvents(events));
+        this.set({ events });
+      } catch {
+        // A lost count is acceptable; a failed money action is not.
+      }
+    });
+    return this.trackQueue;
+  }
+
+  /** Resolves once every count asked for so far is stored (tests, and before a backup). */
+  whenTracked(): Promise<void> {
+    return this.trackQueue;
+  }
+
   // -- settings & onboarding -------------------------------------------------
 
-  completeOnboarding(args: {
+  async completeOnboarding(args: {
     currency: Currency;
     monthlyIncomeMinor?: number | null;
     incomeLabel?: string;
@@ -324,7 +382,7 @@ export class AppController {
     goal?: { name: string; targetMinor: number; targetDate: DayT } | null;
     budget?: { categoryKey: string; limitMinor: number } | null;
   }) {
-    return this.mutate(
+    const result = await this.mutate(
       (r) =>
         r.completeOnboarding({
           currencyCode: args.currency.code,
@@ -337,6 +395,11 @@ export class AppController {
         }),
       { currency: args.currency, onboarded: true, profile: args.profile ?? this.state.profile },
     );
+    void this.track('onboarding_completed');
+    if (args.monthlyIncomeMinor) void this.track('salary_setup_completed');
+    if (args.budget) void this.track('budget_created');
+    if (args.goal) void this.track('goal_created');
+    return result;
   }
 
   /** Update questionnaire answers later (Settings → "Your plan"). */
@@ -421,6 +484,11 @@ export class AppController {
     this.set({ reviewLog });
   }
 
+  async setNotifyPrefs(notifyPrefs: NotifyPrefs) {
+    await this.r.setSetting(SettingKeys.notify, JSON.stringify(notifyPrefs));
+    this.set({ notifyPrefs });
+  }
+
   async setArabicDigits(arabicDigits: boolean) {
     await this.r.setSetting(SettingKeys.digits, arabicDigits ? 'arab' : 'latn');
     this.set({ arabicDigits });
@@ -452,7 +520,13 @@ export class AppController {
 
   // -- mutations -------------------------------------------------------------
 
-  addExpense = (e: Omit<Expense, 'id'>) => this.mutate((r) => r.addExpense(e));
+  /** Passes a mutation's result through and counts `name` (without waiting for the count). */
+  private after = (name: EventName) => <T>(x: T): T => {
+    void this.track(name);
+    return x;
+  };
+
+  addExpense = (e: Omit<Expense, 'id'>) => this.mutate((r) => r.addExpense(e)).then(this.after('expense_added'));
   addHolding = (h: { name: string; kind: HoldingKind; currency: string; note?: string }) => {
     // Enforced here, not only by hiding a button (MONETIZATION.md): a free user keeps FREE_LIMITS.holdings.
     if (!hasPlus(this.state.plus) && this.state.holdings.length >= FREE_LIMITS.holdings) return Promise.reject(new PlusRequiredError('holdings'));
@@ -465,21 +539,24 @@ export class AppController {
   updateExpense = (e: Expense) => this.mutate((r) => r.updateExpense(e));
   deleteExpense = (id: number) => this.mutate((r) => r.deleteExpense(id));
 
-  addIncome = (amountMinor: number, label = '') => this.mutate((r) => r.addIncome(this.state.month, amountMinor, label));
+  addIncome = (amountMinor: number, label = '') => this.mutate((r) => r.addIncome(this.state.month, amountMinor, label)).then(this.after('salary_setup_completed'));
   updateIncome = (e: IncomeEntry) => this.mutate((r) => r.updateIncome(e));
   deleteIncome = (id: number) => this.mutate((r) => r.deleteIncome(id));
-  copyIncomeFromPreviousMonth = () => this.mutate((r) => r.copyIncome(addMonths(this.state.month, -1), this.state.month));
+  copyIncomeFromPreviousMonth = () => this.mutate((r) => r.copyIncome(addMonths(this.state.month, -1), this.state.month)).then(this.after('salary_setup_completed'));
 
-  setBudget = (categoryId: number, limitMinor: number | null) => this.mutate((r) => r.setBudget(categoryId, limitMinor));
+  setBudget = (categoryId: number, limitMinor: number | null) => {
+    const isNew = limitMinor !== null && !this.state.budgets.has(categoryId);
+    return this.mutate((r) => r.setBudget(categoryId, limitMinor)).then(isNew ? this.after('budget_created') : (x) => x);
+  };
 
   addCategory = (name: string) => this.mutate((r) => r.addCategory(name));
   renameCategory = (id: number, name: string) => this.mutate((r) => r.renameCategory(id, name));
   removeCategory = (id: number) => this.mutate((r) => r.removeCategory(id));
 
-  addGoal = (args: { name: string; targetMinor: number; targetDate: Day; initialSavedMinor?: number }) => this.mutate((r) => r.addGoal({ ...args, today: dayFromDate(this.clock()) }));
+  addGoal = (args: { name: string; targetMinor: number; targetDate: Day; initialSavedMinor?: number }) => this.mutate((r) => r.addGoal({ ...args, today: dayFromDate(this.clock()) })).then(this.after('goal_created'));
   updateGoal = (args: { id: number; name: string; targetMinor: number; targetDate: Day }) => this.mutate((r) => r.updateGoal(args));
   deleteGoal = (id: number) => this.mutate((r) => r.deleteGoal(id));
-  addContribution = (goalId: number, amountMinor: number) => this.mutate((r) => r.addContribution(goalId, amountMinor, dayFromDate(this.clock())));
+  addContribution = (goalId: number, amountMinor: number) => this.mutate((r) => r.addContribution(goalId, amountMinor, dayFromDate(this.clock()))).then(this.after('goal_progress_updated'));
 
   setGoalPaused = (id: number, paused: boolean) => this.mutate((r) => r.setGoalPaused(id, paused));
 
@@ -497,6 +574,7 @@ export class AppController {
 
   /** Permanently deletes the database and returns to first run. */
   async deleteAllData() {
+    this.viewedToday.clear();
     try {
       await this.repo?.close();
       this.repo = null;

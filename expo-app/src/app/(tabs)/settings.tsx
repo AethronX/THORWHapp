@@ -7,7 +7,7 @@ import type { Locale, ThemeMode } from '../../state/appController';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, hasNewSign } from '../../ui/format';
-import { Toggle, Button, Card, confirm, DangerZone, Icon, IconName, Row, runGuarded, Screen, T } from '../../ui/components';
+import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
 import { clearExportCache, pickBackupText, shareExpensesCsv, shareJsonBackup } from '../../ui/exportData';
 import { parseBackup } from '../../domain/backup';
 import { SCHEMA_VERSION } from '../../data/schema';
@@ -15,7 +15,8 @@ import { showToast } from '../../ui/toast';
 import { haptic } from '../../ui/feedback';
 import { categoryLabel } from '../../ui/format';
 import { authenticate, canUseLock } from '../../ui/lock';
-import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { IconSize, MIN_TAP, Space } from '../../ui/theme';
+import { NavRow, Segmented, ToggleRow } from '../../ui/settingsRows';
 
 export default function Settings() {
   const st = useAppState();
@@ -162,6 +163,7 @@ export default function Settings() {
       </Card>
       <Card>
         <ToggleRow icon="sparkle" label={s.haptics} hint={s.hapticsHint} value={st.haptics} onChange={(v) => runGuarded(() => c.setHaptics(v), s.errGeneric)} testID="settings.haptics" />
+        <NavRow icon="message" label={s.notifyTitle} onPress={() => router.push('/notifications')} testID="settings.notifications" />
       </Card>
       <Card title={s.toolsTitle}>
         {PlusConfig.enabled && <NavRow icon="sparkle" label={s.plusTitle} onPress={() => router.push('/plus')} testID="settings.plus" />}
@@ -253,62 +255,5 @@ function CountryRow() {
         <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
       </Row>
     </Pressable>
-  );
-}
-
-function NavRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
-  const { p } = useUi();
-  return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
-      <Row>
-        <Icon name={icon} color={p.primary} />
-        <View style={{ flex: 1 }}>
-          <T>{label}</T>
-        </View>
-        <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
-      </Row>
-    </Pressable>
-  );
-}
-
-function Segmented<V extends string>({ value, options, onChange, testID }: { value: V; options: [V, string][]; onChange: (v: V) => void; testID?: string }) {
-  const { p } = useUi();
-  return (
-    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', borderWidth: 1, borderColor: p.outline, borderRadius: Radii.md, overflow: 'hidden' }}>
-      {options.map(([v, label]) => {
-        const selected = v === value;
-        return (
-          <Pressable
-            key={v}
-            testID={`${testID}.${v}`}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            accessibilityLabel={label}
-            onPress={() => onChange(v)}
-            style={{ flex: 1, minHeight: MIN_TAP, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Space.xs, backgroundColor: selected ? p.primaryContainer : 'transparent' }}
-          >
-            <T center color={selected ? p.onPrimaryContainer : p.onSurface}>
-              {label}
-            </T>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-function ToggleRow({ icon, label, hint, value, onChange, testID }: { icon: IconName; label: string; hint: string; value: boolean; onChange: (v: boolean) => void; testID: string }) {
-  const { p } = useUi();
-  return (
-    <Row style={{ alignItems: 'flex-start' }}>
-      <Icon name={icon} color={p.primary} />
-      <View style={{ flex: 1, gap: Space.xxs }}>
-        <T>{label}</T>
-        <T variant="small" muted>
-          {hint}
-        </T>
-      </View>
-      <Toggle testID={testID} value={value} onValueChange={onChange} accessibilityLabel={label} />
-    </Row>
   );
 }

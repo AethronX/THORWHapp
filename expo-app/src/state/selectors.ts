@@ -17,7 +17,7 @@ import { nextSeason, SeasonKey } from '../domain/seasons';
 import { essentialMonthTotals, evaluatePrinciples, liquidSavings, PrincipleResult } from '../domain/principles';
 import { investReadiness } from '../domain/investing';
 import { freedom as findFreedom, Freedom } from '../domain/freedom';
-import { reviewDue, weekSummary, type WeekSummary } from '../domain/weeklyReview';
+import { reviewDue, reviewOpens, weekExtras, type WeekExtras, weekSummary, type WeekSummary } from '../domain/weeklyReview';
 import { Persona, readPersona, weekendDays } from '../domain/persona';
 import { netWorth, NetWorth } from '../domain/wealth';
 import { buildInsights, Insight } from '../domain/insights';
@@ -26,6 +26,7 @@ import { dailyTotals, detectRecurring, RecurringPayment, unusualExpense, Unusual
 import { suggestPlan } from '../domain/profile';
 import { budgetOutlook, BudgetOutlook, goalEta, GoalEta } from '../domain/forecast';
 import type { Category, CategorySpend } from '../domain/models';
+import { DUE_NOTICE_DAYS, HORIZON_DAYS, type NotifyFacts } from '../domain/notifyPlan';
 import type { AppState } from './appController';
 import { STRINGS } from '../ui/i18n';
 
@@ -253,6 +254,10 @@ export function weeklyReviewDue(s: AppState): boolean {
 /** The last 7 days against the user's usual week. */
 export const weekInReview = (s: AppState): WeekSummary => weekSummary(s.history, s.today);
 
+/** Review v2 (D-081): last week, budgets, savings and one idea, from the same week. */
+export const weekReviewExtras = (s: AppState): WeekExtras =>
+  weekExtras({ history: s.history, monthExpenses: s.expenses, budgets: s.budgets, goals: s.goals, today: s.today, week: weekInReview(s) });
+
 // -- wealth (src/domain/wealth.ts) -------------------------------------------------
 
 export const wealth = (s: AppState): NetWorth => netWorth(s.assets, s.debts);
@@ -406,4 +411,24 @@ export function budgetOutlooks(s: AppState): Map<number, BudgetOutlook> {
 export function goalEtaOf(s: AppState, goal: AppState['goals'][number]): GoalEta | null {
   if (goal.paused || goal.savedMinor >= goal.targetMinor || goal.ageDays == null) return null;
   return goalEta({ targetMinor: goal.targetMinor, savedMinor: goal.savedMinor, recent90Minor: goal.recent90Minor ?? 0, ageDays: goal.ageDays, today: s.today, targetDate: goal.targetDate });
+}
+
+// -- local reminders (src/domain/notifyPlan.ts, D-081) ----------------------------
+
+/**
+ * What the reminder planner needs to know today. Only meaningful while the
+ * current month is loaded (`upcoming` and `incomes` describe the viewed month);
+ * callers skip the sync otherwise and keep the schedule they had.
+ */
+export function notifyFacts(s: AppState, now: Date): NotifyFacts {
+  const today = s.today;
+  const dueDays = upcoming(s, HORIZON_DAYS + DUE_NOTICE_DAYS).map((x) => x.day);
+  const payday = s.profile?.payday ?? 1;
+  const at = (year: number, month: number): Day => ({ year, month, day: Math.min(payday, daysInMonth(year, month)) });
+  const next = today.month === 12 ? { year: today.year + 1, month: 1 } : { year: today.year, month: today.month + 1 };
+  const paydays = [...(s.incomes.length === 0 ? [at(today.year, today.month)] : []), at(next.year, next.month)];
+  const weekend = weekendDays(s.country, s.currency.code);
+  const opens = reviewOpens(today, weekend);
+  const reviewDays = [...(dayKey(opens) === dayKey(today) && reviewDue(today, s.reviewLog, weekend) ? [today] : []), addDays(opens, 7)];
+  return { today, nowMinutes: now.getHours() * 60 + now.getMinutes(), dueDays, paydays, reviewDays };
 }

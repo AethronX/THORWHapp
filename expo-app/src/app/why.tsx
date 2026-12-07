@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { useTrack } from '../ui/useTrack';
 import { safeToSpend } from '../state/selectors';
 import { useAppState, useUi } from '../ui/AppContext';
 import { Card, EmptyState, Row, Screen, T } from '../ui/components';
@@ -19,6 +20,7 @@ const THIN_DATA = 5;
 export default function Why() {
   const st = useAppState();
   const { s, p, money, say } = useUi();
+  useTrack('financial_insight_viewed');
   const safe = safeToSpend(st);
   if (!safe)
     return (

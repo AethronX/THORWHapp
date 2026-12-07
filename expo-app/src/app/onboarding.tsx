@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTrack } from '../ui/useTrack';
 import { Animated, BackHandler, Easing, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -24,6 +25,7 @@ type Stage = { kind: 'intro'; page: number } | { kind: 'quiz' } | { kind: 'setup
 export default function Onboarding() {
   const [stage, setStage] = useState<Stage>({ kind: 'intro', page: 0 });
   const [profile, setProfile] = useState<Profile | null>(null);
+  useTrack('onboarding_started');
   // One step back: plan → setup → questions (Android back follows the same path instead of leaving the app).
   const back = () => setStage((st) => (st.kind === 'plan' ? { kind: 'setup' } : st.kind === 'setup' ? { kind: 'quiz' } : st));
   useEffect(() => {

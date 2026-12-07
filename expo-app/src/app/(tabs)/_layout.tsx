@@ -1,13 +1,18 @@
-import { router, Tabs } from 'expo-router';
-import type { ColorValue } from 'react-native';
+import { router, Tabs } from "expo-router";
+import type { ColorValue } from "react-native";
 
-import { useUi } from '../../ui/AppContext';
-import { PhIcon, type IconName } from '../../ui/icons';
-import { FloatingTabBar, type TabBarAdd } from '../../ui/tabBar';
-import { Fonts } from '../../ui/theme';
+import { useUi } from "../../ui/AppContext";
+import { PhIcon, type IconName } from "../../ui/icons";
+import { NotificationSync } from "../../ui/NotificationSync";
+import { FloatingTabBar, type TabBarAdd } from "../../ui/tabBar";
+import { Fonts } from "../../ui/theme";
 
 /** The testIDs the floating add buttons had before they moved into the bar (D-079). */
-const ADD_ID: Record<string, string> = { index: 'dashboard.addExpense', expenses: 'expenses.add', goals: 'goals.add' };
+const ADD_ID: Record<string, string> = {
+  index: "dashboard.addExpense",
+  expenses: "expenses.add",
+  goals: "goals.add",
+};
 
 /**
  * Five tabs max (Material / iOS HIG guidance). Active tab: duotone icon with
@@ -19,15 +24,38 @@ export default function TabsLayout() {
   const tab = (title: string, icon: IconName) => ({
     title,
     tabBarAccessibilityLabel: title,
-    tabBarIcon: ({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) => (
-      <PhIcon name={icon} size={size} color={String(color)} weight={focused ? 'duotone' : 'regular'} fillOpacity={0.28} rtl={rtl} />
+    tabBarIcon: ({
+      focused,
+      color,
+      size,
+    }: {
+      focused: boolean;
+      color: ColorValue;
+      size: number;
+    }) => (
+      <PhIcon
+        name={icon}
+        size={size}
+        color={String(color)}
+        weight={focused ? "duotone" : "regular"}
+        fillOpacity={0.28}
+        rtl={rtl}
+      />
     ),
   });
   /** The add circle beside the tabs: a goal on Goals, an expense everywhere else. */
   const addFor = (route: string): TabBarAdd =>
-    route === 'goals'
-      ? { label: s.addGoal, testID: ADD_ID.goals, onPress: () => router.push('/goal/new') }
-      : { label: s.addExpense, testID: ADD_ID[route] ?? 'tabs.add', onPress: () => router.push('/quick-add') };
+    route === "goals"
+      ? {
+          label: s.addGoal,
+          testID: ADD_ID.goals,
+          onPress: () => router.push("/goal/new"),
+        }
+      : {
+          label: s.addExpense,
+          testID: ADD_ID[route] ?? "tabs.add",
+          onPress: () => router.push("/quick-add"),
+        };
   /*
    * Apple's material on the navigation layer only (D-057): the bar floats over
    * content, which is exactly what it is designed for. Content stays opaque —
@@ -35,21 +63,45 @@ export default function TabsLayout() {
    * that cannot draw it, the bar is simply solid (src/ui/tabBar.tsx, D-079).
    */
   return (
-    <Tabs
-      tabBar={(props) => <FloatingTabBar {...props} add={addFor(props.state.routes[props.state.index].name)} />}
-      screenOptions={{
-        headerStyle: { backgroundColor: p.background },
-        headerTintColor: p.onSurface,
-        headerTitleStyle: { fontFamily: Fonts.medium, fontSize: 17 },
-        headerShadowVisible: false,
-        sceneStyle: { backgroundColor: p.background },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ ...tab(s.navHome, 'home'), headerTitle: s.appTitle, headerShown: false }} />
-      <Tabs.Screen name="expenses" options={{ ...tab(s.navExpenses, 'expenses'), headerShown: false }} />
-      <Tabs.Screen name="analytics" options={{ ...tab(s.navAnalytics, 'analytics'), headerShown: false }} />
-      <Tabs.Screen name="goals" options={{ ...tab(s.navGoals, 'goals'), headerShown: false }} />
-      <Tabs.Screen name="settings" options={tab(s.navSettings, 'settings')} />
-    </Tabs>
+    <>
+      <NotificationSync />
+      <Tabs
+        tabBar={(props) => (
+          <FloatingTabBar
+            {...props}
+            add={addFor(props.state.routes[props.state.index].name)}
+          />
+        )}
+        screenOptions={{
+          headerStyle: { backgroundColor: p.background },
+          headerTintColor: p.onSurface,
+          headerTitleStyle: { fontFamily: Fonts.medium, fontSize: 17 },
+          headerShadowVisible: false,
+          sceneStyle: { backgroundColor: p.background },
+        }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            ...tab(s.navHome, "home"),
+            headerTitle: s.appTitle,
+            headerShown: false,
+          }}
+        />
+        <Tabs.Screen
+          name="expenses"
+          options={{ ...tab(s.navExpenses, "expenses"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="analytics"
+          options={{ ...tab(s.navAnalytics, "analytics"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="goals"
+          options={{ ...tab(s.navGoals, "goals"), headerShown: false }}
+        />
+        <Tabs.Screen name="settings" options={tab(s.navSettings, "settings")} />
+      </Tabs>
+    </>
   );
 }

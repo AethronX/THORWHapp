@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTrack } from '../../ui/useTrack';
 import { ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -108,7 +109,7 @@ export default function Dashboard() {
         {/* The next step already says "add income" — keep this card only for its "copy last month" shortcut. */}
         {st.incomes.length === 0 && (st.previousMonthHasIncome || top?.kind !== 'addIncome') && (
           <Section title={s.income}>
-            <T>{s.noIncomeYet}</T>
+            <T testID="dashboard.incomePrompt">{st.previousMonthHasIncome && isViewingCurrentMonth(st) ? s.newMonthIncome : s.noIncomeYet}</T>
             <Row style={{ flexWrap: 'wrap' }}>
               {st.previousMonthHasIncome && (
                 <Button
@@ -194,6 +195,7 @@ function Hero() {
   const { s, p, money, say } = useUi();
   const net = netCashFlow(st);
   const safe = safeToSpend(st);
+  useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const income = incomeTotal(st);
   const spent = expenseTotal(st);
   const month = formatMonth(st.month, st.locale);
