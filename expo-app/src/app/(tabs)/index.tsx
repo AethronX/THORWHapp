@@ -103,6 +103,8 @@ export default function Dashboard() {
       <Screen testID="dashboard">
         <HomeTop />
         <MonthCard />
+        {/* Logging is the daily job: one tap sits right under the month, not below the fold. */}
+        {current && <QuickBar />}
         {current && weeklyReviewDue(st) && <WeeklyReviewCard />}
 
         {/* One decision before any list: the step comes first, the tools after (D-051). */}
@@ -133,7 +135,6 @@ export default function Dashboard() {
 
         <RecentCard />
         {current && <AskBar />}
-        {current && <QuickBar />}
         {current && <ForYou />}
 
         {/* Alerts only when there is one: an "all good" card is a card to scroll past. */}
@@ -288,7 +289,7 @@ function HomeTop() {
 }
 
 /** Height of the wallpaper's melt into the canvas; it lies below every word of the header. */
-const FADE = 56;
+const FADE = 96;
 
 /** The deep-green wallpaper behind the header: brand green with a soft gold and teal light, fading into the canvas. */
 function Wallpaper() {
@@ -322,7 +323,10 @@ function Wallpaper() {
               <Stop offset="1" stopColor="#2FA383" stopOpacity={0} />
             </RadialGradient>
             <LinearGradient id={`fade${id}`} x1="0" y1={size.h - FADE} x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
+              {/* Eased, not linear: a straight blend of green into cream reads as a grey band. */}
               <Stop offset="0" stopColor={p.background} stopOpacity={0} />
+              <Stop offset="0.45" stopColor={p.background} stopOpacity={0.3} />
+              <Stop offset="0.75" stopColor={p.background} stopOpacity={0.75} />
               <Stop offset="1" stopColor={p.background} stopOpacity={1} />
             </LinearGradient>
           </Defs>
@@ -340,10 +344,10 @@ function Wallpaper() {
 function Actions() {
   const { s, p } = useUi();
   const items: { key: string; icon: IconName; label: string; to: string }[] = [
-    { key: 'add', icon: 'add', label: s.actAdd, to: '/quick-add' },
     { key: 'income', icon: 'income', label: s.income, to: '/income' },
     { key: 'budgets', icon: 'wallet', label: s.actBudgets, to: '/budgets' },
     { key: 'goals', icon: 'target', label: s.actGoals, to: '/goals' },
+    { key: 'wealth', icon: 'coins', label: s.actWealth, to: '/wealth' },
   ];
   return (
     <Row gap={0} style={{ justifyContent: 'space-around' }} testID="home.actions">
@@ -461,7 +465,9 @@ function RecentCard() {
                   {cat && e.note.trim() ? `${categoryLabel(cat, s)} · ${when}` : when}
                 </T>
               </View>
-              <T variant="label">{money(-e.amountMinor)}</T>
+              <T variant="amount" color={p.expense}>
+                {money(e.amountMinor)}
+              </T>
             </Pressable>
           );
         })}

@@ -989,3 +989,4 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Home top is now a full-bleed green wallpaper (brand green + soft gold/teal glows) with a large centred "available today" number, a "why this number?" pill and four round quick actions (add, income, budgets, goals).
 - Month figures moved to a flat card under the header; a "Latest" card lists the 4 newest expenses with category icons.
 - Name, colours (#0F513F, gold) and all existing testIDs are unchanged. Other screens not yet restyled.
+- Follow-up: «سجّل بلمسة» moved directly under the month card (daily logging stays above the fold); the duplicate «أضف» action (same as the + button) became «الثروة» (/wealth); the header fade is eased over 96px so green no longer blends into a grey band; «آخر العمليات» amounts use the same style as the expenses list.
