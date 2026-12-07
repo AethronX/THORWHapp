@@ -378,7 +378,7 @@ function Actions() {
           }}
           style={{ width: 76, alignItems: 'center', gap: Space.xs }}
         >
-          <View style={{ width: MIN_TAP, height: MIN_TAP, borderRadius: MIN_TAP / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#FFFFFF', 0.16) }}>
+          <View style={{ width: MIN_TAP, height: MIN_TAP, borderRadius: MIN_TAP / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#FFFFFF', 0.14), borderWidth: 1, borderColor: withAlpha('#FFFFFF', 0.28) }}>
             <Icon name={a.icon} size={IconSize.xl} weight="regular" color={p.onHero} />
           </View>
           <T variant="small" center color={p.onHero} numberOfLines={1}>

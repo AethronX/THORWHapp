@@ -11,7 +11,7 @@ import { PressScale, useCountUp, useReducedMotion } from './motion';
 import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
 
-import { HeroSheen, useGlassCard } from './glass';
+import { GlassSheen, HeroSheen, useGlassCard } from './glass';
 import { iconTone, Elevation, Fonts, glassOf, IconSize, MIN_TAP, Motion, Radii, Space, Type, type Palette, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
@@ -205,10 +205,11 @@ export function SectionHeader({ title, sub, action, testID }: { title: string; s
  * Five different card looks on one screen read as noise; two read as a rhythm.
  */
 export function Card({ title, action, children, style, testID, variant = 'surface' }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; variant?: 'surface' | 'tonal' }) {
-  // Frosted glass over the aurora (D-072); the opaque card when transparency is reduced.
+  // Clear glass (D-072, D-088); the opaque card when transparency is reduced.
   const look = useGlassCard(variant);
   return (
     <View testID={testID} style={[{ borderRadius: Radii.lg, padding: Space.lg, gap: Space.md, ...look }, style]}>
+      <GlassSheen radius={Radii.lg} />
       {title != null && (
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }} accessibilityRole="header">

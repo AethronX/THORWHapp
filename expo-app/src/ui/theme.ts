@@ -399,32 +399,37 @@ export interface GlassTheme {
   heroSheen: number;
   /** A soft glow around the hero's big number (dark only; on light it would blur the edge). */
   heroTextGlow: string | null;
+  /** D-088: peak opacity of the white gloss across a card's top (clear glass catching the light). */
+  cardSheen: number;
 }
 
 export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
   light: {
-    fill: { color: '#FFFFFF', alpha: 0.94 },
-    tintAlpha: 0.9,
-    rimTop: 'rgba(255,255,255,0.95)',
-    rim: 'rgba(15,81,63,0.09)',
-    shadow: { shadowColor: '#0B1F18', shadowOpacity: 0.06, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
+    // D-088: clear glass — see-through fill, a bright top edge, a gloss across the top.
+    fill: { color: '#FFFFFF', alpha: 0.62 },
+    tintAlpha: 0.72,
+    rimTop: 'rgba(255,255,255,1)',
+    rim: 'rgba(15,81,63,0.10)',
+    shadow: { shadowColor: '#0B1F18', shadowOpacity: 0.07, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
     heroGlow: { shadowColor: '#0F513F', shadowOpacity: 0.32, shadowRadius: 26, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
     heroRimTop: 'rgba(255,255,255,0.30)',
     heroRim: 'rgba(255,255,255,0.12)',
     heroSheen: 0.12,
     heroTextGlow: null,
+    cardSheen: 0.85,
   },
   dark: {
     fill: { color: '#FFFFFF', alpha: 0.055 },
     tintAlpha: 0.72,
-    rimTop: 'rgba(255,255,255,0.20)',
-    rim: 'rgba(255,255,255,0.07)',
+    rimTop: 'rgba(255,255,255,0.28)',
+    rim: 'rgba(255,255,255,0.09)',
     shadow: null,
     heroGlow: { shadowColor: '#1FA67A', shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
     heroRimTop: 'rgba(138,211,183,0.45)',
     heroRim: 'rgba(138,211,183,0.16)',
     heroSheen: 0.1,
     heroTextGlow: 'rgba(138,211,183,0.55)',
+    cardSheen: 0.07,
   },
 };
 

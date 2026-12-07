@@ -1,6 +1,6 @@
 import { useId, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useUi } from './AppContext';
 import { Elevation, glassOf, type Palette, withAlpha } from './theme';
@@ -125,4 +125,35 @@ export function heroGlowText(p: Palette): TextStyle | undefined {
         textShadowOffset: { width: 0, height: 0 },
       }
     : undefined;
+}
+
+/**
+ * D-088: the gloss of clear glass — white light across the top of a card,
+ * fading out by its middle. Decoration only: hidden from screen readers and
+ * from touches, and not drawn when transparency is reduced.
+ */
+export function GlassSheen({ radius }: { radius: number }) {
+  const { p } = useUi();
+  const id = useId().replace(/:/g, '');
+  const reduce = useReduceTransparency();
+  if (reduce) return null;
+  const a = glassOf(p).cardSheen;
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '60%', borderTopLeftRadius: radius, borderTopRightRadius: radius, overflow: 'hidden' }}
+    >
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={`sheen${id}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={a} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#sheen${id})`} />
+      </Svg>
+    </View>
+  );
 }

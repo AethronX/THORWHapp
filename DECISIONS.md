@@ -1011,3 +1011,10 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Header: three-stop deep emerald lit from the top (depth of a premium card, not a flat fill).
 - The headline figure is 44pt (was 34), still shrinking to fit; it is the only large number on the screen.
 - Month card, quick log, weekly review, next step and latest records settle in one after another (Reveal: 320ms, 60ms stagger; skipped under reduce motion and in tests).
+
+## D-088 — Clear glass on every card
+- Owner: «كل التصميم زجاجي واضح يعطي احساس الفخامة والمستقبل».
+- Cards are clear glass: see-through fill (light 0.62, was 0.94; tonal 0.72), a full-white top edge, a gloss across the top half of every card (`GlassSheen`, light 0.85 / dark 0.07), a wider soft shadow. Dark rims a little brighter.
+- The home quick actions are glass discs with a fine white rim.
+- Background stays one plain colour (D-073 holds: the owner did not want colour washes). On the plain light canvas the glass reads through its gloss, edge and shadow; it shows fully where something sits behind it (the month card over the green header, and dark mode).
+- Reduce Transparency still turns all of it into opaque cards. Contrast rules in glass.test.tsx pass with the new fill.
