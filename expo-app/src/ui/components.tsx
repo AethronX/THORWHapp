@@ -110,11 +110,16 @@ export function Icon({ name, size = IconSize.xl, color, weight }: { name: IconNa
 /** Widest a single column of text and amounts should ever get. */
 export const READABLE_WIDTH = 720;
 
-/** `onScroll` lets a floating button step aside while the user reads (see `useFabOnScroll`). */
+/**
+ * `onScroll` lets a floating button step aside while the user reads (see `useFabOnScroll`).
+ * On a tablet or an unfolded phone the column stops at READABLE_WIDTH and
+ * centres (D-078): Android 16 lets every app fill a large screen, and a line
+ * of Arabic 1,200 points wide is not read, it is searched.
+ */
 export function Screen({ children, testID, onScroll }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void }) {
   const { p } = useUi();
   return (
-    <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
+    <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
       {children}
     </ScrollView>
   );

@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { router, Stack } from 'expo-router';
+import { type ErrorBoundaryProps, router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Appearance, AppState as RNAppState, Platform, View } from 'react-native';
@@ -9,10 +9,16 @@ import { expoDbDriver } from '../data/expoDb';
 import { AppController } from '../state/appController';
 import { AppProvider, useAppState, useController, useUi } from '../ui/AppContext';
 import { Button, EmptyState, Loading } from '../ui/components';
+import { CrashScreen } from '../ui/crash';
 import { setHapticsEnabled } from '../ui/feedback';
 import { LockScreen } from '../ui/lock';
 import { ToastHost } from '../ui/toast';
 import { Fonts } from '../ui/theme';
+
+/** A screen that fails to draw shows a calm page with "try again", not a closed app (D-078). */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return <CrashScreen {...props} />;
+}
 
 export default function RootLayout() {
   const [controller] = useState(() => new AppController(expoDbDriver));

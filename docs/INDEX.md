@@ -79,6 +79,7 @@ Status key:
 |---|---|---|
 | [`RELEASE.md`](../RELEASE.md) | Release process (Expo section current) | Reference |
 | [LAUNCH_CHECKLIST](LAUNCH_CHECKLIST.md) | Owner launch steps | Reference |
+| [STANDARDS_2027](STANDARDS_2027.md) | Scorecard against Play / App Store requirements, WCAG 2.2, Apple accessibility labels and OWASP MASVS (D-078), with sources and owner actions | **Canonical** |
 | [STORE_LISTING](STORE_LISTING.md) | Store texts and form answers (draft) | Reference |
 | [EAS_UPDATE](EAS_UPDATE.md) | How EAS updates reach a phone | Reference |
 | [CHANGELOG](CHANGELOG.md) | Change log | Reference |
