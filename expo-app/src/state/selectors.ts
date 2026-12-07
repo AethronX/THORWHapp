@@ -16,6 +16,7 @@ import { buildGuidance, Guidance, withoutDismissed } from '../domain/guidance';
 import { nextSeason, SeasonKey } from '../domain/seasons';
 import { essentialMonthTotals, evaluatePrinciples, liquidSavings, PrincipleResult } from '../domain/principles';
 import { investReadiness } from '../domain/investing';
+import { freedom as findFreedom, Freedom } from '../domain/freedom';
 import { Persona, readPersona } from '../domain/persona';
 import { netWorth, NetWorth } from '../domain/wealth';
 import { buildInsights, Insight } from '../domain/insights';
@@ -216,6 +217,22 @@ export function readiness(s: AppState) {
     pastMonthTotals: s.trend.filter((t) => !sameMonth(t.month, monthOf(s.today))).map((t) => t.expensesMinor),
     goals: s.goals,
     emergencyNames: [STRINGS.ar.emergencyGoalName, STRINGS.en.emergencyGoalName],
+  });
+}
+
+// -- freedom (src/domain/freedom.ts, D-074) ------------------------------------
+
+/** «أيام حريتك»: the runway in days, the ladder to a year, and the summit. */
+export function freedom(s: AppState): Freedom {
+  return findFreedom({
+    today: s.today,
+    history: s.history,
+    categories: [...s.categoriesById.values()],
+    trend: s.trend,
+    goals: s.goals,
+    assets: s.assets,
+    debts: s.debts,
+    plannedSavingMinor: s.profile ? suggestPlan(s.profile, incomeTotal(s), s.currency).monthlySavingMinor : 0,
   });
 }
 

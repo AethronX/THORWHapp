@@ -17,6 +17,7 @@ import {
   incomeTotal,
   insights,
   isViewingCurrentMonth,
+  freedom,
   lastSevenDays,
   moneyMachine,
   netCashFlow,
@@ -674,7 +675,7 @@ function WeekCard() {
 
 // -- overview grid --------------------------------------------------------------
 
-type TileRoute = '/analytics' | '/money' | '/goals' | '/wealth' | '/persona' | '/principles' | '/invest' | '/budgets';
+type TileRoute = '/analytics' | '/money' | '/goals' | '/wealth' | '/persona' | '/principles' | '/invest' | '/budgets' | '/freedom';
 
 interface TileSpec {
   testID: string;
@@ -700,6 +701,20 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
   const { s, p, money, say } = useUi();
   const current = isViewingCurrentMonth(st);
   const tiles: TileSpec[] = [];
+
+  if (current) {
+    // The north star (D-074): days of freedom, first in the grid.
+    const r = freedom(st).runway;
+    tiles.push({
+      testID: 'home.freedom',
+      icon: 'freedom',
+      tone: r.status === 'ok' && r.reached ? 'positive' : r.status === 'ok' ? 'brand' : 'neutral',
+      title: s.freedomTitle,
+      value: r.status === 'ok' ? s.freedomDays(r.days) : s.tileNeedsData,
+      sub: r.status === 'ok' ? (r.reached ? s.freedomLevel[r.reached] : s.freedomFirst) : undefined,
+      to: '/freedom',
+    });
+  }
 
   if (incomeTotal(st) > 0 || expenseTotal(st) > 0) {
     const h = health(st);
