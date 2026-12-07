@@ -229,7 +229,7 @@ function HomeTop() {
   );
 
   return (
-    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: -Space.lg, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: FADE + Space.sm, gap: Space.xl }}>
+    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: -FADE + Space.sm, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: FADE, gap: Space.lg }}>
       <Wallpaper />
       <ScreenHeader title={s.appTitle} onHero />
 
@@ -288,7 +288,11 @@ function HomeTop() {
   );
 }
 
-/** Height of the wallpaper's melt into the canvas; it lies below every word of the header. */
+/**
+ * Height of the wallpaper's melt into the canvas; it lies below every word of
+ * the header, and the month card rides up over it (layered, as wallet apps do),
+ * so the green costs no extra height and quick logging stays on the first screen.
+ */
 const FADE = 96;
 
 /** The deep-green wallpaper behind the header: brand green with a soft gold and teal light, fading into the canvas. */
@@ -363,7 +367,7 @@ function Actions() {
           }}
           style={{ width: 76, alignItems: 'center', gap: Space.xs }}
         >
-          <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#FFFFFF', 0.16) }}>
+          <View style={{ width: MIN_TAP, height: MIN_TAP, borderRadius: MIN_TAP / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#FFFFFF', 0.16) }}>
             <Icon name={a.icon} size={IconSize.xl} weight="regular" color={p.onHero} />
           </View>
           <T variant="small" center color={p.onHero} numberOfLines={1}>
