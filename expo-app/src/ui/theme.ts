@@ -137,10 +137,12 @@ const S = Scale;
 
 export const light: Palette = {
   dark: false,
-  background: '#F7F5EF', // brand ivory
+  // D-085: a neutral canvas, as professional finance apps use (was ivory #F7F5EF). White cards
+  // read as crisp layers on it, and the brand green is the only colour that speaks.
+  background: '#F3F4F4',
   surface: '#FFFFFF',
-  surfaceMuted: '#EFEBE2',
-  surfaceTonal: '#EFEBE2',
+  surfaceMuted: '#ECEEED',
+  surfaceTonal: '#ECEEED',
   hero: '#0F513F', // brand deep green
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],
@@ -154,11 +156,11 @@ export const light: Palette = {
   onSurfaceMuted: S.ink[700],
   textSubtle: '#626C67', // v2: on the ink hue (was cool #626976, the one blue-grey in a warm-green system); 4.6:1 on every surface
 
-  outline: S.sand[200],
-  borderStrong: S.sand[500],
+  outline: '#E0E3E2',
+  borderStrong: '#808583',
   focus: S.sea[500],
 
-  disabledContainer: '#E8E5DE',
+  disabledContainer: '#DFE1E0',
   onDisabled: '#7C807D',
 
   primary: '#0F513F', // brand deep green
@@ -210,13 +212,13 @@ export const light: Palette = {
 
 export const dark: Palette = {
   dark: true,
-  background: '#0D1210',
+  background: '#0A0B0B', // D-085: near-black neutral, as OLED-first apps use (was green-tinted #0D1210)
   // H6 (D-069): a card is one tonal step above the canvas, so it reads as a layer
   // without leaning on its outline (was #161B18, 1.08:1; now 1.14:1). Muted and
   // tonal move up with it and keep their distance from the card.
-  surface: '#1A201D',
-  surfaceMuted: '#232926',
-  surfaceTonal: '#2E3431',
+  surface: '#1A1C1C',
+  surfaceMuted: '#242626',
+  surfaceTonal: '#2F3131',
   hero: '#093F31', // v2: a step deeper than light's hero — same brand green without glare on near-black (white text 11.9:1)
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],
@@ -230,11 +232,11 @@ export const dark: Palette = {
   onSurfaceMuted: S.ink[300],
   textSubtle: S.ink[400],
 
-  outline: '#313734',
-  borderStrong: '#6C7370',
+  outline: '#323534',
+  borderStrong: '#6E7271',
   focus: S.sea[300],
 
-  disabledContainer: '#262B29',
+  disabledContainer: '#272929',
   onDisabled: '#828984',
 
   primary: S.emerald[300],
@@ -392,11 +394,11 @@ export interface GlassTheme {
 
 export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
   light: {
-    fill: { color: '#FFFFFF', alpha: 0.75 },
-    tintAlpha: 0.82,
+    fill: { color: '#FFFFFF', alpha: 0.94 },
+    tintAlpha: 0.9,
     rimTop: 'rgba(255,255,255,0.95)',
     rim: 'rgba(15,81,63,0.09)',
-    shadow: { shadowColor: '#0B3D2E', shadowOpacity: 0.08, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
+    shadow: { shadowColor: '#0B1F18', shadowOpacity: 0.06, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
     heroGlow: { shadowColor: '#0F513F', shadowOpacity: 0.32, shadowRadius: 26, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
     heroRimTop: 'rgba(255,255,255,0.30)',
     heroRim: 'rgba(255,255,255,0.12)',

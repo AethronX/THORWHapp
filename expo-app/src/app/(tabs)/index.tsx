@@ -319,11 +319,11 @@ function Wallpaper() {
               <Stop offset="1" stopColor={p.hero} />
             </LinearGradient>
             <RadialGradient id={`gold${id}`} cx={size.w * 0.85} cy={size.h * 0.12} r={size.w * 0.7} gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor={p.brandGold} stopOpacity={p.dark ? 0.22 : 0.32} />
+              <Stop offset="0" stopColor={p.brandGold} stopOpacity={p.dark ? 0.1 : 0.14} />
               <Stop offset="1" stopColor={p.brandGold} stopOpacity={0} />
             </RadialGradient>
             <RadialGradient id={`teal${id}`} cx={size.w * 0.05} cy={size.h * 0.55} r={size.w * 0.75} gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor="#2FA383" stopOpacity={p.dark ? 0.25 : 0.4} />
+              <Stop offset="0" stopColor="#2FA383" stopOpacity={p.dark ? 0.14 : 0.24} />
               <Stop offset="1" stopColor="#2FA383" stopOpacity={0} />
             </RadialGradient>
             <LinearGradient id={`fade${id}`} x1="0" y1={size.h - FADE} x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
@@ -624,21 +624,9 @@ function QuickBar() {
               onPress={() => router.push(c ? { pathname: '/quick-add', params: { cat: String(c.id) } } : '/quick-add')}
               style={{ width: 86, alignItems: 'center', gap: Space.xs }}
             >
-              {/* A thin ring in the category's colour around a tinted disc. */}
-              <View
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: 32,
-                  padding: 3,
-                  borderWidth: 2,
-                  borderColor: tone ? tone.fg : p.borderStrong,
-                  borderStyle: tone ? 'solid' : 'dashed',
-                }}
-              >
-                <View style={{ flex: 1, borderRadius: 29, backgroundColor: tone ? tone.bg : p.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={c ? categoryIcon(c) : 'add'} size={IconSize.xl} color={tone ? tone.fg : p.primary} />
-                </View>
+              {/* A filled tinted disc (D-085): calmer than a coloured ring, as wallet apps draw them. */}
+              <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: tone ? tone.bg : p.surface, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={c ? categoryIcon(c) : 'add'} size={IconSize.xl} color={tone ? tone.fg : p.primary} />
               </View>
               <T variant="small" center numberOfLines={2}>
                 {c ? categoryLabel(c, s) : s.moreCategories}

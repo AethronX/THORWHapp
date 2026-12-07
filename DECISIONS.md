@@ -991,3 +991,10 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Name, colours (#0F513F, gold) and all existing testIDs are unchanged. Other screens not yet restyled.
 - Follow-up: «سجّل بلمسة» moved directly under the month card (daily logging stays above the fold); the duplicate «أضف» action (same as the + button) became «الثروة» (/wealth); the header fade is eased over 96px so green no longer blends into a grey band; «آخر العمليات» amounts use the same style as the expenses list.
 - Follow-up 2: the header is ~100px shorter — the month card now overlaps the wallpaper's fade (layered, as wallet apps do), tighter header spacing, 48px action circles (still the minimum tap size). «سجّل بلمسة» and its category buttons now fit on the first screen of a 390×844 phone.
+
+## D-085 — Professional neutral colour system
+- Owner: «يحتاج رفع مستوى الاحترافية والنظام اللوني العالمي للتطبيقات الاحترافية».
+- Canvas is now neutral, as professional finance apps use: light #F3F4F4 (was ivory #F7F5EF) with solid white cards; dark near-black #0A0B0B with #1A1C1C cards (was green-tinted). Muted surfaces, outlines and the disabled fill moved to the same neutral family.
+- Light cards are near-solid (glass fill 0.94) with a quieter shadow; the home wallpaper's gold and teal glows are much softer.
+- Quick-log buttons are filled tinted discs instead of coloured rings.
+- Brand green #0F513F, gold, semantic colours and category colours are unchanged; every contrast rule in designSystem.test.ts still passes.
