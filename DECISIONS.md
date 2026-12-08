@@ -1189,3 +1189,14 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 **Blocked: real background blur on Android and older iOS.** This needs `expo-blur`, Expo's own library, which runs on the device only. Adding a dependency was not permitted in this session, so it waits for the owner's go-ahead.
 
 **Verified.** jest 789 passed; scrolled screenshots checked.
+
+### D-108a: real blur on iOS (owner approved `expo-blur`)
+
+- **Dependency.** `expo-blur ~57.0.3` is installed with the owner's approval. It is Expo's own module, runs on the device and sends nothing. `npm install` was used, because `expo install` needs api.expo.dev, which this environment blocks. The version matches SDK 57.
+- **iOS 26:** the header uses Liquid Glass.
+- **Older iOS:** the system chrome material (`systemChromeMaterialLight`), a real blur, with a 60% veil of the canvas on top.
+- **Android:** the near-opaque frost.
+  - Android blurs only a `BlurTargetView` it is pointed at, and a header inside the scroll view it covers cannot be one.
+  - The frost is Material's own surface for a pinned bar.
+- **Web preview:** the near-opaque frost too. In the headless preview, text behind the header stayed sharp, so the web blur could not be confirmed.
+- **Still to check on a device:** the exact iOS look, which needs a TestFlight build.

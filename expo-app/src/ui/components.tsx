@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { ActivityIndicator, Alert, Animated, Easing, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, Switch, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -202,8 +203,8 @@ export function useStackPage(): StackPage | null {
 /**
  * The header of a stack page: back (or close, on a sheet) and the title, on
  * frosted glass that stays put while the page scrolls under it (D-108). Real
- * Liquid Glass where the system has it; elsewhere a near-opaque frost of the
- * canvas — never a blur we would have to fake.
+ * Liquid Glass where the system has it, the system blur on older iOS, and a
+ * near-opaque frost on Android and the web — never a see-through fake.
  */
 export function StackHero({ title, modal = false, raised = false }: { title: string; modal?: boolean; raised?: boolean }) {
   const { p, s } = useUi();
@@ -245,6 +246,17 @@ export function StackHero({ title, modal = false, raised = false }: { title: str
       <GlassView glassEffectStyle="regular" style={frame}>
         {body}
       </GlassView>
+    );
+  }
+  // Older iOS: the system's own chrome material (a real blur), veiled with the canvas so the
+  // header keeps the app's tone. Android blurs only what it is explicitly pointed at (a
+  // BlurTargetView), which a header inside the scroll it covers cannot be, and the web build
+  // does not blur reliably: both get the clean near-opaque frost — Material's own pinned bar.
+  if (Platform.OS === 'ios') {
+    return (
+      <BlurView intensity={80} tint="systemChromeMaterialLight" style={[frame, { backgroundColor: withAlpha(p.background, 0.6) }]}>
+        {body}
+      </BlurView>
     );
   }
   return <View style={[frame, { backgroundColor: withAlpha(p.background, 0.985) }]}>{body}</View>;
