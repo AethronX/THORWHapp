@@ -1194,11 +1194,11 @@ const ar: Strings = {
   monthsLeft: (n) =>
     arPlural(n, {
       zero: 'موعده هذا الشهر',
-      one: 'باقي شهر واحد',
-      two: 'باقي شهرين',
-      few: `باقي ${n} أشهر`,
-      many: `باقي ${n} شهر`,
-      other: `باقي ${n} شهر`,
+      one: 'باقي\u00A0شهر\u00A0واحد',
+      two: 'باقي\u00A0شهرين',
+      few: `باقي\u00A0${n}\u00A0أشهر`,
+      many: `باقي\u00A0${n}\u00A0شهر`,
+      other: `باقي\u00A0${n}\u00A0شهر`,
     }),
   addMoney: 'أضف مبلغ',
   withdraw: 'سحب',

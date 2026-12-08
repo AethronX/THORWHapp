@@ -1157,3 +1157,11 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 **Verified.**
 - tsc clean; jest 788 passed.
 - Screenshots of all 76 shots.
+
+## D-106 — Expert review fixes: navigation glyphs and broken phrases
+
+**Owner asked:** does the design still have mistakes an expert would not accept? A screen-by-screen review of the 58 light screenshots found two real defects:
+1. **The back and month arrows were filled triangles.** In the duotone weight, `back`, `forward` and `close` read as a media "play" button. This showed on the onboarding back button and in the month switcher (Expenses, Analytics, Income). `PhIcon` now draws these three glyphs in the line weight by default, as every platform's own navigation does.
+2. **"باقي ١٢ شهر" broke mid-phrase.** "شهر" was left alone on the next line. The phrase is now joined with no-break spaces, so the line breaks at the "·" between the date and the remaining time.
+
+**Verified.** jest 788 passed; screenshots taken before and after.

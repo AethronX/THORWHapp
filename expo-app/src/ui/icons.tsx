@@ -36,11 +36,13 @@ export const CATEGORY_ICON_NAMES: readonly IconName[] = [
   'catOther',
 ];
 
+const NAV_GLYPHS = new Set<IconName>(['back', 'forward', 'close']);
+
 export function PhIcon({
   name,
   size = 22,
   color,
-  weight = 'duotone',
+  weight: weightProp,
   rtl = false,
   fillOpacity = 0.2,
 }: {
@@ -53,6 +55,9 @@ export function PhIcon({
   fillOpacity?: number;
 }) {
   const icon = ICON_PATHS[name];
+  // Navigation glyphs are always line chevrons, as every platform draws them: in duotone the
+  // filled half turns a back chevron into a "play" triangle (owner review, D-106).
+  const weight: IconWeight = weightProp ?? (NAV_GLYPHS.has(name) ? 'regular' : 'duotone');
   // + and −: a soft round badge in the same colour with a centred sign (the duotone square fill read as a grey box).
   if (name === 'add' || name === 'remove') {
     return (
