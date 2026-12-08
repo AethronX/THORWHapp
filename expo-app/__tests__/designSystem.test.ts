@@ -94,6 +94,16 @@ for (const [name, p] of [
       expect(min).toBeGreaterThanOrEqual(0.05);
     });
 
+    test('chart colours (D-093): >= 3:1 on surface and clearly apart (ΔE >= 0.09)', () => {
+      for (const c of p.data) expect(contrast(c, p.surface)).toBeGreaterThanOrEqual(AA_UI);
+      for (let i = 0; i < p.data.length; i++)
+        for (let j = i + 1; j < p.data.length; j++) {
+          const a = oklab(p.data[i]);
+          const b = oklab(p.data[j]);
+          expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeGreaterThanOrEqual(0.09);
+        }
+    });
+
     test('ordinary spending is never shown in the error colour', () => {
       expect(p.expense).not.toBe(p.negative);
       expect(p.income).not.toBe(p.negative);

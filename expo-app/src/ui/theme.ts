@@ -131,6 +131,15 @@ export interface Palette {
   expense: string;
 
   categories: Record<CategoryKey, CategoryTone>;
+  /**
+   * D-093: chart colours by RANK (largest slice first), not one hue per category.
+   * Five curated hues led by the brand emerald and gold — a chart never shows more
+   * than five — so every chart reads as one family instead of a 12-hue rainbow.
+   * Each is >= 3:1 on surface (WCAG non-text) and >= 0.09 apart in OKLab.
+   */
+  data: readonly [string, string, string, string, string];
+  /** The "everything else" slice: a quiet neutral, never a sixth hue. */
+  dataOther: string;
 }
 
 const S = Scale;
@@ -148,7 +157,7 @@ export const light: Palette = {
   onHeroMuted: S.emerald[100],
   heroAccent: '#D6B35F', // brand gold, a hair lighter for 4.6:1 text on the hero
   brandGold: '#D4AF57',
-  progress: '#2E7D68', // brand mid green
+  progress: '#1B825F', // D-093: brand emerald, same hue as primary and the hero (was #2E7D68, H172 vs H165)
   cautionBar: '#A86F12', // golden amber, 3.6:1 on the track
   dangerBar: '#C94F4F', // brand red (non-text use, 3.7:1)
 
@@ -191,6 +200,9 @@ export const light: Palette = {
 
   income: '#297233',
   expense: S.ink[900],
+
+  data: ['#007D58', '#BF8029', '#2B88C0', '#825EB9', '#D86353'],
+  dataOther: '#C0C6C3',
 
   categories: {
     // One family (OKLCH L 0.50, C 0.12, hues 30° apart; housing on the brand emerald hue), so charts
@@ -264,6 +276,9 @@ export const dark: Palette = {
 
   income: '#90D281',
   expense: S.ink[50],
+
+  data: ['#3FBE90', '#EBBC63', '#65B4E9', '#B093E5', '#F18A76'],
+  dataOther: '#515754',
 
   categories: {
     housing: { fg: '#74D0AA', bg: '#183026' },

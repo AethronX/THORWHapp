@@ -6,10 +6,15 @@ import { useUi } from './AppContext';
 import { ScreenHeader } from './components';
 import { Space } from './theme';
 
-/** Height of the band's soft fade into the canvas; the first card sits on it. */
-export const FADE = 96;
+/**
+ * How far the first card reaches up into the band (D-093). The band ends in a
+ * clean curved edge instead of a long fade: a fade from green into a light grey
+ * canvas passes through a muddy grey-green, which is what made the screens look cheap.
+ */
+export const FADE = 72;
+const CURVE = 28;
 
-/** The deep-green wallpaper behind the header: brand green lit from the top, fading into the canvas. */
+/** The deep-green wallpaper behind the header: brand green lit from the top, ending in a curved edge. */
 export function Wallpaper() {
   const { p } = useUi();
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -19,7 +24,7 @@ export function Wallpaper() {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, { borderBottomLeftRadius: CURVE, borderBottomRightRadius: CURVE, overflow: 'hidden' }]}
       onLayout={(e) => {
         const { width: w, height: h } = e.nativeEvent.layout;
         if (w !== size.w || h !== size.h) setSize({ w, h });
@@ -35,16 +40,8 @@ export function Wallpaper() {
               <Stop offset="0.55" stopColor={p.dark ? '#093F31' : '#0F513F'} />
               <Stop offset="1" stopColor={p.dark ? '#062A20' : '#0B4334'} />
             </LinearGradient>
-            <LinearGradient id={`fade${id}`} x1="0" y1={size.h - FADE} x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
-              {/* Eased, not linear: a straight blend of green into cream reads as a grey band. */}
-              <Stop offset="0" stopColor={p.background} stopOpacity={0} />
-              <Stop offset="0.45" stopColor={p.background} stopOpacity={0.3} />
-              <Stop offset="0.75" stopColor={p.background} stopOpacity={0.75} />
-              <Stop offset="1" stopColor={p.background} stopOpacity={1} />
-            </LinearGradient>
           </Defs>
           <Rect width={size.w} height={size.h} fill={`url(#base${id})`} />
-          <Rect width={size.w} height={size.h} fill={`url(#fade${id})`} />
         </Svg>
       )}
     </View>

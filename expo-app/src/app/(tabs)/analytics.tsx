@@ -24,7 +24,7 @@ import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } fr
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
-import { categoryTone, Elevation, IconSize, Palette, Radii, Space } from '../../ui/theme';
+import { Elevation, IconSize, Palette, Radii, Space } from '../../ui/theme';
 import { HeroHeader } from '../../ui/heroBand';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
@@ -77,10 +77,11 @@ export default function Analytics() {
   // Current month: compare spending with the same days of last month.
   const prevSpent = st.previousSamePeriodExpensesMinor ?? prev?.expensesMinor ?? 0;
   const slices = categoryBreakdown(spends(st));
+  // D-093: colour by rank; the "rest" slice is a quiet neutral.
   const sliceColor = (id: number | null) => {
-    if (id == null) return p.borderStrong;
-    const c = st.categoriesById.get(id);
-    return categoryTone(p, c?.key ?? null, c?.iconCode ?? 11).fg;
+    if (id == null) return p.dataOther;
+    const i = slices.findIndex((x) => x.categoryId === id);
+    return p.data[Math.min(Math.max(i, 0), p.data.length - 1)];
   };
   const sliceLabel = (id: number | null) => {
     if (id == null) return s.otherSlice;
@@ -137,7 +138,8 @@ export default function Analytics() {
                 const same = c.pct == null ? c.deltaMinor === 0 : Math.abs(c.pct) < 0.02;
                 const good = same || c.deltaMinor > 0 === upIsGood;
                 const fg = same ? p.onSurfaceMuted : good ? p.positive : p.warning;
-                const bg = same ? p.surfaceMuted : good ? p.positiveContainer : p.warningContainer;
+                // D-093: one quiet neutral pill; the meaning is carried by the coloured arrow and words, not a pastel fill.
+                const bg = p.surfaceMuted;
                 return (
                   <Row key={key} gap={Space.xs} style={{ backgroundColor: bg, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
                     <Icon name={same ? 'remove' : c.deltaMinor > 0 ? 'trendUp' : 'trendDown'} size={IconSize.sm} weight="regular" color={fg} />

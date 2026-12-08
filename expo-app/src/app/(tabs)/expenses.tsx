@@ -8,9 +8,9 @@ import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, CategoryBadge, EmptyState, Icon, READABLE_WIDTH, Row, T } from '../../ui/components';
-import { useGlassCard, useReduceTransparency } from '../../ui/glass';
+import { GlassSheen, useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { categoryTone, Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
+import { Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
 import { HeroHeader } from '../../ui/heroBand';
 
 /** Categories named in the summary bar; the rest share one "other" segment. */
@@ -72,13 +72,11 @@ export default function Expenses() {
 
   const total = expenseTotal(st);
   const month = formatMonth(st.month, st.locale);
-  const toneOf = (id: number) => {
-    const c = st.categoriesById.get(id);
-    return categoryTone(p, c?.key ?? null, c?.iconCode ?? 11).fg;
-  };
+  // D-093: colour by rank (byCat is sorted largest first), matching the analytics chart.
+  const toneOf = (id: number) => p.data[Math.min(Math.max(byCat.findIndex(([k]) => k === id), 0), p.data.length - 1)];
   const top = byCat.slice(0, BAR_TOP);
   const rest = byCat.slice(BAR_TOP).reduce((a, [, v]) => a + v, 0);
-  const segments = [...top.map(([id, v]) => ({ key: String(id), color: toneOf(id), amount: v, label: nameOf(id) })), ...(rest > 0 ? [{ key: 'other', color: p.borderStrong, amount: rest, label: s.otherSlice }] : [])];
+  const segments = [...top.map(([id, v]) => ({ key: String(id), color: toneOf(id), amount: v, label: nameOf(id) })), ...(rest > 0 ? [{ key: 'other', color: p.dataOther, amount: rest, label: s.otherSlice }] : [])];
 
   /*
    * The rows are virtualised (performance review #23): a month with hundreds
@@ -113,6 +111,8 @@ export default function Expenses() {
                   ...glass,
                 }}
               >
+                {/* The same top light as every Card, so the green behind reads as glass, not a grey smear. */}
+                <GlassSheen radius={Radii.xl} />
                 <View>
                   <T variant="label" muted>
                     {s.spentIn(month)}
