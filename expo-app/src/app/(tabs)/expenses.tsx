@@ -98,7 +98,7 @@ export default function Expenses() {
         removeClippedSubviews
         ListHeaderComponent={
           <View style={{ gap: Space.lg }}>
-            <HeroHeader title={s.navExpenses} />
+            <HeroHeader title={s.navExpenses} overlap={st.expenses.length > 0} />
             {st.expenses.length > 0 && (
               <View
                 accessible

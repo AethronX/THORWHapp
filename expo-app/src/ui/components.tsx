@@ -558,7 +558,8 @@ export type ChipTone = 'brand' | 'positive' | 'warning' | 'neutral';
 export function chipColors(p: Palette, tone: ChipTone): { fg: string; bg: string } {
   switch (tone) {
     case 'positive':
-      return { fg: p.positive, bg: p.positiveContainer };
+      // D-094: good news shares the brand green, so it is the solid version of the brand chip.
+      return { fg: p.onPrimary, bg: p.primary };
     case 'warning':
       return { fg: p.warning, bg: p.warningContainer };
     case 'neutral':
@@ -755,7 +756,9 @@ export function Toggle({ value, onValueChange, testID, accessibilityLabel, disab
       onValueChange={onValueChange}
       trackColor={{ true: p.primary, false: p.borderStrong }}
       ios_backgroundColor={p.borderStrong}
-      thumbColor={Platform.OS === 'android' ? '#FFFFFF' : undefined}
+      thumbColor={Platform.OS === 'ios' ? undefined : '#FFFFFF'}
+      // D-094: react-native-web paints the 'on' knob teal unless told otherwise.
+      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : null)}
     />
   );
 }

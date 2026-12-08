@@ -188,6 +188,9 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
   const st = useAppState();
   const { s, p } = useUi();
   const [currency, setCurrency] = useState<Currency>(DEFAULT_CURRENCY);
+  // D-094: the six Gulf currencies first; the other twenty wait behind one button, so the income field is in view.
+  const [allCurrencies, setAllCurrencies] = useState(false);
+  const shown = allCurrencies ? CURRENCIES : CURRENCIES.filter((cur, i) => i < 6 || cur.code === currency.code);
   const [income, setIncome] = useState('');
   const [busy, setBusy] = useState(false);
   const parsed = income.trim() === '' ? null : parseAmount(income, currency);
@@ -210,7 +213,7 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
         <T variant="headline">{s.setupTitle}</T>
         <Card title={s.setupCurrencyLabel}>
           <View accessibilityRole="radiogroup" style={{ gap: Space.xs }}>
-            {CURRENCIES.map((cur) => {
+            {shown.map((cur) => {
               const selected = cur.code === currency.code;
               return (
                 <Pressable
@@ -229,6 +232,7 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
               );
             })}
           </View>
+          {!allCurrencies && <Button size="sm" kind="text" icon="currency" label={s.moreCurrencies} onPress={() => setAllCurrencies(true)} testID="setup.currency.more" />}
           <T variant="small" muted>
             {s.currencyLockedNote}
           </T>

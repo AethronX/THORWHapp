@@ -82,16 +82,8 @@ for (const [name, p] of [
       expect(contrast(fg, bg)).toBeGreaterThanOrEqual(AA_UI);
     });
 
-    test('category colours are mutually distinguishable (OKLab ΔE >= 0.05)', () => {
-      let min = Infinity;
-      for (let i = 0; i < CATEGORY_KEYS.length; i++) {
-        for (let j = i + 1; j < CATEGORY_KEYS.length; j++) {
-          const a = oklab(p.categories[CATEGORY_KEYS[i]].fg);
-          const b = oklab(p.categories[CATEGORY_KEYS[j]].fg);
-          min = Math.min(min, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
-        }
-      }
-      expect(min).toBeGreaterThanOrEqual(0.05);
+    test('categories share one brand tone (D-094: three-colour identity)', () => {
+      expect(new Set(CATEGORY_KEYS.map((k) => p.categories[k].fg)).size).toBe(1);
     });
 
     test('chart colours (D-093): >= 3:1 on surface and clearly apart (ΔE >= 0.09)', () => {
@@ -188,9 +180,16 @@ for (const [name, p] of [
       expect(dE(p.warning, p.negative)).toBeGreaterThanOrEqual(0.07);
       expect(dE(p.accentText, p.negative)).toBeGreaterThanOrEqual(0.07);
     });
-    test('good news has its own green, distinct from the brand buttons', () => {
-      expect(dE(p.positive, p.primary)).toBeGreaterThanOrEqual(0.06);
+    test('good news speaks in the brand green (D-094)', () => {
+      expect(dE(p.positive, p.primary)).toBeLessThanOrEqual(0.02);
       expect(p.income).toBe(p.positive);
+    });
+    test('only the brand hues plus red for errors (D-094)', () => {
+      const ok = (hex: string) => {
+        const c = lch(hex);
+        return c.C < 0.03 || (c.H >= 150 && c.H <= 180) || (c.H >= 45 && c.H <= 95);
+      };
+      for (const c of [p.primary, p.positive, p.info, p.focus, p.progress, p.warning, p.accent, p.accentText, p.cautionBar, ...p.data, p.dataOther]) expect({ c, ok: ok(c) }).toEqual({ c, ok: true });
     });
     test('each status ink sits on a container of its own hue', () => {
       for (const [ink, box] of [

@@ -64,7 +64,7 @@ export default function Analytics() {
   if (!hasAny) {
     return (
       <Screen testID="analytics">
-        <HeroHeader title={s.navAnalytics} />
+        <HeroHeader title={s.navAnalytics} overlap={false} />
         <EmptyState icon="analytics" title={s.analyticsEmpty} />
       </Screen>
     );

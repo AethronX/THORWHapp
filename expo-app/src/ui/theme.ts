@@ -158,7 +158,7 @@ export const light: Palette = {
   heroAccent: '#D6B35F', // brand gold, a hair lighter for 4.6:1 text on the hero
   brandGold: '#D4AF57',
   progress: '#1B825F', // D-093: brand emerald, same hue as primary and the hero (was #2E7D68, H172 vs H165)
-  cautionBar: '#A86F12', // golden amber, 3.6:1 on the track
+  cautionBar: '#AC731A', // D-094: brand gold, one step deeper for 3.4:1 on the track
   dangerBar: '#C94F4F', // brand red (non-text use, 3.7:1)
 
   onSurface: S.ink[900],
@@ -167,7 +167,7 @@ export const light: Palette = {
 
   outline: '#E0E3E2',
   borderStrong: '#808583',
-  focus: S.sea[500],
+  focus: S.emerald[600], // D-094: brand green, not a blue
 
   disabledContainer: '#DFE1E0',
   onDisabled: '#7C807D',
@@ -186,39 +186,38 @@ export const light: Palette = {
   accentContainer: S.gold[50],
 
   // v2: leaf green (H146), its own hue — 'good news' no longer reads as the brand's buttons (ΔE 0.12 from primary, was 0.03 in dark).
-  positive: '#297233',
-  positiveContainer: S.leaf[50],
+  positive: '#0F513F', // D-094: good news is the brand green (three-colour identity)
+  positiveContainer: '#E4EFEA',
   // v2: terracotta (H46), half-way between achievement gold (H80) and error red (H23). Was amber #764503,
   // ΔE 0.026 from the gold of a reached goal — 'behind' and 'achieved' looked the same.
-  warning: '#9B4105',
-  warningContainer: '#FFF2EC',
+  warning: '#944E00', // D-094: bronze, the deep end of the brand gold
+  warningContainer: '#FCEFE5',
   negative: '#B14646', // brand red #C94F4F darkened for 4.5:1 text
   negativeContainer: S.ruby[50],
   onNegative: '#FFFFFF',
-  info: S.sea[700],
-  infoContainer: S.sea[50],
+  info: '#0F513F', // D-094: information speaks in the brand green
+  infoContainer: '#E4EFEA',
 
-  income: '#297233',
+  income: '#0F513F',
   expense: S.ink[900],
 
-  data: ['#007D58', '#BF8029', '#2B88C0', '#825EB9', '#D86353'],
+  data: ['#0F513F', '#BF8029', '#419977', '#814C24', '#7F8582'], // D-094: greens, golds and a grey only
   dataOther: '#C0C6C3',
 
+  // D-094: one brand tone for every category; the icon and the name tell them apart, not a rainbow.
   categories: {
-    // One family (OKLCH L 0.50, C 0.12, hues 30° apart; housing on the brand emerald hue), so charts
-    // read as Tharwati rather than a generic chart library. Text >= 4.76:1, ΔE >= 0.051.
-    housing: { fg: '#007852', bg: '#E2F6EC' },
-    food: { fg: '#8A5700', bg: '#FAEEDE' },
-    transport: { fg: '#007096', bg: '#DFF4FD' },
-    utilities: { fg: '#994920', bg: '#FFEBE3' },
-    telecom: { fg: '#2E64A6', bg: '#E5F1FF' },
-    health: { fg: '#9B424D', bg: '#FFEAEB' },
-    education: { fg: '#007778', bg: '#DEF6F5' },
-    family: { fg: '#914373', bg: '#FDEAF4' },
-    shopping: { fg: '#7D4B92', bg: '#F7EBFC' },
-    entertainment: { fg: '#5D57A4', bg: '#EEEEFF' },
-    debt: { fg: '#6E6600', bg: '#F2F1DE' },
-    other: { fg: '#65635E', bg: '#F2F0EC' },
+    housing: { fg: '#0F513F', bg: '#E4EFEA' },
+    food: { fg: '#0F513F', bg: '#E4EFEA' },
+    transport: { fg: '#0F513F', bg: '#E4EFEA' },
+    utilities: { fg: '#0F513F', bg: '#E4EFEA' },
+    telecom: { fg: '#0F513F', bg: '#E4EFEA' },
+    health: { fg: '#0F513F', bg: '#E4EFEA' },
+    education: { fg: '#0F513F', bg: '#E4EFEA' },
+    family: { fg: '#0F513F', bg: '#E4EFEA' },
+    shopping: { fg: '#0F513F', bg: '#E4EFEA' },
+    entertainment: { fg: '#0F513F', bg: '#E4EFEA' },
+    debt: { fg: '#0F513F', bg: '#E4EFEA' },
+    other: { fg: '#0F513F', bg: '#E4EFEA' },
   },
 };
 
@@ -237,7 +236,7 @@ export const dark: Palette = {
   heroAccent: S.gold[300],
   brandGold: '#D4AF57',
   progress: S.emerald[300],
-  cautionBar: S.amber[300],
+  cautionBar: S.gold[300],
   dangerBar: S.ruby[300],
 
   onSurface: S.ink[50],
@@ -246,7 +245,7 @@ export const dark: Palette = {
 
   outline: '#323534',
   borderStrong: '#6E7271',
-  focus: S.sea[300],
+  focus: S.emerald[300],
 
   disabledContainer: '#272929',
   onDisabled: '#828984',
@@ -264,35 +263,36 @@ export const dark: Palette = {
   accentText: S.gold[300],
   accentContainer: '#2A2110',
 
-  positive: '#90D281', // v2: same leaf hue as light (was H150 vs H173), ΔE 0.07 from primary (was 0.03)
-  positiveContainer: '#0F2414',
-  warning: '#F7A062', // v2: terracotta, ΔE 0.07 from gold and from red (was 0.036 from gold)
-  warningContainer: '#2D1A10',
+  positive: S.emerald[300], // v2: same leaf hue as light (was H150 vs H173), ΔE 0.07 from primary (was 0.03)
+  positiveContainer: S.emerald[900],
+  warning: '#E3975A', // D-094: bronze // v2: terracotta, ΔE 0.07 from gold and from red (was 0.036 from gold)
+  warningContainer: '#301D0D',
   negative: S.ruby[300],
   negativeContainer: '#2E1514',
   onNegative: S.ruby[950],
-  info: S.sea[300],
-  infoContainer: '#0F2131',
+  info: S.emerald[300],
+  infoContainer: S.emerald[900],
 
-  income: '#90D281',
+  income: S.emerald[300],
   expense: S.ink[50],
 
-  data: ['#3FBE90', '#EBBC63', '#65B4E9', '#B093E5', '#F18A76'],
+  data: ['#57B695', '#EBBC63', '#B7E8D3', '#C18154', '#9EA3A0'],
   dataOther: '#515754',
 
+  // D-094: one brand tone for every category; the icon and the name tell them apart, not a rainbow.
   categories: {
-    housing: { fg: '#74D0AA', bg: '#183026' },
-    food: { fg: '#E2B16B', bg: '#342816' },
-    transport: { fg: '#67C9ED', bg: '#152E37' },
-    utilities: { fg: '#F3A582', bg: '#39251B' },
-    telecom: { fg: '#8CBEFD', bg: '#1E2B3B' },
-    health: { fg: '#F69EA5', bg: '#3A2324' },
-    education: { fg: '#5BD0CF', bg: '#12302F' },
-    family: { fg: '#EB9FCA', bg: '#37232E' },
-    shopping: { fg: '#D4A6E9', bg: '#312536' },
-    entertainment: { fg: '#B3B1FC', bg: '#28283B' },
-    debt: { fg: '#C4BF6C', bg: '#2D2B16' },
-    other: { fg: '#BCBAB5', bg: '#2B2A27' },
+    housing: { fg: '#8AD3B7', bg: '#023124' },
+    food: { fg: '#8AD3B7', bg: '#023124' },
+    transport: { fg: '#8AD3B7', bg: '#023124' },
+    utilities: { fg: '#8AD3B7', bg: '#023124' },
+    telecom: { fg: '#8AD3B7', bg: '#023124' },
+    health: { fg: '#8AD3B7', bg: '#023124' },
+    education: { fg: '#8AD3B7', bg: '#023124' },
+    family: { fg: '#8AD3B7', bg: '#023124' },
+    shopping: { fg: '#8AD3B7', bg: '#023124' },
+    entertainment: { fg: '#8AD3B7', bg: '#023124' },
+    debt: { fg: '#8AD3B7', bg: '#023124' },
+    other: { fg: '#8AD3B7', bg: '#023124' },
   },
 };
 
