@@ -1025,3 +1025,9 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Home: the essentials (number, month, quick log, next step, latest) come first; everything else sits under a quiet «المزيد لك» heading. The weekly review is now one slim row (start / close) instead of a second full card. Nothing was removed — every feature and testID stays.
 - Goal card: ring, name and date, saved/target and what is left, one line of what the date needs a month, a warning only when behind; the «nearest» chip, the plan panel and the ETA line are gone; withdraw is a text button.
 - Home action label: «صافي الثروة» (was «الثروة»).
+
+## D-090 — لوحة الإضافة الذكية (زر +)
+- **القرار:** الضغط المطوّل على + يفتح لوحة زجاجية: بطاقة «الأنسب الآن» تقترح الإجراء الأنسب للحظة (دخل الشهر إن لم يُسجَّل، مراجعة الأسبوع إن حان وقتها، وإلا مصروف اليوم مع مجموعه)، ثم شبكة بلاطات زجاجية لبقية الإضافات (مصروف، دخل، رسالة بنك، هدف، ميزانية، التزام) دون تكرار المقترح. دخول نابضي متتابع، و+ يدور إلى × للإغلاق، ولمسة اهتزاز عند الاختيار.
+- **لماذا:** المراجع تعرض قائمة ثابتة؛ نحن نرتّب حسب حال المستخدم لتقليل التفكير. النقرة الواحدة تبقى «أضف مصروف» فورًا لأنها الإجراء الأكثر تكرارًا (ومحميّة باختبار ui.test).
+- **وصول:** accessibilityViewIsModal على المجموعة الخارجية كي يبقى زر الإغلاق قابلًا للوصول؛ اتجاه القراءة يُعاد داخل Modal؛ احترام تقليل الحركة.
+- **اختبارات:** 7 اختبارات جديدة في screensFlows (كل زر في الرئيسية يفتح وجهته، النقر/المطوّل، المقترح الذكي).

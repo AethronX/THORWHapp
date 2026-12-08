@@ -300,3 +300,51 @@ describe('settings', () => {
     expect(alertSpy).not.toHaveBeenCalledWith(ar.errGeneric);
   });
 });
+
+describe('home: every control opens something (D-090)', () => {
+  test.each([
+    ['home.act.income', '/income'],
+    ['home.act.budgets', '/budgets'],
+    ['home.act.goals', '/goals'],
+    ['home.act.wealth', '/wealth'],
+    ['home.recent.all', '/expenses'],
+  ])('%s opens %s', async (id, path) => {
+    await seed({ expenses: [['food', 5, 12, 8]] });
+    const r = open('/');
+    await screen.findByTestId(id);
+    press(id);
+    await waitFor(() => expect(r.getPathname()).toBe(path));
+  });
+
+  test('a tap on + still adds an expense; a long press opens the add panel', async () => {
+    await seed({ expenses: [['food', 5, 12, 9]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    press('dashboard.addExpense');
+    await screen.findByTestId('quickAdd');
+
+    const r = open('/');
+    await screen.findByTestId('dashboard');
+    fireEvent(screen.getByTestId('dashboard.addExpense'), 'longPress');
+    await screen.findByTestId('addMenu');
+    // Income is recorded, so the suggestion is not income; whatever it suggests is not repeated as a tile.
+    expect(screen.queryByTestId('addMenu.smart.income')).toBeNull();
+    expect(allText()).toContain(ar.addMenuSmart);
+    expect(screen.getByTestId('addMenu.income')).toBeTruthy();
+    const smartIsExpense = screen.queryByTestId('addMenu.smart.expense') != null;
+    expect(screen.queryByTestId('addMenu.expense') == null).toBe(smartIsExpense);
+    press('addMenu.debt');
+    await waitFor(() => expect(r.getPathname()).toBe('/debt/new'));
+  });
+
+  test('with no salary yet this month, the panel puts income first', async () => {
+    await seed({ income: null });
+    const r = open('/');
+    await screen.findByTestId('dashboard');
+    fireEvent(screen.getByTestId('dashboard.addExpense'), 'longPress');
+    await screen.findByTestId('addMenu.smart.income');
+    expect(screen.getByTestId('addMenu.expense')).toBeTruthy();
+    press('addMenu.close');
+    await waitFor(() => expect(screen.queryByTestId('addMenu')).toBeNull());
+  });
+});

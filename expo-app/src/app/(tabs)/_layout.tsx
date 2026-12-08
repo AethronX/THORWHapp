@@ -4,7 +4,7 @@ import type { ColorValue } from "react-native";
 import { useUi } from "../../ui/AppContext";
 import { PhIcon, type IconName } from "../../ui/icons";
 import { NotificationSync } from "../../ui/NotificationSync";
-import { FloatingTabBar, type TabBarAdd } from "../../ui/tabBar";
+import { FloatingTabBar, type TabBarAdd, type TabBarAddItem } from "../../ui/tabBar";
 import { Fonts } from "../../ui/theme";
 
 /** The testIDs the floating add buttons had before they moved into the bar (D-079). */
@@ -44,17 +44,28 @@ export default function TabsLayout() {
     ),
   });
   /** The add circle beside the tabs: a goal on Goals, an expense everywhere else. */
+  /** Everything you can add, on a long press of + (D-090). */
+  const menu: TabBarAddItem[] = [
+    { key: "expense", icon: "expense", label: s.addExpense, onPress: () => router.push("/quick-add") },
+    { key: "income", icon: "income", label: s.addIncome, onPress: () => router.push("/income") },
+    { key: "sms", icon: "message", label: s.bankSmsEntry, onPress: () => router.push("/bank-sms") },
+    { key: "goal", icon: "target", label: s.addGoal, onPress: () => router.push("/goal/new") },
+    { key: "budget", icon: "wallet", label: s.addBudget, onPress: () => router.push("/budgets") },
+    { key: "debt", icon: "scales", label: s.addDebt, onPress: () => router.push("/debt/new") },
+  ];
   const addFor = (route: string): TabBarAdd =>
     route === "goals"
       ? {
           label: s.addGoal,
           testID: ADD_ID.goals,
           onPress: () => router.push("/goal/new"),
+          menu,
         }
       : {
           label: s.addExpense,
           testID: ADD_ID[route] ?? "tabs.add",
           onPress: () => router.push("/quick-add"),
+          menu,
         };
   /*
    * Apple's material on the navigation layer only (D-057): the bar floats over

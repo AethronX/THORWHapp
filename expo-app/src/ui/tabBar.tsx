@@ -1,13 +1,32 @@
-import { type ReactNode, useEffect, useState } from 'react';
-import { GlassView } from 'expo-glass-effect';
-import type { BottomTabBarProps } from 'expo-router/tabs';
-import { Keyboard, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { type ReactNode, useEffect, useState } from "react";
+import { GlassView } from "expo-glass-effect";
+import type { BottomTabBarProps } from "expo-router/tabs";
+import {
+  Animated,
+  Keyboard,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from "react-native";
+import Svg, { Path } from "react-native-svg";
 
-import { useUi } from './AppContext';
-import { liquidGlass } from './components';
-import { PressScale } from './motion';
-import { Elevation, Fonts, IconSize, Space } from './theme';
+import { router } from "expo-router";
+
+import {
+  isViewingCurrentMonth,
+  recentSpending,
+  weeklyReviewDue,
+} from "../state/selectors";
+import { useAppState, useUi } from "./AppContext";
+import { haptic } from "./feedback";
+import { Icon, liquidGlass } from "./components";
+import type { IconName } from "./icons";
+import { PressScale, useReducedMotion } from "./motion";
+import { Elevation, Fonts, IconSize, Radii, Space, withAlpha } from "./theme";
 
 /**
  * The floating tab bar (D-079), after the owner's reference: a capsule that
@@ -34,14 +53,25 @@ const MAX_WIDTH = 560;
 /** Space between the capsule's edge and the highlight of the open tab. */
 const INSET = 4;
 
-export type TabBarAdd = { label: string; testID: string; onPress: () => void };
+export type TabBarAddItem = {
+  key: string;
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+};
+export type TabBarAdd = {
+  label: string;
+  testID: string;
+  onPress: () => void;
+  /** D-090: everything you can add, on a long press. */ menu?: TabBarAddItem[];
+};
 
 function useKeyboardOpen(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    if (Platform.OS !== "android") return;
+    const show = Keyboard.addListener("keyboardDidShow", () => setOpen(true));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setOpen(false));
     return () => {
       show.remove();
       hide.remove();
@@ -51,7 +81,15 @@ function useKeyboardOpen(): boolean {
 }
 
 /** The capsule and the circle: Liquid Glass where the system draws it, a solid surface elsewhere. */
-function Shape({ glass, style, children }: { glass: boolean; style: ViewStyle[]; children: ReactNode }) {
+function Shape({
+  glass,
+  style,
+  children,
+}: {
+  glass: boolean;
+  style: ViewStyle[];
+  children: ReactNode;
+}) {
   return glass ? (
     <GlassView glassEffectStyle="regular" isInteractive style={style}>
       {children}
@@ -61,14 +99,22 @@ function Shape({ glass, style, children }: { glass: boolean; style: ViewStyle[];
   );
 }
 
-export function FloatingTabBar({ state, descriptors, navigation, insets, add }: BottomTabBarProps & { add: TabBarAdd }) {
-  const { p } = useUi();
+export function FloatingTabBar({
+  state,
+  descriptors,
+  navigation,
+  insets,
+  add,
+}: BottomTabBarProps & { add: TabBarAdd }) {
+  const { p, s } = useUi();
   const keyboard = useKeyboardOpen();
+  const [menuOpen, setMenuOpen] = useState(false);
   if (keyboard) return null;
+  const bottom = Math.max(insets.bottom - Space.sm, Space.md);
 
   const glass = liquidGlass();
   const shell: ViewStyle = glass
-    ? { borderRadius: TAB_BAR_HEIGHT / 2, overflow: 'hidden' }
+    ? { borderRadius: TAB_BAR_HEIGHT / 2, overflow: "hidden" }
     : {
         borderRadius: TAB_BAR_HEIGHT / 2,
         backgroundColor: p.surface,
@@ -77,25 +123,58 @@ export function FloatingTabBar({ state, descriptors, navigation, insets, add }: 
         ...Elevation.overlay,
         shadowOpacity: p.dark ? 0.4 : 0.1,
       };
-  const highlight = glass ? (p.dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,81,63,0.08)') : p.dark ? p.surfaceTonal : p.surfaceMuted;
+  const highlight = glass
+    ? p.dark
+      ? "rgba(255,255,255,0.14)"
+      : "rgba(15,81,63,0.08)"
+    : p.dark
+      ? p.surfaceTonal
+      : p.surfaceMuted;
 
   return (
     <View
       testID="tabBar"
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom - Space.sm, Space.md), paddingHorizontal: Space.lg, alignItems: 'center' }}
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom,
+        paddingHorizontal: Space.lg,
+        alignItems: "center",
+      }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm + 2, width: '100%', maxWidth: MAX_WIDTH }}>
-        <Shape glass={glass} style={[shell, { flex: 1, height: TAB_BAR_HEIGHT }]}>
-          <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row', padding: INSET }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: Space.sm + 2,
+          width: "100%",
+          maxWidth: MAX_WIDTH,
+        }}
+      >
+        <Shape
+          glass={glass}
+          style={[shell, { flex: 1, height: TAB_BAR_HEIGHT }]}
+        >
+          <View
+            accessibilityRole="tablist"
+            style={{ flex: 1, flexDirection: "row", padding: INSET }}
+          >
             {state.routes.map((route, i) => {
               const { options } = descriptors[route.key];
               const focused = state.index === i;
-              const title = typeof options.title === 'string' ? options.title : route.name;
+              const title =
+                typeof options.title === "string" ? options.title : route.name;
               const color = focused ? p.primary : p.onSurface;
               const onPress = () => {
-                const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                if (!focused && !e.defaultPrevented) navigation.navigate(route.name, route.params);
+                const e = navigation.emit({
+                  type: "tabPress",
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!focused && !e.defaultPrevented)
+                  navigation.navigate(route.name, route.params);
               };
               return (
                 <PressScale
@@ -105,16 +184,21 @@ export function FloatingTabBar({ state, descriptors, navigation, insets, add }: 
                   accessibilityState={{ selected: focused }}
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? title}
                   onPress={onPress}
-                  onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+                  onLongPress={() =>
+                    navigation.emit({ type: "tabLongPress", target: route.key })
+                  }
                   scaleTo={0.94}
-                  outerStyle={{ flex: 1, minHeight: TAB_BAR_HEIGHT - 2 * INSET }}
+                  outerStyle={{
+                    flex: 1,
+                    minHeight: TAB_BAR_HEIGHT - 2 * INSET,
+                  }}
                   style={{
                     flex: 1,
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    alignItems: "center",
+                    justifyContent: "center",
                     gap: 1,
                     borderRadius: (TAB_BAR_HEIGHT - 2 * INSET) / 2,
-                    backgroundColor: focused ? highlight : 'transparent',
+                    backgroundColor: focused ? highlight : "transparent",
                   }}
                 >
                   {options.tabBarIcon?.({ focused, color, size: IconSize.xl })}
@@ -122,7 +206,13 @@ export function FloatingTabBar({ state, descriptors, navigation, insets, add }: 
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.85}
-                    style={{ fontFamily: Fonts.medium, fontSize: 11, lineHeight: 16, color, paddingHorizontal: 2 }}
+                    style={{
+                      fontFamily: Fonts.medium,
+                      fontSize: 11,
+                      lineHeight: 16,
+                      color,
+                      paddingHorizontal: 2,
+                    }}
                   >
                     {title}
                   </Text>
@@ -131,14 +221,407 @@ export function FloatingTabBar({ state, descriptors, navigation, insets, add }: 
             })}
           </View>
         </Shape>
-        <PressScale testID={add.testID} accessibilityRole="button" accessibilityLabel={add.label} onPress={add.onPress} scaleTo={0.92} outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}>
-          <Shape glass={glass} style={[shell, { width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' }]}>
-            <Svg width={IconSize.xl + 4} height={IconSize.xl + 4} viewBox="0 0 28 28" accessibilityElementsHidden importantForAccessibility="no">
-              <Path d="M14 4v20M4 14h20" stroke={p.onSurface} strokeWidth={2} strokeLinecap="round" />
-            </Svg>
+        <PressScale
+          testID={add.testID}
+          accessibilityRole="button"
+          accessibilityLabel={add.label}
+          accessibilityHint={add.menu ? s.addMenu : undefined}
+          accessibilityActions={
+            add.menu ? [{ name: "longpress", label: s.addMenu }] : undefined
+          }
+          onAccessibilityAction={(e) =>
+            e.nativeEvent.actionName === "longpress" && setMenuOpen(true)
+          }
+          onPress={add.onPress}
+          onLongPress={add.menu ? () => setMenuOpen(true) : undefined}
+          scaleTo={0.92}
+          outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
+        >
+          <Shape
+            glass={glass}
+            style={[
+              shell,
+              {
+                width: TAB_BAR_HEIGHT,
+                height: TAB_BAR_HEIGHT,
+                alignItems: "center",
+                justifyContent: "center",
+              },
+            ]}
+          >
+            <Cross color={p.onSurface} open={false} />
           </Shape>
         </PressScale>
       </View>
+      {add.menu && (
+        <AddMenu
+          open={menuOpen}
+          items={add.menu}
+          onClose={() => setMenuOpen(false)}
+          bottom={bottom}
+          shell={shell}
+          glass={glass}
+        />
+      )}
     </View>
+  );
+}
+
+/** The add mark: a plus, or the × that closes the menu. */
+function Cross({ color, open }: { color: string; open: boolean }) {
+  return (
+    <Svg
+      width={IconSize.xl + 4}
+      height={IconSize.xl + 4}
+      viewBox="0 0 28 28"
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+    >
+      <Path
+        d={open ? "M7 7l14 14M21 7L7 21" : "M14 4v20M4 14h20"}
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * D-090 — the add panel. Not a copy of a menu list; three ideas of its own:
+ * 1. It thinks first: a "best right now" card on top picks the one thing this
+ *    person most likely came to add (this month's salary if it is missing, the
+ *    weekly review on its day, otherwise an expense — with today's total).
+ * 2. The rest are glass tiles in a two-column grid, all within the thumb's arc.
+ * 3. It arrives alive: tiles spring in one after another while + turns into ×
+ *    (static under Reduce Motion).
+ * A long press opens it; a plain tap still adds what the open tab is about, so
+ * logging an expense stays one tap.
+ */
+function AddMenu({
+  open,
+  items,
+  onClose,
+  bottom,
+  shell,
+  glass,
+}: {
+  open: boolean;
+  items: TabBarAddItem[];
+  onClose: () => void;
+  bottom: number;
+  shell: ViewStyle;
+  glass: boolean;
+}) {
+  const { p, s, money, rtl } = useUi();
+  const st = useAppState();
+  const reduced = useReducedMotion();
+  const [anim] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!open) return;
+    if (reduced) {
+      anim.setValue(1);
+      return;
+    }
+    anim.setValue(0);
+    Animated.spring(anim, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 14,
+      bounciness: 7,
+    }).start();
+  }, [open, reduced, anim]);
+
+  // The one thing most likely wanted now.
+  const today = recentSpending(st).todayMinor;
+  const smart: {
+    key: string;
+    icon: IconName;
+    title: string;
+    sub: string;
+    go: () => void;
+  } =
+    isViewingCurrentMonth(st) && st.incomes.length === 0
+      ? {
+          key: "income",
+          icon: "income",
+          title: s.addIncome,
+          sub: s.newMonthIncome,
+          go: () => router.push("/income"),
+        }
+      : weeklyReviewDue(st)
+        ? {
+            key: "review",
+            icon: "calendar",
+            title: s.reviewReady,
+            sub: s.reviewStart,
+            go: () => router.push("/review"),
+          }
+        : {
+            key: "expense",
+            icon: "expense",
+            title: s.addExpense,
+            sub: today > 0 ? `${s.todayLabel} ${money(today)}` : s.nothingToday,
+            go: () => router.push("/quick-add"),
+          };
+  const rest = items.filter((it) => it.key !== smart.key);
+
+  const glassPanel: ViewStyle = {
+    backgroundColor: withAlpha(
+      p.dark ? "#1A1C1C" : "#FFFFFF",
+      p.dark ? 0.92 : 0.95,
+    ),
+    borderWidth: 1,
+    borderColor: p.dark ? "rgba(255,255,255,0.10)" : "rgba(15,81,63,0.08)",
+    borderTopColor: p.dark ? "rgba(255,255,255,0.24)" : "#FFFFFF",
+    ...(Platform.OS === "web"
+      ? ({ backdropFilter: "blur(24px) saturate(1.3)" } as ViewStyle)
+      : null),
+  };
+  const rise = (i: number) => ({
+    opacity: anim.interpolate({
+      inputRange: [0, Math.min(0.2 + i * 0.1, 0.9), 1],
+      outputRange: [0, 0, 1],
+      extrapolate: "clamp",
+    }),
+    transform: [
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [18 + i * 6, 0],
+        }),
+      },
+      {
+        scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }),
+      },
+    ],
+  });
+  const pick = (go: () => void) => {
+    haptic.tap();
+    onClose();
+    go();
+  };
+
+  return (
+    <Modal
+      visible={open}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      {/* A modal renders outside the app's root view, so it restates the reading direction. */}
+      <View style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}>
+        <Pressable
+          testID="addMenu.backdrop"
+          accessibilityLabel={s.addMenuClose}
+          onPress={onClose}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: p.dark
+                ? "rgba(0,0,0,0.6)"
+                : "rgba(10,20,16,0.42)",
+            },
+          ]}
+        />
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom,
+            paddingHorizontal: Space.lg,
+            alignItems: "center",
+          }}
+        >
+          {/* The panel and its × are one modal group, so a screen reader reaches both. */}
+          <View
+            pointerEvents="box-none"
+            accessibilityViewIsModal
+            style={{
+              width: "100%",
+              maxWidth: MAX_WIDTH,
+              alignItems: "flex-end",
+              gap: Space.md,
+            }}
+          >
+            <View
+              testID="addMenu"
+              style={{ width: "100%", maxWidth: 340, gap: Space.sm }}
+            >
+              {/* 1 — best right now: the deep-green card, the only filled one. */}
+              <Animated.View style={rise(0)}>
+                <PressScale
+                  testID={`addMenu.smart.${smart.key}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${s.addMenuSmart}: ${smart.title}. ${smart.sub}`}
+                  onPress={() => pick(smart.go)}
+                  scaleTo={0.98}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: Space.md,
+                    padding: Space.lg,
+                    borderRadius: Radii.xl,
+                    backgroundColor: p.hero,
+                    ...Elevation.overlay,
+                    shadowOpacity: 0.25,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 22,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: withAlpha("#FFFFFF", 0.16),
+                      borderWidth: 1,
+                      borderColor: withAlpha("#FFFFFF", 0.28),
+                    }}
+                  >
+                    <Icon
+                      name={smart.icon}
+                      size={IconSize.lg}
+                      color={p.onHero}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={{
+                        fontFamily: Fonts.medium,
+                        fontSize: 12,
+                        lineHeight: 18,
+                        color: p.heroAccent,
+                      }}
+                    >
+                      {s.addMenuSmart}
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: Fonts.medium,
+                        fontSize: 17,
+                        lineHeight: 26,
+                        color: p.onHero,
+                      }}
+                    >
+                      {smart.title}
+                    </Text>
+                    <Text
+                      numberOfLines={2}
+                      style={{
+                        fontFamily: Fonts.regular,
+                        fontSize: 13,
+                        lineHeight: 20,
+                        color: p.onHeroMuted,
+                      }}
+                    >
+                      {smart.sub}
+                    </Text>
+                  </View>
+                </PressScale>
+              </Animated.View>
+              {/* 2 — everything else: glass tiles, two to a row. */}
+              <View
+                style={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: Space.sm,
+                }}
+              >
+                {rest.map((it, i) => (
+                  <Animated.View
+                    key={it.key}
+                    style={[{ width: "48.5%" }, rise(i + 1)]}
+                  >
+                    <PressScale
+                      testID={`addMenu.${it.key}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={it.label}
+                      onPress={() => pick(it.onPress)}
+                      scaleTo={0.95}
+                      style={{
+                        minHeight: 88,
+                        padding: Space.md,
+                        gap: Space.sm,
+                        borderRadius: Radii.lg,
+                        justifyContent: "space-between",
+                        ...glassPanel,
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: 17,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          backgroundColor: p.primaryContainer,
+                        }}
+                      >
+                        <Icon
+                          name={it.icon}
+                          size={IconSize.md}
+                          color={p.onPrimaryContainer}
+                        />
+                      </View>
+                      <Text
+                        numberOfLines={2}
+                        style={{
+                          fontFamily: Fonts.medium,
+                          fontSize: 14,
+                          lineHeight: 20,
+                          color: p.onSurface,
+                        }}
+                      >
+                        {it.label}
+                      </Text>
+                    </PressScale>
+                  </Animated.View>
+                ))}
+              </View>
+            </View>
+            <PressScale
+              testID="addMenu.close"
+              accessibilityRole="button"
+              accessibilityLabel={s.addMenuClose}
+              onPress={onClose}
+              scaleTo={0.92}
+              outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
+            >
+              <Shape
+                glass={glass}
+                style={[
+                  shell,
+                  {
+                    width: TAB_BAR_HEIGHT,
+                    height: TAB_BAR_HEIGHT,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  },
+                ]}
+              >
+                <Animated.View
+                  style={{
+                    transform: [
+                      {
+                        rotate: anim.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: ["-90deg", "0deg"],
+                        }),
+                      },
+                    ],
+                  }}
+                >
+                  <Cross color={p.onSurface} open />
+                </Animated.View>
+              </Shape>
+            </PressScale>
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 }
