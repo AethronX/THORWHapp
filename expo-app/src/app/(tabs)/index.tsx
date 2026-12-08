@@ -67,6 +67,7 @@ export default function Dashboard() {
   const steps = guidance(st, { emergency: s.emergencyGoalName, season: s.seasonGoalName });
   const top = steps[0];
   const budgeted = spends(st).filter((x) => x.limitMinor != null);
+  const attention = budgeted.filter((x) => (spendUsage(x) ?? 0) >= 0.8);
 
 
   return (
@@ -126,7 +127,13 @@ export default function Dashboard() {
 
         {budgeted.length > 0 && (
           <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
-            {budgeted.map((x) => (
+            {/* D-096: home shows only the budgets that need a look (80%+ used); the rest is one line. */}
+            {attention.length === 0 && (
+              <T muted testID="dashboard.budgetsOk">
+                {s.budgetsAllOk(budgeted.length)}
+              </T>
+            )}
+            {attention.map((x) => (
               <LabeledProgress
                 key={x.category.id}
                 budget
@@ -866,17 +873,17 @@ function Overview({ noBudgets }: { noBudgets: boolean }) {
   return (
     <View testID="home.overview" style={{ gap: Space.md }}>
       <SectionHeader title={s.homeOverview} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.md }}>
-        {tiles.map((t) => (
-          <Tile key={t.testID} {...t} />
+      {/* D-096: one grouped list (as iOS Settings and Health do), not a grid of boxes: same content, half the height, one container. */}
+      <Card style={{ paddingVertical: Space.xs, gap: 0 }}>
+        {tiles.map((t, i) => (
+          <Tile key={t.testID} {...t} first={i === 0} />
         ))}
-      </View>
+      </Card>
     </View>
   );
 }
 
-function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to }: TileSpec) {
-  const glass = useGlassCard();
+function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to, first }: TileSpec & { first: boolean }) {
   const { s, p, say } = useUi();
   return (
     <PressScale
@@ -887,31 +894,24 @@ function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to }: T
         haptic.tap();
         router.push(to);
       }}
-      // Two per row; an odd last tile takes the whole row instead of leaving a hole.
-      outerStyle={{ flexBasis: '46%', flexGrow: 1 }}
-      style={{
-        flexGrow: 1,
-        minHeight: 140,
-        padding: Space.lg,
-        gap: Space.xs,
-        borderRadius: Radii.lg,
-        ...glass,
-      }}
+      scaleTo={0.98}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingVertical: Space.sm, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth, borderTopColor: p.outline }}
     >
-      <View style={{ marginBottom: Space.xs }}>
-        <IconChip icon={icon} tone={tone} testID={`${testID}.chip`} />
+      <IconChip icon={icon} tone={tone} testID={`${testID}.chip`} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T variant="label" numberOfLines={1}>
+          {title}
+        </T>
+        {sub ? (
+          <T variant="small" color={p.textSubtle} numberOfLines={1}>
+            {sub}
+          </T>
+        ) : null}
       </View>
-      <T variant="small" muted numberOfLines={1}>
-        {title}
-      </T>
-      <T variant="amount" color={valueColor} testID={`${testID}.text`}>
+      <T variant="label" color={valueColor ?? p.onSurface} testID={`${testID}.text`} numberOfLines={1} style={{ flexShrink: 1, textAlign: 'right' }}>
         {value}
       </T>
-      {sub ? (
-        <T variant="small" color={p.textSubtle} numberOfLines={2}>
-          {sub}
-        </T>
-      ) : null}
+      <Icon name="forward" size={IconSize.sm} color={p.textSubtle} weight="regular" />
     </PressScale>
   );
 }
