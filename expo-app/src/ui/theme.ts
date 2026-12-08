@@ -421,11 +421,12 @@ export interface GlassTheme {
 export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
   light: {
     // D-088: clear glass — see-through fill, a bright top edge, a gloss across the top.
-    fill: { color: '#FFFFFF', alpha: 0.62 },
+    // D-101: frosted, not see-through — at 0.62 the hero green bled through as a grey band.
+    fill: { color: '#FFFFFF', alpha: 0.9 },
     tintAlpha: 0.72,
     rimTop: 'rgba(255,255,255,1)',
     rim: 'rgba(15,81,63,0.10)',
-    shadow: { shadowColor: '#0B1F18', shadowOpacity: 0.07, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
+    shadow: { shadowColor: '#0B1F18', shadowOpacity: 0.08, shadowRadius: 32, shadowOffset: { width: 0, height: 14 }, elevation: 3 },
     heroGlow: { shadowColor: '#0F513F', shadowOpacity: 0.32, shadowRadius: 26, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
     heroRimTop: 'rgba(255,255,255,0.30)',
     heroRim: 'rgba(255,255,255,0.12)',

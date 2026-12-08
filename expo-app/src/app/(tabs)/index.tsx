@@ -217,7 +217,7 @@ function HomeTop() {
        */}
       <View style={{ alignItems: 'center', gap: Space.sm }}>
         <Row gap={Space.sm}>
-          <T variant="label" color={p.onHeroMuted}>
+          <T variant="label" color={p.heroAccent}>
             {safe ? s.todayAvailable : `${s.net} · ${month}`}
           </T>
           {eye}

@@ -1,12 +1,11 @@
 import { currencyFromCode } from '../core/currency';
 import { createContext, ReactNode, useContext, useMemo, useSyncExternalStore } from 'react';
-import { useColorScheme } from 'react-native';
 
 import type { AppController, AppState } from '../state/appController';
 import { Strings } from './i18n';
 import { stringsFor } from './voice';
 import { currencySymbol, formatMoney, speakSigns } from './format';
-import { dark, light, Palette } from './theme';
+import { light, Palette } from './theme';
 
 const Ctx = createContext<AppController | null>(null);
 
@@ -44,12 +43,11 @@ export interface UiKit {
 
 export function useUi(): UiKit {
   const st = useAppState();
-  const scheme = useColorScheme();
-  const isDark = st.themeMode === 'dark' || (st.themeMode === 'system' && scheme === 'dark');
   return useMemo(
     () => ({
       s: stringsFor(st.locale),
-      p: isDark ? dark : light,
+      // D-101: light only (owner's call). The dark palette stays in theme.ts, parked, and the stored choice is ignored, not deleted.
+      p: light,
       rtl: st.locale === 'ar',
       money: (minor: number, signed = false) =>
         st.hideAmounts
@@ -65,6 +63,6 @@ export function useUi(): UiKit {
       arabicDigits: st.locale === 'ar' && st.arabicDigits,
       say: (text: string) => speakSigns(text, st.locale),
     }),
-    [st.locale, st.currency, isDark, st.hideAmounts, st.arabicDigits, st.classicSign],
+    [st.locale, st.currency, st.hideAmounts, st.arabicDigits, st.classicSign],
   );
 }

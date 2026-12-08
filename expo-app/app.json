@@ -17,7 +17,7 @@
     },
     "orientation": "default",
     "icon": "./assets/brand/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "om.tharwati.tharwati",

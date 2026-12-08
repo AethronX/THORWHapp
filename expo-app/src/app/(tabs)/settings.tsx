@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { PlusConfig } from '../../domain/plus';
 import { Alert, Pressable, View } from 'react-native';
 
-import type { Locale, ThemeMode } from '../../state/appController';
+import type { Locale } from '../../state/appController';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, hasNewSign } from '../../ui/format';
@@ -149,18 +149,6 @@ export default function Settings() {
         <CountryRow />
       </Card>
 
-      <Card title={s.theme}>
-        <Segmented<ThemeMode>
-          testID="settings.theme"
-          value={st.themeMode}
-          options={[
-            ['light', s.themeLight],
-            ['dark', s.themeDark],
-            ['system', s.themeSystem],
-          ]}
-          onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
-        />
-      </Card>
       <Card>
         <ToggleRow icon="sparkle" label={s.haptics} hint={s.hapticsHint} value={st.haptics} onChange={(v) => runGuarded(() => c.setHaptics(v), s.errGeneric)} testID="settings.haptics" />
         <NavRow icon="message" label={s.notifyTitle} onPress={() => router.push('/notifications')} testID="settings.notifications" />

@@ -65,8 +65,8 @@ function Root() {
   useEffect(() => setHapticsEnabled(st.haptics), [st.haptics]);
   // Native pieces (date picker, alerts, keyboard, switches) follow the APP's light/dark choice, not only the phone's.
   useEffect(() => {
-    Appearance.setColorScheme?.(st.themeMode === 'system' ? 'unspecified' : st.themeMode);
-  }, [st.themeMode]);
+    Appearance.setColorScheme?.('light'); // D-101: light only
+  }, []);
   const [needsUnlock, setNeedsUnlock] = useState(false);
   const lockOn = useRef(st.appLock);
   lockOn.current = st.appLock;

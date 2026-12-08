@@ -1,6 +1,6 @@
-import { Pressable, Text, useColorScheme, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { dark, light, MIN_TAP, Radii, Space, Type } from './theme';
+import { light, MIN_TAP, Radii, Space, Type } from './theme';
 
 /**
  * What the user sees if a screen fails to draw (D-078), instead of the app
@@ -15,7 +15,7 @@ import { dark, light, MIN_TAP, Radii, Space, Type } from './theme';
  * The data is not touched: it lives in SQLite on the device either way.
  */
 export function CrashScreen({ error, retry }: { error: Error; retry: () => unknown }) {
-  const p = useColorScheme() === 'dark' ? dark : light;
+  const p = light; // D-101: light only
   return (
     <View testID="crash" accessibilityRole="alert" style={{ flex: 1, backgroundColor: p.background, justifyContent: 'center', padding: Space.xl, gap: Space.lg }}>
       <View style={{ gap: Space.xs }}>
