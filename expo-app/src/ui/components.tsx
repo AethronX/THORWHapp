@@ -507,6 +507,9 @@ export function Field({ label, error, hint, suffix, ltr, ...props }: TextInputPr
             // Numbers are typed left-to-right even in Arabic.
             writingDirection: ltr ? 'ltr' : rtl ? 'rtl' : 'ltr',
             ...(ltr ? { fontVariant: ['tabular-nums'] as const } : null),
+            // Craft audit: the box already draws its own focus ring (the brand border), so the browser's
+            // second, black outline inside it is dropped on the web. Focus stays visible.
+            ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
           }}
           {...props}
         />
