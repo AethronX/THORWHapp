@@ -70,6 +70,8 @@ export default function Dashboard() {
   const top = steps[0];
   const budgeted = spends(st).filter((x) => x.limitMinor != null);
   const attention = budgeted.filter((x) => (spendUsage(x) ?? 0) >= 0.8);
+  const named = top?.kind === 'overBudget' ? top.categoryId : null;
+  const urgent = attention.filter((x) => x.category.id !== named);
 
 
   return (
@@ -122,20 +124,11 @@ export default function Dashboard() {
           <RecentCard />
         </Reveal>
 
-        {/* The essentials end here; the rest is there for whoever scrolls on (D-089). */}
-        <SectionTitle>{s.homeMore}</SectionTitle>
-        {current && <AskBar />}
-        {current && <ForYou />}
-
-        {budgeted.length > 0 && (
+        {/* D-107: a budget that needs a look is action, not reading — it sits with the essentials,
+            minus the one the next-step card already names, so nothing is said twice. */}
+        {urgent.length > 0 && (
           <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
-            {/* D-096: home shows only the budgets that need a look (80%+ used); the rest is one line. */}
-            {attention.length === 0 && (
-              <T muted testID="dashboard.budgetsOk">
-                {s.budgetsAllOk(budgeted.length)}
-              </T>
-            )}
-            {attention.map((x) => (
+            {urgent.map((x) => (
               <LabeledProgress
                 key={x.category.id}
                 budget
@@ -144,6 +137,20 @@ export default function Dashboard() {
                 trailing={x.spentMinor > x.limitMinor! ? s.overBy(money(x.spentMinor - x.limitMinor!)) : s.budgetUsage(money(x.spentMinor), money(x.limitMinor!))}
               />
             ))}
+          </Section>
+        )}
+
+
+        {/* The essentials end here; the rest is there for whoever scrolls on (D-089). */}
+        <SectionTitle>{s.homeMore}</SectionTitle>
+        {current && <AskBar />}
+        {current && <ForYou />}
+
+        {budgeted.length > 0 && urgent.length === 0 && (
+          <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
+            <T muted testID="dashboard.budgetsOk">
+              {attention.length === 0 ? s.budgetsAllOk(budgeted.length) : s.budgetsSeeNext}
+            </T>
           </Section>
         )}
 

@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { Day } from '../../core/dates';
-import { isViewingCurrentMonth } from '../../state/selectors';
+import { categoriesByUse, isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, DangerZone, Field, Icon, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -34,7 +34,7 @@ export default function ExpenseForm() {
   const parsed = parseAmount(amount, st.currency);
   const amountError = submitted && !parsed.ok ? amountErrorText(parsed.error, st.currency, s) : null;
   // Keep an archived category selectable when editing an old expense.
-  const cats = [...st.categories];
+  const cats = categoriesByUse(st);
   if (categoryId != null && !cats.some((x) => x.id === categoryId)) {
     const archived = st.categoriesById.get(categoryId);
     if (archived) cats.push(archived);

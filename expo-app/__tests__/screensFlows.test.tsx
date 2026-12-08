@@ -7,6 +7,7 @@
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { within } from '@testing-library/react-native';
 
 import { FinanceRepository } from '../src/data/repository';
 import { migrate } from '../src/data/schema';
@@ -391,5 +392,16 @@ describe('one look on every page (D-104)', () => {
     expect(screen.getByTestId('modal.cancel').props.accessibilityLabel).toBe(ar.cancel);
     expect(screen.getAllByText(ar.addGoal).length).toBeGreaterThan(0);
     expect(screen.queryByTestId('header.back')).toBeNull();
+  });
+});
+
+describe('faster entry (D-107)', () => {
+  test('the full expense form lists the categories this person uses most first', async () => {
+    await seed({ expenses: [['transport', 5, 11, 2], ['transport', 6, 11, 3], ['transport', 7, 11, 4], ['food', 3, 11, 5]] });
+    open('/expense/new');
+    await screen.findByTestId('expenseForm');
+    const radios = screen.getAllByRole('radio').filter((x) => String(x.props.testID).startsWith('expense.cat.'));
+    expect(within(radios[0]).getByText('المواصلات والوقود')).toBeTruthy();
+    expect(within(radios[1]).getByText('الطعام والبقالة')).toBeTruthy();
   });
 });

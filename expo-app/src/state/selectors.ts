@@ -309,6 +309,17 @@ export function lastSevenDays(s: AppState): { day: Day; totalMinor: number; coun
 const DEFAULT_SHORTCUTS = ['food', 'transport', 'shopping', 'utilities'];
 
 /** The user's most used everyday categories (fallback: common ones), for one-tap entry. */
+/**
+ * Every category, the ones this person records most first (D-107). The full
+ * expense form and quick-add list categories in the same order, so a hand
+ * learns one place for "food" instead of hunting through a fixed list.
+ */
+export function categoriesByUse(s: AppState): Category[] {
+  const uses = new Map<number, number>();
+  for (const e of s.history) uses.set(e.categoryId, (uses.get(e.categoryId) ?? 0) + 1);
+  return [...s.categories].sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.id - b.id);
+}
+
 export function shortcutCategories(s: AppState, n = 4): Category[] {
   const uses = new Map<number, number>();
   for (const e of s.history) uses.set(e.categoryId, (uses.get(e.categoryId) ?? 0) + 1);

@@ -1165,3 +1165,12 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 2. **"باقي ١٢ شهر" broke mid-phrase.** "شهر" was left alone on the next line. The phrase is now joined with no-break spaces, so the line breaks at the "·" between the date and the remaining time.
 
 **Verified.** jest 788 passed; screenshots taken before and after.
+
+## D-107 — Order by use: faster entry, one place for each alert
+
+- **Expense form categories, most-used first.** The full expense form now lists categories by how often this person uses them (`categoriesByUse`), as quick-add already did. Before, the form kept a fixed order of 12 chips, so the same category sat in a different place on each entry point.
+- **Home: urgent budget alerts moved up.** A budget at 80% or more is something to act on, so it now sits with the essentials, right after recent transactions. Before, it was below "More for you".
+  - A budget the next-step card already names is left out of this list, so the same warning is not shown twice. On the earlier screenshots, "Shopping over its limit" appeared twice.
+  - The calm line ("all budgets on track") stays lower down, where it was.
+
+**Verified.** jest 789 passed; a new test checks the form's order.
