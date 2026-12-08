@@ -48,7 +48,7 @@ function NewHolding() {
   return (
     <>
       <Stack.Screen options={{ title: s.ledgerAdd }} />
-      <Screen testID="holdingNew">
+      <Screen testID="holdingNew" title={s.ledgerAdd} overlap={false}>
         <Field testID="holding.name" label={s.holdingName} value={name} onChangeText={setName} maxLength={50} error={submitted && name.trim() === '' ? s.errNameEmpty : null} />
         <View style={{ gap: Space.sm }}>
           <T variant="label">{s.holdingKindLabel}</T>
@@ -147,7 +147,7 @@ function HoldingDetail({ id }: { id: number }) {
   return (
     <>
       <Stack.Screen options={{ title: holding.name }} />
-      <Screen testID="holding">
+      <Screen testID="holding" title={holding.name}>
         <Card testID="holding.summary">
           <T variant="label" muted>{`${s.holdingKind[holding.kind]} · ${holding.currency}`}</T>
           {stat(s.holdingQuantity, formatQuantity(pos.quantityMicro), 'holding.qty')}

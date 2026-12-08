@@ -146,3 +146,19 @@ describe('type: one calm scale (D-077)', () => {
     expect(Type.hero.fontSize).toBeLessThanOrEqual(34);
   });
 });
+
+describe('colour harmony (D-104)', () => {
+  const hue = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  test('every light neutral is tinted toward the brand green, none toward cyan or grey-blue', () => {
+    const L = light as unknown as Record<string, string>;
+    const brand = hue(L.hero);
+    for (const k of ['background', 'surfaceMuted', 'surfaceTonal', 'outline', 'textSubtle', 'disabledContainer']) {
+      expect([k, Math.abs(hue(L[k]) - brand) <= 20]).toEqual([k, true]);
+    }
+  });
+});

@@ -369,3 +369,27 @@ describe('one-tap bills (D-103)', () => {
     expect(screen.queryByTestId('quickBar.due.0')).toBeNull();
   });
 });
+
+describe('one look on every page (D-104)', () => {
+  test('a pushed page wears the green band with its title and a back button that goes back', async () => {
+    await seed();
+    open('/');
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('header.back')).toBeNull();
+    await act(() => router.push('/budgets'));
+    await screen.findByTestId('budgets');
+    expect(screen.getByLabelText(ar.back)).toBeTruthy();
+    expect(screen.getAllByText(ar.budgetsScreenTitle).length).toBeGreaterThan(0);
+    press('header.back');
+    await screen.findByTestId('dashboard');
+  });
+
+  test('a sheet gets a close button, and an edit form shows its own title', async () => {
+    await seed();
+    open('/goal/new');
+    await screen.findByTestId('goalForm');
+    expect(screen.getByTestId('modal.cancel').props.accessibilityLabel).toBe(ar.cancel);
+    expect(screen.getAllByText(ar.addGoal).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('header.back')).toBeNull();
+  });
+});

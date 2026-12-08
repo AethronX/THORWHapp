@@ -44,7 +44,7 @@ export default function AssetForm() {
   return (
     <>
       <Stack.Screen options={{ title: existing ? s.editAsset : s.addAsset }} />
-      <Screen testID="assetForm">
+      <Screen testID="assetForm" title={existing ? s.editAsset : s.addAsset} overlap={false}>
         <Field testID="asset.name" label={s.assetName} value={name} onChangeText={setName} maxLength={40} error={submitted && name.trim() === '' ? s.errNameEmpty : null} />
         <View style={{ gap: Space.sm }}>
           <T variant="label">{s.assetType}</T>

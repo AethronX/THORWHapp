@@ -1,7 +1,9 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { ActivityIndicator, Alert, Animated, Easing, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, Switch, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { router, useRoute } from 'expo-router';
 
 import { addMonths } from '../core/dates';
 import { toArabicDigits } from '../core/digits';
@@ -12,6 +14,7 @@ import { IconName, PhIcon } from './icons';
 import type { Category } from '../domain/models';
 
 import { GlassSheen, HeroSheen, useGlassCard } from './glass';
+import type { Strings } from './i18n';
 import { iconTone, Elevation, Fonts, glassOf, IconSize, MIN_TAP, Motion, Radii, Space, Type, type Palette, TypeVariant } from './theme';
 
 export type { IconName } from './icons';
@@ -122,12 +125,135 @@ export const READABLE_WIDTH = 720;
  * centres (D-078): Android 16 lets every app fill a large screen, and a line
  * of Arabic 1,200 points wide is not read, it is searched.
  */
-export function Screen({ children, testID, onScroll }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void }) {
-  const { p } = useUi();
+export function Screen({ children, testID, onScroll, title, overlap }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title on the band, when it differs from its default (edit vs add). */ title?: string; /** false when what follows the band is not a card. */ overlap?: boolean }) {
+  const { p, s } = useUi();
+  const page = useStackPage();
   return (
     <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
+      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} overlap={overlap ?? page.overlap ?? true} />}
       {children}
     </ScrollView>
+  );
+}
+
+/**
+ * D-104: every page pushed over the tabs wears the same band as the tabs —
+ * deep green, curved edge, the first card resting on it — instead of the
+ * system's plain white bar. One look across the whole app.
+ */
+/** `overlap: false` where the page opens with text or a control, not a card: grey text on green is unreadable. */
+type StackPage = { title: (s: Strings) => string; modal?: boolean; overlap?: boolean };
+export const STACK_PAGES: Record<string, StackPage> = {
+  income: { title: (s) => s.incomeTitle, overlap: false },
+  budgets: { title: (s) => s.budgetsScreenTitle, overlap: false },
+  categories: { title: (s) => s.categories, overlap: false },
+  wealth: { title: (s) => s.wealthOpen },
+  principles: { title: (s) => s.principlesTitle },
+  persona: { title: (s) => s.personaTitle },
+  invest: { title: (s) => s.investTitle },
+  freedom: { title: (s) => s.freedomTitle },
+  review: { title: (s) => s.reviewTitle },
+  notifications: { title: (s) => s.notifyTitle, overlap: false },
+  country: { title: (s) => s.countryTitle },
+  'holding/[id]': { title: (s) => s.ledgerTitle },
+  plan: { title: (s) => s.planTitle, overlap: false },
+  why: { title: (s) => s.whyTitle, overlap: false },
+  money: { title: (s) => s.moneyTitle },
+  ask: { title: (s) => s.askTitle, overlap: false },
+  'expense/[id]': { title: (s) => s.addExpense, modal: true },
+  plus: { title: (s) => s.plusTitle, modal: true },
+  'debt/[id]': { title: (s) => s.addDebt, modal: true },
+  'asset/[id]': { title: (s) => s.addAsset, modal: true },
+  'quick-add': { title: (s) => s.quickAdd, modal: true },
+  'bank-sms': { title: (s) => s.bankSmsTitle, modal: true, overlap: false },
+  'goal/[id]': { title: (s) => s.addGoal, modal: true },
+};
+
+/** The stack page this screen is, or null on a tab, onboarding or outside a navigator. */
+export function useStackPage(): StackPage | null {
+  let name: string | undefined;
+  try {
+    // Always called, once per render; the try only catches "not inside a navigator".
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    name = useRoute().name;
+  } catch {
+    name = undefined;
+  }
+  return name != null && Object.prototype.hasOwnProperty.call(STACK_PAGES, name) ? STACK_PAGES[name] : null;
+}
+
+/** The band at the top of a stack page: back (or close, on a sheet) and the page title. */
+export function StackHero({ title, modal = false, overlap = true }: { title: string; modal?: boolean; overlap?: boolean }) {
+  const { p, s } = useUi();
+  const insets = useSafeAreaInsets();
+  // A sheet on iOS starts below the status bar; a pushed page starts under it.
+  // The title row sits exactly where a tab's title sits (HeroHeader: gutter + safe area),
+  // so moving from a tab to a page does not make the title jump.
+  const top = modal && Platform.OS === 'ios' ? Space.sm : insets.top + Space.gutter;
+  return (
+    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: overlap ? -FADE + Space.sm : 0, paddingHorizontal: Space.sm, paddingTop: top, paddingBottom: overlap ? FADE : Space.xl }}>
+      <Wallpaper />
+      <Row gap={Space.xs} style={{ minHeight: MIN_TAP }}>
+        <IconButton
+          icon={modal ? 'close' : 'back'}
+          label={modal ? s.cancel : s.back}
+          color={p.onHero}
+          // A clean line chevron, as on every platform's own back button; duotone reads as a "play" triangle.
+          weight="regular"
+          testID={modal ? 'modal.cancel' : 'header.back'}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
+        <View style={{ flex: 1, minWidth: 0 }} accessibilityRole="header">
+          <T variant="headline" color={p.onHero} numberOfLines={2}>
+            {title}
+          </T>
+        </View>
+      </Row>
+    </View>
+  );
+}
+
+/**
+ * How far the first card reaches up into the band (D-093). The band ends in a
+ * clean curved edge instead of a long fade: a fade from green into a light grey
+ * canvas passes through a muddy grey-green, which is what made the screens look cheap.
+ */
+export const FADE = 72;
+const CURVE = 28;
+
+/** The deep-green wallpaper behind the header: brand green lit from the top, ending in a curved edge. */
+export function Wallpaper() {
+  const { p } = useUi();
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      // The solid base is the gradient's middle stop: the band is green from the first frame,
+      // before the gradient has measured itself (no white flash behind a white title, D-104).
+      style={[StyleSheet.absoluteFill, { backgroundColor: p.dark ? '#093F31' : p.hero, borderBottomLeftRadius: CURVE, borderBottomRightRadius: CURVE, overflow: 'hidden' }]}
+      onLayout={(e) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        if (w !== size.w || h !== size.h) setSize({ w, h });
+      }}
+    >
+      {size.w > 0 && (
+        <Svg width={size.w} height={size.h}>
+          <Defs>
+            <LinearGradient id={`base${id}`} x1="0" y1="0" x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
+              {/* D-086: one clean vertical light on the brand green — no coloured glows. */}
+              {/* D-087: deep emerald, lit from the top — the depth of a premium card, not a flat fill. */}
+              <Stop offset="0" stopColor={p.dark ? '#0F4B3B' : '#17694F'} />
+              <Stop offset="0.55" stopColor={p.dark ? '#093F31' : '#0F513F'} />
+              <Stop offset="1" stopColor={p.dark ? '#062A20' : '#0B4334'} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={size.w} height={size.h} fill={`url(#base${id})`} />
+        </Svg>
+      )}
+    </View>
   );
 }
 
@@ -356,7 +482,7 @@ export function DangerZone({ children, testID }: { children: ReactNode; testID?:
  * `compact` (H2): a 36 × 40 pt glyph for tight rows such as the month pill. Its
  * hit slop keeps the touch target at 48 × 48 pt, so only the drawing shrinks.
  */
-export function IconButton({ icon, label, onPress, disabled, testID, compact = false }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; testID?: string; compact?: boolean }) {
+export function IconButton({ icon, label, onPress, disabled, testID, compact = false, color, weight }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; testID?: string; compact?: boolean; color?: string; weight?: 'duotone' | 'regular' }) {
   const { p } = useUi();
   const w = compact ? 36 : MIN_TAP;
   const h = compact ? 40 : MIN_TAP;
@@ -371,7 +497,7 @@ export function IconButton({ icon, label, onPress, disabled, testID, compact = f
       hitSlop={compact ? { top: (MIN_TAP - h) / 2, bottom: (MIN_TAP - h) / 2, left: (MIN_TAP - w) / 2, right: (MIN_TAP - w) / 2 } : 4}
       style={({ pressed }) => ({ width: w, height: h, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}
     >
-      <Icon name={icon} size={compact ? IconSize.lg : undefined} color={p.onSurface} />
+      <Icon name={icon} size={compact ? IconSize.lg : undefined} color={color ?? p.onSurface} weight={weight} />
     </Pressable>
   );
 }

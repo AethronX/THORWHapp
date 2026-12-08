@@ -58,7 +58,7 @@ export default function GoalForm() {
   return (
     <>
       <Stack.Screen options={{ title: existing ? s.editGoal : s.addGoal }} />
-      <Screen testID="goalForm">
+      <Screen testID="goalForm" title={existing ? s.editGoal : s.addGoal} overlap={false}>
         <Field testID="goal.name" label={s.goalName} hint={s.goalNameHint} value={name} onChangeText={setName} maxLength={40} error={nameError} />
         <Field testID="goal.target" label={s.goalTarget} keyboardType="decimal-pad" value={target} onChangeText={setTarget} suffix={sym} error={targetError} ltr />
         {!existing && (

@@ -64,7 +64,7 @@ export default function ExpenseForm() {
   return (
     <>
       <Stack.Screen options={{ title: existing ? s.editExpense : s.addExpense }} />
-      <Screen testID="expenseForm">
+      <Screen testID="expenseForm" title={existing ? s.editExpense : s.addExpense} overlap={false}>
         <Field
           testID="expense.amount"
           label={s.amount}

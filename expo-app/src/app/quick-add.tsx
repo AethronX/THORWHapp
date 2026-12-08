@@ -9,7 +9,7 @@ import { suggestCategory } from '../domain/smart';
 import { parseTextEntry } from '../domain/textEntry';
 import { minorToEditable } from '../core/amountParser';
 import { useAppState, useController, useUi } from '../ui/AppContext';
-import { Button, Icon, Row, runGuarded, T } from '../ui/components';
+import { Button, Icon, Row, runGuarded, StackHero, T } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { showToast } from '../ui/toast';
 import { PhIcon } from '../ui/icons';
@@ -109,6 +109,10 @@ export default function QuickAdd() {
 
   return (
     <View testID="quickAdd" style={{ flex: 1, backgroundColor: p.background, paddingHorizontal: Space.gutter, paddingBottom: Space.lg, gap: Space.md }}>
+      {/* The same band as every page (D-104); the margin undoes the band's pull into a gutter this view does not have on top. */}
+      <View style={{ marginTop: Space.gutter }}>
+        <StackHero title={s.quickAdd} modal overlap={false} />
+      </View>
       {/* Amount */}
       <View style={{ alignItems: 'center', paddingTop: Space.lg, gap: Space.sm }}>
         <View accessible accessibilityLiveRegion="polite" accessibilityLabel={say(`${s.amount}: ${amount === '' ? money(0) : display}`)}>

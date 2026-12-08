@@ -17,6 +17,7 @@ import { categoryLabel } from '../../ui/format';
 import { authenticate, canUseLock } from '../../ui/lock';
 import { IconSize, MIN_TAP, Space } from '../../ui/theme';
 import { NavRow, Segmented, ToggleRow } from '../../ui/settingsRows';
+import { HeroHeader } from '../../ui/heroBand';
 
 export default function Settings() {
   const st = useAppState();
@@ -101,6 +102,7 @@ export default function Settings() {
 
   return (
     <Screen testID="settings">
+      <HeroHeader title={s.navSettings} month={false} />
       <Card title={s.language}>
         <Segmented<Locale>
           testID="settings.lang"

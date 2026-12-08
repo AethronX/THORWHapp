@@ -148,7 +148,9 @@ export const light: Palette = {
   dark: false,
   // D-085: a neutral canvas, as professional finance apps use (was ivory #F7F5EF). White cards
   // read as crisp layers on it, and the brand green is the only colour that speaks.
-  background: '#F3F4F4',
+  // D-104: the one neutral that was off the brand hue (H180 cyan-grey) now sits on it (H150, like
+  // surfaceMuted, outline and textSubtle), same lightness — the canvas meets the green band as one family.
+  background: '#F3F5F4',
   surface: '#FFFFFF',
   surfaceMuted: '#ECEEED',
   surfaceTonal: '#ECEEED',

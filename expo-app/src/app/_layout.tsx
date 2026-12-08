@@ -1,8 +1,8 @@
 import { useFonts } from 'expo-font';
-import { type ErrorBoundaryProps, router, Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Appearance, AppState as RNAppState, Platform, View } from 'react-native';
+import { Appearance, AppState as RNAppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { expoDbDriver } from '../data/expoDb';
@@ -91,11 +91,9 @@ function Root() {
     return () => sub.remove();
   }, []);
 
-  // iOS sheets have no back button: give every modal a visible "Cancel" (Android has the system back).
-  const modal = {
-    presentation: 'modal' as const,
-    ...(Platform.OS === 'ios' ? { headerLeft: () => <Button kind="text" label={s.cancel} onPress={() => router.back()} testID="modal.cancel" /> } : null),
-  };
+  // D-104: no system bar anywhere — each page draws its own green band with
+  // back (or close, on a sheet: iOS sheets have no back button), see StackHero.
+  const modal = { presentation: 'modal' as const };
   // Explicit layout direction: correct RTL/LTR without relying on the device
   // language or a native restart (works the same in Expo Go and in an APK).
   const content =
@@ -110,10 +108,7 @@ function Root() {
     ) : (
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: p.background },
-          headerTintColor: p.onSurface,
-          headerTitleStyle: { fontFamily: Fonts.medium, fontSize: 17 },
-          headerShadowVisible: false,
+          headerShown: false,
           contentStyle: { backgroundColor: p.background },
         }}
       >
@@ -152,7 +147,8 @@ function Root() {
 
   return (
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: p.background }}>
-      <StatusBar style={p.dark ? 'light' : 'dark'} />
+      {/* Light text over the green band every signed-in page now starts with (D-104). */}
+      <StatusBar style={p.dark || (st.onboarded && st.status === 'ready' && !(st.appLock && needsUnlock)) ? 'light' : 'dark'} />
       {content}
       <ToastHost />
       {covered && <View testID="privacyCover" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: p.background }} />}

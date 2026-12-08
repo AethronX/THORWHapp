@@ -111,7 +111,7 @@ export default function TabsLayout() {
           name="goals"
           options={{ ...tab(s.navGoals, "goals"), headerShown: false }}
         />
-        <Tabs.Screen name="settings" options={tab(s.navSettings, "settings")} />
+        <Tabs.Screen name="settings" options={{ ...tab(s.navSettings, "settings"), headerShown: false }} />
       </Tabs>
     </>
   );

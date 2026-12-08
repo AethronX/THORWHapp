@@ -1115,3 +1115,28 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - **الإدخال (أضعف معيار، 6/10):** الفواتير والاشتراكات الشهرية المكتشفة من أشهر المستخدم نفسه (إيجار، فواتير، نتفليكس…) تظهر في «سجّل بلمسة» **وقت استحقاقها فقط** (من يوم قبل موعدها المعتاد إلى 5 أيام بعده) إذا لم تُسجَّل هذا الشهر: نقرة واحدة تضيفها لليوم بنفس المبلغ والتصنيف والملاحظة، مع «تراجع». حدّ أقصى سطران؛ أقساط الديون لها مسارها الخاص. لا ربط بنكي، لا قراءة رسائل، كله من بيانات الجهاز.
   - **لماذا هنا لا بطاقة جديدة:** منطقة التسجيل اليومي هي مكانها الطبيعي، ولا تظهر إلا حين تفيد — لا تضيف ازدحامًا في بقية الأيام.
 - **الدقة (9/10):** اختبارات خصائص بمولّد عشوائي ثابت البذرة (~19 ألف حالة لكل تشغيل): نص المبلغ ↔ الوحدات الصغيرة بلا فقد لأي عملة وأي حجم، الرقم المعروض = المخزّن حرفيًا، رفض الكسور الزائدة بدل تقريبها، شرائح التصنيفات تجمع للإجمالي، «تقدر تصرفه يوميًا» لا يَعِد بأكثر من المتبقي ولا يصير سالبًا، حساب يوم الراتب وأيام الشهر. نجحت كلها دون تعديل في الكود.
+
+## D-104 — One look on every page: the green band everywhere, and a canvas on the brand hue
+
+**Problem.** Only Home, Expenses, Analytics and Goals wore the green band. Settings, the 16 pushed pages and the 7 sheets kept the system's plain white bar. Moving from a tab into a page felt like entering another app.
+
+**Decision.**
+- The system bar is gone (`headerShown: false`). `Screen` draws `StackHero` itself, looking up its route in `STACK_PAGES`.
+  - The band uses the same `Wallpaper` as the tabs, with the white title at the tabs' exact height (gutter + safe area), so the title does not jump between pages.
+  - Pushed pages get a back button (`header.back`). Sheets get a close button (`modal.cancel`) on every platform; it was iOS-only before.
+  - Edit forms pass their own title (`title={existing ? edit : add}`).
+- The first card rests on the band where the page opens with a card: wealth, investing, holdings, freedom, review, persona, principles, money, country, plus.
+  - On pages that open with grey text or a control, the band ends above the content (`overlap: false`), because grey text on green is unreadable: why, budgets, plan, ask, notifications, income, categories, bank SMS, the forms, quick-add.
+- Settings now uses `HeroHeader` like the other tabs.
+- The status bar is light on every signed-in page.
+- The back and close icons use the regular line weight. Duotone made the back chevron read as a "play" triangle.
+- The band has a solid `p.hero` base, so it is green from the first frame. Before, it was white until the gradient measured itself, behind a white title.
+- **Colour.** The canvas was the only neutral off the brand hue: #F3F4F4, H180 cyan-grey. The others sit on H150–164. It is now #F3F5F4 (H150, same lightness). A test keeps every light neutral within 20° of the brand green.
+
+**Verified.**
+- tsc clean; jest 787 passed. New tests:
+  - back on a pushed page, close on a sheet, no back on a tab;
+  - neutral hues.
+- Before/after screenshots of all 76 shots. No new lint findings in the touched files: two unused imports were removed.
+
+**Risk.** Low. No data, schema or stored setting changed, and every existing testID is kept. On a real iOS sheet, the band's top padding is a guess (Space.sm) until it is seen on a device.
