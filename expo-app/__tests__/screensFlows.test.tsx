@@ -303,10 +303,6 @@ describe('settings', () => {
 
 describe('home: every control opens something (D-090)', () => {
   test.each([
-    ['home.act.income', '/income'],
-    ['home.act.budgets', '/budgets'],
-    ['home.act.goals', '/goals'],
-    ['home.act.wealth', '/wealth'],
     ['home.recent.all', '/expenses'],
     ['home.month.details', '/analytics'],
   ])('%s opens %s', async (id, path) => {

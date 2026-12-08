@@ -155,11 +155,11 @@ export function SectionTitle({ children, testID }: { children: string; testID?: 
  * month switcher as a compact pill on the other side. Replaces the navigator's
  * header bar plus a full-width month row, so the screen's main number starts higher.
  */
-export function ScreenHeader({ title, month = true, action, onHero = false }: { title: string; month?: boolean; action?: ReactNode; onHero?: boolean }) {
+export function ScreenHeader({ title, month = true, action, onHero = false, hijri: showHijri = true }: { title: string; month?: boolean; action?: ReactNode; onHero?: boolean; hijri?: boolean }) {
   const st = useAppState();
   const { p } = useUi();
   const insets = useSafeAreaInsets();
-  const hijri = month ? hijriMonthLabel(st.month, st.locale) : null;
+  const hijri = month && showHijri ? hijriMonthLabel(st.month, st.locale) : null;
   return (
     <Row style={{ justifyContent: 'space-between', paddingTop: insets.top, minHeight: MIN_TAP + insets.top }}>
       <View style={{ flex: 1, minWidth: 0 }} accessibilityRole="header">

@@ -59,7 +59,8 @@ export function HeroHeader({ title, month = true, action, children, overlap = tr
   return (
     <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: overlap ? -FADE + Space.sm : 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: tail, gap: Space.lg }}>
       <Wallpaper />
-      <ScreenHeader title={title} month={month} action={action} onHero />
+      {/* D-095: the Hijri line stays on home only; on the tabs it was one more line of small print. */}
+      <ScreenHeader title={title} month={month} action={action} hijri={false} onHero />
       {children}
     </View>
   );

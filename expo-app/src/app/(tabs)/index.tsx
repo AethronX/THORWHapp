@@ -6,7 +6,6 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 
 import { dayToDate } from '../../core/dates';
 import { FEED_TOPICS, type FeedTopic, interest } from '../../domain/feed';
-import type { Insight } from '../../domain/insights';
 import { spendUsage } from '../../domain/models';
 import { recordingStreak } from '../../domain/persona';
 import { principleScore } from '../../domain/principles';
@@ -19,7 +18,6 @@ import {
   incomeTotal,
   availableTotal,
   monthRemaining,
-  insights,
   isViewingCurrentMonth,
   freedom,
   lastSevenDays,
@@ -62,41 +60,14 @@ import { iconTone, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/t
 export default function Dashboard() {
   const st = useAppState();
   const c = useController();
-  const { s, p, money } = useUi();
+  const { s, money } = useUi();
   const current = isViewingCurrentMonth(st);
-  // Next step first; alerts below skip whatever the top step already says.
+  // D-095: alerts live in the next-step card; home no longer repeats them in a second list.
   const [copying, setCopying] = useState(false);
   const steps = guidance(st, { emergency: s.emergencyGoalName, season: s.seasonGoalName });
   const top = steps[0];
-  const sameAsTop = (i: Insight) =>
-    !!top &&
-    ((top.kind === 'addIncome' && i.kind === 'noIncome') ||
-      (top.kind === 'overspending' && i.kind === 'negativeCashFlow') ||
-      (top.kind === 'overBudget' && i.kind === 'overBudget' && i.categoryId === top.categoryId) ||
-      (top.kind === 'goalAtRisk' && i.kind === 'goalAtRisk' && i.goal?.id === top.goal.id));
-  const list = insights(st).filter((i) => !sameAsTop(i));
   const budgeted = spends(st).filter((x) => x.limitMinor != null);
 
-  const insightText = (i: Insight): string => {
-    const amount = money(i.amountMinor ?? 0);
-    const cat = i.categoryId != null ? st.categoriesById.get(i.categoryId) : undefined;
-    const catName = cat ? categoryLabel(cat, s) : '';
-    switch (i.kind) {
-      case 'noIncome':
-        return s.insightNoIncome;
-      case 'negativeCashFlow':
-        return s.insightNegativeCashFlow(amount);
-      case 'overBudget':
-        return s.insightOverBudget(catName, amount);
-      case 'nearBudget':
-        return s.insightNearBudget(catName, amount);
-      case 'goalAtRisk':
-        return s.insightGoalAtRisk(i.goal!.name, money(i.requiredMonthlyMinor ?? 0));
-      case 'goalOverdue':
-        return s.insightGoalOverdue(i.goal!.name, amount);
-    }
-  };
-  const insightIcon = (i: Insight): [IconName, string] => (i.severity === 'critical' ? ['error', p.negative] : i.severity === 'warning' ? ['warning', p.warning] : ['info', p.primary]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -153,23 +124,6 @@ export default function Dashboard() {
         {current && <AskBar />}
         {current && <ForYou />}
 
-        {/* Alerts only when there is one: an "all good" card is a card to scroll past. */}
-        {list.length > 0 && (
-          <Section title={s.insightsTitle} testID="insights">
-            {list.slice(0, 4).map((i, idx) => {
-              const [icon, color] = insightIcon(i);
-              return (
-                <Row key={idx} style={{ alignItems: 'flex-start' }}>
-                  <Icon name={icon} color={color} />
-                  <View style={{ flex: 1 }}>
-                    <T testID={`insight.${i.kind}`}>{insightText(i)}</T>
-                  </View>
-                </Row>
-              );
-            })}
-          </Section>
-        )}
-
         {budgeted.length > 0 && (
           <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
             {budgeted.map((x) => (
@@ -224,7 +178,6 @@ function HomeTop() {
   const safe = safeToSpend(st);
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const month = formatMonth(st.month, st.locale);
-  const current = isViewingCurrentMonth(st);
 
   // Privacy in public: mask every amount with one tap.
   const eye = (
@@ -299,7 +252,6 @@ function HomeTop() {
         )}
       </View>
 
-      {current && <Actions />}
     </View>
   );
 }
@@ -311,41 +263,6 @@ function HomeTop() {
  */
 /** D-087: the one number people open the app for, set larger than any other figure (shrinks to fit). */
 const HEADLINE = { textAlign: 'center', fontSize: 44, lineHeight: 58, letterSpacing: -0.8 } as const;
-
-/** Round actions under the headline: the four things people do most from home. */
-function Actions() {
-  const { s, p } = useUi();
-  const items: { key: string; icon: IconName; label: string; to: string }[] = [
-    { key: 'income', icon: 'income', label: s.income, to: '/income' },
-    { key: 'budgets', icon: 'wallet', label: s.actBudgets, to: '/budgets' },
-    { key: 'goals', icon: 'target', label: s.actGoals, to: '/goals' },
-    { key: 'wealth', icon: 'coins', label: s.actWealth, to: '/wealth' },
-  ];
-  return (
-    <Row gap={0} style={{ justifyContent: 'space-around' }} testID="home.actions">
-      {items.map((a) => (
-        <PressScale
-          key={a.key}
-          testID={`home.act.${a.key}`}
-          accessibilityRole="button"
-          accessibilityLabel={a.label}
-          onPress={() => {
-            haptic.tap();
-            router.push(a.to as never);
-          }}
-          style={{ width: 76, alignItems: 'center', gap: Space.xs }}
-        >
-          <View style={{ width: MIN_TAP, height: MIN_TAP, borderRadius: MIN_TAP / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#FFFFFF', 0.14), borderWidth: 1, borderColor: withAlpha('#FFFFFF', 0.28) }}>
-            <Icon name={a.icon} size={IconSize.xl} weight="regular" color={p.onHero} />
-          </View>
-          <T variant="small" center color={p.onHero} numberOfLines={1}>
-            {a.label}
-          </T>
-        </PressScale>
-      ))}
-    </Row>
-  );
-}
 
 /** The month in plain figures: spent, what is left, and the bar between them. */
 function MonthCard() {
