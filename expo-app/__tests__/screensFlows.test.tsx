@@ -339,7 +339,7 @@ describe('home: every control opens something (D-090)', () => {
 
   test('with no salary yet this month, the panel puts income first', async () => {
     await seed({ income: null });
-    const r = open('/');
+    open('/');
     await screen.findByTestId('dashboard');
     fireEvent(screen.getByTestId('dashboard.addExpense'), 'longPress');
     await screen.findByTestId('addMenu.smart.income');
