@@ -1140,3 +1140,20 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Before/after screenshots of all 76 shots. No new lint findings in the touched files: two unused imports were removed.
 
 **Risk.** Low. No data, schema or stored setting changed, and every existing testID is kept. On a real iOS sheet, the band's top padding is a guess (Space.sm) until it is seen on a device.
+
+## D-105 — The green band is for the tabs only; pages get one calm header
+
+**Owner feedback on D-104.** "Not every page needs that design — it feels lost." With a green band on all 29 screens, nothing stood out. A page's own content had to compete with the green, including its green hero card.
+
+**Decision.**
+- **Tabs.** The band stays on the five tabs: Home, Expenses, Analytics, Goals and Settings. These are the doors into the app.
+- **Pages and sheets.** Every pushed page and every sheet gets the same calm header on the canvas:
+  - a line chevron back, or a close button on a sheet;
+  - the title in ink, with dark status-bar text;
+  - no green band and no overlap.
+- **What D-104 left in place.** Every page still has the same header, in the same place, with the same buttons, and none uses the system's white bar. The canvas stays on the brand hue (H150). The line-weight chevron and the green-from-the-first-frame band also stay.
+- **Green inside pages.** Where a page has green, it is that page's own hero card (net worth, freedom days, Plus). There it reads as emphasis, not wallpaper.
+
+**Verified.**
+- tsc clean; jest 788 passed.
+- Screenshots of all 76 shots.

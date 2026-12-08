@@ -109,9 +109,9 @@ export default function QuickAdd() {
 
   return (
     <View testID="quickAdd" style={{ flex: 1, backgroundColor: p.background, paddingHorizontal: Space.gutter, paddingBottom: Space.lg, gap: Space.md }}>
-      {/* The same band as every page (D-104); the margin undoes the band's pull into a gutter this view does not have on top. */}
+      {/* The same header as every sheet (D-105); the margin undoes its pull into a gutter this view does not have on top. */}
       <View style={{ marginTop: Space.gutter }}>
-        <StackHero title={s.quickAdd} modal overlap={false} />
+        <StackHero title={s.quickAdd} modal />
       </View>
       {/* Amount */}
       <View style={{ alignItems: 'center', paddingTop: Space.lg, gap: Space.sm }}>

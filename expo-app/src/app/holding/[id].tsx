@@ -48,7 +48,7 @@ function NewHolding() {
   return (
     <>
       <Stack.Screen options={{ title: s.ledgerAdd }} />
-      <Screen testID="holdingNew" title={s.ledgerAdd} overlap={false}>
+      <Screen testID="holdingNew" title={s.ledgerAdd}>
         <Field testID="holding.name" label={s.holdingName} value={name} onChangeText={setName} maxLength={50} error={submitted && name.trim() === '' ? s.errNameEmpty : null} />
         <View style={{ gap: Space.sm }}>
           <T variant="label">{s.holdingKindLabel}</T>

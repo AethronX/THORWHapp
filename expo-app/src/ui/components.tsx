@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Animated, Easing, NativeScrollEvent, NativeSy
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { router, useRoute } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 import { addMonths } from '../core/dates';
 import { toArabicDigits } from '../core/digits';
@@ -125,47 +126,47 @@ export const READABLE_WIDTH = 720;
  * centres (D-078): Android 16 lets every app fill a large screen, and a line
  * of Arabic 1,200 points wide is not read, it is searched.
  */
-export function Screen({ children, testID, onScroll, title, overlap }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title on the band, when it differs from its default (edit vs add). */ title?: string; /** false when what follows the band is not a card. */ overlap?: boolean }) {
+export function Screen({ children, testID, onScroll, title }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title, when it differs from its default (edit vs add). */ title?: string }) {
   const { p, s } = useUi();
   const page = useStackPage();
   return (
     <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
-      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} overlap={overlap ?? page.overlap ?? true} />}
+      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} />}
       {children}
     </ScrollView>
   );
 }
 
 /**
- * D-104: every page pushed over the tabs wears the same band as the tabs —
- * deep green, curved edge, the first card resting on it — instead of the
- * system's plain white bar. One look across the whole app.
+ * D-105: the green band belongs to the five tabs only — the doors into the app.
+ * A page pushed over them, or a sheet, gets one calm header on the canvas:
+ * the same back (or close) and title in the same place on every page, and no
+ * second wall of green (D-104 put the band everywhere; it drowned the content).
  */
-/** `overlap: false` where the page opens with text or a control, not a card: grey text on green is unreadable. */
-type StackPage = { title: (s: Strings) => string; modal?: boolean; overlap?: boolean };
+type StackPage = { title: (s: Strings) => string; modal?: boolean };
 export const STACK_PAGES: Record<string, StackPage> = {
-  income: { title: (s) => s.incomeTitle, overlap: false },
-  budgets: { title: (s) => s.budgetsScreenTitle, overlap: false },
-  categories: { title: (s) => s.categories, overlap: false },
+  income: { title: (s) => s.incomeTitle },
+  budgets: { title: (s) => s.budgetsScreenTitle },
+  categories: { title: (s) => s.categories },
   wealth: { title: (s) => s.wealthOpen },
   principles: { title: (s) => s.principlesTitle },
   persona: { title: (s) => s.personaTitle },
   invest: { title: (s) => s.investTitle },
   freedom: { title: (s) => s.freedomTitle },
   review: { title: (s) => s.reviewTitle },
-  notifications: { title: (s) => s.notifyTitle, overlap: false },
+  notifications: { title: (s) => s.notifyTitle },
   country: { title: (s) => s.countryTitle },
   'holding/[id]': { title: (s) => s.ledgerTitle },
-  plan: { title: (s) => s.planTitle, overlap: false },
-  why: { title: (s) => s.whyTitle, overlap: false },
+  plan: { title: (s) => s.planTitle },
+  why: { title: (s) => s.whyTitle },
   money: { title: (s) => s.moneyTitle },
-  ask: { title: (s) => s.askTitle, overlap: false },
+  ask: { title: (s) => s.askTitle },
   'expense/[id]': { title: (s) => s.addExpense, modal: true },
   plus: { title: (s) => s.plusTitle, modal: true },
   'debt/[id]': { title: (s) => s.addDebt, modal: true },
   'asset/[id]': { title: (s) => s.addAsset, modal: true },
   'quick-add': { title: (s) => s.quickAdd, modal: true },
-  'bank-sms': { title: (s) => s.bankSmsTitle, modal: true, overlap: false },
+  'bank-sms': { title: (s) => s.bankSmsTitle, modal: true },
   'goal/[id]': { title: (s) => s.addGoal, modal: true },
 };
 
@@ -183,28 +184,26 @@ export function useStackPage(): StackPage | null {
 }
 
 /** The band at the top of a stack page: back (or close, on a sheet) and the page title. */
-export function StackHero({ title, modal = false, overlap = true }: { title: string; modal?: boolean; overlap?: boolean }) {
+export function StackHero({ title, modal = false }: { title: string; modal?: boolean }) {
   const { p, s } = useUi();
   const insets = useSafeAreaInsets();
   // A sheet on iOS starts below the status bar; a pushed page starts under it.
-  // The title row sits exactly where a tab's title sits (HeroHeader: gutter + safe area),
-  // so moving from a tab to a page does not make the title jump.
-  const top = modal && Platform.OS === 'ios' ? Space.sm : insets.top + Space.gutter;
+  const top = modal && Platform.OS === 'ios' ? Space.sm : insets.top + Space.md;
   return (
-    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: overlap ? -FADE + Space.sm : 0, paddingHorizontal: Space.sm, paddingTop: top, paddingBottom: overlap ? FADE : Space.xl }}>
-      <Wallpaper />
+    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, paddingHorizontal: Space.sm, paddingTop: top }}>
+      {/* Dark clock and battery on the light canvas; the tab underneath gets its light ones back on return. */}
+      <StatusBar style="dark" />
       <Row gap={Space.xs} style={{ minHeight: MIN_TAP }}>
         <IconButton
           icon={modal ? 'close' : 'back'}
           label={modal ? s.cancel : s.back}
-          color={p.onHero}
           // A clean line chevron, as on every platform's own back button; duotone reads as a "play" triangle.
           weight="regular"
           testID={modal ? 'modal.cancel' : 'header.back'}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         />
         <View style={{ flex: 1, minWidth: 0 }} accessibilityRole="header">
-          <T variant="headline" color={p.onHero} numberOfLines={2}>
+          <T variant="headline" numberOfLines={2}>
             {title}
           </T>
         </View>
