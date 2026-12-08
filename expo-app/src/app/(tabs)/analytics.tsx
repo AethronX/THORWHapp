@@ -153,6 +153,49 @@ export default function Analytics() {
             </T>
           </View>
         )}
+        {/*
+          D-100: the daily allowance lives inside the month card (one card fewer);
+          the home hero shows the same number large, so here it is a quiet row
+          that carries the formula one tap away (transparency builds trust).
+        */}
+        {safe && (
+          <View testID="analytics.safe" style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
+            <Row style={{ alignItems: 'flex-start' }}>
+              <Icon name="wallet" size={IconSize.lg} color={p.primary} />
+              <View style={{ flex: 1, gap: Space.xxs }}>
+                <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <T variant="small" muted>
+                    {s.safeTitle}
+                  </T>
+                  <AnimatedAmount minor={safe.perDayMinor} variant="amount" color={safe.perDayMinor > 0 ? p.onSurface : p.negative} testID="analytics.safe.amount" />
+                </Row>
+                <T variant="small" muted>
+                  {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
+                </T>
+                <Pressable
+                  testID="analytics.safe.how"
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showHow }}
+                  onPress={() => setShowHow(!showHow)}
+                  hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
+                  style={{ marginTop: Space.xxs, alignSelf: 'flex-start' }}
+                >
+                  <Row gap={Space.xs}>
+                    <Icon name="info" size={IconSize.sm} color={p.primary} />
+                    <T variant="label" color={p.primary}>
+                      {s.safeHow}
+                    </T>
+                  </Row>
+                </Pressable>
+                {showHow && (
+                  <T variant="small" muted testID="analytics.safe.explain">
+                    {s.safeExplain(money(safe.availableMinor), money(safe.spentMinor), money(safe.plannedSavingMinor), String(Math.max(1, safe.daysLeft)))}
+                  </T>
+                )}
+              </View>
+            </Row>
+          </View>
+        )}
         {/* Month-end forecast (current month only). */}
         {forecast != null && (
           <Row testID="analytics.forecast" style={{ alignItems: 'flex-start', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
@@ -168,46 +211,6 @@ export default function Analytics() {
           </Row>
         )}
       </View>
-
-      {/* Safe daily spend, with the formula one tap away (transparency builds trust). */}
-      {safe && (
-        <Card testID="analytics.safe">
-          <Row style={{ alignItems: 'flex-start' }} gap={Space.md}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="wallet" size={IconSize.xl} color={p.primary} />
-            </View>
-            <View style={{ flex: 1, gap: Space.xxs }}>
-              <T variant="small" muted>
-                {s.safeTitle}
-              </T>
-              <AnimatedAmount minor={safe.perDayMinor} variant="title" color={safe.perDayMinor > 0 ? p.onSurface : p.negative} testID="analytics.safe.amount" />
-              <T variant="small" muted>
-                {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
-              </T>
-              <Pressable
-                testID="analytics.safe.how"
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showHow }}
-                onPress={() => setShowHow(!showHow)}
-                hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
-                style={{ marginTop: Space.xs }}
-              >
-                <Row gap={Space.xs}>
-                  <Icon name="info" size={IconSize.sm} color={p.primary} />
-                  <T variant="label" color={p.primary}>
-                    {s.safeHow}
-                  </T>
-                </Row>
-              </Pressable>
-              {showHow && (
-                <T variant="small" muted testID="analytics.safe.explain">
-                  {s.safeExplain(money(safe.availableMinor), money(safe.spentMinor), money(safe.plannedSavingMinor), String(Math.max(1, safe.daysLeft)))}
-                </T>
-              )}
-            </View>
-          </Row>
-        </Card>
-      )}
 
       {/* Where the money went: the first thing people look for here, so it comes first. */}
       {slices.length > 0 && (
