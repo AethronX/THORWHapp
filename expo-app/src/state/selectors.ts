@@ -404,6 +404,23 @@ export function upcoming(s: AppState, withinDays = 10): UpcomingPayment[] {
 }
 
 /**
+ * D-103: monthly repeats (rent, bills, subscriptions) that are due now — from
+ * the day before their usual day to five days after — and not yet recorded
+ * this month. Home offers each as a one-tap entry, so a known bill never has
+ * to be typed. Debt instalments have their own flow (wealth); current month only.
+ */
+export function dueToRecord(s: AppState): RecurringPayment[] {
+  if (!isViewingCurrentMonth(s)) return [];
+  const debtCat = s.debts.some((d) => d.dueDay != null && d.remainingMinor > 0) ? [...s.categoriesById.values()].find((c) => c.key === 'debt')?.id : undefined;
+  const last = daysInMonth(s.today.year, s.today.month);
+  return recurring(s).filter((r) => {
+    if (r.paidThisMonth || r.categoryId === debtCat || !s.categoriesById.has(r.categoryId)) return false;
+    const due = Math.min(r.day, last);
+    return s.today.day >= due - 1 && s.today.day <= due + 5;
+  });
+}
+
+/**
  * Budget run-out per category with a limit (current month only). Fixed bills
  * (rent, utilities…) are paid once, so a daily pace means nothing for them:
  * they get no outlook.

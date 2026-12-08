@@ -345,3 +345,27 @@ describe('home: every control opens something (D-090)', () => {
     await waitFor(() => expect(screen.queryByTestId('addMenu')).toBeNull());
   });
 });
+
+describe('one-tap bills (D-103)', () => {
+  test('a monthly bill due now is offered on home, and recorded with one tap', async () => {
+    await seed({ expenses: [['housing', 350, 10, 8], ['housing', 350, 11, 9]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    const offer = await screen.findByTestId('quickBar.due.0');
+    expect(offer.props.accessibilityLabel).toBe(ar.recordDue('السكن', '\u200E350.000\u200E\u00A0ر.ع.'));
+    press('quickBar.due.0');
+    await waitFor(() => expect(screen.queryByTestId('quickBar.due.0')).toBeNull());
+    // It went in as an expense this month.
+    await act(() => router.push('/expenses'));
+    await screen.findByTestId('expenses');
+    expect(screen.getAllByText(/350\.000/).length).toBeGreaterThan(0);
+  });
+
+  test('nothing is offered when the bill is already recorded this month, or not due yet', async () => {
+    await seed({ expenses: [['housing', 350, 10, 20], ['housing', 350, 11, 20]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    await screen.findByTestId('quickBar');
+    expect(screen.queryByTestId('quickBar.due.0')).toBeNull();
+  });
+});

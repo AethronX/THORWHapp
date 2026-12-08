@@ -17,6 +17,7 @@ import {
   health,
   incomeTotal,
   availableTotal,
+  dueToRecord,
   monthRemaining,
   isViewingCurrentMonth,
   freedom,
@@ -39,6 +40,7 @@ import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { WeekBars } from '../../ui/charts';
 import { AnimatedAmount, Button, Card, type ChipTone, Icon, IconButton, IconChip, IconName, LabeledProgress, ProgressBar, READABLE_WIDTH, Row, runGuarded, Screen, ScreenHeader, SectionHeader, SectionTitle, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
+import { showToast } from '../../ui/toast';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort, formatMonth } from '../../ui/format';
 import { NextStepCard } from '../../ui/Guidance';
 import { PressScale, Reveal } from '../../ui/motion';
@@ -464,8 +466,34 @@ function WeeklyReviewCard() {
 /** One-tap logging: the most used categories as round shortcuts in a swipeable row, with today / last 7 days. */
 function QuickBar() {
   const st = useAppState();
-  const { s, p, money } = useUi();
+  const c = useController();
+  const { s, p, money, say } = useUi();
+  const [busy, setBusy] = useState(false);
   const r = recentSpending(st);
+  const due = dueToRecord(st).slice(0, 2);
+  const nameOf = (x: (typeof due)[number]) => {
+    const cat = st.categoriesById.get(x.categoryId);
+    return x.label || (cat ? categoryLabel(cat, s) : '');
+  };
+  // D-103: a known monthly bill is one tap — same amount, category and note as last time, dated today, with undo.
+  const record = async (x: (typeof due)[number]) => {
+    if (busy) return;
+    setBusy(true);
+    let id: number | null = null;
+    const ok = await runGuarded(async () => {
+      id = await c.addExpense({ amountMinor: x.amountMinor, categoryId: x.categoryId, date: st.today, note: x.label });
+    }, s.errGeneric);
+    setBusy(false);
+    if (!ok) return;
+    haptic.success();
+    const newId = id;
+    const cat = st.categoriesById.get(x.categoryId);
+    showToast({
+      message: s.toastExpenseAdded(money(x.amountMinor), cat ? categoryLabel(cat, s) : ''),
+      actionLabel: s.undo,
+      onAction: newId == null ? undefined : () => runGuarded(() => c.deleteExpense(newId), s.errGeneric),
+    });
+  };
   const streak = recordingStreak(st.history, st.today);
   const cats = shortcutCategories(st);
   return (
@@ -497,6 +525,33 @@ function QuickBar() {
           </View>
         }
       />
+      {due.map((x, i) => {
+        const cat = st.categoriesById.get(x.categoryId);
+        const name = nameOf(x);
+        return (
+          <PressScale
+            key={`${x.categoryId}:${x.label}`}
+            testID={`quickBar.due.${i}`}
+            accessibilityRole="button"
+            accessibilityLabel={say(s.recordDue(name, money(x.amountMinor)))}
+            accessibilityHint={s.recordDueHint}
+            accessibilityState={{ disabled: busy }}
+            onPress={() => record(x)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: MIN_TAP, paddingVertical: Space.sm, paddingHorizontal: Space.md, borderRadius: Radii.lg, backgroundColor: p.primaryContainer }}
+          >
+            <Icon name={cat ? categoryIcon(cat) : 'calendar'} size={IconSize.lg} color={p.primary} />
+            <View style={{ flex: 1 }}>
+              <T variant="label" color={p.onPrimaryContainer} numberOfLines={1}>
+                {s.recordDue(name, money(x.amountMinor))}
+              </T>
+              <T variant="small" muted numberOfLines={1}>
+                {s.recordDueWhy}
+              </T>
+            </View>
+            <Icon name="add" size={IconSize.lg} color={p.primary} />
+          </PressScale>
+        );
+      })}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -Space.gutter }} contentContainerStyle={{ paddingHorizontal: Space.gutter, gap: Space.md }}>
         {[...cats, null].map((c) => {
           const tone = c ? iconTone(p, false) : null;
