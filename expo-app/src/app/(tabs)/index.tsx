@@ -653,11 +653,6 @@ function ForYou() {
     <View testID="home.foryou" style={{ gap: Space.md }}>
       <SectionHeader
         title={s.feedTitle}
-        sub={
-          <T variant="small" muted>
-            {s.feedSub}
-          </T>
-        }
         action={
           reset ? (
             <Pressable testID="home.foryou.reset" accessibilityRole="button" hitSlop={Space.sm} onPress={() => runGuarded(() => c.feedReset(), s.errGeneric)} style={{ paddingVertical: Space.xxs }}>
@@ -754,7 +749,7 @@ function ForYou() {
 /** Last 7 days as tappable bars; the selected day's total and entries are spelled out. */
 function WeekCard() {
   const st = useAppState();
-  const { s, p, money, say } = useUi();
+  const { s, money, say } = useUi();
   const days = lastSevenDays(st);
   const [sel, setSel] = useState(6);
   const name = (i: number) => (i === 6 ? s.weekToday : s.weekdays[dayToDate(days[i].day).getDay()]);
@@ -774,14 +769,9 @@ function WeekCard() {
         dayName={(i) => say(detail(i))}
       />
       {/* The selected day in words, right under the bars: no extra box (home plan H5). */}
-      <View style={{ gap: Space.xxs }}>
-        <T variant="label" testID="week.detail">
-          {detail(sel)}
-        </T>
-        <T variant="small" color={p.textSubtle}>
-          {s.weekHint}
-        </T>
-      </View>
+      <T variant="label" testID="week.detail">
+        {detail(sel)}
+      </T>
     </Section>
   );
 }

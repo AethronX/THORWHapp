@@ -405,3 +405,19 @@ describe('faster entry (D-107)', () => {
     expect(within(radios[1]).getByText('الطعام والبقالة')).toBeTruthy();
   });
 });
+
+describe('less reading (D-109)', () => {
+  test('explanations sit behind a small link; tapping it opens and closes them', async () => {
+    await seed({ expenses: [['food', 5, 11, 2]] });
+    open('/freedom');
+    await screen.findByTestId('freedom');
+    const ar = STRINGS.ar;
+    expect(screen.queryByText(ar.freedomHow)).toBeNull();
+    const toggle = screen.getByTestId('freedom.how.toggle');
+    expect(toggle.props.accessibilityState).toEqual({ expanded: false });
+    press('freedom.how.toggle');
+    expect(screen.getByText(ar.freedomHow)).toBeTruthy();
+    press('freedom.how.toggle');
+    expect(screen.queryByText(ar.freedomHow)).toBeNull();
+  });
+});

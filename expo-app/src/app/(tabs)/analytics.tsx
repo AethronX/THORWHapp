@@ -19,7 +19,7 @@ import {
   weekdayHabit,
 } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, SectionHeader, T } from '../../ui/components';
+import { AnimatedAmount, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, SectionHeader, T, Footnote } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
@@ -331,9 +331,7 @@ export default function Analytics() {
                 .join(s.listSep)}
             />
             <HeatLegend less={s.calendarLess} more={s.calendarMore} />
-            <T variant="small" muted>
-              {s.calendarNote}
-            </T>
+            <Footnote>{s.calendarNote}</Footnote>
             <T variant="small" muted testID="analytics.noSpend">
               {s.calendarNoSpend(noSpendDays)}
             </T>

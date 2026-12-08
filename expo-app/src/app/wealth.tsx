@@ -8,11 +8,11 @@ import type { Debt } from '../domain/models';
 import { payoffPlan, suggestedExtra } from '../domain/wealth';
 import { wealth } from '../state/selectors';
 import { useAppState, useController, useUi } from '../ui/AppContext';
-import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, Icon, IconButton, LabeledProgress, Row, runGuarded, Screen, T } from '../ui/components';
+import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Footnote } from '../ui/components';
 import { haptic } from '../ui/feedback';
-import { formatDate, formatDateNear, formatMonth } from '../ui/format';
+import { formatDateNear, formatMonth } from '../ui/format';
 import { AmountEditor } from '../ui/InlineEditor';
-import { IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
+import { MIN_TAP, Radii, Space } from '../ui/theme';
 
 /**
  * Net worth = recorded assets − remaining recorded obligations. Every number
@@ -60,14 +60,7 @@ export default function Wealth() {
           </T>
         )}
       </HeroPanel>
-      <Row style={{ alignItems: 'flex-start' }} gap={Space.xs}>
-        <Icon name="info" size={IconSize.sm} color={p.textSubtle} />
-        <View style={{ flex: 1 }}>
-          <T variant="small" muted>
-            {s.wealthGoalsNote}
-          </T>
-        </View>
-      </Row>
+      <Footnote label={s.noteLabel}>{s.wealthGoalsNote}</Footnote>
 
       <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />
 
@@ -168,9 +161,7 @@ function DebtItem({ debt }: { debt: Debt }) {
                   : s.payoffExtraNoInterest(money(plan.extraMinor), s.monthsCount(plan.base.months - plan.withExtra.months))}
               </T>
             )}
-            <T variant="small" muted>
-              {s.payoffAssumption}
-            </T>
+            <Footnote label={s.assumptionsLabel}>{s.payoffAssumption}</Footnote>
           </View>
         ))}
       {!done &&

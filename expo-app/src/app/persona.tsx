@@ -4,10 +4,10 @@ import { View } from 'react-native';
 import { EARLY_EXPENSES, EARLY_SPAN_DAYS, MIN_SPAN_DAYS, Trait } from '../domain/persona';
 import { persona } from '../state/selectors';
 import { useAppState, useUi } from '../ui/AppContext';
-import { Button, Card, EmptyState, HeroPanel, Icon, LabeledProgress, Row, Screen, T } from '../ui/components';
+import { Button, Card, EmptyState, HeroPanel, Icon, LabeledProgress, Row, Screen, T, Footnote } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { categoryLabel, formatPercent } from '../ui/format';
-import { IconSize, Radii, Space } from '../ui/theme';
+import { IconSize, Space } from '../ui/theme';
 
 /**
  * "Your money personality" (D-045): the pattern in the user's own everyday
@@ -99,17 +99,11 @@ export default function Persona() {
       </Card>
 
       <Card title={s.traitsTitle} testID="persona.traits">
-        <T variant="small" muted>
-          {s.personaIntro}
-        </T>
+        <Footnote label={s.aboutNumbers}>{s.personaIntro}</Footnote>
         {r.traits.map((t) => (
           <TraitRow key={t.key} t={t} />
         ))}
-        <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md }}>
-          <T variant="small" muted testID="persona.basis">
-            {s.personaBasis(r.expenses, money(r.everydayMinor))}
-          </T>
-        </View>
+        <Footnote testID="persona.basis">{s.personaBasis(r.expenses, money(r.everydayMinor))}</Footnote>
       </Card>
     </Screen>
   );

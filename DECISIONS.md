@@ -1200,3 +1200,28 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
   - The frost is Material's own surface for a pinned bar.
 - **Web preview:** the near-opaque frost too. In the headless preview, text behind the header stayed sharp, so the web blur could not be confirmed.
 - **Still to check on a device:** the exact iOS look, which needs a TestFlight build.
+
+## D-109 — Less reading: explanations behind a small "ⓘ" link
+
+**Why.** The owner said the app "reads like a book". We measured it in the web preview by counting visible words on each of the 76 screenshots. The worst screens showed 100–135 words in one view, and 28 screens showed more than 80. Studies of reading on screens (NN/g) find people read only about a fifth of the words on a page. Calm reference apps, Surra among them, show a title, one line, and the action.
+
+**What changed.**
+- New `Footnote` component: a small "ⓘ" link with a short label. Tapping it shows the paragraph, and tapping again hides it. It reports `expanded` to screen readers.
+- Moved behind a link (the content is unchanged):
+  - **Investments:** the ledger intro, the holdings note, the calculator intro, the learn note, and the currency-mixing note.
+  - **Wealth:** the goals note and the payoff assumptions.
+  - **Freedom:** the "how we calculate" text.
+  - **Persona:** the intro and the basis.
+  - **Why this number:** the data note.
+  - **Analytics:** the calendar note.
+- Removed outright:
+  - The "For you" feed subtitle on home.
+  - The "tap any day" hint under the week bars, because the bars already look tappable.
+- **Still visible:** every warning or safety text, namely the investment disclaimer, "not a forecast or a promise", the share privacy line and the principles disclaimer.
+
+**Result** (same seeded data):
+- Words in the whole app went from 12,791 to 12,006.
+- Screens over 80 visible words went from 28 to 22.
+- Persona went from 107 to 82 visible words, wealth from 116 to 90, freedom from 104 to 83, and why from 93 to 74.
+
+**Test.** `screensFlows` › less reading (D-109) checks that the text is hidden by default and that the link opens and closes it.

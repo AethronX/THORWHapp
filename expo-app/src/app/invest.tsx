@@ -9,7 +9,7 @@ import { Chips } from '../ui/Chips';
 import { position, totalsByCurrency } from '../domain/ledger';
 import { isViewingCurrentMonth, readiness, safeToSpend } from '../state/selectors';
 import { useAppState, useUi } from '../ui/AppContext';
-import { Button, Card, CurrentMonthOnly, EmptyState, Field, HeroPanel, Icon, LabeledProgress, Row, Screen, StatusChip, T } from '../ui/components';
+import { Button, Card, CurrentMonthOnly, EmptyState, Field, HeroPanel, Icon, LabeledProgress, Row, Screen, StatusChip, T, Footnote } from '../ui/components';
 import { haptic } from '../ui/feedback';
 import { currencySymbol, formatPercent, formatQuantity } from '../ui/format';
 import { IconSize, MIN_TAP, Radii, Space } from '../ui/theme';
@@ -153,9 +153,7 @@ function Ledger() {
   const totals = totalsByCurrency(positions);
   return (
     <Card title={s.ledgerTitle} testID="invest.ledger" action={<Button size="sm" kind="text" icon="add" label={s.ledgerAdd} onPress={() => router.push(!hasPlus(st.plus) && st.holdings.length >= FREE_LIMITS.holdings ? '/plus' : '/holding/new')} testID="invest.ledger.add" />}>
-      <T variant="small" muted>
-        {s.ledgerIntro}
-      </T>
+      <Footnote label={s.aboutNumbers}>{s.ledgerIntro}</Footnote>
       {positions.length === 0 ? (
         <EmptyState compact icon="chartUp" title={s.ledgerEmpty} testID="invest.ledger.empty" />
       ) : (
@@ -220,9 +218,7 @@ function Ledger() {
             </Pressable>
           ))}
           {totals.length > 1 && (
-            <T variant="small" muted testID="invest.ledger.noMixing">
-              {s.ledgerNoMixing}
-            </T>
+            <Footnote testID="invest.ledger.noMixing">{s.ledgerNoMixing}</Footnote>
           )}
         </>
       )}
@@ -250,9 +246,7 @@ function Holdings() {
           ))}
         </>
       )}
-      <T variant="small" muted>
-        {s.holdingsNote}
-      </T>
+      <Footnote label={s.aboutNumbers}>{s.holdingsNote}</Footnote>
     </Card>
   );
 }
@@ -392,9 +386,7 @@ function Calculators() {
   const sym = currencySymbol(st.currency, st.locale, st.classicSign);
   return (
     <Card title={s.lcTitle} testID="invest.calc">
-      <T variant="small" muted>
-        {s.lcIntro}
-      </T>
+      <Footnote>{s.lcIntro}</Footnote>
       <Chips testID="calc.kind" value={kind} onChange={setKind} options={(['fees', 'inflation', 'loss'] as const).map((k) => [k, s.lcKind[k]] as const)} />
       <Field testID="calc.amount" label={kind === 'fees' ? s.lcMonthly : s.lcAmount} keyboardType="decimal-pad" value={amount} onChangeText={setAmount} suffix={sym} ltr />
       <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
@@ -455,9 +447,7 @@ function Learn() {
           </View>
         );
       })}
-      <T variant="small" muted>
-        {s.learnNote}
-      </T>
+      <Footnote label={s.noteLabel}>{s.learnNote}</Footnote>
     </Card>
   );
 }
