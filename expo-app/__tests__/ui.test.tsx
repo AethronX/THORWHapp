@@ -88,13 +88,20 @@ afterEach(() => {
 
 const app = () => renderRouter('./src/app', { initialUrl: '/' });
 const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+
+/** + opens the add panel (D-091); pick "expense", whether it is the suggestion or a tile. */
+async function addExpenseFromPanel() {
+  press('dashboard.addExpense');
+  await screen.findByTestId('addMenu');
+  press(screen.queryByTestId('addMenu.smart.expense') ? 'addMenu.smart.expense' : 'addMenu.expense');
+}
 const type = (id: string, text: string) => fireEvent.changeText(screen.getByTestId(id), text);
 const nav = (fn: (router: typeof import('expo-router').router) => void) => act(async () => fn(require('expo-router').router));
 const label = (id: string) => screen.getByTestId(id).props.accessibilityLabel as string;
 
 /** FAB → Quick add → "More details" → the full expense form. */
 async function openFullExpenseForm() {
-  press('dashboard.addExpense');
+  await addExpenseFromPanel();
   await screen.findByTestId('quickAdd');
   press('quick.more');
   await screen.findByTestId('expenseForm');
@@ -297,7 +304,7 @@ test('Settings → retake the questionnaire updates the saved answers', async ()
 test('Quick add: keypad, smart category from the note, three taps to save', async () => {
   app();
   await onboard('800');
-  press('dashboard.addExpense');
+  await addExpenseFromPanel();
   await screen.findByTestId('quickAdd');
   // Save is disabled until there is an amount and a category.
   expect(screen.getByTestId('quick.save').props.accessibilityState.disabled).toBe(true);
@@ -315,7 +322,7 @@ test('Quick add: keypad, smart category from the note, three taps to save', asyn
   await waitFor(() => expect(label('summary.expenses')).toContain('12.500'));
 
   // Second time the user's own history wins: same note → same category, labelled "from your history".
-  press('dashboard.addExpense');
+  await addExpenseFromPanel();
   await screen.findByTestId('quickAdd');
   press('key.3');
   type('quick.note', 'بنزين');
@@ -331,7 +338,7 @@ test('Quick add: keypad, smart category from the note, three taps to save', asyn
 test('Quick add → More details carries the amount, note and category', async () => {
   app();
   await onboard('800');
-  press('dashboard.addExpense');
+  await addExpenseFromPanel();
   await screen.findByTestId('quickAdd');
   press('key.7');
   type('quick.note', 'Omantel');
@@ -826,7 +833,7 @@ test('review fixes: a double tap records a goal contribution once; current-month
 test('undo instead of "are you sure?": quick add and delete both offer Undo that really reverts', async () => {
   app();
   await onboard('800');
-  press('dashboard.addExpense');
+  await addExpenseFromPanel();
   await screen.findByTestId('quickAdd');
   for (const k of ['7']) press(`key.${k}`);
   type('quick.note', 'بنزين');
@@ -838,7 +845,7 @@ test('undo instead of "are you sure?": quick add and delete both offer Undo that
   await waitFor(() => expect(label('summary.expenses')).toContain('0.000'));
 
   // Add again, then delete from the full form: no dialog, an Undo toast instead.
-  press('dashboard.addExpense');
+  await addExpenseFromPanel();
   await screen.findByTestId('quickAdd');
   press('key.9');
   type('quick.note', 'بنزين');

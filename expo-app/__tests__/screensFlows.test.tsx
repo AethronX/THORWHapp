@@ -316,16 +316,16 @@ describe('home: every control opens something (D-090)', () => {
     await waitFor(() => expect(r.getPathname()).toBe(path));
   });
 
-  test('a tap on + still adds an expense; a long press opens the add panel', async () => {
+  test('a long press on + adds an expense directly; a tap opens the add panel (D-091)', async () => {
     await seed({ expenses: [['food', 5, 12, 9]] });
     open('/');
     await screen.findByTestId('dashboard');
-    press('dashboard.addExpense');
+    fireEvent(screen.getByTestId('dashboard.addExpense'), 'longPress');
     await screen.findByTestId('quickAdd');
 
     const r = open('/');
     await screen.findByTestId('dashboard');
-    fireEvent(screen.getByTestId('dashboard.addExpense'), 'longPress');
+    press('dashboard.addExpense');
     await screen.findByTestId('addMenu');
     // Income is recorded, so the suggestion is not income; whatever it suggests is not repeated as a tile.
     expect(screen.queryByTestId('addMenu.smart.income')).toBeNull();
@@ -341,7 +341,7 @@ describe('home: every control opens something (D-090)', () => {
     await seed({ income: null });
     open('/');
     await screen.findByTestId('dashboard');
-    fireEvent(screen.getByTestId('dashboard.addExpense'), 'longPress');
+    press('dashboard.addExpense');
     await screen.findByTestId('addMenu.smart.income');
     expect(screen.getByTestId('addMenu.expense')).toBeTruthy();
     press('addMenu.close');

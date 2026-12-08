@@ -224,16 +224,17 @@ export function FloatingTabBar({
         <PressScale
           testID={add.testID}
           accessibilityRole="button"
-          accessibilityLabel={add.label}
-          accessibilityHint={add.menu ? s.addMenu : undefined}
+          accessibilityLabel={add.menu ? s.addMenu : add.label}
+          accessibilityHint={add.menu ? s.addMenuHold(add.label) : undefined}
           accessibilityActions={
-            add.menu ? [{ name: "longpress", label: s.addMenu }] : undefined
+            add.menu ? [{ name: "longpress", label: add.label }] : undefined
           }
           onAccessibilityAction={(e) =>
-            e.nativeEvent.actionName === "longpress" && setMenuOpen(true)
+            e.nativeEvent.actionName === "longpress" && add.onPress()
           }
-          onPress={add.onPress}
-          onLongPress={add.menu ? () => setMenuOpen(true) : undefined}
+          /* A tap opens every way to add (D-091); a long press is the shortcut to the tab's own add. */
+          onPress={add.menu ? () => setMenuOpen(true) : add.onPress}
+          onLongPress={add.menu ? add.onPress : undefined}
           scaleTo={0.92}
           outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
         >

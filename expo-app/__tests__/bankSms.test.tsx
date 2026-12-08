@@ -63,6 +63,13 @@ afterEach(() => {
 
 const app = () => renderRouter('./src/app', { initialUrl: '/' });
 const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+
+/** + opens the add panel (D-091); pick "expense", whether it is the suggestion or a tile. */
+async function addExpenseFromPanel() {
+  press('dashboard.addExpense');
+  await screen.findByTestId('addMenu');
+  press(screen.queryByTestId('addMenu.smart.expense') ? 'addMenu.smart.expense' : 'addMenu.expense');
+}
 const type = (id: string, text: string) => fireEvent.changeText(screen.getByTestId(id), text);
 const nav = (fn: (router: typeof import('expo-router').router) => void) => act(async () => fn(require('expo-router').router));
 const label = (id: string) => screen.getByTestId(id).props.accessibilityLabel as string;
@@ -84,7 +91,7 @@ async function onboard() {
 const PURCHASE = 'عزيزي العميل، تم خصم OMR 18.750 من حسابك لدى LULU HYPERMARKET بالبطاقة المنتهية 1234 بتاريخ 08/10/2026';
 
 async function openBankSms() {
-  press('dashboard.addExpense');
+  await addExpenseFromPanel();
   await screen.findByTestId('quickAdd');
   press('quick.fromBank');
   await screen.findByTestId('bankSms');
