@@ -23,6 +23,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
 export default function RootLayout() {
   const [controller] = useState(() => new AppController(expoDbDriver));
   const [fontsLoaded, fontError] = useFonts({
+    [Fonts.light]: require('../../assets/fonts/IBMPlexSansArabic_300Light.ttf'),
     [Fonts.regular]: require('../../assets/fonts/IBMPlexSansArabic_400Regular.ttf'),
     [Fonts.medium]: require('../../assets/fonts/IBMPlexSansArabic_500Medium.ttf'),
     [Fonts.bold]: require('../../assets/fonts/IBMPlexSansArabic_700Bold.ttf'),

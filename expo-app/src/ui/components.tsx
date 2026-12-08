@@ -67,19 +67,25 @@ export function T({
         style,
       ]}
     >
-      {withCurrencySigns(arabicDigits ? withArabicDigits(children) : children, variant === 'body' || variant === 'small' ? 'regular' : 'bold')}
+      {withCurrencySigns(
+        arabicDigits ? withArabicDigits(children) : children,
+        variant === 'body' || variant === 'small' || variant === 'hero' ? 'regular' : 'bold',
+        // D-102: next to light hero figures a full-size sign outweighs the number; it steps back to 70 %.
+        variant === 'hero' ? { fontSize: Math.round((StyleSheet.flatten([Type.hero, style]).fontSize ?? Type.hero.fontSize) * HERO_SIGN_SCALE) } : undefined,
+      )}
     </Text>
   );
 }
 
 /** Draw new currency signs (U+20C1 / U+20C3) with their bundled font; system fonts don't have them yet. */
 const SIGN_RE = new RegExp(`([${Object.keys(CURRENCY_SIGN_FONTS).join('')}])`);
-function withCurrencySigns(c: ReactNode, weight: 'regular' | 'bold'): ReactNode {
+export const HERO_SIGN_SCALE = 0.7;
+function withCurrencySigns(c: ReactNode, weight: 'regular' | 'bold', size?: TextStyle): ReactNode {
   if (typeof c === 'string') {
     if (!SIGN_RE.test(c)) return c;
     return c.split(SIGN_RE).map((part, i) =>
       CURRENCY_SIGN_FONTS[part] ? (
-        <Text key={i} style={{ fontFamily: CURRENCY_SIGN_FONTS[part][weight] }}>
+        <Text key={i} style={{ fontFamily: CURRENCY_SIGN_FONTS[part][weight], ...size }}>
           {part}
         </Text>
       ) : (
@@ -87,7 +93,7 @@ function withCurrencySigns(c: ReactNode, weight: 'regular' | 'bold'): ReactNode 
       ),
     );
   }
-  if (Array.isArray(c)) return c.map((x) => withCurrencySigns(x, weight));
+  if (Array.isArray(c)) return c.map((x) => withCurrencySigns(x, weight, size));
   return c;
 }
 

@@ -137,6 +137,11 @@ describe('type: one calm scale (D-077)', () => {
     for (const [k, v] of Object.entries(Type)) expect([k, v.lineHeight / v.fontSize >= 1.35]).toEqual([k, true]);
   });
 
+  test('the main number of a screen is set Light (D-102), and nothing else is', () => {
+    expect(Type.hero.fontFamily).toBe(Fonts.light);
+    for (const [k, v] of Object.entries(Type)) if (k !== 'hero') expect([k, v.fontFamily]).not.toEqual([k, Fonts.light]);
+  });
+
   test('the main number of a screen is no bigger than a Large Title', () => {
     expect(Type.hero.fontSize).toBeLessThanOrEqual(34);
   });

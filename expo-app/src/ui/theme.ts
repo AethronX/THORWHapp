@@ -318,6 +318,8 @@ export function categoryTone(p: Palette, key: string | null, iconCode: number): 
 //    tabular figures so columns of amounts align.
 // -----------------------------------------------------------------------------
 export const Fonts = {
+  /** D-102: only for the one main number of a screen — large and light reads as quiet confidence. */
+  light: 'IBMPlexSansArabic-Light',
   regular: 'IBMPlexSansArabic-Regular',
   medium: 'IBMPlexSansArabic-Medium',
   bold: 'IBMPlexSansArabic-Bold',
@@ -330,12 +332,12 @@ const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
  * sizes (HIG: Large Title 34, Title 1 28, Title 2 22, Title 3 20, Callout 16,
  * Subheadline 15, Footnote 13). As in Apple's and Material 3's own scales,
  * nothing is bold: large text is set in Medium and gets its weight from its
- * size, so a screen reads calm instead of loud. Line heights are ~1.4–1.6 ×
+ * size (the hero number goes further: Light, D-102), so a screen reads calm instead of loud. Line heights are ~1.4–1.6 ×
  * the size, which Arabic needs for its marks. A test holds all of this.
  */
 export const Type = {
   /** The one main number of a screen (Large Title 34). */
-  hero: { fontFamily: Fonts.medium, fontSize: 34, lineHeight: 46, letterSpacing: -0.3, ...tabular },
+  hero: { fontFamily: Fonts.light, fontSize: 34, lineHeight: 46, letterSpacing: -0.3, ...tabular },
   /** Secondary large amounts (Title 1, 28). */
   display: { fontFamily: Fonts.medium, fontSize: 28, lineHeight: 40, ...tabular },
   /** Screen titles (Title 2, 22). */
