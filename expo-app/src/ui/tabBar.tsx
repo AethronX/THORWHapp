@@ -26,7 +26,7 @@ import { haptic } from "./feedback";
 import { Icon, liquidGlass } from "./components";
 import type { IconName } from "./icons";
 import { PressScale, useReducedMotion } from "./motion";
-import { Elevation, Fonts, IconSize, Radii, Space, withAlpha } from "./theme";
+import { Type, Elevation, Fonts, IconSize, Radii, Space, withAlpha } from "./theme";
 
 /**
  * The floating tab bar (D-079), after the owner's reference: a capsule that
@@ -492,9 +492,7 @@ function AddMenu({
                   <View style={{ flex: 1 }}>
                     <Text
                       style={{
-                        fontFamily: Fonts.medium,
-                        fontSize: 12,
-                        lineHeight: 18,
+                        ...Type.label,
                         color: p.heroAccent,
                       }}
                     >
@@ -502,9 +500,7 @@ function AddMenu({
                     </Text>
                     <Text
                       style={{
-                        fontFamily: Fonts.medium,
-                        fontSize: 17,
-                        lineHeight: 26,
+                        ...Type.subtitle,
                         color: p.onHero,
                       }}
                     >
@@ -513,9 +509,7 @@ function AddMenu({
                     <Text
                       numberOfLines={2}
                       style={{
-                        fontFamily: Fonts.regular,
-                        fontSize: 13,
-                        lineHeight: 20,
+                        ...Type.small,
                         color: p.onHeroMuted,
                       }}
                     >
@@ -571,9 +565,7 @@ function AddMenu({
                       <Text
                         numberOfLines={2}
                         style={{
-                          fontFamily: Fonts.medium,
-                          fontSize: 14,
-                          lineHeight: 20,
+                          ...Type.label,
                           color: p.onSurface,
                         }}
                       >

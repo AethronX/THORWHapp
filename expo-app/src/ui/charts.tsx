@@ -84,16 +84,19 @@ export function Donut({
           />
         </G>
       </Svg>
-      {centerTop ? (
-        <T variant="small" muted center>
-          {centerTop}
-        </T>
-      ) : null}
-      {centerBottom ? (
-        <T variant="amount" center>
-          {centerBottom}
-        </T>
-      ) : null}
+      {/* Craft audit: the label stays inside the hole — a large total shrinks (native) or wraps (web) instead of running over the ring. */}
+      <View style={{ maxWidth: (r - thickness / 2) * 2 * 0.86, alignItems: 'center' }}>
+        {centerTop ? (
+          <T variant="small" muted center>
+            {centerTop}
+          </T>
+        ) : null}
+        {centerBottom ? (
+          <T variant={centerBottom.length > 12 ? 'label' : 'amount'} center fit>
+            {centerBottom}
+          </T>
+        ) : null}
+      </View>
     </View>
   );
 }

@@ -360,7 +360,8 @@ function RecentCard() {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <T numberOfLines={1}>{bidiIsolate(title)}</T>
                 <T variant="small" muted numberOfLines={1}>
-                  {cat && e.note.trim() ? `${categoryLabel(cat, s)} · ${when}` : when}
+                  {/* The date first: it is short and always fits; a long category name is what gets clipped. */}
+                  {cat && e.note.trim() ? `${when} · ${categoryLabel(cat, s)}` : when}
                 </T>
               </View>
               <T variant="amount" color={p.expense}>
