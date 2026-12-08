@@ -1174,3 +1174,18 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
   - The calm line ("all budgets on track") stays lower down, where it was.
 
 **Verified.** jest 789 passed; a new test checks the form's order.
+
+## D-108 — Page header: pinned, on glass
+
+**Owner asked for:** clean, glassy, smooth, pro.
+
+**Decision.** The header of every page and sheet now stays put while the content scrolls under it (`stickyHeaderIndices`).
+- **iOS 26:** the header is real Liquid Glass (`GlassView`, already a dependency).
+- **Everywhere else:** a near-opaque frost of the canvas (98.5%).
+- A hairline appears under the header only once content is underneath it.
+
+**Rejected: a see-through header without real blur.** At 94% the text underneath ghosted behind the title, which is not clean.
+
+**Blocked: real background blur on Android and older iOS.** This needs `expo-blur`, Expo's own library, which runs on the device only. Adding a dependency was not permitted in this session, so it waits for the owner's go-ahead.
+
+**Verified.** jest 789 passed; scrolled screenshots checked.

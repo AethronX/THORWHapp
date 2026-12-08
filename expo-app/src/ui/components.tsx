@@ -16,7 +16,7 @@ import type { Category } from '../domain/models';
 
 import { GlassSheen, HeroSheen, useGlassCard } from './glass';
 import type { Strings } from './i18n';
-import { iconTone, Elevation, Fonts, glassOf, IconSize, MIN_TAP, Motion, Radii, Space, Type, type Palette, TypeVariant } from './theme';
+import { iconTone, Elevation, Fonts, glassOf, IconSize, MIN_TAP, Motion, Radii, Space, Type, type Palette, TypeVariant, withAlpha } from './theme';
 
 export type { IconName } from './icons';
 
@@ -129,9 +129,25 @@ export const READABLE_WIDTH = 720;
 export function Screen({ children, testID, onScroll, title }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title, when it differs from its default (edit vs add). */ title?: string }) {
   const { p, s } = useUi();
   const page = useStackPage();
+  // D-108: on a page, the header stays put and the content glides under its frosted glass;
+  // its hairline appears only once something is actually underneath.
+  const [raised, setRaised] = useState(false);
+  const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const up = e.nativeEvent.contentOffset.y > 2;
+    if (up !== raised) setRaised(up);
+    onScroll?.(e);
+  };
   return (
-    <ScrollView testID={testID} style={{ backgroundColor: p.background }} contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={onScroll ? 16 : undefined}>
-      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} />}
+    <ScrollView
+      testID={testID}
+      style={{ backgroundColor: p.background }}
+      contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
+      keyboardShouldPersistTaps="handled"
+      stickyHeaderIndices={page ? [0] : undefined}
+      onScroll={page || onScroll ? handleScroll : undefined}
+      scrollEventThrottle={page || onScroll ? 16 : undefined}
+    >
+      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} raised={raised} />}
       {children}
     </ScrollView>
   );
@@ -183,14 +199,28 @@ export function useStackPage(): StackPage | null {
   return name != null && Object.prototype.hasOwnProperty.call(STACK_PAGES, name) ? STACK_PAGES[name] : null;
 }
 
-/** The band at the top of a stack page: back (or close, on a sheet) and the page title. */
-export function StackHero({ title, modal = false }: { title: string; modal?: boolean }) {
+/**
+ * The header of a stack page: back (or close, on a sheet) and the title, on
+ * frosted glass that stays put while the page scrolls under it (D-108). Real
+ * Liquid Glass where the system has it; elsewhere a near-opaque frost of the
+ * canvas — never a blur we would have to fake.
+ */
+export function StackHero({ title, modal = false, raised = false }: { title: string; modal?: boolean; raised?: boolean }) {
   const { p, s } = useUi();
   const insets = useSafeAreaInsets();
   // A sheet on iOS starts below the status bar; a pushed page starts under it.
   const top = modal && Platform.OS === 'ios' ? Space.sm : insets.top + Space.md;
-  return (
-    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, paddingHorizontal: Space.sm, paddingTop: top }}>
+  const frame: ViewStyle = {
+    marginHorizontal: -Space.gutter,
+    marginTop: -Space.gutter,
+    paddingHorizontal: Space.sm,
+    paddingTop: top,
+    paddingBottom: Space.xs,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: raised ? p.outline : 'transparent',
+  };
+  const body = (
+    <>
       {/* Dark clock and battery on the light canvas; the tab underneath gets its light ones back on return. */}
       <StatusBar style="dark" />
       <Row gap={Space.xs} style={{ minHeight: MIN_TAP }}>
@@ -208,8 +238,16 @@ export function StackHero({ title, modal = false }: { title: string; modal?: boo
           </T>
         </View>
       </Row>
-    </View>
+    </>
   );
+  if (liquidGlass()) {
+    return (
+      <GlassView glassEffectStyle="regular" style={frame}>
+        {body}
+      </GlassView>
+    );
+  }
+  return <View style={[frame, { backgroundColor: withAlpha(p.background, 0.985) }]}>{body}</View>;
 }
 
 /**
