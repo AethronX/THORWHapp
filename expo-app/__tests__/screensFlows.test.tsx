@@ -308,6 +308,7 @@ describe('home: every control opens something (D-090)', () => {
     ['home.act.goals', '/goals'],
     ['home.act.wealth', '/wealth'],
     ['home.recent.all', '/expenses'],
+    ['home.month.details', '/analytics'],
   ])('%s opens %s', async (id, path) => {
     await seed({ expenses: [['food', 5, 12, 8]] });
     const r = open('/');

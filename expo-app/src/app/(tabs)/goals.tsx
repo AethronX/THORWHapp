@@ -6,11 +6,12 @@ import { compareDays, monthsUntil } from '../../core/dates';
 import { goalPace, goalProgress, requiredMonthlySaving } from '../../domain/financeEngine';
 import { isGoalReached, SavingsGoal } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, Card, EmptyState, Icon, IconButton, ProgressBar, Row, runGuarded, Screen, ScreenHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, EmptyState, Icon, IconButton, ProgressBar, Row, runGuarded, Screen, T } from '../../ui/components';
 import { ProgressRing } from '../../ui/charts';
 import { formatDate, formatPercent } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
 import { Elevation, IconSize, Radii, Space } from '../../ui/theme';
+import { HeroHeader } from '../../ui/heroBand';
 
 /**
  * "Closest to done" is only said about a goal that really is near the end: the
@@ -34,7 +35,7 @@ export default function Goals() {
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="goals">
-        <ScreenHeader title={s.navGoals} month={false} />
+        <HeroHeader title={s.navGoals} month={false} />
         {st.goals.length > 0 && <GoalsSummary />}
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
           <Button size="sm" kind="tonal" icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="goals.wealth" />

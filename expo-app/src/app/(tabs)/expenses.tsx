@@ -7,10 +7,11 @@ import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, CategoryBadge, EmptyState, Icon, READABLE_WIDTH, Row, ScreenHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, CategoryBadge, EmptyState, Icon, READABLE_WIDTH, Row, T } from '../../ui/components';
 import { useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
 import { categoryTone, Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
+import { HeroHeader } from '../../ui/heroBand';
 
 /** Categories named in the summary bar; the rest share one "other" segment. */
 const BAR_TOP = 3;
@@ -99,7 +100,7 @@ export default function Expenses() {
         removeClippedSubviews
         ListHeaderComponent={
           <View style={{ gap: Space.lg }}>
-            <ScreenHeader title={s.navExpenses} />
+            <HeroHeader title={s.navExpenses} />
             {st.expenses.length > 0 && (
               <View
                 accessible
