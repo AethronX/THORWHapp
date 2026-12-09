@@ -24,7 +24,7 @@ const message = process.argv.slice(2).join(' ').trim() || `تحديث ${new Date
 const app = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8'));
 const projectId = app?.expo?.extra?.eas?.projectId;
 if (!projectId) {
-  console.error('\n✗ ما فيه projectId في app.json.\n  شغّل مرة واحدة:  npx eas-cli@latest init\n  ثم احفظه:        git add app.json && git commit -m "EAS project id"\n');
+  console.error('\n✗ ما فيه projectId في app.json.\n  شغّل مرة واحدة:  npx eas-cli@latest init\n  ثم احفظه:        git add app.json  ثم  git commit -m "EAS project id"  (كل أمر في سطر)\n');
   process.exit(1);
 }
 const sdkMajor = String(require('expo/package.json').version).split('.')[0];

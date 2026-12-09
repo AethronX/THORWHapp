@@ -16,7 +16,8 @@ cd expo-app
 npm install
 npx eas-cli@latest login          # حسابك أنت
 npx eas-cli@latest init           # يكتب projectId في app.json
-git add app.json && git commit -m "EAS project id"
+git add app.json
+git commit -m "EAS project id"
 ```
 
 **كل تحديث:**
@@ -65,7 +66,7 @@ npx eas-cli@latest init           # يكتب extra.eas.projectId في app.json �
 ```
 
 > **مهم:** `eas init` يكتب `projectId` في `app.json` على جهازك. لا تنفّذ `git reset --hard` بعدها،
-> وإلا مُسح المعرّف ولم يعرف التطبيق من أين يسحب التحديثات. احفظه بـ`git add app.json && git commit`.
+> وإلا مُسح المعرّف ولم يعرف التطبيق من أين يسحب التحديثات. احفظه بـ`git add app.json` ثم `git commit` (كل أمر في سطر).
 
 ثم ابنِ نسخة مرة واحدة:
 
