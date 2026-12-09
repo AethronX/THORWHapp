@@ -1842,3 +1842,21 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 The English strings changed in the same places.
 
 **Tests.** The tests read the strings from `ar`, so nothing moved. 827 tests pass.
+
+## D-136 — Transactions: category filters behind one button; last "limit" wording
+
+**Why.**
+- The brief says «الفلاتر مخفية». On «العمليات» the category chips were always visible. With them, the page scored 63 on the complexity index, the only "high" page left (see `docs/THARWATI_SCREEN_COMPLEXITY_AUDIT.md`).
+- Five strings still said «حدّه» or «حدود» after D-135.
+
+**Change.**
+- **Search stays in view.** The chips show behind «تصفية حسب التصنيف», and they stay open while a category is selected.
+- **Wording:** «حدّه» became «المبلغ المخصص له» in the near-budget, over-budget and Home attention lines. «حط حدود» became «خصّص مبلغ».
+- **Measurement scripts:** saved in `expo-app/scripts/ux/` (`scen.js` and `cx.js`). They run against a local web build.
+
+**Tests.** One step was added and none removed: the search test presses `expenses.filterToggle` before choosing a category.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 827 tests pass.

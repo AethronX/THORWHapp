@@ -589,7 +589,8 @@ test('expenses: Arabic-tolerant search, category filter, no-results state', asyn
   await waitFor(() => expect(rows()).toHaveLength(3));
   expect(screen.getByTestId('expenses.total')).toBeTruthy();
 
-  // Category chip.
+  // Category chip, behind «تصفية حسب التصنيف» (D-136).
+  press('expenses.filterToggle');
   press(`expenses.filter.${cat.get('food')}`);
   await waitFor(() => expect(rows()).toEqual([lulu, rest]));
   expect(screen.getByTestId('expenses.results').props.children).toBe(ar.resultsSummary(2, 3, '‎20.000‎ ر.ع.'));

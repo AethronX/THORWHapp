@@ -1012,6 +1012,7 @@ export const en = {
   // Search & filters
   searchPlaceholder: 'Search notes or categories',
   searchScope: (month: string) => `Searching in ${month}`,
+  filterByCategory: 'Filter by category',
   filterAll: 'All',
   resultsSummary: (n: number, total: number, sum: string) => `${n} of ${total} · total ${sum}`,
   noResults: 'No matching expenses',

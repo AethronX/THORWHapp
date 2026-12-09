@@ -1,0 +1,226 @@
+{
+ "/": {
+  "path": "/",
+  "words": 74,
+  "actions": 16,
+  "choices": 1,
+  "screens": 1.53
+ },
+ "/expenses": {
+  "path": "/expenses",
+  "words": 167,
+  "actions": 34,
+  "choices": 9,
+  "screens": 3.66
+ },
+ "/budgets": {
+  "path": "/budgets",
+  "words": 77,
+  "actions": 14,
+  "choices": 0,
+  "screens": 1.48
+ },
+ "/goals": {
+  "path": "/goals",
+  "words": 91,
+  "actions": 15,
+  "choices": 0,
+  "screens": 1.56
+ },
+ "/more": {
+  "path": "/more",
+  "words": 4,
+  "actions": 2,
+  "choices": 0,
+  "screens": 1
+ },
+ "/settings": {
+  "path": "/settings",
+  "words": 205,
+  "actions": 36,
+  "choices": 12,
+  "screens": 4.34
+ },
+ "/summary": {
+  "path": "/summary",
+  "words": 155,
+  "actions": 31,
+  "choices": 0,
+  "screens": 2.46
+ },
+ "/analytics": {
+  "path": "/analytics",
+  "words": 226,
+  "actions": 5,
+  "choices": 0,
+  "screens": 3.78
+ },
+ "/income": {
+  "path": "/income",
+  "words": 17,
+  "actions": 6,
+  "choices": 0,
+  "screens": 1
+ },
+ "/wealth": {
+  "path": "/wealth",
+  "words": 135,
+  "actions": 11,
+  "choices": 0,
+  "screens": 1.88
+ },
+ "/freedom": {
+  "path": "/freedom",
+  "words": 111,
+  "actions": 7,
+  "choices": 0,
+  "screens": 1.62
+ },
+ "/invest": {
+  "path": "/invest",
+  "words": 281,
+  "actions": 24,
+  "choices": 0,
+  "screens": 4.09
+ },
+ "/invest-calc": {
+  "path": "/invest-calc",
+  "words": 118,
+  "actions": 14,
+  "choices": 3,
+  "screens": 1.61
+ },
+ "/principles": {
+  "path": "/principles",
+  "words": 219,
+  "actions": 4,
+  "choices": 0,
+  "screens": 2.13
+ },
+ "/persona": {
+  "path": "/persona",
+  "words": 63,
+  "actions": 3,
+  "choices": 0,
+  "screens": 1.02
+ },
+ "/money": {
+  "path": "/money",
+  "words": 102,
+  "actions": 8,
+  "choices": 0,
+  "screens": 1.47
+ },
+ "/review": {
+  "path": "/review",
+  "words": 90,
+  "actions": 4,
+  "choices": 0,
+  "screens": 1.55
+ },
+ "/quick-add": {
+  "path": "/quick-add",
+  "words": 39,
+  "actions": 31,
+  "choices": 14,
+  "screens": 1
+ },
+ "/ask": {
+  "path": "/ask",
+  "words": 44,
+  "actions": 14,
+  "choices": 0,
+  "screens": 1
+ },
+ "/plan": {
+  "path": "/plan",
+  "words": 63,
+  "actions": 7,
+  "choices": 0,
+  "screens": 1.24
+ },
+ "/guide": {
+  "path": "/guide",
+  "words": 321,
+  "actions": 1,
+  "choices": 0,
+  "screens": 3.47
+ },
+ "/categories": {
+  "path": "/categories",
+  "words": 21,
+  "actions": 14,
+  "choices": 0,
+  "screens": 1.36
+ },
+ "/holding/1": {
+  "path": "/holding/1",
+  "words": 104,
+  "actions": 15,
+  "choices": 4,
+  "screens": 2.07
+ },
+ "/goal/new": {
+  "path": "/goal/new",
+  "words": 16,
+  "actions": 6,
+  "choices": 0,
+  "screens": 1
+ },
+ "/expense/new": {
+  "path": "/expense/new",
+  "words": 28,
+  "actions": 17,
+  "choices": 12,
+  "screens": 1
+ },
+ "/asset/new": {
+  "path": "/asset/new",
+  "words": 21,
+  "actions": 12,
+  "choices": 8,
+  "screens": 1
+ },
+ "/debt/new": {
+  "path": "/debt/new",
+  "words": 22,
+  "actions": 7,
+  "choices": 0,
+  "screens": 1
+ },
+ "/why": {
+  "path": "/why",
+  "words": 54,
+  "actions": 2,
+  "choices": 0,
+  "screens": 1.04
+ },
+ "/bank-sms": {
+  "path": "/bank-sms",
+  "words": 20,
+  "actions": 2,
+  "choices": 0,
+  "screens": 1
+ },
+ "/plus": {
+  "path": "/plus",
+  "words": 86,
+  "actions": 5,
+  "choices": 0,
+  "screens": 1.26
+ },
+ "/home-sections": {
+  "path": "/home-sections",
+  "words": 45,
+  "actions": 6,
+  "choices": 5,
+  "screens": 1
+ },
+ "/holding/new": {
+  "path": "/holding/new",
+  "words": 40,
+  "actions": 36,
+  "choices": 33,
+  "screens": 1
+ }
+}

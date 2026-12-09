@@ -36,6 +36,7 @@ export default function Expenses() {
   const g = glassOf(p);
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [filters, setFilters] = useState(false);
 
   const nameOf = (id: number) => {
     const c = st.categoriesById.get(id);
@@ -183,6 +184,10 @@ export default function Expenses() {
                     </Pressable>
                   )}
                 </Row>
+                {/* D-136: category filters wait behind one button; search stays in view. */}
+                {!filters && categoryId == null ? (
+                  <Button size="sm" kind="text" label={s.filterByCategory} onPress={() => setFilters(true)} testID="expenses.filterToggle" style={{ alignSelf: 'flex-start' }} />
+                ) : (
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -198,6 +203,7 @@ export default function Expenses() {
                     );
                   })}
                 </ScrollView>
+                )}
               </View>
             )}
             {filtering && (

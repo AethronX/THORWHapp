@@ -1,0 +1,98 @@
+[
+ {
+  "v": "after",
+  "w": 360,
+  "name": "1 سجّل مصروف 5 ر.ع. للطعام",
+  "ok": true,
+  "taps": 5,
+  "scrolls": 1,
+  "backs": 0,
+  "errors": 0,
+  "ms": 2740,
+  "err": null
+ },
+ {
+  "v": "after",
+  "w": 360,
+  "name": "2 كم باقي لي هذا الشهر؟",
+  "ok": true,
+  "taps": 0,
+  "scrolls": 1,
+  "backs": 0,
+  "errors": 0,
+  "ms": 17,
+  "err": null
+ },
+ {
+  "v": "after",
+  "w": 360,
+  "name": "3 وش الدفعة القادمة / ما يحتاج انتباه؟",
+  "ok": true,
+  "taps": 0,
+  "scrolls": 1,
+  "backs": 0,
+  "errors": 0,
+  "ms": 28,
+  "err": null
+ },
+ {
+  "v": "after",
+  "w": 360,
+  "name": "4 كم أملك (صافي الثروة)؟",
+  "ok": true,
+  "taps": 0,
+  "scrolls": 0,
+  "backs": 0,
+  "errors": 0,
+  "ms": 8,
+  "err": null
+ },
+ {
+  "v": "after",
+  "w": 360,
+  "name": "5 خصّص 30 ر.ع. للصحة",
+  "ok": true,
+  "taps": 4,
+  "scrolls": 1,
+  "backs": 0,
+  "errors": 0,
+  "ms": 1923,
+  "err": null
+ },
+ {
+  "v": "after",
+  "w": 360,
+  "name": "6 أضف 20 ر.ع. لهدف «سيارة جديدة»",
+  "ok": true,
+  "taps": 4,
+  "scrolls": 1,
+  "backs": 0,
+  "errors": 0,
+  "ms": 2006,
+  "err": null
+ },
+ {
+  "v": "after",
+  "w": 360,
+  "name": "7 سجّل دخل إضافي 100 ر.ع.",
+  "ok": true,
+  "taps": 6,
+  "scrolls": 0,
+  "backs": 0,
+  "errors": 0,
+  "ms": 2547,
+  "err": null
+ },
+ {
+  "v": "after",
+  "w": 360,
+  "name": "8 فعّل الوضع الداكن",
+  "ok": true,
+  "taps": 3,
+  "scrolls": 1,
+  "backs": 0,
+  "errors": 0,
+  "ms": 1651,
+  "err": null
+ }
+]
