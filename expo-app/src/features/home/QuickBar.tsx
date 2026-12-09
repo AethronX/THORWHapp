@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { dayKey } from '../../core/dates';
 import { recordingStreak } from '../../domain/persona';
 import { dueToRecord, recentSpending, shortcutCategories } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
@@ -42,7 +43,13 @@ export function QuickBar() {
       onAction: newId == null ? undefined : () => runGuarded(() => c.deleteExpense(newId), s.errGeneric),
     });
   };
-  const streak = recordingStreak(st.history, st.today);
+  const streak = recordingStreak(st.history, st.today, st.restDays);
+  const restToday = st.restDays.includes(dayKey(st.today));
+  // D-118: an honest day without spending is a recorded day; one tap says so.
+  const noSpend = () => {
+    haptic.tick();
+    void runGuarded(() => c.markNoSpendToday(), s.errGeneric);
+  };
   const cats = shortcutCategories(st);
   return (
     <View testID="quickBar" style={{ gap: Space.md }}>
@@ -65,10 +72,26 @@ export function QuickBar() {
             ) : null}
             {r.todayMinor > 0 ? (
               <T variant="small" muted testID="quickBar.today">{`${s.todayLabel} ${money(r.todayMinor)}`}</T>
+            ) : restToday ? (
+              <Row gap={Space.xs} testID="quickBar.restDay">
+                <Icon name="check" size={IconSize.xs} color={p.positive} />
+                <T variant="small" color={p.positive}>
+                  {s.restDayDone}
+                </T>
+              </Row>
             ) : (
-              <T variant="small" muted testID="quickBar.today">
-                {s.nothingToday}
-              </T>
+              <Pressable
+                accessibilityRole="button"
+                onPress={noSpend}
+                hitSlop={Space.sm}
+                testID="quickBar.noSpend"
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.outline, paddingHorizontal: Space.sm, paddingVertical: Space.xxs }}
+              >
+                <Icon name="check" size={IconSize.xs} color={p.textSubtle} />
+                <T variant="small" muted>
+                  {s.noSpendToday}
+                </T>
+              </Pressable>
             )}
           </View>
         }

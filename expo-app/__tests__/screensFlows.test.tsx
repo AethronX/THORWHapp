@@ -73,7 +73,7 @@ const typeIn = (id: string, v: string) => fireEvent.changeText(screen.getByTestI
 const allText = () => JSON.stringify(screen.toJSON());
 
 /** Onboarded, OMR, salary 1,000 this month unless `income` is null; `expenses` per [key, omr, month, day]. */
-async function seed(opts: { income?: number | null; prevIncome?: number; expenses?: [string, number, number, number][] } = {}) {
+async function seed(opts: { income?: number | null; prevIncome?: number; expenses?: [string, number, number, number, string?][] } = {}) {
   const db = await mockDriver.current.open();
   await migrate(db);
   const repo = new FinanceRepository(db, NOW);
@@ -82,7 +82,7 @@ async function seed(opts: { income?: number | null; prevIncome?: number; expense
   if (income === null) for (const i of await repo.incomesFor({ year: 2026, month: 12 })) await repo.deleteIncome(i.id);
   if (opts.prevIncome) await repo.addIncome({ year: 2026, month: 11 }, opts.prevIncome * 1000, 'راتب');
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
-  for (const [key, omr, month, day] of opts.expenses ?? []) await repo.addExpense({ amountMinor: omr * 1000, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note: '' });
+  for (const [key, omr, month, day, note] of opts.expenses ?? []) await repo.addExpense({ amountMinor: omr * 1000, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note: note ?? '' });
   await db.close();
   return cat;
 }
@@ -437,5 +437,35 @@ describe('less reading (D-109)', () => {
     expect(screen.queryByTestId('guide.invest')).toBeNull();
     press('guide.all');
     expect(await screen.findByTestId('guide.invest')).toBeTruthy();
+  });
+});
+
+describe('the logging habit (D-118)', () => {
+  test('«nothing spent today» is one tap, keeps the streak, and is remembered', async () => {
+    await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
+    const r = open('/');
+    await screen.findByTestId('quickBar.noSpend');
+    expect(screen.getByTestId('quickBar.streak').props.children).toBe(ar.streakDays(2));
+    press('quickBar.noSpend');
+    expect(await screen.findByTestId('quickBar.restDay')).toBeTruthy();
+    expect(screen.queryByTestId('quickBar.noSpend')).toBeNull();
+    expect(screen.getByTestId('quickBar.streak').props.children).toBe(ar.streakDays(3));
+    r.unmount();
+    open('/');
+    expect(await screen.findByTestId('quickBar.restDay')).toBeTruthy();
+  });
+
+  test('a repeated note offers its usual amount; a tap fills it, nothing is filled by itself', async () => {
+    await seed({ expenses: [['food', 1.5, 12, 3, 'قهوة'], ['food', 1.5, 12, 5, 'قهوة'], ['food', 2, 12, 6, 'قهوة']] });
+    open('/quick-add');
+    await screen.findByTestId('quickAdd');
+    expect(screen.queryByTestId('quick.usual')).toBeNull();
+    typeIn('quick.note', 'قهوة');
+    expect((await screen.findByTestId('quick.usual'))).toBeTruthy();
+    expect(allText()).toContain(ar.usualAmount('\u200E1.500\u200E\u00A0ر.ع.'));
+    expect(screen.getByTestId('quick.save').props.accessibilityState.disabled).toBe(true);
+    press('quick.usual');
+    expect(screen.getByTestId('quick.amount').props.children).toBe('\u200E1.5\u200E\u00A0ر.ع.');
+    expect(screen.queryByTestId('quick.usual')).toBeNull();
   });
 });

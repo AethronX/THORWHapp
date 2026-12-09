@@ -13,7 +13,7 @@ import type { Strings } from './i18n';
 
 const CHANNEL = 'reminders';
 /** Where a tap on each reminder leads. */
-export const ROUTE: Record<NotifyKind, string> = { commitmentDue: '/', payday: '/income', weeklyReview: '/review', morning: '/' };
+export const ROUTE: Record<NotifyKind, string> = { commitmentDue: '/', payday: '/income', weeklyReview: '/review', logNudge: '/', morning: '/' };
 
 /**
  * Loaded lazily and only when this build has the native module (D-083). An

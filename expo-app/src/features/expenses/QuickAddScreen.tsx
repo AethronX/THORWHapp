@@ -5,6 +5,7 @@ import { Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { parseAmount , minorToEditable } from '../../core/amountParser';
 import { Day, dayFromDate, dayToDate } from '../../core/dates';
 import { keypadInput, KeypadKey } from '../../core/keypad';
+import { usualAmount } from '../../domain/habit';
 import { suggestCategory } from '../../domain/smart';
 import { parseTextEntry } from '../../domain/textEntry';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
@@ -46,6 +47,8 @@ export default function QuickAdd() {
   const cleanNote = usingText ? fromText.note : note.trim();
   const suggestion = useMemo(() => suggestCategory(cleanNote, st.history, st.categories), [cleanNote, st.history, st.categories]);
   const categoryId = picked ?? suggestion?.categoryId ?? null;
+  // D-118: a note the user repeats with the same amount offers that amount — one tap, never filled in by itself.
+  const usual = useMemo(() => (amount === '' && !usingText ? usualAmount(cleanNote, st.history) : null), [amount, usingText, cleanNote, st.history]);
 
   // Suggested first, then the categories this user uses most, then the rest.
   const ordered = useMemo(() => {
@@ -171,6 +174,22 @@ export default function QuickAdd() {
             </Row>
           ) : (
             <View />
+          )}
+          {usual != null && (
+            <Pressable
+              testID="quick.usual"
+              accessibilityRole="button"
+              onPress={() => {
+                haptic.tick();
+                setAmount(minorToEditable(usual, st.currency));
+              }}
+              hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+              style={{ minHeight: 28, justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: p.surfaceMuted, paddingHorizontal: Space.sm }}
+            >
+              <T variant="small" color={p.primary}>
+                {s.usualAmount(money(usual))}
+              </T>
+            </Pressable>
           )}
           <Pressable
             testID="quick.fromBank"

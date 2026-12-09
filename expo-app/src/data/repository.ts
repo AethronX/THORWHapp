@@ -198,8 +198,9 @@ export class FinanceRepository {
       category_id: number;
       day: string;
       note: string;
+      created_at: number;
     }>(
-      `SELECT id, amount_minor, category_id, day, note FROM expenses
+      `SELECT id, amount_minor, category_id, day, note, created_at FROM expenses
        WHERE day BETWEEN ? AND ? ORDER BY day DESC, id DESC`,
       [firstDayKey(from), lastDayKey(to)],
     );
@@ -209,6 +210,7 @@ export class FinanceRepository {
       categoryId: r.category_id,
       date: parseDayKey(r.day),
       note: r.note,
+      loggedAt: r.created_at,
     }));
   }
 

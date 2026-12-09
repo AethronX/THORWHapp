@@ -27,6 +27,7 @@ import { suggestPlan } from '../domain/profile';
 import { budgetOutlook, BudgetOutlook, goalEta, GoalEta } from '../domain/forecast';
 import { EMERGENCY_GOAL_NAMES, type Category, type CategorySpend } from '../domain/models';
 import { DUE_NOTICE_DAYS, HORIZON_DAYS, type NotifyFacts } from '../domain/notifyPlan';
+import { rankShortcuts, usualLogMinute } from '../domain/habit';
 import type { AppState } from './appController';
 
 export const incomeTotal = (s: AppState) => fe.sumMinor(s.incomes.map((i) => i.amountMinor));
@@ -319,12 +320,10 @@ export function categoriesByUse(s: AppState): Category[] {
   return [...s.categories].sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.id - b.id);
 }
 
-export function shortcutCategories(s: AppState, n = 4): Category[] {
-  const uses = new Map<number, number>();
-  for (const e of s.history) uses.set(e.categoryId, (uses.get(e.categoryId) ?? 0) + 1);
+export function shortcutCategories(s: AppState, n = 4, now: Date = new Date()): Category[] {
   const fixed = fixedCategoryIds(s);
-  const ranked = [...s.categories].filter((c) => !fixed.has(c.id)).sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.id - b.id);
-  const used = ranked.filter((c) => (uses.get(c.id) ?? 0) > 0);
+  // D-118: recent uses weigh more, and so do uses at this time of day.
+  const used = rankShortcuts(s.history, s.categories.filter((c) => !fixed.has(c.id)), s.today, now.getHours() * 60 + now.getMinutes());
   const fill = DEFAULT_SHORTCUTS.map((k) => s.categories.find((c) => c.key === k)).filter((c): c is Category => !!c && !used.includes(c));
   return [...used, ...fill].slice(0, n);
 }
@@ -469,5 +468,6 @@ export function notifyFacts(s: AppState, now: Date): NotifyFacts {
   const weekend = weekendDays(s.country, s.currency.code);
   const opens = reviewOpens(today, weekend);
   const reviewDays = [...(dayKey(opens) === dayKey(today) && reviewDue(today, s.reviewLog, weekend) ? [today] : []), addDays(opens, 7)];
-  return { today, nowMinutes: now.getHours() * 60 + now.getMinutes(), dueDays, paydays, reviewDays };
+  const loggedToday = s.history.some((e) => dayKey(e.date) === dayKey(today)) || s.restDays.includes(dayKey(today));
+  return { today, nowMinutes: now.getHours() * 60 + now.getMinutes(), dueDays, paydays, reviewDays, logMinute: usualLogMinute(s.history, today), loggedToday };
 }

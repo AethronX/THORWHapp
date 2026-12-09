@@ -22,6 +22,8 @@ export interface Expense {
   categoryId: number;
   date: Day;
   note: string;
+  /** When it was recorded (epoch ms), read-only; learns the user's logging time (D-118). */
+  loggedAt?: number;
 }
 
 export interface IncomeEntry {

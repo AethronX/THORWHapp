@@ -3,6 +3,7 @@ import { weekendDays } from '../domain/persona';
 import { completeReview, EMPTY_LOG, parseReviewLog, type ReviewLog, serializeReviewLog } from '../domain/weeklyReview';
 import { countryFromCode } from '../core/countries';
 import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/notifyPlan';
+import { markRestDay, parseRestDays } from '../domain/habit';
 import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents, record, serializeEvents } from '../domain/events';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
@@ -50,6 +51,8 @@ export interface AppState {
   readonly events: EventLog;
   /** Local reminders the user turned on (domain/notifyPlan.ts, D-081). */
   readonly notifyPrefs: NotifyPrefs;
+  /** Days the user said nothing was spent ("YYYY-MM-DD", sorted); they keep the logging streak (D-118). */
+  readonly restDays: readonly string[];
   readonly onboarded: boolean;
   /** The month being viewed. */
   readonly month: YearMonth;
@@ -117,6 +120,7 @@ export class AppController {
       reviewLog: EMPTY_LOG,
       events: EMPTY_EVENTS,
       notifyPrefs: DEFAULT_NOTIFY,
+      restDays: [],
       onboarded: false,
       month: monthOf(today),
       today,
@@ -252,6 +256,7 @@ export class AppController {
       reviewLog: parseReviewLog(s[SettingKeys.weeklyReview]),
       events: parseEvents(s[SettingKeys.events]),
       notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
+      restDays: parseRestDays(s[SettingKeys.restDays]),
     };
     return patch;
   }
@@ -486,6 +491,13 @@ export class AppController {
     const reviewLog = { ...this.state.reviewLog, skipped: dayFromDate(this.clock()) };
     await this.r.setSetting(SettingKeys.weeklyReview, serializeReviewLog(reviewLog));
     this.set({ reviewLog });
+  }
+
+  /** «ما صرفت شي اليوم»: an honest day without spending keeps the logging streak (D-118). */
+  async markNoSpendToday() {
+    const restDays = markRestDay(this.state.restDays, dayFromDate(this.clock()));
+    await this.r.setSetting(SettingKeys.restDays, JSON.stringify(restDays));
+    this.set({ restDays });
   }
 
   async setNotifyPrefs(notifyPrefs: NotifyPrefs) {

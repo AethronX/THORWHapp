@@ -28,4 +28,6 @@ export const SettingKeys = {
   events: 'usage_events',
   /** JSON NotifyPrefs (domain/notifyPlan.ts): which local reminders are on (D-081). */
   notify: 'notify_prefs',
+  /** JSON ["YYYY-MM-DD", …]: days the user said nothing was spent; they keep the logging streak (D-118). */
+  restDays: 'rest_days',
 } as const;

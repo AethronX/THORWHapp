@@ -1419,3 +1419,53 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 errors and 0 warnings.
 - All 798 tests pass.
 - Before and after screenshots of home (new user), why, money leaks, calculator, budgets and «ملخصك» were compared before keeping the change.
+
+## D-118 — Habit algorithms: faster logging and a better-timed reminder, on the device only
+
+**Why.** The owner asked to study the app's algorithms and develop them to raise usage. Usage in this app means logging spending day after day, the habit everything else depends on.
+
+**Current algorithms reviewed:**
+- the «For you» ranking (D-090);
+- category suggestion from a note;
+- shortcut ordering by total count;
+- a streak that any day without spending breaks;
+- reminders at fixed hours.
+
+**Applied principles** (cited in `domain/habit.ts`):
+- **Prompt timing:** a prompt works at the moment the person usually acts (Fogg, B = MAP).
+- **A missed day is not fatal:** repetition in a stable context builds a habit, and one missed day does not undo it (Lally et al., 2010).
+- **Fewer steps:** removing steps raises the odds of doing it.
+
+**Hard limits kept:** no pressure, no shame, no fake urgency, nothing sent off the device, and nobody compared with others.
+
+**What changed:**
+- **Usual logging time** (`usualLogMinute`):
+  - The median local minute of entries recorded on the day they happened, over the last 45 days.
+  - It needs at least 5 entries on 3 different days, and is rounded to a quarter hour.
+  - Back-filled entries do not count.
+  - It is read from the existing `created_at` column as the read-only `Expense.loggedAt`. There is no migration.
+- **Logging reminder** (`logNudge`, a new kind under Notifications, on by default once the user enables reminders):
+  - It comes 45 minutes after the usual time, only when nothing has been recorded today.
+  - It is scheduled only for the 3 days from the last open, so a user who stops opening the app gets 3 reminders at most, then silence.
+  - It yields to due payments, payday and the weekly review. The existing limits still apply: one a day, four a week, quiet hours, and no amounts or names in the text.
+- **Shortcuts** (`rankShortcuts`):
+  - Ordering uses frecency instead of total count: each use fades with a 21-day half-life.
+  - A use within ±2 hours of the current time counts ×1.5, so coffee leads in the morning and dinner at night.
+- **«ما صرفت شي اليوم»:**
+  - A one-tap chip on home when nothing has been recorded today. It becomes «يوم بدون صرف ✓».
+  - The day counts for the logging streak and is stored in the `rest_days` setting: the last 120 days, deleted with all data.
+  - It also cancels that day's reminder.
+- **Usual amount:** a note repeated with one amount (at least twice, and more often than any other amount) offers «1.500 مثل عادتك» in Quick add. It is applied only on tap, never by itself.
+
+**Measurement.** The real effect on usage is not known yet. It can be read on the device from the existing event log (`expense_added`, active days, `notification_opened`), and from the store dashboards once the app is published. No number is claimed before then.
+
+**Tests:**
+- `__tests__/habit.test.ts`: 14 tests covering usual time, frecency, usual amount, rest days and the reminder plan.
+- Two screen tests in screensFlows: the no-spend tap keeps the streak and survives a restart; the usual-amount chip fills only on tap.
+- `dataV2`: the expense read now includes `loggedAt`. The same fields are still checked.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 errors and 0 warnings.
+- All 814 tests pass.
+- Screenshots of home before and after «ما صرفت», and of Quick add with the chip, were studied before keeping the change.

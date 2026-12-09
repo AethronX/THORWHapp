@@ -17,7 +17,7 @@
  */
 import { addDays, compareDays, type Day, dayKey } from '../core/dates';
 
-export const NOTIFY_KINDS = ['commitmentDue', 'payday', 'weeklyReview', 'morning'] as const;
+export const NOTIFY_KINDS = ['commitmentDue', 'payday', 'weeklyReview', 'logNudge', 'morning'] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
 export interface NotifyPrefs {
@@ -30,7 +30,7 @@ export interface NotifyPrefs {
 
 export const DEFAULT_NOTIFY: NotifyPrefs = {
   enabled: false,
-  kinds: { commitmentDue: true, payday: true, weeklyReview: true, morning: false },
+  kinds: { commitmentDue: true, payday: true, weeklyReview: true, logNudge: true, morning: false },
   morningMinutes: 8 * 60 + 30,
 };
 
@@ -43,9 +43,9 @@ export const MAX_PER_WEEK = 4;
 export const MORNING_CHOICES = [8 * 60, 8 * 60 + 30, 9 * 60 + 30, 12 * 60 + 30] as const;
 
 /** When each kind goes off, unless it is the morning reminder. */
-const AT: Record<Exclude<NotifyKind, 'morning'>, number> = { commitmentDue: 10 * 60, payday: 10 * 60 + 30, weeklyReview: 11 * 60 };
+const AT: Record<Exclude<NotifyKind, 'morning' | 'logNudge'>, number> = { commitmentDue: 10 * 60, payday: 10 * 60 + 30, weeklyReview: 11 * 60 };
 /** One reminder per day: the most useful wins. */
-const PRIORITY: Record<NotifyKind, number> = { commitmentDue: 0, payday: 1, weeklyReview: 2, morning: 3 };
+const PRIORITY: Record<NotifyKind, number> = { commitmentDue: 0, payday: 1, weeklyReview: 2, logNudge: 3, morning: 4 };
 /** A commitment is announced this many days before it is due. */
 export const DUE_NOTICE_DAYS = 2;
 
@@ -59,7 +59,20 @@ export interface NotifyFacts {
   paydays: readonly Day[];
   /** Days the weekly review opens and is not done yet. */
   reviewDays: readonly Day[];
+  /** The minute the user usually logs (domain/habit.ts); null until there is a habit to follow. */
+  logMinute?: number | null;
+  /** Something (or «nothing spent») is already recorded today. */
+  loggedToday?: boolean;
 }
+
+/**
+ * The logging nudge (D-118) comes this long after the user's usual time, and
+ * only on the next NUDGE_DAYS days counted from the last time the app was
+ * opened (the schedule is rebuilt on every open): a user who stops opening
+ * the app gets at most that many and then silence — never a chase.
+ */
+export const NUDGE_DELAY = 45;
+export const NUDGE_DAYS = 3;
 
 export interface PlannedReminder {
   kind: NotifyKind;
@@ -87,6 +100,11 @@ export function plan(facts: NotifyFacts, prefs: NotifyPrefs): PlannedReminder[] 
   }
   for (const d of facts.paydays) add('payday', d, AT.payday);
   for (const d of facts.reviewDays) add('weeklyReview', d, AT.weeklyReview);
+  if (facts.logMinute != null) {
+    // Shifted into allowed hours: a late-night logger is reminded before quiet hours start.
+    const at = Math.min(Math.max(facts.logMinute + NUDGE_DELAY, QUIET_END), QUIET_START - 15);
+    for (let i = facts.loggedToday ? 1 : 0; i < NUDGE_DAYS; i++) add('logNudge', addDays(today, i), at);
+  }
   for (let i = 0; i < HORIZON_DAYS; i++) add('morning', addDays(today, i), prefs.morningMinutes);
 
   // One per day (most useful first), then at most MAX_PER_WEEK in any 7 days.

@@ -8,7 +8,7 @@ import { Segmented, ToggleRow } from './settingsRows';
 import type { IconName } from '../../ui/components';
 import { Space } from '../../ui/theme';
 
-const ICON: Record<NotifyKind, IconName> = { commitmentDue: 'calendar', payday: 'wallet', weeklyReview: 'check', morning: 'sparkle' };
+const ICON: Record<NotifyKind, IconName> = { commitmentDue: 'calendar', payday: 'wallet', weeklyReview: 'check', logNudge: 'expense', morning: 'sparkle' };
 
 const clock = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 

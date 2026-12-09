@@ -121,10 +121,11 @@ export function readPersona(args: { history: readonly Expense[]; categories: rea
  * is running, never as a failure, and today not being recorded yet does not
  * break it — the streak then counts back from yesterday.
  */
-export function recordingStreak(history: readonly Expense[], today: Day): number {
+export function recordingStreak(history: readonly Expense[], today: Day, restDays: readonly string[] = []): number {
   // Calendar days, not 24-hour blocks: millisecond stepping skips a day across
   // a daylight-saving transition and read the streak one day short (D-054).
-  const days = new Set(history.map((e) => dayKey(e.date)));
+  // A day the user said nothing was spent counts as recorded (D-118).
+  const days = new Set([...history.map((e) => dayKey(e.date)), ...restDays]);
   const has = (offset: number) => days.has(dayKey(addDays(today, -offset)));
   let start = has(0) ? 0 : has(1) ? 1 : -1;
   if (start < 0) return 0;
