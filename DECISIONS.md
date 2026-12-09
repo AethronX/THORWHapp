@@ -1285,3 +1285,28 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 errors and 0 warnings.
 - All 790 tests pass.
 - No file in `ui/components/` is longer than 230 lines.
+
+## D-113 — The home screen is a composition of section files
+
+**Why.** `src/app/(tabs)/index.tsx` was 970 lines. Eleven components lived in one route file.
+
+**What changed.**
+- The code moved to `src/features/home/`, one file per section, each 22–201 lines:
+  - `HomeScreen`
+  - `HomeTop`
+  - `MonthCard`
+  - `RecentCard`
+  - `AskBar`
+  - `WeeklyReviewCard`
+  - `QuickBar`
+  - `ForYou`
+  - `WeekCard`
+  - `Overview`
+  - `Section`
+- The route file is now two lines that re-export the screen. Expo Router keeps the same URL.
+- An orphaned doc comment was dropped. Nothing else was rewritten.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 errors and 0 warnings.
+- All 790 tests pass.
