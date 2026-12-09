@@ -53,7 +53,7 @@ export function HomeTop() {
   return (
     <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: Space.xl, gap: Space.lg }}>
       <Wallpaper />
-      <ScreenHeader title={s.appTitle} onHero />
+      <ScreenHeader title={s.appTitle} onHero hijri={false} />
 
       {/*
        * The headline answers the question people open the app with — "how
@@ -64,7 +64,7 @@ export function HomeTop() {
       <View style={{ alignItems: 'center', gap: Space.sm }}>
         <Row gap={Space.sm}>
           <T variant="label" color={p.heroAccent}>
-            {`${s.net} · ${month}`}
+            {s.heroLeft}
           </T>
           {eye}
         </Row>

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable } from 'react-native';
 
-import { availableTotal, expenseTotal, incomeTotal, isViewingCurrentMonth, monthRemaining, spends, upcoming, wealth } from '../../state/selectors';
+import { isViewingCurrentMonth, spends, upcoming, wealth } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Card, Icon, Row, T } from '../../ui/components';
 import { categoryLabel, formatPercent } from '../../ui/format';
@@ -10,7 +10,7 @@ import { IconSize, MIN_TAP, Space } from '../../ui/theme';
 /*
  * Home answers four questions, in this order (D-129):
  *   كم أملك؟        → NetWorth   (only once an asset or debt is recorded)
- *   كم أنفقت؟ كم تبقى؟ → MonthLine (income, spent, left)
+ *   كم تبقى؟        → the hero itself (headline + what it is made of, D-146)
  *   (one chart)      → the last 7 days, WeekCard
  *   ما يحتاج انتباهي؟ → Attention (one item, or nothing)
  * Each part renders nothing when it has nothing real to say: no zeros, no empty cards.
@@ -35,35 +35,6 @@ export function NetWorth() {
         <T variant="small" muted>
           {sub}
         </T>
-      </Card>
-    </Pressable>
-  );
-}
-
-/** «هذا الشهر»: income, spent and left, as three rows (three side by side clip at 360 pt, D-125). */
-export function MonthLine() {
-  const st = useAppState();
-  const { s, money, say } = useUi();
-  const income = incomeTotal(st);
-  const spent = expenseTotal(st);
-  if (!isViewingCurrentMonth(st) || (income === 0 && spent === 0)) return null;
-  const left = availableTotal(st) > 0 ? monthRemaining(st) : null;
-  const cell = (label: string, value: string, testID: string, strong = false) => (
-    <Row testID={testID} style={{ justifyContent: 'space-between', minHeight: 32 }}>
-      <T muted={!strong}>{label}</T>
-      <T variant={strong ? 'amount' : 'body'}>{value}</T>
-    </Row>
-  );
-  const a11y = say([`${s.homeIncome}: ${money(income)}`, `${s.homeSpent}: ${money(spent)}`, ...(left != null ? [`${s.homeLeft}: ${money(left)}`] : [])].join(s.listSep));
-  return (
-    <Pressable testID="home.s.month" accessibilityRole="button" accessibilityLabel={`${s.homeMonthTitle}${s.listSep}${a11y}`} onPress={() => router.push('/summary')}>
-      <Card style={{ gap: Space.xs }}>
-        <T variant="small" muted>
-          {s.homeMonthTitle}
-        </T>
-        {cell(s.homeIncome, money(income), 'home.s.month.income')}
-        {cell(s.homeSpent, money(spent), 'home.s.month.spent')}
-        {left != null && cell(s.homeLeft, money(left), 'home.s.month.left', true)}
       </Card>
     </Pressable>
   );

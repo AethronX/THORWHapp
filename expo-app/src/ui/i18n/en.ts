@@ -795,6 +795,7 @@ export const en = {
   homeAttention: 'Needs your attention',
   homeAttnNear: (category: string, pct: string) => `«${category}» is at ${pct} of its limit`,
   homeNetWorthTitle: 'What you own',
+  heroLeft: 'Left for you',
   homeMonthTitle: 'This month',
   homeIncome: 'Income',
   homeSpent: 'Spent',

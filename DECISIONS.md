@@ -1959,3 +1959,11 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Decision.** (1) The carry-over rule is unchanged: asked, the owner kept the cumulative one (D-082: whatever is left of any month moves to the next). (2) The headline is `monthRemaining` in every case (current month, past month, month with no income yet). (3) A line under it spells the sum out: «الدخل X · من الشهر الماضي Y · صُرف هذا الشهر Z» (the carry part only when there is one). (4) «متاح لك اليوم» stays one line below, as D-142 set.
 
 **Check.** `tsc`, eslint and 829 tests pass (new test: carry-over month shows 400 with its «من الشهر الماضي» part). Seen in the web preview: headline 1,550.000 = income 1,700.000 − spent 150.000, equal to the card below it.
+
+## D-147 — Home: no repeated numbers, a short title, no Hijri line in the hero (owner: every criterion excellent)
+
+**Review found** (my own assessment of the screen after D-146): the green header listed income and spent, and the «هذا الشهر» card right below listed income, spent and left again — the same figures twice; the title was long and repeated the month already in the month picker; the Hijri line under «ثروتي» added a date the number does not need.
+
+**Change.** (1) The «هذا الشهر» card is removed from Home (`MonthLine` deleted): the hero's itemised line says it, and «ملخصك» keeps the full month. (2) The hero label is «المتبقي لك» (the month stays in the picker). (3) `ScreenHeader` on Home gets `hijri={false}`; the other tabs keep it (D-055). Order of Home is now: headline, log-by-touch, net worth (when recorded), last-7-days chart, one alert, latest records.
+
+**Check.** `tsc`, eslint and 829 tests pass (tests updated for the removed card). Seen in the web preview at 390 px. Not a usability test with people: ratings of "excellent" remain my judgement, not measured.
