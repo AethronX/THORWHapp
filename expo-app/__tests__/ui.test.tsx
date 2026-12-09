@@ -6,7 +6,7 @@
  */
 import { SCHEMA_VERSION } from '../src/data/schema';
 import { Alert, AppState } from 'react-native';
-import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { FinanceRepository } from '../src/data/repository';
 import { migrate } from '../src/data/schema';
@@ -274,6 +274,8 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
 
   // Plan: 20 % saving, emergency fund 1.5 × income, food limit 10 %.
   await screen.findByTestId('plan.review');
+  // D-155: the app says back what it understood, before the numbers.
+  expect(within(screen.getByTestId('plan.understood')).getByText(ar.understoodTitle(ar.segName.employee))).toBeTruthy();
   expect(screen.getByTestId('plan.saving').props.children).toBe(ar.planSaving('\u200E160.000\u200E\u00A0ر.ع.', '\u200E20%\u200E'));
   expect(screen.getByText(ar.planGoalEmergency('\u200E1,200.000\u200E\u00A0ر.ع.'))).toBeTruthy();
   expect(screen.getByText(ar.planBudget(ar.cat.food, '\u200E80.000\u200E\u00A0ر.ع.'))).toBeTruthy();
@@ -281,6 +283,10 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
 
   // Applied: goal + budget exist; insights use the payday (Oct 9 → Oct 25 = 16 days).
   await screen.findByTestId('dashboard');
+  // The home speaks to this person: one tip for an employee, hidden for the month on «not now».
+  expect(within(screen.getByTestId('home.you')).getByText(ar.understand.employee.tip)).toBeTruthy();
+  press('home.you.dismiss');
+  await waitFor(() => expect(screen.queryByTestId('home.you')).toBeNull());
   await nav((router) => router.push('/goals'));
   expect(await screen.findByText(ar.emergencyGoalName)).toBeTruthy();
   await nav((router) => router.push('/analytics'));

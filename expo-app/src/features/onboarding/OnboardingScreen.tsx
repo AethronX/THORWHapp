@@ -10,6 +10,7 @@ import { DEFAULT_PROFILE, Profile, suggestPlan } from '../../domain/profile';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Toggle, Button, Card, Field, Icon, IconName, Row, runGuarded, Screen, T } from '../../ui/components';
 import { Quiz } from '../../ui/Quiz';
+import { UnderstoodCard } from '../../ui/UnderstoodCard';
 import { amountErrorText, currencyName, currencySymbol, formatMoney, formatPercent } from '../../ui/format';
 import { Elevation, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 import { useReducedMotion } from '../../ui/motion';
@@ -318,6 +319,9 @@ function PlanReview({ profile, currency, incomeMinor, onBack }: { profile: Profi
             {s.planIntro}
           </T>
         </View>
+
+        {/* D-155: say back what was understood, before any numbers. */}
+        <UnderstoodCard profile={profile} />
 
         {hasIncome ? (
           <Card>

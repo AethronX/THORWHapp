@@ -1,3 +1,4 @@
+import { focusOptions } from '../domain/quizFlow';
 import { addDays, Day, dayKey, dayToDate, daysInMonth, monthOf, sameMonth } from '../core/dates';
 import * as fe from '../domain/financeEngine';
 import {
@@ -324,7 +325,9 @@ export function shortcutCategories(s: AppState, n = 4, now: Date = new Date()): 
   const fixed = fixedCategoryIds(s);
   // D-118: recent uses weigh more, and so do uses at this time of day.
   const used = rankShortcuts(s.history, s.categories.filter((c) => !fixed.has(c.id)), s.today, now.getHours() * 60 + now.getMinutes());
-  const fill = DEFAULT_SHORTCUTS.map((k) => s.categories.find((c) => c.key === k)).filter((c): c is Category => !!c && !used.includes(c));
+  // D-155: until there is history, the shortcuts are the areas this person's group spends on most.
+  const seeds = s.profile?.segment ? [...(s.profile.focusCategory ? [s.profile.focusCategory] : []), ...focusOptions(s.profile.segment)] : DEFAULT_SHORTCUTS;
+  const fill = [...new Set<string>([...seeds, ...DEFAULT_SHORTCUTS])].map((k) => s.categories.find((c) => c.key === k)).filter((c): c is Category => !!c && !used.includes(c));
   return [...used, ...fill].slice(0, n);
 }
 
