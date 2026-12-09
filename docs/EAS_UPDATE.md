@@ -1,7 +1,7 @@
 # تحديثات EAS: كيف تصل إلى الهاتف فعلًا
 
 > **تصحيح D-137 (٩ ديسمبر ٢٠٢٦):** Expo Go **يفتح** تحديث EAS بشرط واحد: أن يكون `runtimeVersion` هو إصدار SDK
-> (`exposdk:57.0.0`). أما `fingerprint`، الموجود في `app.json` للبناءات المثبّتة، فلا يفتحه Expo Go. لذلك:
+> (`exposdk:58.0.0`). أما `fingerprint`، الموجود في `app.json` للبناءات المثبّتة، فلا يفتحه Expo Go. لذلك:
 > سكربت `npm run expo-go:update` يرفع نسخة بـ`exposdk`، وتبقى البناءات المثبّتة على `fingerprint`.
 
 ## Expo Go، رابط دائم، بلا كمبيوتر شغّال (الطريقة الحالية)
@@ -31,7 +31,7 @@ npm run expo-go:update -- "وصف التحديث"
 - **الرابط:** يطبع الأمر رابطًا ورمز QR. الرابط **نفسه كل مرة**، وكل رفع يستبدل ما يشير إليه بأحدث نسخة:
 
   ```
-  exp://u.expo.dev/<projectId>?channel-name=expo-go&runtime-version=exposdk:57.0.0
+  exp://u.expo.dev/<projectId>?channel-name=expo-go&runtime-version=exposdk:58.0.0
   ```
 
 - **على الهاتف:** امسح الرمز بالكاميرا، أو افتح الرابط من الهاتف، فيفتح في Expo Go.

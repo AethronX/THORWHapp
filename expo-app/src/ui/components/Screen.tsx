@@ -1,5 +1,5 @@
 /** The screen scaffold: scroll body, stack-page header and the header wallpaper. */
-import { ReactNode, Ref, useId, useState } from 'react';
+import { ComponentProps, ReactNode, useId, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import { GlassView } from 'expo-glass-effect';
 import { NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
@@ -24,7 +24,7 @@ export const READABLE_WIDTH = 720;
  * centres (D-078): Android 16 lets every app fill a large screen, and a line
  * of Arabic 1,200 points wide is not read, it is searched.
  */
-export function Screen({ children, testID, onScroll, title, scrollRef }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title, when it differs from its default (edit vs add). */ title?: string; /** Lets a long page jump to one of its sections. */ scrollRef?: Ref<ScrollView> }) {
+export function Screen({ children, testID, onScroll, title, scrollRef }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title, when it differs from its default (edit vs add). */ title?: string; /** Lets a long page jump to one of its sections. */ scrollRef?: ComponentProps<typeof ScrollView>['ref'] }) {
   const { p, s } = useUi();
   const page = useStackPage();
   // D-108: on a page, the header stays put and the content glides under its frosted glass;

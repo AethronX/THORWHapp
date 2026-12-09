@@ -39,7 +39,7 @@ let shareSpy: jest.SpyInstance;
 beforeEach(() => {
   mockDriver.current = new SqlJsDriver();
   alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+  shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
   jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
   jest.setSystemTime(NOW());
 });

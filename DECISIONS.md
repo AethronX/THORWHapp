@@ -1893,3 +1893,13 @@ The English strings changed in the same places.
 **Change.** The script now adds `--environment preview`. The project defines no EAS environment variables, so the value is only a label and changes nothing in the built update.
 
 **Check.** `node --check` passes. The Windows quoting fix from D-138 worked on the same run (the Arabic message was accepted as one argument).
+
+## D-140 — Upgrade Expo SDK 57 → 58 (Expo Go on iOS only runs the latest SDK)
+
+**Why.** The owner's iPhone has Expo Go for SDK 58 and refused the project: "Project is incompatible with this version of Expo Go… not possible to install an older version of Expo Go for iOS". The EAS update itself worked; only the SDK differed.
+
+**Change.** `expo` 58.1.2, React Native 0.88.2, React 19.3.0, and every Expo package moved to the versions in `expo/bundledNativeModules.json` (the `expo install --fix` command needs `api.expo.dev`, which this environment blocks). Added `@react-native/jest-preset` and `expo-modules-core` (needed by `jest-expo` 58) and moved `react-test-renderer` to 19.3.0. The Expo Go runtime and link follow the installed SDK automatically (`exposdk:58.0.0`), so the script needs no change.
+
+**Code fixes.** The tab bar uses `emitter` and `navigateToTab` (the `navigation` prop is gone); `renderRouter` is async in tests; three small type fixes.
+
+**Check.** `tsc` clean, eslint clean, 827 tests pass. Not run on a device from here: the owner opens the new link in Expo Go.

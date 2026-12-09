@@ -340,7 +340,7 @@ describe('home: every control opens something (D-090)', () => {
     ['home.month.details', '/analytics', '/summary'], // on «ملخصك» since D-116
   ])('%s opens %s', async (id, path, from) => {
     await seed({ expenses: [['food', 5, 12, 8]] });
-    const r = open(from);
+    const r = await open(from);
     await screen.findByTestId(id);
     press(id);
     await waitFor(() => expect(r.getPathname()).toBe(path));
@@ -348,7 +348,7 @@ describe('home: every control opens something (D-090)', () => {
 
   test('no income yet: home says so and offers to add it, instead of a bare zero', async () => {
     await seed({ income: null });
-    const r = open('/');
+    const r = await open('/');
     expect((await screen.findByTestId('home.incomeHint')).props.children).toBe(STRINGS.ar.homeIncomeHint);
     expect(screen.queryByTestId('summary.why')).toBeNull();
     press('home.addIncome');
@@ -362,7 +362,7 @@ describe('home: every control opens something (D-090)', () => {
     fireEvent(screen.getByTestId('dashboard.addExpense'), 'longPress');
     await screen.findByTestId('quickAdd');
 
-    const r = open('/');
+    const r = await open('/');
     await screen.findByTestId('dashboard');
     press('dashboard.addExpense');
     await screen.findByTestId('addMenu');
@@ -469,7 +469,7 @@ describe('less reading (D-109)', () => {
 describe('the logging habit (D-118)', () => {
   test('«nothing spent today» is one tap, keeps the streak, and is remembered', async () => {
     await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
-    const r = open('/');
+    const r = await open('/');
     await screen.findByTestId('quickBar.noSpend');
     expect(screen.getByTestId('quickBar.streak').props.children).toBe(ar.streakDays(2));
     press('quickBar.noSpend');

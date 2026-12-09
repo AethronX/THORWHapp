@@ -62,7 +62,7 @@ export function T({
         arabicDigits ? withArabicDigits(children) : children,
         variant === 'body' || variant === 'small' || variant === 'hero' ? 'regular' : 'bold',
         // D-102: next to light hero figures a full-size sign outweighs the number; it steps back to 70 %.
-        variant === 'hero' ? { fontSize: Math.round((StyleSheet.flatten([Type.hero, style]).fontSize ?? Type.hero.fontSize) * HERO_SIGN_SCALE) } : undefined,
+        variant === 'hero' ? { fontSize: Math.round((StyleSheet.flatten([Type.hero, style])?.fontSize ?? 34) * HERO_SIGN_SCALE) } : undefined,
       )}
     </Text>
   );

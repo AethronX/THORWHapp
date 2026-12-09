@@ -138,7 +138,7 @@ async function onboard(income?: string) {
 }
 
 test('full MVP journey in Arabic, persisting across restart', async () => {
-  const r = app();
+  const r = await app();
 
   // 1. Arabic onboarding first.
   expect(await screen.findByText(ar.onbTitle1)).toBeTruthy();
@@ -394,7 +394,7 @@ test('hide amounts: one tap masks every amount, and it is remembered', async () 
 test('app lock: enabling needs authentication; reopening shows the lock screen', async () => {
   mockAuth.success = true;
   mockAuth.calls = 0;
-  const r = app();
+  const r = await app();
   await onboard('800');
   await nav((router) => router.push('/settings'));
   await screen.findByTestId('settings.appLock');

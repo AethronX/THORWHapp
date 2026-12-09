@@ -102,7 +102,8 @@ function Shape({
 export function FloatingTabBar({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
   insets,
   add,
 }: BottomTabBarProps & { add: TabBarAdd }) {
@@ -168,13 +169,13 @@ export function FloatingTabBar({
                 typeof options.title === "string" ? options.title : route.name;
               const color = focused ? p.primary : p.onSurface;
               const onPress = () => {
-                const e = navigation.emit({
+                const e = emitter.emit({
                   type: "tabPress",
                   target: route.key,
                   canPreventDefault: true,
                 });
                 if (!focused && !e.defaultPrevented)
-                  navigation.navigate(route.name, route.params);
+                  navigateToTab(route.key);
               };
               return (
                 <PressScale
@@ -185,7 +186,7 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? title}
                   onPress={onPress}
                   onLongPress={() =>
-                    navigation.emit({ type: "tabLongPress", target: route.key })
+                    emitter.emit({ type: "tabLongPress", target: route.key })
                   }
                   scaleTo={0.94}
                   outerStyle={{
