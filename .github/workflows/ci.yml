@@ -25,14 +25,11 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx jest --ci
-      # Phase 0 (D-066): lint reports only. 38 known react-hooks v7 findings in
-      # animation / lock code are tracked in docs/CODE_QUALITY_PLAN.md and are
-      # fixed in reviewed steps, not in bulk; this becomes a gate once they are 0.
-      - name: Lint (report only)
-        run: npx eslint .
-        continue-on-error: true
+      # D-111: lint is a gate (0 errors, 0 warnings).
+      - name: Lint
+        run: npx eslint . --max-warnings 0
       # D-078 (OWASP MASVS-CODE-3: known vulnerabilities in dependencies).
-      # Report only, like lint: most findings are in build tools that never
+      # Report only: most findings are in build tools that never
       # ship; docs/STANDARDS_2027.md tracks the ones that do.
       - name: Dependency audit (report only)
         run: npm audit --omit=dev --audit-level=high

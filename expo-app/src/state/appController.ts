@@ -6,14 +6,13 @@ import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/no
 import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents, record, serializeEvents } from '../domain/events';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
-import { SCHEMA_VERSION } from '../data/schema';
+import { SCHEMA_VERSION , migrate } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
 import { addMonths, Day, dayFromDate, dayKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
 import { FinanceRepository, SettingKeys } from '../data/repository';
-import { migrate } from '../data/schema';
 import { carriedIn, type MonthTotals } from '../domain/analytics';
 import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
 import { parseProfile, Profile } from '../domain/profile';

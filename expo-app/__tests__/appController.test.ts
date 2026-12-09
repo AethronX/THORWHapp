@@ -4,6 +4,9 @@ import { AppController } from '../src/state/appController';
 import { expenseTotal, incomeTotal, insights, monthEndForecast, netCashFlow } from '../src/state/selectors';
 import { SqlJsDriver } from './helpers/sqlJsDriver';
 
+// -- home: upcoming obligations (D-061) -----------------------------------------
+import { upcomingPayments } from '../src/state/selectors';
+
 const OMR = currencyFromCode('OMR');
 let now: Date;
 let driver: SqlJsDriver;
@@ -198,9 +201,6 @@ test('a failure after the database opened leaves no repository behind', async ()
   expect(a.getState().status).toBe('ready');
   await a.dispose();
 });
-
-// -- home: upcoming obligations (D-061) -----------------------------------------
-import { upcomingPayments } from '../src/state/selectors';
 
 test('upcoming payments: due in the next days, soonest first, short months clamped, no guessing', () => {
   const debt = (id: number, dueDay: number | null, monthly = 50000) => ({

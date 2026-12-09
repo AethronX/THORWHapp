@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { incomeTotal } from '../state/selectors';
 import { useAppState, useController, useUi } from '../ui/AppContext';
@@ -16,7 +16,11 @@ export default function Income() {
   const current = typeof editing === 'number' ? st.incomes.find((i) => i.id === editing) : undefined;
   // Switching month closes an open editor (the entry being edited belongs to the old month).
   const monthKey = `${st.month.year}-${st.month.month}`;
-  useEffect(() => setEditing(null), [monthKey]);
+  const [editMonth, setEditMonth] = useState(monthKey);
+  if (editMonth !== monthKey) {
+    setEditMonth(monthKey);
+    setEditing(null);
+  }
 
   async function remove(id: number) {
     const yes = await confirm({ title: s.deleteIncomeConfirm, confirmLabel: s.delete, cancelLabel: s.cancel, destructive: true });

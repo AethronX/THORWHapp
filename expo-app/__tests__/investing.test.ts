@@ -1,6 +1,9 @@
 import { allocation, costOfWaiting, investReadiness } from '../src/domain/investing';
 import type { Asset, Debt } from '../src/domain/models';
 
+// -- educational calculators (D-060) ------------------------------------------
+import { feeImpact, lossAndRecovery, purchasingPower } from '../src/domain/investing';
+
 const debt = (id: number, name: string, remaining: number, rate: number): Debt => ({
   id,
   name,
@@ -80,9 +83,6 @@ test('cost of waiting: same monthly amount and end date, started now vs later (h
   expect(r.differenceMinor).toBe(fv(240) - fv(180));
   expect(Math.round(r.nowMinor / 1000)).toBe(46204);
 });
-
-// -- educational calculators (D-060) ------------------------------------------
-import { feeImpact, lossAndRecovery, purchasingPower } from '../src/domain/investing';
 
 test('a yearly fee costs more than its percentage suggests, and the cost is shown in money', () => {
   // 100 OMR a month for 20 years at an assumed 6 %: a 1 % fee costs about 11 % of the end value.

@@ -5,7 +5,6 @@
  * they do NOT prove the app is fast on a real device.
  * Budgets are deliberately generous so the suite is not flaky on CI.
  */
-import { currencyFromCode } from '../src/core/currency';
 import type { Category, CategoryKey, Expense } from '../src/domain/models';
 import { CATEGORY_KEYS } from '../src/domain/models';
 import { evaluatePrinciples } from '../src/domain/principles';

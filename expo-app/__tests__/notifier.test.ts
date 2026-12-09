@@ -28,7 +28,7 @@ function withNative(present: boolean) {
     if (!present) throw new Error("Cannot find native module 'ExpoNotificationScheduler'");
     return N;
   });
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+   
   const notifier = require('../src/ui/notifier') as typeof import('../src/ui/notifier');
   return { N, notifier };
 }

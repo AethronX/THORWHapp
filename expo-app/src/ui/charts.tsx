@@ -12,9 +12,9 @@ import Svg, { Circle, G, Line, Rect } from 'react-native-svg';
 import { useUi } from './AppContext';
 import { T } from './components';
 import { useCountUp, useDrawIn } from './motion';
+import { heatFill, heatText, Radii, Space } from './theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-import { heatFill, heatText, Radii, Space } from './theme';
 
 // -----------------------------------------------------------------------------
 // Donut

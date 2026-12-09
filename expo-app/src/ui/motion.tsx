@@ -39,7 +39,6 @@ export function useCountUp(value: number, duration = 650): number {
   useEffect(() => {
     if (reduced || IN_TEST) {
       from.current = value;
-      setShown(value);
       return;
     }
     const start = from.current;
@@ -58,13 +57,14 @@ export function useCountUp(value: number, duration = 650): number {
       from.current = value;
     };
   }, [value, duration, reduced]);
-  return shown;
+  // Without motion the value is shown as is; no extra render to sync it.
+  return reduced || IN_TEST ? value : shown;
 }
 
 /** 0 → 1 progress for drawing charts on first appearance. */
 export function useDrawIn(duration = 700): Animated.Value {
   const reduced = useReducedMotion();
-  const v = useRef(new Animated.Value(IN_TEST ? 1 : 0)).current;
+  const [v] = useState(() => new Animated.Value(IN_TEST ? 1 : 0));
   useEffect(() => {
     if (reduced || IN_TEST) {
       v.setValue(1);
@@ -78,7 +78,7 @@ export function useDrawIn(duration = 700): Animated.Value {
 /** Fade + rise on mount, staggered by `index` (cards on a screen). */
 export function Reveal({ index = 0, children, style }: { index?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const reduced = useReducedMotion();
-  const v = useRef(new Animated.Value(IN_TEST ? 1 : 0)).current;
+  const [v] = useState(() => new Animated.Value(IN_TEST ? 1 : 0));
   useEffect(() => {
     if (reduced || IN_TEST) {
       v.setValue(1);
@@ -102,7 +102,7 @@ export function PressScale({
   ...rest
 }: PressableProps & { children: ReactNode; style?: StyleProp<ViewStyle>; /** Layout of the touch target (e.g. flex: 1). */ outerStyle?: StyleProp<ViewStyle>; scaleTo?: number }) {
   const reduced = useReducedMotion();
-  const s = useRef(new Animated.Value(1)).current;
+  const [s] = useState(() => new Animated.Value(1));
   const to = (value: number) => {
     if (reduced) return;
     Animated.spring(s, { toValue: value, useNativeDriver: true, speed: 40, bounciness: value === 1 ? 6 : 0 }).start();

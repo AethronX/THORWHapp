@@ -7,7 +7,7 @@ import type { Db, DbExecutor } from './db';
 export const SCHEMA_VERSION = 3;
 
 /** [key, iconCode, isEssential] — key is localised in the UI. */
-export const DEFAULT_CATEGORIES: ReadonlyArray<[string, number, boolean]> = [
+export const DEFAULT_CATEGORIES: readonly [string, number, boolean][] = [
   ['housing', 0, true],
   ['food', 1, true],
   ['transport', 2, true],

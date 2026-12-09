@@ -5,13 +5,13 @@
  * read the recording streak one day short (D-054). These run in New York,
  * where 8 March 2026 is a spring-forward day.
  */
-process.env.TZ = 'America/New_York';
-
 import { addDays, dayKey } from '../src/core/dates';
 import type { Category, CategoryKey, Expense } from '../src/domain/models';
 import { CATEGORY_KEYS } from '../src/domain/models';
 import { recordingStreak } from '../src/domain/persona';
 import { weekdayPattern } from '../src/domain/smart';
+
+process.env.TZ = 'America/New_York';
 
 const cats: Category[] = CATEGORY_KEYS.map((key: CategoryKey, i) => ({ id: i + 1, key, name: null, iconCode: i, isEssential: false, archived: false }));
 let n = 1;

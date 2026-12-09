@@ -70,13 +70,16 @@ function Root() {
   }, []);
   const [needsUnlock, setNeedsUnlock] = useState(false);
   const lockOn = useRef(st.appLock);
-  lockOn.current = st.appLock;
-  const checkedAtStart = useRef(false);
   useEffect(() => {
-    if (st.status !== 'ready' || checkedAtStart.current) return;
-    checkedAtStart.current = true;
+    lockOn.current = st.appLock;
+  }, [st.appLock]);
+  // Checked once, on the first ready render (state adjusted during render,
+  // not in an effect: no extra pass that could flash the app before the lock).
+  const [checkedAtStart, setCheckedAtStart] = useState(false);
+  if (st.status === 'ready' && !checkedAtStart) {
+    setCheckedAtStart(true);
     if (st.appLock) setNeedsUnlock(true);
-  }, [st.status, st.appLock]);
+  }
   const leftAt = useRef<number | null>(null);
   // Privacy cover (THARWATI_AUDIT F-02): with the app lock on, the app-switcher
   // snapshot must not show the user's money. iOS takes it on 'inactive', so
@@ -103,7 +106,7 @@ function Root() {
       <View style={{ flex: 1, justifyContent: 'center', backgroundColor: p.background }}>
         <EmptyState icon="error" title={s.errLoad} action={<Button label={s.retry} onPress={() => c.init()} />} />
       </View>
-    ) : st.appLock && (needsUnlock || !checkedAtStart.current) ? (
+    ) : st.appLock && (needsUnlock || !checkedAtStart) ? (
       <LockScreen onUnlock={() => setNeedsUnlock(false)} />
     ) : (
       <Stack

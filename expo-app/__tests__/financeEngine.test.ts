@@ -22,6 +22,9 @@ import {
   sumMinor,
 } from '../src/domain/financeEngine';
 
+// -- goal pace (D-061) ----------------------------------------------------------
+import { goalPace } from '../src/domain/financeEngine';
+
 const fv = (initialMinor: number, monthlyMinor: number, months: number, annualRatePercent: number) => futureValue({ initialMinor, monthlyMinor, months, annualRatePercent });
 
 describe('cash flow', () => {
@@ -192,9 +195,6 @@ test('roundMinor: half away from zero (unlike Math.round)', () => {
   expect(roundMinor(2.4999)).toBe(2);
   expect(() => roundMinor(Infinity)).toThrow(FinanceInputError);
 });
-
-// -- goal pace (D-061) ----------------------------------------------------------
-import { goalPace } from '../src/domain/financeEngine';
 
 test('goal pace: from what was actually put in, with no verdict on a goal younger than a month', () => {
   expect(goalPace({ requiredMonthlyMinor: 100000, recent90Minor: 0, ageDays: 10 })).toEqual({ status: 'needsData' });

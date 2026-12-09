@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTrack } from '../ui/useTrack';
 import { Animated, BackHandler, Easing, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -81,8 +81,8 @@ const INTRO_ACCENTS: [IconName, IconName, IconName][] = [
 function IntroArt({ icon, accents }: { icon: IconName; accents: [IconName, IconName, IconName] }) {
   const { p } = useUi();
   const reduced = useReducedMotion();
-  const enter = useRef(new Animated.Value(reduced ? 1 : 0)).current;
-  const drift = useRef(new Animated.Value(0)).current;
+  const [enter] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  const [drift] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduced) {
       enter.setValue(1);

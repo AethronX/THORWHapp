@@ -2,12 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 
-import { parseAmount } from '../core/amountParser';
+import { parseAmount , minorToEditable } from '../core/amountParser';
 import { Day, dayFromDate, dayToDate } from '../core/dates';
 import { keypadInput, KeypadKey } from '../core/keypad';
 import { suggestCategory } from '../domain/smart';
 import { parseTextEntry } from '../domain/textEntry';
-import { minorToEditable } from '../core/amountParser';
 import { useAppState, useController, useUi } from '../ui/AppContext';
 import { Button, Icon, Row, runGuarded, StackHero, T } from '../ui/components';
 import { haptic } from '../ui/feedback';

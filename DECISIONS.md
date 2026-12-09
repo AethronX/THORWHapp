@@ -1236,3 +1236,24 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Shortened the README section to a note on how to recover the prototype.
 
 **Recovery.** The files are still in git history: `git checkout 56cdcaa -- lib test pubspec.yaml`.
+
+## D-111 — Lint is clean and is now a CI gate
+
+**Before.** Lint reported 38 errors and 49 warnings.
+- The errors came from React's new hook rules: refs read during render, and state set inside effects.
+- Lint ran in report-only mode, so CI passed anyway.
+
+**Fixes** (behaviour unchanged):
+- **Animated values:** created once with `useState(() => new Animated.Value(…))` instead of `useRef(…).current`. This is in `motion.tsx` and `onboarding.tsx`.
+- **`useCountUp`:** when motion is off, it returns the value directly instead of syncing it with an extra render.
+- **App lock (`_layout`):**
+  - The lock is checked once, on the first ready render, by setting state during render. Before, it was checked in an effect, which takes an extra pass.
+  - The background listener reads the current setting through a ref that is updated in an effect.
+- **Income:** switching month closes the editor by setting state during render instead of in an effect.
+- **Autofix:** duplicate imports merged and stray imports moved to the top.
+- **Tests:** `require()` after `jest.mock` and separate type and value imports are allowed under `__tests__/`.
+
+**Result.**
+- Lint shows 0 errors and 0 warnings.
+- CI runs `eslint . --max-warnings 0` as a gate.
+- All 790 tests pass.

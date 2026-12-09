@@ -2,6 +2,13 @@ import { currencyFromCode } from '../src/core/currency';
 import { buildGuidance, withoutDismissed } from '../src/domain/guidance';
 import type { Category, CategoryKey, CategorySpend, Expense, SavingsGoal } from '../src/domain/models';
 
+// -- behavioural rules (docs/BEHAVIORAL_STUDY.md) ---------------------------------
+
+import { daysBetween, nextSeason, SEASONS, seasonFundDate } from '../src/domain/seasons';
+
+// -- how solid a step is, and when to look again (D-061) -----------------------
+import { guidanceBasis } from '../src/domain/guidance';
+
 const OMR = currencyFromCode('OMR');
 const KEYS: [CategoryKey, boolean][] = [
   ['housing', true],
@@ -116,10 +123,6 @@ test('dismissed items stay hidden for that month only', () => {
   expect(withoutDismissed(g, { addIncome: '2026-09' }, { year: 2026, month: 10 })).toHaveLength(1);
 });
 
-// -- behavioural rules (docs/BEHAVIORAL_STUDY.md) ---------------------------------
-
-import { daysBetween, nextSeason, SEASONS, seasonFundDate } from '../src/domain/seasons';
-
 test('seasons: next season inside the window only, fund date one week before, table sorted and still covers 2029', () => {
   expect(nextSeason({ year: 2026, month: 10, day: 12 })).toMatchObject({ key: 'ramadan', date: { year: 2027, month: 2, day: 8 }, daysAway: 119 });
   expect(nextSeason({ year: 2026, month: 6, day: 1 })).toBeNull(); // Ramadan 2027 is > 150 days away
@@ -198,9 +201,6 @@ test('"pay yourself first" fires when the salary arrived at the end of last mont
   expect(item).toBeTruthy();
   expect(item!.daysSincePayday).toBe(1);
 });
-
-// -- how solid a step is, and when to look again (D-061) -----------------------
-import { guidanceBasis } from '../src/domain/guidance';
 
 test('steps that compare months are "limited" with less than two months; this-month steps are not', () => {
   const t = { year: 2026, month: 11, day: 20 };

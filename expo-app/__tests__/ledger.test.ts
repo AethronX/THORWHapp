@@ -1,4 +1,13 @@
-import { Holding, LedgerError, LedgerTx, position, QTY_SCALE, totalsByCurrency } from '../src/domain/ledger';
+import { Holding, LedgerError, LedgerTx, position, QTY_SCALE, totalsByCurrency , lineValue, mulDivRound } from '../src/domain/ledger';
+
+// -- storage: schema v3, the sell guard, backup (D-059) ------------------------
+
+import { FinanceRepository } from '../src/data/repository';
+import { migrate, migrateTo } from '../src/data/schema';
+import { SqlJsDriver } from './helpers/sqlJsDriver';
+
+// -- exact arithmetic past 2^53 (THARWATI_AUDIT F-01) -------------------------
+
 
 const d = (day: number, month = 1, year = 2026) => ({ year, month, day });
 const h = (id: number, over: Partial<Holding> = {}): Holding => ({ id, name: 'X', kind: 'stock', currency: 'OMR', priceMinor: null, priceDay: null, note: '', ...over });
@@ -83,12 +92,6 @@ test('totals never mix currencies, and unpriced holdings are counted, not valued
   expect(t[1].pricedCostMinor).toBe(1600);
 });
 
-// -- storage: schema v3, the sell guard, backup (D-059) ------------------------
-
-import { FinanceRepository } from '../src/data/repository';
-import { migrate, migrateTo } from '../src/data/schema';
-import { SqlJsDriver } from './helpers/sqlJsDriver';
-
 const clock = () => new Date(2026, 10, 20, 12);
 
 test('a v2 database moves to v3 with every existing row intact', async () => {
@@ -133,10 +136,6 @@ test('the user-entered price carries the day it was entered', async () => {
   expect((await repo.holdings())[0]).toMatchObject({ priceMinor: 31500, priceDay: d(20, 11) });
   await db.close();
 });
-
-// -- exact arithmetic past 2^53 (THARWATI_AUDIT F-01) -------------------------
-
-import { lineValue, mulDivRound } from '../src/domain/ledger';
 
 test('large positions stay exact: no floating-point loss past 2^53', () => {
   // 2,000,000 units at 50.001 → 100,002,000.000 exactly. The float product (2e12 × 50001 ≈ 1e17) is not exact.
