@@ -19,7 +19,8 @@ export function WeekCard() {
     <Section title={s.weekTitle} testID="home.week">
       <WeekBars
         testID="week.bars"
-        barHeight={56}
+        barHeight={64}
+        avgLabel={s.weekAvg}
         days={days}
         selected={sel}
         onSelect={(i) => {

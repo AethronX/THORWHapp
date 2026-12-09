@@ -1975,3 +1975,9 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Decision.** The header is the remaining balance, and under it one line: «متاح لك اليوم X · لين راتبك بعد N يوم». The sum behind the balance (income, carried-over, spent) is not repeated there: it is already on the page behind «ليش هذا الرقم؟» (`why.income`, `why.carried`, `why.spent`). Months with no daily figure get a plain sentence instead of a number: «دخلك زائد المرحّل ناقص ما صرفت». Rule kept for later changes: the header may carry at most two figures.
 
 **Check.** `tsc`, eslint and 829 tests pass (the D-146 test now checks that the breakdown line is gone and that the carried amount is on the why page). Seen in the web preview at 390 px.
+
+## D-149 — آخر 7 أيام: مخطط تفاعلي (تجربة أحدث التقنيات)
+- السحب بالإصبع عبر المخطط يحرّك اليوم المحدد (PanResponder المدمج، بلا مكتبات native جديدة) مع نقرة haptic لكل يوم؛ النقر المباشر على العمود ما زال يعمل.
+- خط متوسط متقطّع بعنوان «المعدل»، ونقطة تحت «اليوم»، والعمود المحدد بلون الأساس.
+- يحترم تقليل الحركة، واتجاه RTL (ترتيب الأعمدة يتبع I18nManager)، وتسميات الوصول كما هي.
+- معرّفات الاختبار لم تتغير: home.week / week.bars / week.bar.N / week.detail.

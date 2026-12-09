@@ -797,6 +797,7 @@ export const ar: Strings = {
   weekHint: 'المس أي يوم عشان تشوفه',
   weekDetail: (day, amount, n) =>
     n === 0 ? `${day}: بدون صرف` : `${day}: ${amount} · ${arPlural(n, { zero: '', one: 'عملية وحدة', two: 'عمليتين', few: `${n} عمليات`, many: `${n} عملية`, other: `${n} عملية` })}`,
+  weekAvg: 'المعدل',
   weekToday: 'اليوم',
   currencySignTitle: 'رمز العملة',
   currencySignNew: 'الرمز الرسمي الجديد',

@@ -6,12 +6,13 @@
  * - Thin gaps between donut slices so adjacent colours never touch.
  * - Bars start at zero; no 3-D, no gradients, no decoration.
  */
-import { Animated, Pressable, View } from 'react-native';
+import { useState } from 'react';
+import { Animated, I18nManager, PanResponder, Pressable, View } from 'react-native';
 import Svg, { Circle, G, Line, Rect } from 'react-native-svg';
 
 import { useUi } from './AppContext';
 import { T } from './components';
-import { useCountUp, useDrawIn } from './motion';
+import { useCountUp, useDrawIn, useReducedMotion } from './motion';
 import { heatFill, heatText, Radii, Space } from './theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -353,6 +354,7 @@ export function WeekBars({
   dayName,
   testID,
   barHeight = 96,
+  avgLabel,
 }: {
   days: { totalMinor: number; count: number }[];
   selected: number;
@@ -364,44 +366,94 @@ export function WeekBars({
   testID?: string;
   /** Tallest bar, in points. The home week strip uses 56 (home plan H5). */
   barHeight?: number;
+  /** Caption for the dashed average line; omit to hide the line. */
+  avgLabel?: string;
 }) {
   const { p } = useUi();
+  const reduced = useReducedMotion();
   const grow = useDrawIn(600);
+  const [width, setWidth] = useState(0);
   const max = Math.max(1, ...days.map((d) => d.totalMinor));
   const H = barHeight;
+  const LABEL = 28;
+  const n = days.length;
+  const today = n - 1;
+  const total = days.reduce((a, d) => a + d.totalMinor, 0);
+  const avgY = total > 0 ? (total / n / max) * H : -1;
+  // Scrub: drag a finger across the chart and the selection follows it, with a tick per day.
+  // Built per render (React Compiler forbids refs in render); the handlers read live props.
+  const pick = (x: number) => {
+    if (width <= 0) return;
+    const col = Math.min(n - 1, Math.max(0, Math.floor((x / width) * n)));
+    const i = I18nManager.isRTL ? n - 1 - col : col;
+    if (i !== selected) onSelect(i);
+  };
+  const pan = PanResponder.create({
+    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: (e) => pick(e.nativeEvent.locationX),
+    onPanResponderMove: (e) => pick(e.nativeEvent.locationX),
+  });
   return (
-    <View testID={testID} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: Space.xs }}>
-      {days.map((d, i) => {
-        // A day with no spending is a dot, not a stub of a bar: "nothing" should look like nothing.
-        const zero = d.totalMinor === 0;
-        const h = zero ? 6 : Math.max(8, (d.totalMinor / max) * H);
-        const on = i === selected;
-        return (
-          <Pressable
-            key={i}
-            testID={`week.bar.${i}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: on }}
-            accessibilityLabel={dayName(i)}
-            onPress={() => onSelect(i)}
-            style={{ flex: 1, alignItems: 'center', gap: Space.xs, minHeight: H + 40, justifyContent: 'flex-end' }}
-          >
-            <Animated.View
-              style={{
-                width: zero ? 6 : '70%',
-                maxWidth: 28,
-                height: zero ? h : grow.interpolate({ inputRange: [0, 1], outputRange: [2, h] }),
-                borderRadius: zero ? 3 : Radii.sm,
-                backgroundColor: on ? p.primary : zero ? p.borderStrong : p.progress,
-                opacity: on || zero ? 1 : 0.55,
-              }}
-            />
-            <T variant="small" center color={on ? p.primary : p.onSurfaceMuted}>
-              {dayLabel(i)}
+    <View
+      testID={testID}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      {...pan.panHandlers}
+      style={{ position: 'relative' }}
+    >
+      {avgY >= 0 ? (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 0, right: 0, bottom: LABEL + avgY, zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.xs }}
+        >
+          <View style={{ flex: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: p.borderStrong }} />
+          {avgLabel ? (
+            <T variant="small" color={p.onSurfaceMuted}>
+              {avgLabel}
             </T>
-          </Pressable>
-        );
-      })}
+          ) : null}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: Space.xs }}>
+        {days.map((d, i) => {
+          // A day with no spending is a dot, not a stub of a bar: "nothing" should look like nothing.
+          const zero = d.totalMinor === 0;
+          const h = zero ? 6 : Math.max(8, (d.totalMinor / max) * H);
+          const on = i === selected;
+          return (
+            <Pressable
+              key={i}
+              testID={`week.bar.${i}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={dayName(i)}
+              onPress={() => onSelect(i)}
+              style={{ flex: 1, alignItems: 'center' }}
+            >
+              <View style={{ height: H, width: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
+                <Animated.View
+                  style={{
+                    width: zero ? 6 : '72%',
+                    maxWidth: 30,
+                    height: zero ? h : reduced ? h : grow.interpolate({ inputRange: [0, 1], outputRange: [2, h] }),
+                    borderRadius: zero ? 3 : Radii.sm,
+                    backgroundColor: on ? p.primary : zero ? p.borderStrong : p.progress,
+                    opacity: on || zero ? 1 : 0.5,
+                  }}
+                />
+              </View>
+              <View style={{ height: LABEL, justifyContent: 'flex-start', alignItems: 'center' }}>
+                <T variant="small" center color={on ? p.primary : i === today ? p.onSurface : p.onSurfaceMuted}>
+                  {dayLabel(i)}
+                </T>
+                {i === today ? (
+                  <View style={{ position: 'absolute', bottom: 0, width: 4, height: 4, borderRadius: 2, backgroundColor: on ? p.primary : p.onSurfaceMuted }} />
+                ) : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }

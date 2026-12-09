@@ -781,6 +781,7 @@ export const en = {
   weekTitle: 'Your last 7 days',
   weekHint: 'Tap a day to see it',
   weekDetail: (day: string, amount: string, n: number) => (n === 0 ? `${day}: no spending` : `${day}: ${amount} · ${n === 1 ? '1 entry' : `${n} entries`}`),
+  weekAvg: 'Avg',
   weekToday: 'Today',
   currencySignTitle: 'Currency sign',
   currencySignNew: 'New official sign',
