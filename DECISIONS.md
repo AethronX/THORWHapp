@@ -1626,3 +1626,16 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 warnings.
 - 830 tests pass. New: `homeSections.test.ts`, two flow tests, and an accessibility check of the new page.
 - Home was screenshotted with the default sections, with all sections, and in dark.
+
+## D-126 — Investment principles: what needs action first
+**Why.** The principles check listed results in the fixed order of the principles. A user who passes most of them had to scroll past several "good" cards, each with a box and a button that did nothing new, to reach the one that needed them.
+
+**What changed.**
+- Results are sorted: an opportunity first, then a check that needs more data, then the ones already met.
+- A met principle shows its line as quiet small text, with no box and no action button.
+- Cards that need something keep the box and their action.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- The `ui` and `principles` tests pass.
