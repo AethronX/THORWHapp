@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { GlassView } from 'expo-glass-effect';
+import { Animated, Easing, Modal, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addMonths, compareDays, Day, dayKey, daysInMonth, monthOf, sameMonth, YearMonth } from '../core/dates';
 import { useAppState, useUi } from './AppContext';
 import { Icon, T } from './components';
+import { liquidGlass } from './components/Buttons';
 import { haptic } from './feedback';
 import { formatDate, formatMonth } from './format';
+import { GlassSheen, useReduceTransparency } from './glass';
 import { PressScale, useReducedMotion } from './motion';
-import { IconSize, MIN_TAP, Radii, Space, withAlpha } from './theme';
+import { glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from './theme';
 
 /** A one-tap date the sheet offers above the grid (e.g. «أمس»). */
 export interface DateShortcut {
@@ -165,7 +169,9 @@ function CalendarSheet({
   const rows = Array.from({ length: cells.length / 7 }, (_, r) => cells.slice(r * 7, r * 7 + 7));
 
   const offered = (shortcuts ?? []).filter((x) => inRange(x.day));
-  const bottom = Math.max(insets.bottom, Space.lg);
+  const bottom = Math.max(insets.bottom, Space.xl);
+  const chip = withAlpha(p.dark ? '#FFFFFF' : '#FFFFFF', p.dark ? 0.1 : 0.7);
+  const glow = { shadowColor: p.primary, shadowOpacity: p.dark ? 0.55 : 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 } as const;
   const prevIcon = rtl ? 'forward' : 'back';
   const nextIcon = rtl ? 'back' : 'forward';
 
@@ -178,7 +184,7 @@ function CalendarSheet({
       disabled={!enabled}
       onPress={() => go(dir)}
       hitSlop={Space.sm}
-      style={{ width: MIN_TAP, height: MIN_TAP, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: enabled ? p.primaryContainer : 'transparent', opacity: enabled ? 1 : 0.35 }}
+      style={{ width: MIN_TAP, height: MIN_TAP, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: enabled ? chip : 'transparent', borderWidth: enabled ? 1 : 0, borderColor: glassOf(p).rim, opacity: enabled ? 1 : 0.35 }}
     >
       <Icon name={icon} size={IconSize.md} color={enabled ? p.onPrimaryContainer : p.onSurfaceMuted} />
     </PressScale>
@@ -188,7 +194,8 @@ function CalendarSheet({
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => close()}>
       {/* A modal renders outside the app's root view, so it restates the reading direction. */}
       <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', justifyContent: 'flex-end' }}>
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: enter, backgroundColor: p.dark ? 'rgba(0,0,0,0.6)' : 'rgba(10,20,16,0.42)' }]}>
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: enter, backgroundColor: p.dark ? 'rgba(0,0,0,0.5)' : 'rgba(10,20,16,0.30)' }]}>
+          {Platform.OS === 'ios' && <BlurView pointerEvents="none" intensity={24} tint={p.dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />}
           <Pressable testID={`${id}.backdrop`} accessibilityLabel={s.addMenuClose} onPress={() => close()} style={StyleSheet.absoluteFill} />
         </Animated.View>
 
@@ -199,16 +206,18 @@ function CalendarSheet({
             alignSelf: 'center',
             width: '100%',
             maxWidth: SHEET_MAX,
-            backgroundColor: p.surface,
             borderTopLeftRadius: Radii.xl,
             borderTopRightRadius: Radii.xl,
-            paddingTop: Space.sm,
-            paddingHorizontal: Space.lg,
-            paddingBottom: bottom,
-            gap: Space.md,
+            overflow: 'hidden',
+            borderWidth: 1,
+            borderBottomWidth: 0,
+            borderColor: glassOf(p).rim,
+            borderTopColor: glassOf(p).rimTop,
             transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }],
           }}
         >
+          <SheetGlass radius={Radii.xl} />
+          <View style={{ paddingTop: Space.sm, paddingHorizontal: Space.lg, paddingBottom: bottom, gap: Space.md }}>
           <View accessible={false} style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: p.borderStrong, opacity: 0.5 }} />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -236,7 +245,7 @@ function CalendarSheet({
                     accessibilityState={{ selected: on }}
                     accessibilityLabel={`${x.label}: ${formatDate(x.day, st.locale)}`}
                     onPress={() => pick(x.day)}
-                    style={{ minHeight: 38, paddingHorizontal: Space.lg, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? p.primary : p.primaryContainer }}
+                    style={{ minHeight: 38, paddingHorizontal: Space.lg, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? p.primary : chip, borderWidth: 1, borderColor: on ? 'transparent' : glassOf(p).rim, ...(on ? glow : null) }}
                   >
                     <T variant="label" color={on ? p.onPrimary : p.onPrimaryContainer}>
                       {x.label}
@@ -283,7 +292,8 @@ function CalendarSheet({
                             borderRadius: Radii.pill,
                             alignItems: 'center',
                             justifyContent: 'center',
-                            backgroundColor: selected ? p.primary : pressed ? p.primaryContainer : 'transparent',
+                            backgroundColor: selected ? p.primary : pressed ? chip : 'transparent',
+                            ...(selected ? glow : null),
                             borderWidth: isToday && !selected ? 1.5 : 0,
                             borderColor: p.primary,
                           })}
@@ -300,6 +310,7 @@ function CalendarSheet({
               ))}
             </Animated.View>
           </View>
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -307,3 +318,29 @@ function CalendarSheet({
 }
 
 const compareMonths = (a: YearMonth, b: YearMonth) => (sameMonth(a, b) ? 0 : a.year !== b.year ? a.year - b.year : a.month - b.month);
+
+/**
+ * D-145: the sheet's glass. iOS 26 draws the system's Liquid Glass; older iOS and the web
+ * blur what is behind (a real material); Android, which only blurs a named target, gets the
+ * same translucent fill without the blur. "Reduce transparency" gives an opaque sheet.
+ */
+function SheetGlass({ radius }: { radius: number }) {
+  const { p } = useUi();
+  const reduce = useReduceTransparency();
+  const g = glassOf(p);
+  const fill = StyleSheet.absoluteFill;
+  if (reduce) return <View pointerEvents="none" style={[fill, { backgroundColor: p.surface }]} />;
+  if (liquidGlass()) return <GlassView pointerEvents="none" glassEffectStyle="regular" style={fill} />;
+  const veil = withAlpha(p.dark ? '#0E1A15' : '#FFFFFF', p.dark ? 0.55 : 0.62);
+  const web = Platform.OS === 'web' ? ({ backdropFilter: 'blur(28px) saturate(1.5)' } as object) : null;
+  return Platform.OS === 'ios' ? (
+    <BlurView pointerEvents="none" intensity={90} tint={p.dark ? 'systemThickMaterialDark' : 'systemUltraThinMaterialLight'} style={[fill, { backgroundColor: veil }]}>
+      <GlassSheen radius={radius} />
+    </BlurView>
+  ) : (
+    <View pointerEvents="none" style={[fill, { backgroundColor: veil }, web]}>
+      <GlassSheen radius={radius} />
+      <View style={[fill, { borderTopLeftRadius: radius, borderTopRightRadius: radius, borderTopWidth: 1, borderColor: g.rimTop }]} />
+    </View>
+  );
+}

@@ -1938,3 +1938,16 @@ The English strings changed in the same places.
 Goal and holding forms get the same sheet without shortcuts. The D-143 chips are removed from the expense form. `@react-native-community/datetimepicker` is no longer used by the app (left installed; nothing else changes).
 
 **Check.** `tsc` and eslint clean, 828 tests pass (a new test opens the sheet, picks «yesterday», walks back a month, picks a day). Not seen on a device from here.
+
+## D-145 — The calendar sheet is glass (owner request)
+
+**Why.** The owner asked for the date picker of «سجّل مصروف» to open a professional, state-of-the-art glass calendar.
+
+**Change** (`src/ui/DateField.tsx`, same API as D-144): the sheet itself is glass.
+- iOS 26: the system's Liquid Glass (`expo-glass-effect`, already used for the add button and headers).
+- Older iOS: a real blur material (`expo-blur`) under a translucent veil; the screen behind is softly blurred too.
+- Web: `backdrop-filter`. Android, which blurs only a named target: the same translucent veil with a bright top rim, no blur.
+- A top gloss (`GlassSheen`), a bright rim from the glass tokens, glass pills for the shortcuts and month arrows, the chosen day a green pill with a soft glow; dark mode has its own tones.
+- «Reduce transparency» gives an opaque sheet, like every other glass card (D-072).
+
+**Check.** `tsc`, eslint and 828 tests pass. Seen in the web preview in light and dark (390 px, Arabic); the real iOS/Android blur is not visible from here.
