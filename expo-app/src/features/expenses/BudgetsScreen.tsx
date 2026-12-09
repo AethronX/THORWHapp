@@ -24,7 +24,6 @@ export default function Budgets() {
 
   return (
     <Screen testID="budgets">
-      <T muted>{s.budgetsScreenHint}</T>
       {st.budgets.size > 0 && <TotalRow label={s.monthlyLimit} value={money(totalBudget(st))} />}
       {st.categories.map((cat) => {
         const limit = st.budgets.get(cat.id);

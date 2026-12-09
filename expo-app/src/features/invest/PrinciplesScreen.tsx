@@ -39,9 +39,6 @@ export default function Principles() {
         <T variant="title" color={p.onHero} testID="principles.score">
           {score.judged === 0 ? s.principleStatus.needsData : s.principlesScore(score.good, score.judged)}
         </T>
-        <T variant="small" color={p.onHeroMuted}>
-          {s.principlesIntro}
-        </T>
       </HeroPanel>
       {results.map((r) => (
         <PrincipleCard key={r.key} r={r} />

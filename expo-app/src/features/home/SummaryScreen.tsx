@@ -106,10 +106,11 @@ export default function SummaryScreen() {
         {current && <AskBar />}
         {current && <ForYou />}
 
-        {budgeted.length > 0 && urgent.length === 0 && (
+        {/* All within limits: one calm line. Anything that needs attention is already the next step above. */}
+        {budgeted.length > 0 && urgent.length === 0 && attention.length === 0 && (
           <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
             <T muted testID="dashboard.budgetsOk">
-              {attention.length === 0 ? s.budgetsAllOk(budgeted.length) : s.budgetsSeeNext}
+              {s.budgetsAllOk(budgeted.length)}
             </T>
           </Section>
         )}

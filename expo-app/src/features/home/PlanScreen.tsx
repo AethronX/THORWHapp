@@ -52,7 +52,6 @@ export default function Plan() {
   const sym = currencySymbol(cur, st.locale, st.classicSign);
   return (
     <Screen testID="plan">
-      <T muted>{s.calcIntro}</T>
       <Field testID="calc.initial" label={s.calcInitial} keyboardType="decimal-pad" value={initial} onChangeText={setInitial} suffix={sym} error={ini.ok ? null : amountErrorText(ini.error, cur, s)} ltr />
       <Field testID="calc.monthly" label={s.calcMonthly} keyboardType="decimal-pad" value={monthly} onChangeText={setMonthly} suffix={sym} error={mon.ok ? null : amountErrorText(mon.error, cur, s)} ltr />
       <Field testID="calc.years" label={s.calcYears} keyboardType="number-pad" value={years} onChangeText={setYears} error={yearsOk ? null : s.errYearsRange} ltr />

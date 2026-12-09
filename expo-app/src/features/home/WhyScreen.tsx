@@ -55,7 +55,6 @@ export default function Why() {
 
   return (
     <Screen testID="why">
-      <T muted>{safe.untilPayday ? s.whyIntro : s.whyIntroMonth}</T>
       <Card testID="why.lines">
         {line('why.income', s.whyIncome, `+ ${money(safe.incomeMinor)}`, s.whyTagEntered, p.positive)}
         {safe.carriedMinor > 0 && line('why.carried', s.carriedOver, `+ ${money(safe.carriedMinor)}`, s.whyTagCarried, p.positive)}

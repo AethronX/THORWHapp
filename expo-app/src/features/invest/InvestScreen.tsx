@@ -43,9 +43,6 @@ export default function Invest() {
         <T variant="title" color={p.onHero} testID="invest.ready">
           {r.ready ? s.readyYes : s.readyNo(good, r.items.length)}
         </T>
-        <T variant="small" color={p.onHeroMuted}>
-          {s.investIntro}
-        </T>
       </HeroPanel>
 
       <Card testID="invest.notice">

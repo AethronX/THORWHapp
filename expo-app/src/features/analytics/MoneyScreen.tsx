@@ -43,9 +43,6 @@ export default function Money() {
           {money(m.annualMinor)}
         </T>
         <T color={p.onHero}>{s.moneyHeadline}</T>
-        <T variant="small" color={p.onHeroMuted}>
-          {s.moneyIntro}
-        </T>
         <T variant="small" color={p.onHeroMuted} testID="money.data">
           {s.moneyData(m.basedOn)}
         </T>
@@ -59,9 +56,6 @@ export default function Money() {
           <Button kind="tonal" icon="sparkle" label={s.plusUnlock} onPress={() => router.push('/plus')} testID="money.unlock" />
         </Card>
       )}
-      <T variant="small" muted testID="money.note">
-        {s.moneyNote}
-      </T>
     </Screen>
   );
 

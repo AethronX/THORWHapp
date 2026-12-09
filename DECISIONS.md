@@ -1391,3 +1391,31 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 errors and 0 warnings.
 - All 797 tests pass.
 - Screenshots of home, summary, «ملفك», the guide, freedom days, analytics, goals and investing were studied before keeping the change.
+
+## D-117 — Clarity pass: every page opens on its numbers, and a new user sees what to do first
+
+**Why.** The owner asked to raise ease of use and clarity as far as possible. All 79 screens were reviewed as a full set, plus a brand-new user's screens with no data.
+
+**Problems found:**
+- Six pages still opened with a paragraph of explanation: «ليش هذا الرقم؟», «تسريبات المال», «حاسبة الادخار», «الميزانيات الشهرية», «مبادئ الثراء» and «اسأل ثروتي». The investing hero had one too.
+- A new user's home showed a bare 0.000 with no next step.
+- When budgets needed attention, «ملخصك» showed a section whose only line pointed back to the next-step card above it.
+
+**What changed:**
+- **Explanations moved to the guide.** These texts now live in «طريقة الاستخدام», under new topics budgets, money, principles, plan and ask:
+  - whyIntro, moneyIntro and moneyNote;
+  - calcIntro and budgetsScreenHint;
+  - principlesIntro, askIntro and investIntro.
+- **Header ⓘ added** to each of those pages, opening its own topic.
+- **Disclaimers stay where the number is:** calcDisclaimer, investDisclaimer, principlesDisclaimer, waitNote and dataNote (D-050).
+- **No income yet this month:** home says «سجّل دخلك، ونحسب لك كم تقدر تصرف كل يوم.» and shows a white «أضف دخل» button that opens Income. The bare definition line is gone.
+- **«ملخصك» budgets section:** shown only when every budget is within its limit. Anything that needs attention is already the next step.
+- **Removed strings:** whyIntroMonth, budgetsSeeNext.
+
+**Tests.** New: "no income yet: home says so and offers to add it" (screensFlows). No checks deleted.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 errors and 0 warnings.
+- All 798 tests pass.
+- Before and after screenshots of home (new user), why, money leaks, calculator, budgets and «ملخصك» were compared before keeping the change.

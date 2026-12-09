@@ -10,12 +10,17 @@ import { GUIDE_TOPICS, type GuideTopic } from '../../ui/guideTopics';
 /** What each topic says: the explanations that used to sit on the pages themselves (D-116). */
 const TEXTS: Record<GuideTopic, (s: Strings) => string[]> = {
   start: (s) => s.guideStart,
-  why: (s) => [s.whyNote],
+  why: (s) => [s.whyIntro, s.whyNote],
   analytics: (s) => [s.calendarNote],
+  budgets: (s) => [s.budgetsScreenHint],
+  money: (s) => [s.moneyIntro, s.moneyNote],
   wealth: (s) => [s.wealthGoalsNote, s.payoffAssumption],
   freedom: (s) => [s.freedomHow, s.freedomShareNote],
   persona: (s) => [s.personaIntro],
-  invest: (s) => [s.ledgerIntro, s.holdingsNote, s.ledgerNoMixing, s.lcIntro, s.learnNote],
+  principles: (s) => [s.principlesIntro],
+  plan: (s) => [s.calcIntro],
+  ask: (s) => [s.askIntro],
+  invest: (s) => [s.investIntro, s.ledgerIntro, s.holdingsNote, s.ledgerNoMixing, s.lcIntro, s.learnNote],
 };
 
 /**

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTrack } from '../../ui/useTrack';
 import { Wallpaper } from '../../ui/heroBand';
 import { Pressable, View } from 'react-native';
-import { isViewingCurrentMonth, netCashFlow, safeToSpend } from '../../state/selectors';
+import { incomeTotal, isViewingCurrentMonth, netCashFlow, safeToSpend } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, ScreenHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -22,6 +22,8 @@ export function HomeTop() {
   const { s, p, money, say } = useUi();
   const net = netCashFlow(st);
   const safe = safeToSpend(st);
+  // No income yet this month: the day's figure cannot exist, so the one thing to do is say so and offer it.
+  const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const month = formatMonth(st.month, st.locale);
 
@@ -76,13 +78,14 @@ export function HomeTop() {
         ) : (
           <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(net)}. ${s.netDefinition}`)} testID="summary.net" style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}>
             <AnimatedAmount minor={net} variant="hero" color={p.onHero} fit style={[HEADLINE, heroGlowText(p)]} />
-            <T variant="small" center color={p.onHeroMuted} testID="summary.definition">
-              {s.netDefinition}
+            <T variant="small" center color={p.onHeroMuted} testID={needsIncome ? 'home.incomeHint' : 'summary.definition'}>
+              {needsIncome ? s.homeIncomeHint : s.netDefinition}
             </T>
           </View>
         )}
         {/* F-21: the headline is checkable; «ملخصك» holds the rest of the month (D-116). */}
         <Row gap={Space.sm} style={{ justifyContent: 'center' }}>
+          {needsIncome && <HeroLink label={s.addIncome} to="/income" testID="home.addIncome" strong />}
           {safe && <HeroLink label={s.whyLink} to="/why" testID="summary.why" />}
           <HeroLink label={s.summaryTitle} to="/summary" testID="home.summary" />
         </Row>
@@ -93,7 +96,7 @@ export function HomeTop() {
 }
 
 /** A small pill link on the green header. */
-function HeroLink({ label, to, testID }: { label: string; to: '/why' | '/summary'; testID: string }) {
+function HeroLink({ label, to, testID, strong = false }: { label: string; to: '/why' | '/summary' | '/income'; testID: string; strong?: boolean }) {
   const { p } = useUi();
   return (
     <Pressable
@@ -101,15 +104,19 @@ function HeroLink({ label, to, testID }: { label: string; to: '/why' | '/summary
       onPress={() => router.push(to)}
       hitSlop={Space.sm}
       testID={testID}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14), paddingHorizontal: Space.md, paddingVertical: Space.xs }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: strong ? '#FFFFFF' : withAlpha('#FFFFFF', 0.14), paddingHorizontal: Space.md, paddingVertical: strong ? Space.sm : Space.xs }}
     >
-      <T variant="label" color={p.onHero}>
+      {strong && <Icon name="add" weight="regular" size={IconSize.xs} color={HERO_INK} />}
+      <T variant="label" color={strong ? HERO_INK : p.onHero}>
         {label}
       </T>
-      <Icon name="forward" weight="regular" size={IconSize.xs} color={p.onHero} />
+      {!strong && <Icon name="forward" weight="regular" size={IconSize.xs} color={p.onHero} />}
     </Pressable>
   );
 }
+
+/** Ink on the white pill: the deep green of the wallpaper, readable in light and dark. */
+const HERO_INK = '#0F4D3A';
 
 /** D-087: the one number people open the app for, set larger than any other figure (shrinks to fit). */
 const HEADLINE = { textAlign: 'center', fontSize: 44, lineHeight: 58, letterSpacing: -0.8 } as const;

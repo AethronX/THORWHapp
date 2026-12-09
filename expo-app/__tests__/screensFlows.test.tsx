@@ -321,6 +321,15 @@ describe('home: every control opens something (D-090)', () => {
     await waitFor(() => expect(r.getPathname()).toBe(path));
   });
 
+  test('no income yet: home says so and offers to add it, instead of a bare zero', async () => {
+    await seed({ income: null });
+    const r = open('/');
+    expect((await screen.findByTestId('home.incomeHint')).props.children).toBe(STRINGS.ar.homeIncomeHint);
+    expect(screen.queryByTestId('summary.why')).toBeNull();
+    press('home.addIncome');
+    await waitFor(() => expect(r.getPathname()).toBe('/income'));
+  });
+
   test('a long press on + adds an expense directly; a tap opens the add panel (D-091)', async () => {
     await seed({ expenses: [['food', 5, 12, 9]] });
     open('/');
