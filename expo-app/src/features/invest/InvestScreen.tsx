@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { FREE_LIMITS, hasPlus } from '../../domain/plus';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { LayoutChangeEvent, Pressable, ScrollView, View } from 'react-native';
 
 import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { allocation, costOfWaiting, feeImpact, lossAndRecovery, purchasingPower, ReadinessItem } from '../../domain/investing';
@@ -9,7 +9,7 @@ import { Chips } from '../../ui/Chips';
 import { position, totalsByCurrency } from '../../domain/ledger';
 import { isViewingCurrentMonth, readiness, safeToSpend } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { Button, Card, CurrentMonthOnly, EmptyState, Field, HeroPanel, Icon, LabeledProgress, Row, Screen, StatusChip, T } from '../../ui/components';
+import { ActionChip, Button, Card, CurrentMonthOnly, EmptyState, Field, HeroPanel, Icon, LabeledProgress, Row, Screen, StatusChip, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { currencySymbol, formatPercent, formatQuantity } from '../../ui/format';
 import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
@@ -19,11 +19,20 @@ import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
  * the cost of waiting on THEIR assumed return, plain-language learning and
  * safety. Never recommends a product or promises a return.
  */
+const INVEST_SECTIONS = ['ready', 'ledger', 'learn', 'calc'] as const;
+type InvestSection = (typeof INVEST_SECTIONS)[number];
+
 export default function Invest() {
   const st = useAppState();
   const { s, p } = useUi();
   const r = readiness(st);
   const good = r.items.filter((i) => i.status === 'good').length;
+  const scroller = useRef<ScrollView>(null);
+  const ys = useRef<Partial<Record<InvestSection, number>>>({});
+  const record = (k: InvestSection, e: LayoutChangeEvent) => {
+    ys.current[k] = e.nativeEvent.layout.y;
+  };
+  const jump = (k: InvestSection) => scroller.current?.scrollTo({ y: Math.max(0, (ys.current[k] ?? 0) - Space.md), animated: true });
   if (!isViewingCurrentMonth(st))
     return (
       <Screen testID="invest">
@@ -32,7 +41,7 @@ export default function Invest() {
     );
 
   return (
-    <Screen testID="invest">
+    <Screen testID="invest" scrollRef={scroller}>
       <HeroPanel>
         <Row gap={Space.xs}>
           <Icon name="chartUp" size={IconSize.lg} color={p.heroAccent} />
@@ -56,18 +65,33 @@ export default function Invest() {
         </Row>
       </Card>
 
-      <Card title={s.readinessTitle} testID="invest.readiness">
-        {r.items.map((i) => (
-          <ReadinessRow key={i.key} item={i} />
+      {/* D-121: one long page, so an index at the top jumps to each part instead of scrolling past it. */}
+      <View accessibilityRole="toolbar" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
+        {INVEST_SECTIONS.map((k) => (
+          <ActionChip key={k} testID={`invest.jump.${k}`} label={s.investSection[k]} onPress={() => jump(k)} />
         ))}
-      </Card>
+      </View>
 
-      <Ledger />
-      <Holdings />
-      <CostOfWaiting />
-      <Concepts />
-      <Learn />
-      <Calculators />
+      <View onLayout={(e) => record('ready', e)} style={{ gap: Space.lg }}>
+        <Card title={s.readinessTitle} testID="invest.readiness">
+          {r.items.map((i) => (
+            <ReadinessRow key={i.key} item={i} />
+          ))}
+        </Card>
+      </View>
+
+      <View onLayout={(e) => record('ledger', e)} style={{ gap: Space.lg }}>
+        <Ledger />
+        <Holdings />
+      </View>
+      <View onLayout={(e) => record('learn', e)} style={{ gap: Space.lg }}>
+        <Concepts />
+        <Learn />
+      </View>
+      <View onLayout={(e) => record('calc', e)} style={{ gap: Space.lg }}>
+        <CostOfWaiting />
+        <Calculators />
+      </View>
 
       <Card title={s.safetyTitle} testID="invest.safety">
         {s.safety.map((t, i) => (

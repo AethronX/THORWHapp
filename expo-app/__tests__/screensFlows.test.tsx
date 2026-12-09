@@ -491,3 +491,21 @@ describe('weak screens lifted (D-120)', () => {
     expect(screen.getAllByText(ar.moneyLimit).length).toBeGreaterThan(0);
   });
 });
+
+describe('financial integrity (D-121)', () => {
+  test('logging the same income name and amount twice in a month asks first, and saves only on yes', async () => {
+    await seed();
+    open('/income');
+    await screen.findByTestId('income');
+    press('income.add');
+    typeIn('income.editor.amount', '1000');
+    typeIn('income.editor.text', 'راتب');
+    press('income.editor.save');
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('1,000.000'), undefined, expect.anything(), expect.anything()));
+    expect(allText()).toContain('1,000.000');
+    expect(allText()).not.toContain('2,000.000');
+    const buttons = alertSpy.mock.calls.at(-1)![2] as { style?: string; onPress?: () => void }[];
+    await act(async () => buttons.find((b) => b.style !== 'cancel')?.onPress?.());
+    await waitFor(() => expect(allText()).toContain('2,000.000'));
+  });
+});

@@ -43,6 +43,12 @@ export default function Income() {
           onCancel={() => setEditing(null)}
           onDelete={current ? () => remove(current.id) : undefined}
           onSave={async (minor, label) => {
+            // D-121: the same amount under the same name twice in one month is
+            // almost always a double entry (the onboarding salary, then again by hand).
+            if (!current && st.incomes.some((i) => i.amountMinor === minor && i.label.trim() === label.trim())) {
+              const yes = await confirm({ title: s.incomeDuplicate(money(minor!)), confirmLabel: s.incomeDuplicateAdd, cancelLabel: s.cancel });
+              if (!yes) return;
+            }
             const ok = await runGuarded(
               () => (current ? c.updateIncome({ ...current, amountMinor: minor!, label }) : c.addIncome(minor!, label)),
               s.errGeneric,

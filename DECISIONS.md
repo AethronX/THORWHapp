@@ -1539,3 +1539,20 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 warnings.
 - 818 tests pass, including 2 new D-120 tests.
 - 79 screenshots were re-taken, re-measured and reviewed.
+
+## D-121 — Master-audit fixes: dependency vulnerabilities, Invest index, duplicate income
+**Problem.**
+- `npm audit` on production dependencies reported 37 vulnerabilities: 1 critical and 7 high.
+- The Invest screen is long and has no way to jump to a section.
+- Logging the same income twice by mistake silently doubles the month's income.
+
+**Decision.**
+- **Dependencies:** ran `npm audit fix` without `--force`. Only package-lock.json changed. The result is 28 vulnerabilities: 0 critical and 3 high.
+- **Remaining highs:** all 3 are decode-uri-component and query-string inside expo-router. Fixing them needs a major SDK upgrade, so that is deferred to a planned upgrade.
+- **Invest:** added a row of jump chips (جاهزيتك / دفتري / تعلّم / الحاسبات). It scrolls to each section through a new `scrollRef` on `Screen`. All content stays on one page, as the existing tests require.
+- **Income:** a new entry with the same name and amount in the same month asks for confirmation first. Nothing is saved unless the user says yes. Editing an existing entry is not affected.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 819 tests pass, including a new D-121 test.
