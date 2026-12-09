@@ -1,11 +1,12 @@
 import { currencyFromCode } from '../core/currency';
 import { createContext, ReactNode, useCallback, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useColorScheme } from 'react-native';
 
 import type { AppController, AppState } from '../state/appController';
 import { Strings } from './i18n';
 import { stringsFor } from './voice';
 import { currencySymbol, formatMoney, speakSigns } from './format';
-import { light, Palette } from './theme';
+import { dark, light, Palette } from './theme';
 
 const Ctx = createContext<AppController | null>(null);
 
@@ -58,6 +59,7 @@ const uiSlice = (st: AppState) => ({
   hideAmounts: st.hideAmounts,
   arabicDigits: st.arabicDigits,
   classicSign: st.classicSign,
+  themeMode: st.themeMode,
 });
 
 export interface UiKit {
@@ -79,11 +81,13 @@ export interface UiKit {
 /** Strings, palette and formatters. Subscribes only to the settings they depend on. */
 export function useUi(): UiKit {
   const st = useAppSelector(uiSlice, shallowEqual);
+  // D-124: dark is optional again (the owner's call); light stays the default. «حسب النظام» reads the phone.
+  const system = useColorScheme();
+  const isDark = st.themeMode === 'dark' || (st.themeMode === 'system' && system === 'dark');
   return useMemo(
     () => ({
       s: stringsFor(st.locale),
-      // D-101: light only (owner's call). The dark palette stays in theme.ts, parked, and the stored choice is ignored, not deleted.
-      p: light,
+      p: isDark ? dark : light,
       rtl: st.locale === 'ar',
       money: (minor: number, signed = false) =>
         st.hideAmounts
@@ -99,6 +103,6 @@ export function useUi(): UiKit {
       arabicDigits: st.locale === 'ar' && st.arabicDigits,
       say: (text: string) => speakSigns(text, st.locale),
     }),
-    [st.locale, st.currency, st.hideAmounts, st.arabicDigits, st.classicSign],
+    [st.locale, st.currency, st.hideAmounts, st.arabicDigits, st.classicSign, isDark],
   );
 }

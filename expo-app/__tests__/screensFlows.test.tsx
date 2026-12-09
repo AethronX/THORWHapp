@@ -13,6 +13,7 @@ import { FinanceRepository } from '../src/data/repository';
 import { migrate } from '../src/data/schema';
 import { STRINGS } from '../src/ui/i18n';
 import { SqlJsDriver } from './helpers/sqlJsDriver';
+import { dark, light } from '../src/ui/theme';
 
 jest.setTimeout(60000);
 
@@ -542,5 +543,19 @@ describe('invest calculators page (D-123)', () => {
     expect(allText()).toContain(ar.investCalcTitle);
     expect(screen.getByTestId('invest.calc')).toBeTruthy();
     expect(screen.getByTestId('wait.rate').props.value).toBe('');
+  });
+});
+
+describe('appearance (D-124)', () => {
+  test('light by default; choosing dark repaints the app on the calm dark canvas, and light brings it back', async () => {
+    await seed();
+    open('/settings');
+    await screen.findByTestId('settings.theme.light');
+    const bg = () => JSON.stringify(screen.getByTestId('settings').props.style);
+    expect(bg()).toContain(light.background);
+    press('settings.theme.dark');
+    await waitFor(() => expect(bg()).toContain(dark.background));
+    press('settings.theme.light');
+    await waitFor(() => expect(bg()).toContain(light.background));
   });
 });

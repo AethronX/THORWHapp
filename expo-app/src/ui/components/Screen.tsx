@@ -126,8 +126,8 @@ export function StackHero({ title, modal = false, raised = false, guide }: { tit
   };
   const body = (
     <>
-      {/* Dark clock and battery on the light canvas; the tab underneath gets its light ones back on return. */}
-      <StatusBar style="dark" />
+      {/* Clock and battery contrast with the canvas; the tab underneath gets its own back on return. */}
+      <StatusBar style={p.dark ? 'light' : 'dark'} />
       <Row gap={Space.xs} style={{ minHeight: MIN_TAP }}>
         <IconButton
           icon={modal ? 'close' : 'back'}

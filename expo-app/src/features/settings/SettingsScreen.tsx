@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { PlusConfig } from '../../domain/plus';
 import { Alert, Pressable, View } from 'react-native';
 
-import type { Locale } from '../../state/appController';
+import type { Locale, ThemeMode } from '../../state/appController';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, hasNewSign , categoryLabel } from '../../ui/format';
@@ -132,6 +132,19 @@ export default function Settings() {
             ['en', 'English'],
           ]}
           onChange={(l) => runGuarded(() => c.setLocale(l), s.errGeneric)}
+        />
+      </Card>
+      {/* D-124: dark is optional again; light stays the default. */}
+      <Card title={s.theme}>
+        <Segmented<ThemeMode>
+          testID="settings.theme"
+          value={st.themeMode}
+          options={[
+            ['light', s.themeLight],
+            ['dark', s.themeDark],
+            ['system', s.themeSystem],
+          ]}
+          onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
         />
       </Card>
       {st.locale === 'ar' && (

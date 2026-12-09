@@ -1581,3 +1581,24 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 warnings.
 - 823 tests pass. New: a D-123 flow test and an accessibility check of the new page.
 - Both pages were screenshotted in the web preview.
+
+## D-124 — Dark is optional again, on a calm green-grey night (supersedes D-101's "light only")
+**Why.** The design brief asks for a real dark mode. The owner chose "a new optional dark; light stays the default" (9 Dec 2026). D-101 removed dark because the near-black version was disliked. The owner's other D-101 choices (frosted glass, gold accent) stay.
+
+**What changed.**
+- **Palette:** the dark neutrals sit on the brand hue (H≈160) instead of near-black:
+  - canvas `#0B1210`;
+  - card `#18201D`;
+  - muted `#1E2723`;
+  - tonal `#28332F`;
+  - outline `#2B3632`.
+  The layer order and contrast tests (card ≥ 1.12:1 above the canvas, track ≥ 1.25:1 on a card) pass unchanged.
+- **Setting:** «المظهر» in «ملفك» offers فاتح / داكن / حسب النظام. The default is still light, for new and existing users.
+- **Native pieces:** `Appearance.setColorScheme` follows the choice, `app.json` uses `userInterfaceStyle: automatic`, and page headers flip the status bar.
+- **Unchanged:** the crash screen stays light; it must render without the app state.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 824 tests pass, including a new D-124 test.
+- Eight main screens were screenshotted in dark in the web preview.

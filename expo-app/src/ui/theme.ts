@@ -225,13 +225,15 @@ export const light: Palette = {
 
 export const dark: Palette = {
   dark: true,
-  background: '#0A0B0B', // D-085: near-black neutral, as OLED-first apps use (was green-tinted #0D1210)
+  // D-124: calm, not black. A deep green-grey night on the brand hue (H160), so the dark theme reads
+  // as the same family as the light one. Was near-black #0A0B0B (D-085), which the owner disliked (D-101).
+  background: '#0B1210',
   // H6 (D-069): a card is one tonal step above the canvas, so it reads as a layer
   // without leaning on its outline (was #161B18, 1.08:1; now 1.14:1). Muted and
   // tonal move up with it and keep their distance from the card.
-  surface: '#1A1C1C',
-  surfaceMuted: '#242626',
-  surfaceTonal: '#2F3131',
+  surface: '#18201D',
+  surfaceMuted: '#1E2723',
+  surfaceTonal: '#28332F',
   hero: '#093F31', // v2: a step deeper than light's hero — same brand green without glare on near-black (white text 11.9:1)
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],
@@ -245,11 +247,11 @@ export const dark: Palette = {
   onSurfaceMuted: S.ink[300],
   textSubtle: S.ink[400],
 
-  outline: '#323534',
-  borderStrong: '#6E7271',
+  outline: '#2B3632',
+  borderStrong: '#6B7773',
   focus: S.emerald[300],
 
-  disabledContainer: '#272929',
+  disabledContainer: '#222B28',
   onDisabled: '#828984',
 
   primary: S.emerald[300],
