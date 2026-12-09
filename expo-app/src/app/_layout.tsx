@@ -120,10 +120,9 @@ function Root() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="summary" options={{ title: s.summaryTitle }} />
           <Stack.Screen name="analytics" options={{ title: s.navAnalytics }} />
-          <Stack.Screen name="goals" options={{ title: s.navGoals }} />
           <Stack.Screen name="guide" options={{ title: s.guideTitle }} />
           <Stack.Screen name="income" options={{ title: s.incomeTitle }} />
-          <Stack.Screen name="budgets" options={{ title: s.budgetsScreenTitle }} />
+          <Stack.Screen name="settings" options={{ title: s.navSettings }} />
           <Stack.Screen name="categories" options={{ title: s.categories }} />
           <Stack.Screen name="profile" options={{ title: s.yourPlan, headerShown: false }} />
           <Stack.Screen name="expense/[id]" options={{ ...modal, title: s.addExpense }} />

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { HeroHeader } from '../../ui/heroBand';
 
 import { compareDays, monthsUntil } from '../../core/dates';
 import { goalPace, goalProgress, requiredMonthlySaving } from '../../domain/financeEngine';
@@ -34,6 +35,7 @@ export default function Goals() {
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="goals">
+        <HeroHeader title={s.navGoals} month={false} overlap={false} />
         {st.goals.length > 0 && <GoalsSummary />}
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
           <Button size="sm" icon="add" label={s.addGoal} onPress={() => router.push('/goal/new')} testID="goals.add" />

@@ -164,7 +164,8 @@ test('full MVP journey in Arabic, persisting across restart', async () => {
   type('budget.editor.amount', '10');
   press('budget.editor.save');
   await waitFor(() => expect(screen.queryByTestId('budget.editor')).toBeNull());
-  await nav((router) => router.back());
+  // D-128: budgets is a tab, so the way back to «ملخصك» is to open it again.
+  await nav((router) => router.push('/summary'));
   // Over budget is now the top "next step" (with its reason and an action), not repeated as an alert.
   expect(await screen.findByTestId('guidance.overBudget:2')).toBeTruthy();
   expect(screen.getByTestId('guidance.overBudget:2.title').props.children).toBe(ar.gOverBudgetTitle(ar.cat.food, '\u200E2.500\u200E\u00A0ر.ع.'));
@@ -527,7 +528,8 @@ test('guidance: rising category → set a limit (prefilled), emergency fund → 
   expect((await screen.findByTestId('budget.editor.amount')).props.value).toBe('60');
   press('budget.editor.save');
   await waitFor(() => expect(screen.queryByTestId('budget.editor')).toBeNull());
-  await nav((router) => router.back());
+  // D-128: budgets is a tab, so the way back to «ملخصك» is to open it again.
+  await nav((router) => router.push('/summary'));
   // With a limit set, the rising step is gone; the emergency fund (3 × 300) is next.
   await screen.findByTestId('guidance.emergencyFund');
   expect(screen.queryByTestId(rising)).toBeNull();
@@ -1141,7 +1143,8 @@ test('«For you»: urgent first, each line says why, "less like this" and openin
   press('home.foryou.1');
   await screen.findByTestId('budgets');
   expect(screen.getByTestId(`budget.outlook.${food}`).props.children).toBe(ar.budgetRunout('15 أكتوبر'));
-  await nav((r) => r.back());
+  // D-128: budgets is a tab; «ملخصك» is opened again rather than gone back to.
+  await nav((r) => r.push('/summary'));
   // …and the card says what it learned.
   await waitFor(() => expect(screen.getByTestId('home.foryou.learned').props.children).toBe(ar.feedLearned(ar.feedTopic.budgets)));
 

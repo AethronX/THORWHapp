@@ -4,14 +4,19 @@ import { useUi } from '../../ui/AppContext';
 import { Icon, type IconName, Row, T, Toggle } from '../../ui/components';
 import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
-export function NavRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
-  const { p } = useUi();
+export function NavRow({ icon, label, hint, onPress, testID }: { icon: IconName; label: string; /** One quiet line under the label: what is behind the row. */ hint?: string; onPress: () => void; testID?: string }) {
+  const { p, s } = useUi();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={hint ? `${label}${s.listSep}${hint}` : label} onPress={onPress} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
       <Row>
         <Icon name={icon} color={p.primary} />
         <View style={{ flex: 1 }}>
           <T>{label}</T>
+          {hint ? (
+            <T variant="small" muted>
+              {hint}
+            </T>
+          ) : null}
         </View>
         <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
       </Row>

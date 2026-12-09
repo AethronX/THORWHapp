@@ -128,6 +128,7 @@ const ROUTES: [string, string][] = [
   ['/analytics', 'analytics'],
   ['/goals', 'goals'],
   ['/settings', 'settings'],
+  ['/more', 'more'],
   ['/quick-add', 'quickAdd'],
   ['/plan', 'plan'],
   ['/budgets', 'budgets'],

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { HeroHeader } from '../../ui/heroBand';
 
 import { budgetOutlooks, spends, totalBudget } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
@@ -28,6 +29,8 @@ export default function Budgets() {
 
   return (
     <Screen testID="budgets">
+      {/* D-128: a tab now, so it opens on the green band like every tab. */}
+      <HeroHeader title={s.budgetsScreenTitle} overlap={false} />
       {st.budgets.size > 0 && <TotalRow label={s.monthlyLimit} value={money(totalBudget(st))} />}
       {[...limited, ...open].map((cat, i) => {
         const header =

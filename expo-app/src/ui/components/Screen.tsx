@@ -63,10 +63,9 @@ type StackPage = { title: (s: Strings) => string; modal?: boolean; guide?: Guide
 export const STACK_PAGES: Record<string, StackPage> = {
   summary: { title: (s) => s.summaryTitle },
   analytics: { title: (s) => s.navAnalytics, guide: 'analytics' },
-  goals: { title: (s) => s.navGoals },
   guide: { title: (s) => s.guideTitle },
   income: { title: (s) => s.incomeTitle },
-  budgets: { title: (s) => s.budgetsScreenTitle, guide: 'budgets' },
+  settings: { title: (s) => s.navSettings },
   categories: { title: (s) => s.categories },
   wealth: { title: (s) => s.wealthOpen, guide: 'wealth' },
   principles: { title: (s) => s.principlesTitle, guide: 'principles' },

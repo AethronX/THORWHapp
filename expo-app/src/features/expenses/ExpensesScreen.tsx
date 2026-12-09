@@ -5,7 +5,7 @@ import { Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 
 import { addDays, compareDays, type Day, dayToDate } from '../../core/dates';
 import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
-import { expenseTotal } from '../../state/selectors';
+import { expenseTotal, incomeTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, CategoryBadge, Chip, EmptyState, Icon, READABLE_WIDTH, Row, T } from '../../ui/components';
 import { GlassSheen, useGlassCard, useReduceTransparency } from '../../ui/glass';
@@ -71,6 +71,7 @@ export default function Expenses() {
   };
 
   const total = expenseTotal(st);
+  const income = incomeTotal(st);
   const month = formatMonth(st.month, st.locale);
   // D-093: colour by rank (byCat is sorted largest first), matching the analytics chart.
   const toneOf = (id: number) => p.data[Math.min(Math.max(byCat.findIndex(([k]) => k === id), 0), p.data.length - 1)];
@@ -98,7 +99,7 @@ export default function Expenses() {
         removeClippedSubviews
         ListHeaderComponent={
           <View style={{ gap: Space.lg }}>
-            <HeroHeader title={s.navExpenses} overlap={st.expenses.length > 0} />
+            <HeroHeader title={s.navTransactions} overlap={st.expenses.length > 0} />
             {st.expenses.length > 0 && (
               <View
                 accessible
@@ -141,6 +142,23 @@ export default function Expenses() {
                 </View>
               </View>
             )}
+            {/* D-128: this tab holds both kinds of transaction. Income is one line here (it is a few
+                rows a month); its own page keeps the editor. */}
+            <Pressable
+              testID="expenses.income"
+              accessibilityRole="button"
+              accessibilityLabel={say(income > 0 ? s.txIncomeRow(money(income)) : s.txIncomeNone)}
+              onPress={() => router.push('/income')}
+              style={({ pressed }) => ({ minHeight: MIN_TAP, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: Radii.lg, backgroundColor: pressed ? p.surfaceMuted : p.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline })}
+            >
+              <Row>
+                <Icon name="income" color={p.income} />
+                <View style={{ flex: 1 }}>
+                  <T>{income > 0 ? s.txIncomeRow(money(income)) : s.txIncomeNone}</T>
+                </View>
+                <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
+              </Row>
+            </Pressable>
             {st.expenses.length > 0 && (
               <View style={{ gap: Space.sm }}>
                 <Row gap={Space.xs} style={{ minHeight: MIN_TAP, borderRadius: Radii.md, backgroundColor: p.dark ? p.surface : p.surfaceMuted, paddingHorizontal: Space.md }}>

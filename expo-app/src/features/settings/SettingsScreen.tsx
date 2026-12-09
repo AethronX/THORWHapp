@@ -7,7 +7,7 @@ import type { Locale, ThemeMode } from '../../state/appController';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, hasNewSign , categoryLabel } from '../../ui/format';
-import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, SectionTitle, T } from '../../ui/components';
+import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
 import { clearExportCache, pickBackupText, shareExpensesCsv, shareJsonBackup } from './exportData';
 import { parseBackup } from '../../domain/backup';
 import { SCHEMA_VERSION } from '../../data/schema';
@@ -16,7 +16,6 @@ import { haptic } from '../../ui/feedback';
 import { authenticate, canUseLock } from '../../ui/lock';
 import { IconSize, MIN_TAP, Space } from '../../ui/theme';
 import { NavRow, Segmented, ToggleRow } from './settingsRows';
-import { HeroHeader } from '../../ui/heroBand';
 
 export default function Settings() {
   const st = useAppState();
@@ -101,28 +100,10 @@ export default function Settings() {
 
   return (
     <Screen testID="settings">
-      <HeroHeader title={s.navProfile} month={false} />
-      {/* D-116: every page of the app, one tap away; the tab bar keeps only home and expenses. */}
-      <Card title={s.profilePages}>
-        <NavRow icon="summary" label={s.summaryTitle} onPress={() => router.push('/summary')} testID="settings.summary" />
-        <NavRow icon="analytics" label={s.navAnalytics} onPress={() => router.push('/analytics')} testID="settings.analytics" />
-        <NavRow icon="goals" label={s.navGoals} onPress={() => router.push('/goals')} testID="settings.goals" />
-        <NavRow icon="wallet" label={s.budgetsScreenTitle} onPress={() => router.push('/budgets')} testID="settings.budgets" />
-        <NavRow icon="income" label={s.manageIncome} onPress={() => router.push('/income')} testID="settings.income" />
+      {/* D-128: the settings live on their own page under «المزيد», so the tab shows pages, not switches. */}
+      <Card>
         <NavRow icon="catOther" label={s.categories} onPress={() => router.push('/categories')} testID="settings.categories" />
       </Card>
-      <Card title={s.toolsTitle}>
-        <NavRow icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="settings.wealth" />
-        <NavRow icon="freedom" label={s.freedomTitle} onPress={() => router.push('/freedom')} testID="settings.freedom" />
-        <NavRow icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="settings.invest" />
-        <NavRow icon="book" label={s.principlesTitle} onPress={() => router.push('/principles')} testID="settings.principles" />
-        <NavRow icon="sparkle" label={s.personaTitle} onPress={() => router.push('/persona')} testID="settings.persona" />
-        <NavRow icon="handCoins" label={s.moneyTitle} onPress={() => router.push('/money')} testID="settings.money" />
-        <NavRow icon="calendar" label={s.reviewTitle} onPress={() => router.push('/review')} testID="settings.review" />
-        <NavRow icon="message" label={s.askTitle} onPress={() => router.push('/ask')} testID="settings.ask" />
-        <NavRow icon="plan" label={s.openPlan} onPress={() => router.push('/plan')} testID="settings.plan" />
-      </Card>
-      <SectionTitle>{s.navSettings}</SectionTitle>
       <Card title={s.language}>
         <Segmented<Locale>
           testID="settings.lang"
@@ -133,9 +114,6 @@ export default function Settings() {
           ]}
           onChange={(l) => runGuarded(() => c.setLocale(l), s.errGeneric)}
         />
-      </Card>
-      <Card>
-        <NavRow icon="summary" label={s.homeCustomize} onPress={() => router.push('/home-sections')} testID="settings.homeSections" />
       </Card>
       {/* D-124: dark is optional again; light stays the default. */}
       <Card title={s.theme}>
@@ -232,9 +210,6 @@ export default function Settings() {
         <DangerZone>
           <Button kind="danger" icon="delete" label={s.deleteAllData} onPress={deleteAll} testID="settings.deleteAll" />
         </DangerZone>
-      </Card>
-      <Card title={s.profileHelp}>
-        <NavRow icon="guide" label={s.guideTitle} onPress={() => router.push('/guide')} testID="settings.guide" />
       </Card>
       <Card title={s.about}>
         <T>{s.aboutBody}</T>

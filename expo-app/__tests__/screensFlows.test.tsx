@@ -294,18 +294,40 @@ describe('reminders', () => {
 describe('settings', () => {
   test('every row opens or toggles without an error', async () => {
     await seed();
-    open('/settings');
-    await screen.findByTestId('settings');
+    // D-128: «المزيد» lists the pages; each row opens its page and back returns.
+    open('/more');
+    await screen.findByTestId('more');
     for (const [row, target] of [
-      ['settings.income', 'income'],
-      ['settings.categories', 'categories'],
-      ['settings.budgets', 'budgets'],
+      ['more.wealth', 'wealth'],
+      ['more.invest', 'invest'],
+      ['more.freedom', 'freedom'],
+      ['more.summary', 'summary'],
+      ['more.analytics', 'analytics'],
+      ['more.review', 'review'],
+      ['more.money', 'money'],
+      ['more.persona', 'persona'],
+      ['more.ask', 'ask'],
+      ['more.principles', 'principles'],
+      ['more.plan', 'plan'],
+      ['more.guide', 'guide'],
+      ['more.settings', 'settings'],
     ] as const) {
       press(row);
       await screen.findByTestId(target);
       act(() => router.back());
-      await screen.findByTestId('settings');
+      await screen.findByTestId('more');
     }
+    // Income is reached from the Transactions tab; categories from the settings page.
+    await act(() => router.push('/expenses'));
+    await screen.findByTestId('expenses.income');
+    press('expenses.income');
+    await screen.findByTestId('income');
+    await act(() => router.push('/settings'));
+    await screen.findByTestId('settings.categories');
+    press('settings.categories');
+    await screen.findByTestId('categories');
+    act(() => router.back());
+    await screen.findByTestId('settings.hideAmounts');
     press('settings.hideAmounts');
     press('settings.haptics');
     expect(alertSpy).not.toHaveBeenCalledWith(ar.errGeneric);
@@ -396,10 +418,11 @@ describe('one look on every page (D-104)', () => {
     open('/');
     await screen.findByTestId('dashboard');
     expect(screen.queryByTestId('header.back')).toBeNull();
-    await act(() => router.push('/budgets'));
-    await screen.findByTestId('budgets');
+    // D-128: budgets became a tab, so the pushed page here is analytics.
+    await act(() => router.push('/analytics'));
+    await screen.findByTestId('analytics');
     expect(screen.getByLabelText(ar.back)).toBeTruthy();
-    expect(screen.getAllByText(ar.budgetsScreenTitle).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(ar.navAnalytics).length).toBeGreaterThan(0);
     press('header.back');
     await screen.findByTestId('dashboard');
   });

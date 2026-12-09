@@ -1651,3 +1651,35 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 830 tests pass, including the voice test.
+
+## D-128 — Five tabs: Home, Activity, Budget, Goals, More (supersedes D-116's three tabs)
+**Why.** The "zero distraction" brief asks for five fixed tabs, with budget and goals one tap away. The owner chose this option on 9 Dec 2026. Under D-116 both sat inside a long «ملفك» list next to switches and settings.
+
+**What changed.**
+- **Tabs:**
+  - الرئيسية
+  - العمليات / Activity
+  - الميزانية
+  - الأهداف
+  - المزيد
+- **Labels:** «المعاملات» and «Transactions» were cut off at 360 pt, so the second tab uses the shorter «العمليات» and «Activity».
+- **Moved to tabs:** `budgets` and `goals` moved from stack pages into `(tabs)`. Their URLs are unchanged, and both open on the green band like every tab.
+- **Activity tab:** the expenses list, plus one row «دخلك هذا الشهر: X» that opens the income page. Both kinds of transaction live in one tab.
+- **«المزيد»** (`/more`, new `MoreScreen`) holds three named groups:
+  - «أموالك»: net worth, investing, freedom days.
+  - «التحليلات والمراجعة»: summary, analytics, weekly review, money leaks, persona, Ask.
+  - «تعلّم»: principles, plan, guide.
+  - After the groups comes one row, «الإعدادات», with a hint saying what is behind it. Nothing in this list is also a tab.
+- **Settings** is now its own page (`/settings`):
+  - It holds language, appearance, digits, currency sign, country, haptics, reminders, plan, privacy, backup and about.
+  - Categories moved here.
+- **No function was removed.** Every page that was in «ملفك» is reachable, and a flow test opens each row.
+
+**Behaviour change.** A step that opens budgets from «ملخصك» now switches to the Budget tab. Going back no longer returns to «ملخصك»: the user opens it again from «المزيد».
+- Three `ui.test` checks were moved to match this (owner's permission, 9 Dec 2026). No assertion was deleted.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 831 tests pass.
+- The tab bar was screenshotted at 360 (Arabic) and 375 (English) with no clipped label.

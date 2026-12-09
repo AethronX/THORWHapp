@@ -14,8 +14,8 @@ const ADD_ID: Record<string, string> = {
 };
 
 /**
- * Three tabs (D-116): home, expenses and «ملفك». Every other page is one tap
- * away in the «ملفك» list, so the bar stays calm. Active tab: duotone icon
+ * Five tabs (D-128, replaces D-116's three): home, transactions, budget,
+ * goals and «المزيد». Everything else is one tap away in «المزيد». Active tab: duotone icon
  * with a stronger fill; inactive: light line icon.
  */
 export default function TabsLayout() {
@@ -92,9 +92,11 @@ export default function TabsLayout() {
         />
         <Tabs.Screen
           name="expenses"
-          options={{ ...tab(s.navExpenses, "expenses"), headerShown: false }}
+          options={{ ...tab(s.navTransactions, "expenses"), headerShown: false }}
         />
-        <Tabs.Screen name="settings" options={{ ...tab(s.navProfile, "profile"), headerShown: false }} />
+        <Tabs.Screen name="budgets" options={{ ...tab(s.navBudget, "wallet"), headerShown: false }} />
+        <Tabs.Screen name="goals" options={{ ...tab(s.navGoals, "goals"), headerShown: false }} />
+        <Tabs.Screen name="more" options={{ ...tab(s.navMore, "summary"), headerShown: false }} />
       </Tabs>
     </>
   );
