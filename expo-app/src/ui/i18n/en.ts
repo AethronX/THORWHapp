@@ -638,6 +638,8 @@ export const en = {
   suggestedHistory: 'From your history',
   today: 'Today',
   yesterday: 'Yesterday',
+  twoDaysAgo: '2 days ago',
+  otherDate: 'Another date',
   moreDetails: 'More details',
   keyBack: 'Delete last digit',
   keyDecimal: 'Decimal point',

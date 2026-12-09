@@ -448,6 +448,21 @@ describe('faster entry (D-107)', () => {
   });
 });
 
+describe('choosing the date of an expense (D-143)', () => {
+  test('today is preselected; one tap picks yesterday or two days ago', async () => {
+    await seed();
+    open('/expense/new');
+    await screen.findByTestId('expenseForm');
+    const sel = (n: number) => screen.getByTestId(`expense.date.${n}`).props.accessibilityState.selected;
+    expect([sel(0), sel(1), sel(2)]).toEqual([true, false, false]);
+    press('expense.date.1');
+    expect([sel(0), sel(1), sel(2)]).toEqual([false, true, false]);
+    press('expense.date.2');
+    expect([sel(0), sel(1), sel(2)]).toEqual([false, false, true]);
+    expect(screen.getByTestId('expense.date')).toBeTruthy(); // the calendar stays for older dates
+  });
+});
+
 describe('less reading (D-109)', () => {
   test('explanations sit on their own page, one tap from the header (D-116)', async () => {
     await seed({ expenses: [['food', 5, 11, 2]] });

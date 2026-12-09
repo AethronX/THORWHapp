@@ -1917,3 +1917,11 @@ The English strings changed in the same places.
 **Decision.** The headline is `monthRemaining` (income + carry − spent), the same number as past months, labelled «المتبقي بعد دخلك ومصروفاتك · الشهر». The daily amount stays one line below: «متاح لك اليوم: X · لباقي الشهر (N يوماً)». The «ليش هذا الرقم؟» link and the test ids are unchanged.
 
 **Check.** `tsc` clean, 827 tests pass. Not seen on a device from here.
+
+## D-143 — Expense date: one-tap chips for today, yesterday and two days ago (owner request)
+
+**Why.** Picking the spending date meant opening the calendar every time, even for the usual "I spent this yesterday".
+
+**Change.** The expense form shows three chips (اليوم / أمس / قبل يومين) above the calendar field, today preselected, the chosen one marked. The calendar field stays, relabelled «تاريخ آخر», for anything older; future dates are still refused (D-107 rule). No data or schema change.
+
+**Check.** `tsc` and eslint clean, 828 tests pass (new test covers the chips). Not seen on a device from here.

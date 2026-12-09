@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { minorToEditable, parseAmount } from '../../core/amountParser';
-import { Day } from '../../core/dates';
+import { addDays, compareDays, Day } from '../../core/dates';
 import { categoriesByUse, isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Chip, DangerZone, Field, runGuarded, Screen, T } from '../../ui/components';
@@ -93,7 +93,17 @@ export default function ExpenseForm() {
           )}
         </View>
         {/* No future dates: they'd be invisible until that month arrives. */}
-        <DateField label={s.date} value={date} onChange={setDate} max={st.today} testID="expense.date" />
+        {/* One tap for the usual cases; the calendar below is for anything older. */}
+        <View style={{ gap: Space.xs }}>
+          <T variant="label">{s.date}</T>
+          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
+            {([[0, s.today], [1, s.yesterday], [2, s.twoDaysAgo]] as const).map(([back, label]) => {
+              const d = addDays(st.today, -back);
+              return <Chip key={back} testID={`expense.date.${back}`} label={label} selected={compareDays(date, d) === 0} onPress={() => setDate(d)} />;
+            })}
+          </View>
+        </View>
+        <DateField label={s.otherDate} value={date} onChange={setDate} max={st.today} testID="expense.date" />
         <Field testID="expense.note" label={s.note} hint={s.noteHint} value={note} onChangeText={setNote} maxLength={120} />
         <Button label={s.save} onPress={save} disabled={busy} testID="expense.save" />
         {existing && (

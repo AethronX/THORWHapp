@@ -663,6 +663,8 @@ export const ar: Strings = {
   suggestedHistory: 'من سجلّك',
   today: 'اليوم',
   yesterday: 'أمس',
+  twoDaysAgo: 'قبل يومين',
+  otherDate: 'تاريخ آخر',
   moreDetails: 'تفاصيل أكثر',
   keyBack: 'حذف آخر رقم',
   keyDecimal: 'فاصلة عشرية',
