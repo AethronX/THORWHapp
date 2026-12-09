@@ -57,6 +57,14 @@ Status key:
 |---|---|---|
 | [SECURITY_ARCHITECTURE](SECURITY_ARCHITECTURE.md) | Threat model T1–T13, controls, planned S1–S7 | **Canonical** |
 | [THARWATI_AUDIT](THARWATI_AUDIT.md) | Findings F-01 to F-15 (IDs still cited) | Reference |
+| [THARWATI_TECHNICAL_AUDIT](THARWATI_TECHNICAL_AUDIT.md) | Master audit (Dec 2026): architecture, findings T-1..T-10 | Current |
+| [THARWATI_REFACTORING_PLAN](THARWATI_REFACTORING_PLAN.md) | Done and next refactors (SDK upgrade first) | Current |
+| [THARWATI_FINANCIAL_INTEGRITY](THARWATI_FINANCIAL_INTEGRITY.md) | Money rules in code and their tests | Current |
+| [THARWATI_SECURITY_AUDIT](THARWATI_SECURITY_AUDIT.md) | Controls, risks S-1..S-5, N/A by design | Current |
+| [THARWATI_UX_IMPROVEMENTS](THARWATI_UX_IMPROVEMENTS.md) | Screen scores, done and remaining UX work | Current |
+| [THARWATI_TEST_REPORT](THARWATI_TEST_REPORT.md) | Actual check results | Current |
+| [THARWATI_RELEASE_CHECKLIST](THARWATI_RELEASE_CHECKLIST.md) | v1 scope, blockers, owner items | Current |
+| [THARWATI_CHANGELOG](THARWATI_CHANGELOG.md) | Changes in the audit batch | Current |
 | [`SECURITY.md`](../SECURITY.md) | Initial v0.1 threat model | Historical |
 | [`PRIVACY.md`](../PRIVACY.md), [PRIVACY_POLICY_AR](PRIVACY_POLICY_AR.md) | What data exists and where; public policy draft | Reference |
 | [TESTING_STRATEGY](TESTING_STRATEGY.md) | Test layers, gaps, rules | **Canonical** |
