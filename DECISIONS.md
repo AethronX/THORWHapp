@@ -1885,3 +1885,11 @@ The English strings changed in the same places.
 **Fix.** `scripts/expo-go-update.mjs` now wraps any argument containing whitespace in double quotes itself before building the Windows command line (`shell: false`, i.e. macOS/Linux, needs no change — Node already quotes correctly there).
 
 **Check.** `node --check`, `tsc --noEmit`, 827 tests — all pass. Not re-run on a real Windows machine from this session; the owner is re-running it.
+
+## D-139 — `expo-go:update` passes `--environment preview` (required for SDK 55+)
+
+**Why.** The owner's second real run stopped with: "The `--environment` flag must be set when running in `--non-interactive` mode." `eas-cli` requires it for Expo SDK 55 or greater; it selects which server-side EAS environment variables apply.
+
+**Change.** The script now adds `--environment preview`. The project defines no EAS environment variables, so the value is only a label and changes nothing in the built update.
+
+**Check.** `node --check` passes. The Windows quoting fix from D-138 worked on the same run (the Arabic message was accepted as one argument).

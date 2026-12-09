@@ -17,6 +17,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const CHANNEL = 'expo-go';
+// eas-cli requires --environment for SDK 55+ projects. It only picks which server-side
+// EAS environment variables apply; this project defines none, so "preview" is just a label.
 const message = process.argv.slice(2).join(' ').trim() || `تحديث ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
 
 const app = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8'));
@@ -44,7 +46,7 @@ const winQuote = (a) => (onWindows && /\s/.test(a) ? `"${a.replace(/"/g, '\\"')}
 const run = (cmd, args) => spawnSync(cmd, args.map(winQuote), { stdio: 'inherit', shell: onWindows, env: { ...process.env, THARWATI_EXPO_GO: '1' } });
 
 console.log(`\n→ رفع التحديث إلى القناة «${CHANNEL}» (runtime ${runtime})…\n`);
-const r = run('npx', ['--yes', 'eas-cli@latest', 'update', '--channel', CHANNEL, '--message', message, '--platform', 'all', '--non-interactive']);
+const r = run('npx', ['--yes', 'eas-cli@latest', 'update', '--channel', CHANNEL, '--message', message, '--platform', 'all', '--environment', 'preview', '--non-interactive']);
 if (r.status !== 0) {
   console.error('\n✗ الرفع فشل. اقرأ الرسالة فوق. (هل سجّلت الدخول؟  npx eas-cli@latest login)\n');
   process.exit(r.status ?? 1);
