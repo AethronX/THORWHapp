@@ -1,9 +1,9 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { minorToEditable, parseAmount } from '../../core/amountParser';
-import { addDays, compareDays, Day } from '../../core/dates';
+import { addDays, Day, dayKey } from '../../core/dates';
 import { categoriesByUse, isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Chip, DangerZone, Field, runGuarded, Screen, T } from '../../ui/components';
@@ -35,6 +35,7 @@ export default function ExpenseForm() {
   const amountError = submitted && !parsed.ok ? amountErrorText(parsed.error, st.currency, s) : null;
   // Keep an archived category selectable when editing an old expense.
   const cats = categoriesByUse(st);
+  const markedDays = useMemo(() => new Set(st.history.map((e) => dayKey(e.date))), [st.history]);
   if (categoryId != null && !cats.some((x) => x.id === categoryId)) {
     const archived = st.categoriesById.get(categoryId);
     if (archived) cats.push(archived);
@@ -93,17 +94,20 @@ export default function ExpenseForm() {
           )}
         </View>
         {/* No future dates: they'd be invisible until that month arrives. */}
-        {/* One tap for the usual cases; the calendar below is for anything older. */}
-        <View style={{ gap: Space.xs }}>
-          <T variant="label">{s.date}</T>
-          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
-            {([[0, s.today], [1, s.yesterday], [2, s.twoDaysAgo]] as const).map(([back, label]) => {
-              const d = addDays(st.today, -back);
-              return <Chip key={back} testID={`expense.date.${back}`} label={label} selected={compareDays(date, d) === 0} onPress={() => setDate(d)} />;
-            })}
-          </View>
-        </View>
-        <DateField label={s.otherDate} value={date} onChange={setDate} max={st.today} testID="expense.date" />
+        {/* D-144: one field, one calendar sheet; the usual answers are one tap inside it, days with expenses carry a dot. */}
+        <DateField
+          label={s.date}
+          value={date}
+          onChange={setDate}
+          max={st.today}
+          marked={markedDays}
+          shortcuts={[
+            { label: s.today, day: st.today },
+            { label: s.yesterday, day: addDays(st.today, -1) },
+            { label: s.twoDaysAgo, day: addDays(st.today, -2) },
+          ]}
+          testID="expense.date"
+        />
         <Field testID="expense.note" label={s.note} hint={s.noteHint} value={note} onChangeText={setNote} maxLength={120} />
         <Button label={s.save} onPress={save} disabled={busy} testID="expense.save" />
         {existing && (

@@ -1925,3 +1925,16 @@ The English strings changed in the same places.
 **Change.** The expense form shows three chips (اليوم / أمس / قبل يومين) above the calendar field, today preselected, the chosen one marked. The calendar field stays, relabelled «تاريخ آخر», for anything older; future dates are still refused (D-107 rule). No data or schema change.
 
 **Check.** `tsc` and eslint clean, 828 tests pass (new test covers the chips). Not seen on a device from here.
+
+## D-144 — A calendar sheet for every date field (owner request; supersedes the chips of D-143)
+
+**Why.** The owner wanted one button that opens a professional, smooth calendar where the exact date is easy to pick — not chips beside the platform picker, and not the iOS inline picker or the Android dialog, which look different on every phone.
+
+**Change.** `DateField` keeps its API (`value`, `onChange`, `min`, `max`) but opens a bottom sheet with its own month grid (`src/ui/DateField.tsx`), written in plain React Native (no native module, so identical on iOS, Android and Expo Go):
+- the sheet slides up and away; tapping a day picks it and closes it with a light haptic;
+- month arrows and a horizontal swipe move between months (swipe direction follows RTL), never past `min`/`max`; the grid nudges sideways on change; reduced-motion is honoured;
+- today is ringed, the chosen day filled, days outside the range dimmed and not tappable;
+- smart parts: `shortcuts` (the expense form offers today / yesterday / two days ago inside the sheet) and `marked` (a dot under every day that already has an expense).
+Goal and holding forms get the same sheet without shortcuts. The D-143 chips are removed from the expense form. `@react-native-community/datetimepicker` is no longer used by the app (left installed; nothing else changes).
+
+**Check.** `tsc` and eslint clean, 828 tests pass (a new test opens the sheet, picks «yesterday», walks back a month, picks a day). Not seen on a device from here.

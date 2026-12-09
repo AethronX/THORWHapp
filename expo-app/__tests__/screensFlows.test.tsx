@@ -448,18 +448,27 @@ describe('faster entry (D-107)', () => {
   });
 });
 
-describe('choosing the date of an expense (D-143)', () => {
-  test('today is preselected; one tap picks yesterday or two days ago', async () => {
-    await seed();
+describe('choosing the date of an expense (D-144)', () => {
+  test('a field opens a calendar sheet; a shortcut or a day picks the date and closes it', async () => {
+    await seed({ expenses: [['food', 5, 11, 20]] });
     open('/expense/new');
     await screen.findByTestId('expenseForm');
-    const sel = (n: number) => screen.getByTestId(`expense.date.${n}`).props.accessibilityState.selected;
-    expect([sel(0), sel(1), sel(2)]).toEqual([true, false, false]);
-    press('expense.date.1');
-    expect([sel(0), sel(1), sel(2)]).toEqual([false, true, false]);
-    press('expense.date.2');
-    expect([sel(0), sel(1), sel(2)]).toEqual([false, false, true]);
-    expect(screen.getByTestId('expense.date')).toBeTruthy(); // the calendar stays for older dates
+    expect(screen.queryByTestId('expense.date.sheet')).toBeNull();
+    press('expense.date');
+    await screen.findByTestId('expense.date.sheet');
+    // «Yesterday» is one tap away inside the sheet.
+    press('expense.date.short.1');
+    await waitFor(() => expect(screen.queryByTestId('expense.date.sheet')).toBeNull());
+    expect(JSON.stringify(screen.toJSON())).toContain('8 ديسمبر 2026');
+    // Months can be walked back; days after today stay disabled.
+    press('expense.date');
+    await screen.findByTestId('expense.date.sheet');
+    expect(screen.getByTestId('expense.date.next').props.accessibilityState.disabled).toBe(true);
+    press('expense.date.prev');
+    expect(within(screen.getByTestId('expense.date.month')).getByText(/نوفمبر 2026/)).toBeTruthy();
+    press('expense.date.day.2026-11-20');
+    await waitFor(() => expect(screen.queryByTestId('expense.date.sheet')).toBeNull());
+    expect(JSON.stringify(screen.toJSON())).toContain('20 نوفمبر 2026');
   });
 });
 
