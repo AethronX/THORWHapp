@@ -1225,3 +1225,14 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Persona went from 107 to 82 visible words, wealth from 116 to 90, freedom from 104 to 83, and why from 93 to 74.
 
 **Test.** `screensFlows` › less reading (D-109) checks that the text is hidden by default and that the link opens and closes it.
+
+## D-110 — One app in the repository: the Flutter prototype is removed
+
+**Why.** The repository held two apps: the old Flutter prototype at the root (`lib`, `test`, `android`, `ios`, `pubspec.*`) and the real app in `expo-app/`. CI built both, and a newcomer could not tell which one was real. The owner approved the removal («اصلح الكل»).
+
+**What changed.**
+- Deleted the Flutter files. The root `assets/fonts` stays, because the Expo app loads its fonts from there.
+- Dropped the Flutter CI job.
+- Shortened the README section to a note on how to recover the prototype.
+
+**Recovery.** The files are still in git history: `git checkout 56cdcaa -- lib test pubspec.yaml`.

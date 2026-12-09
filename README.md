@@ -3,7 +3,6 @@
 > **Documentation index:** [docs/INDEX.md](docs/INDEX.md): every document, with its status (canonical, reference or historical).
 
 > **Active app: [`expo-app/`](expo-app/README.md)** (Expo / React Native, runs in Expo Go, APK via EAS Build).
-> The Flutter implementation below is kept for reference — see DECISIONS D-019.
 
 Personal finance app, Arabic-first, starting in Oman (OMR, 3 decimals) — Android and iPhone.
 
@@ -24,32 +23,7 @@ Details: [expo-app/README.md](expo-app/README.md) · decisions: [DECISIONS.md](D
 
 ---
 
-# Legacy Flutter app (reference only — D-019)
-
-## Develop (Flutter)
-Requires Flutter **3.47.x stable** (Dart 3.13). For Android builds: Android SDK + Java 17+.
-
-```bash
-flutter pub get
-flutter analyze
-flutter test                 # 97 tests: engine, DB, widgets, end-to-end journey, a11y
-flutter run                  # on an emulator or device
-flutter build appbundle      # release — configure signing first (RELEASE.md)
-```
-
-Localisation strings live in `lib/l10n/app_ar.arb` / `app_en.arb`; code is generated on build
-(`flutter gen-l10n`).
-
-## Layout
-```
-lib/core          currency, amount parsing, calendar dates (pure Dart)
-lib/domain        finance engine, insights, models (pure Dart)
-lib/data          SQLite schema/migrations, repository
-lib/application   AppController (state) + AppScope
-lib/presentation  theme tokens, shared widgets, screens
-test/             unit, repository, widget, journey, accessibility
-docs/             formulas, metrics, monetization
-```
+> The earlier Flutter prototype was removed from the tree (D-110). It is kept in git history: `git checkout 56cdcaa -- lib test pubspec.yaml`.
 
 ## Documentation
 | File | Contents |
