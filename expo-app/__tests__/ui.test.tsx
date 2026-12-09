@@ -931,10 +931,11 @@ test('week chart: last 7 days, tap a day to read its total and entries', async (
   await db.close();
   app();
   await screen.findByTestId('dashboard');
-  // D-129: the week chart is Home's one chart now.
-  expect((await screen.findByTestId('week.detail')).props.children).toBe(ar.weekDetail(ar.weekToday, '‎0.000‎ ر.ع.', 0));
-  press('week.bar.4'); // Oct 7 = Wednesday
-  expect(screen.getByTestId('week.detail').props.children).toBe(ar.weekDetail('الأربعاء', '‎4.000‎ ر.ع.', 2));
+  // D-150: Home's one chart is the category donut; tapping a row reads that category.
+  expect(await screen.findByTestId('spend.donut')).toBeTruthy();
+  expect(screen.getByTestId('spend.row.0')).toBeTruthy();
+  press('spend.row.0');
+  expect(screen.getByTestId('spend.row.0').props.accessibilityState.selected).toBe(true);
 });
 
 test('investments ledger: add a holding, buy, an over-sale is refused, sell, price it — figures and the decision journal on screen', async () => {

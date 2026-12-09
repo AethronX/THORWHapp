@@ -8,7 +8,7 @@ import { Attention, NetWorth } from './HomeSections';
 import { HomeTop } from './HomeTop';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
-import { WeekCard } from './WeekCard';
+import { SpendDonut } from './SpendDonut';
 
 /*
  * Home (D-129, replaces D-125's opt-in sections). One fixed order that answers
@@ -37,7 +37,7 @@ export default function Dashboard() {
         </Reveal>
         {current && hasSpending && (
           <Reveal index={3}>
-            <WeekCard />
+            <SpendDonut />
           </Reveal>
         )}
         <Reveal index={3}>

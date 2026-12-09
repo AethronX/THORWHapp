@@ -11,7 +11,7 @@ import { IconSize, MIN_TAP, Space } from '../../ui/theme';
  * Home answers four questions, in this order (D-129):
  *   كم أملك؟        → NetWorth   (only once an asset or debt is recorded)
  *   كم تبقى؟        → the hero itself (headline + what it is made of, D-146)
- *   (one chart)      → the last 7 days, WeekCard
+ *   (one chart)      → where the month went, SpendDonut
  *   ما يحتاج انتباهي؟ → Attention (one item, or nothing)
  * Each part renders nothing when it has nothing real to say: no zeros, no empty cards.
  */
