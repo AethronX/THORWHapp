@@ -9,7 +9,7 @@ import { iconTone, IconSize, Space } from '../../ui/theme';
 export function RecentCard() {
   const st = useAppState();
   const { s, p, money, say } = useUi();
-  const recent = [...st.expenses].sort((a, b) => (dayKeyOf(b.date) === dayKeyOf(a.date) ? b.id - a.id : dayKeyOf(b.date) < dayKeyOf(a.date) ? -1 : 1)).slice(0, 4);
+  const recent = [...st.expenses].sort((a, b) => (dayKeyOf(b.date) === dayKeyOf(a.date) ? b.id - a.id : dayKeyOf(b.date) < dayKeyOf(a.date) ? -1 : 1)).slice(0, 3);
   if (recent.length === 0) return null;
   return (
     <View style={{ gap: Space.md }} testID="home.recent">

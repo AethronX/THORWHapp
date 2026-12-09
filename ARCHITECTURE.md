@@ -16,7 +16,7 @@ Each layer imports only from the layers above it in this table. `__tests__/struc
 | `data/` | SQLite: the `db` driver seam, `schema` and migrations, the `repository`, `rows` mapping, `validation`, `backupTables`, `settingKeys` | core, domain, config |
 | `state/` | `AppController` (one store, loads from the repository), `selectors`, assistant, feed | core, domain, data, config |
 | `ui/` | The shared design system: `theme` tokens, `components/` (Text, Screen, Layout, Buttons, Display, Inputs, Feedback), icons, charts, motion, glass, `i18n/` (`ar.ts`, `en.ts`), format, `AppContext` | everything above |
-| `features/<name>/` | Screens and their pieces: home, expenses, income, analytics, goals, wealth, invest, settings, onboarding | everything above, never another feature |
+| `features/<name>/` | Screens and their pieces: home, expenses, income, analytics, goals, wealth, invest, settings, guide, onboarding | everything above, never another feature |
 | `app/` | Expo Router routes only. A route is one line that re-exports its feature screen; `_layout` files set up navigation | everything |
 
 ## Rules that tests enforce

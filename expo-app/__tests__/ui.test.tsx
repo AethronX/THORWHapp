@@ -99,6 +99,23 @@ const type = (id: string, text: string) => fireEvent.changeText(screen.getByTest
 const nav = (fn: (router: typeof import('expo-router').router) => void) => act(async () => fn(require('expo-router').router));
 const label = (id: string) => screen.getByTestId(id).props.accessibilityLabel as string;
 
+/**
+ * D-116: home keeps the one number, + and the latest records; the month's
+ * figures and every card moved to «ملخصك». Open it, check, and come back home.
+ */
+async function onSummary(check: () => unknown) {
+  await waitFor(() => expect((screen as unknown as { getPathname(): string }).getPathname()).toBe('/')); // a closing sheet finishes first
+  await nav((router) => router.push('/summary'));
+  await screen.findByTestId('summary');
+  await check();
+  await nav((router) => router.back());
+  await screen.findByTestId('dashboard');
+}
+const toSummary = async () => {
+  await nav((router) => router.push('/summary'));
+  await screen.findByTestId('summary');
+};
+
 /** FAB → Quick add → "More details" → the full expense form. */
 async function openFullExpenseForm() {
   await addExpenseFromPanel();
@@ -126,7 +143,7 @@ test('full MVP journey in Arabic, persisting across restart', async () => {
 
   // 2-3. Keep OMR, enter income 800.
   await onboard('800');
-  await waitFor(() => expect(label('summary.net')).toContain('800.000'));
+  await onSummary(() => waitFor(() => expect(label('summary.net')).toContain('800.000')));
 
   // 4. Add an expense: 12.5 OMR food. Empty form is rejected first.
   await openFullExpenseForm();
@@ -137,6 +154,7 @@ test('full MVP journey in Arabic, persisting across restart', async () => {
   press('expense.cat.2'); // food (2nd seeded category)
   press('expense.save');
   await screen.findByTestId('dashboard');
+  await toSummary();
   await waitFor(() => expect(label('summary.net')).toContain('787.500'));
 
   // 5. Food budget 10 -> over-budget insight.
@@ -176,6 +194,7 @@ test('full MVP journey in Arabic, persisting across restart', async () => {
   r.unmount();
   app();
   await screen.findByTestId('dashboard');
+  await toSummary();
   await waitFor(() => expect(label('summary.net')).toContain('787.500'));
   expect(label('summary.net')).toContain('800.000');
 
@@ -212,7 +231,7 @@ test('switching to English changes the language', async () => {
 test('ambiguous amounts are rejected in the form, not guessed', async () => {
   app();
   await onboard('1,5');
-  await waitFor(() => expect(label('summary.net')).toContain('1.500'));
+  await onSummary(() => waitFor(() => expect(label('summary.net')).toContain('1.500')));
   await openFullExpenseForm();
   type('expense.amount', '12,500');
   press('expense.cat.2');
@@ -319,7 +338,7 @@ test('Quick add: keypad, smart category from the note, three taps to save', asyn
   expect(screen.getByText(ar.suggestedKeyword)).toBeTruthy();
   press('quick.save');
   await waitFor(() => expect(screen.queryByTestId('quickAdd')).toBeNull());
-  await waitFor(() => expect(label('summary.expenses')).toContain('12.500'));
+  await onSummary(() => waitFor(() => expect(label('summary.expenses')).toContain('12.500')));
 
   // Second time the user's own history wins: same note → same category, labelled "from your history".
   await addExpenseFromPanel();
@@ -332,7 +351,7 @@ test('Quick add: keypad, smart category from the note, three taps to save', asyn
   expect(screen.queryByTestId('quick.suggestion')).toBeNull();
   press('quick.yesterday');
   press('quick.save');
-  await waitFor(() => expect(label('summary.expenses')).toContain('15.500'));
+  await onSummary(() => waitFor(() => expect(label('summary.expenses')).toContain('15.500')));
 });
 
 test('Quick add → More details carries the amount, note and category', async () => {
@@ -352,14 +371,16 @@ test('Quick add → More details carries the amount, note and category', async (
 test('hide amounts: one tap masks every amount, and it is remembered', async () => {
   app();
   await onboard('800');
-  await waitFor(() => expect(label('summary.net')).toContain('800.000'));
+  await onSummary(() => waitFor(() => expect(label('summary.net')).toContain('800.000')));
   press('dashboard.hideAmounts');
-  await waitFor(() => expect(label('summary.net')).toContain('••••'));
-  expect(label('summary.net')).not.toContain('800');
+  await onSummary(async () => {
+    await waitFor(() => expect(label('summary.net')).toContain('••••'));
+    expect(label('summary.net')).not.toContain('800');
+  });
   await nav((router) => router.push('/settings'));
   expect((await screen.findByTestId('settings.hideAmounts')).props.value).toBe(true);
   fireEvent(screen.getByTestId('settings.hideAmounts'), 'valueChange', false);
-  await nav((router) => router.push('/'));
+  await nav((router) => router.push('/summary'));
   await waitFor(() => expect(label('summary.net')).toContain('800.000'));
 });
 
@@ -466,14 +487,15 @@ test('smart analytics: recurring payments, unusual expense, calendar and the for
 test('home: net cash flow is named, dated and defined — never presented as a bank balance', async () => {
   app();
   await onboard('800');
+  // The basis of today's figure is one tap away, not a paragraph on the hero (D-064).
+  expect(await screen.findByTestId('summary.why')).toBeTruthy();
+  expect(screen.getByTestId('summary.todayNote')).toBeTruthy();
+  await toSummary();
   await waitFor(() => expect(label('summary.net')).toContain('800.000'));
   // D-051: the headline is today's figure; the month's net flow keeps its name,
   // its month and its definition one step down — still never a bank balance.
   expect(label('summary.net')).toContain(`${ar.monthLeft}، أكتوبر 2026`);
   expect(label('summary.net')).toContain(ar.netDefinition);
-  // The basis of today's figure is one tap away, not a paragraph on the hero (D-064).
-  expect(screen.getByTestId('summary.why')).toBeTruthy();
-  expect(screen.getByTestId('summary.todayNote')).toBeTruthy();
   expect(screen.getByTestId('summary.dataNote').props.children).toBe(ar.dataNote);
 });
 
@@ -494,6 +516,7 @@ test('guidance: rising category → set a limit (prefilled), emergency fund → 
 
   app();
   await screen.findByTestId('dashboard');
+  await toSummary();
   const rising = `guidance.categoryRising:${ent}`;
   expect((await screen.findByTestId(`${rising}.title`)).props.children).toBe(ar.gRisingTitle(ar.cat.entertainment, '\u200E200%\u200E'));
   // Why: the user's own numbers, same days compared, suggested limit = last month's total rounded up.
@@ -514,7 +537,7 @@ test('guidance: rising category → set a limit (prefilled), emergency fund → 
   expect(screen.getByTestId('goal.target').props.value).toBe('900');
   press('goal.save');
   await waitFor(() => expect(screen.queryByTestId('goal.name')).toBeNull());
-  await nav((router) => router.push('/'));
+  await nav((router) => router.push('/summary'));
   // Goal exists but is empty → the step now opens goals instead of creating another; "Not now" hides it.
   await screen.findByTestId('guidance.emergencyFund');
   expect(screen.getByTestId('guidance.emergencyFund.act').props.accessibilityLabel).toBe(ar.gOpenGoals);
@@ -641,7 +664,7 @@ test('net worth: assets, an obligation with payoff plan, a payment logged as exp
   expect((await screen.findByTestId('payment.amount')).props.value).toBe('150');
   press('payment.save');
   await waitFor(() => expect(screen.getByTestId('wealth.debts').props.children).toBe(m(4890000)));
-  await nav((router) => router.push('/'));
+  await nav((router) => router.push('/summary'));
   await waitFor(() => expect(label('summary.expenses')).toContain('150.000'));
 
   // Goal pause: no "required monthly" while paused.
@@ -729,7 +752,7 @@ test('Saudi riyal: the new sign is drawn with its bundled font (never an empty b
   await screen.findByTestId('dashboard');
   await nav((router) => router.push('/settings'));
   press('settings.sign.new');
-  await nav((router) => router.push('/'));
+  await nav((router) => router.push('/summary'));
   await waitFor(() => expect(JSON.stringify(screen.toJSON())).toContain('\u20C1'));
   // Small text with an amount in it: the recorded income under "left this month".
   const today = await screen.findByTestId('summary.net.sub');
@@ -749,6 +772,8 @@ test('wealth principles: score on home, book + status + own numbers, action open
   await db.close();
 
   app();
+  await screen.findByTestId('dashboard');
+  await toSummary();
   // Judged: pay-yourself-first (good) and conscious spending (opportunity); the rest need data.
   expect((await screen.findByTestId('home.principles.text')).props.children).toBe(ar.tileOf(1, 2));
   press('home.principles');
@@ -775,6 +800,8 @@ test('investing: readiness from own data, holdings, cost of waiting on the user�
 
   const omr = (v: string) => `\u200E${v}\u200E\u00A0ر.ع.`;
   app();
+  await screen.findByTestId('dashboard');
+  await toSummary();
   // No essential-spending history → cushion needs data; the 18 % card is an opportunity; no spending → surplus good.
   expect((await screen.findByTestId('home.invest.text')).props.children).toBe(ar.tileOf(1, 5));
   press('home.invest');
@@ -840,9 +867,9 @@ test('undo instead of "are you sure?": quick add and delete both offer Undo that
   press('quick.save');
   await waitFor(() => expect(screen.queryByTestId('quickAdd')).toBeNull());
   expect((await screen.findByTestId('toast.message')).props.children).toBe(ar.toastExpenseAdded('‎7.000‎ ر.ع.', ar.cat.transport));
-  await waitFor(() => expect(label('summary.expenses')).toContain('7.000'));
+  await onSummary(() => waitFor(() => expect(label('summary.expenses')).toContain('7.000')));
   press('toast.action');
-  await waitFor(() => expect(label('summary.expenses')).toContain('0.000'));
+  await onSummary(() => waitFor(() => expect(label('summary.expenses')).toContain('0.000')));
 
   // Add again, then delete from the full form: no dialog, an Undo toast instead.
   await addExpenseFromPanel();
@@ -850,7 +877,7 @@ test('undo instead of "are you sure?": quick add and delete both offer Undo that
   press('key.9');
   type('quick.note', 'بنزين');
   press('quick.save');
-  await waitFor(() => expect(label('summary.expenses')).toContain('9.000'));
+  await onSummary(() => waitFor(() => expect(label('summary.expenses')).toContain('9.000')));
   await nav((router) => router.push('/expenses'));
   const row = await screen.findByTestId(/^expense\.row\./);
   fireEvent.press(row);
@@ -869,7 +896,7 @@ test('new official Omani rial sign: shown when chosen, spoken by name, switchabl
   await onboard('800');
   await nav((router) => router.push('/settings'));
   press('settings.sign.new');
-  await nav((router) => router.push('/'));
+  await nav((router) => router.push('/summary'));
   const amount = await screen.findByTestId('summary.expenses');
   await waitFor(() => expect(JSON.stringify(screen.getByTestId('summary.net').props.accessibilityLabel)).toContain('ريال عماني'));
   expect(JSON.stringify(screen.toJSON())).toContain('\u20C4');
@@ -886,6 +913,8 @@ test('week chart: last 7 days, tap a day to read its total and entries', async (
   await repo.addExpense({ amountMinor: 1500, categoryId: cat.get('food')!, date: { year: 2026, month: 10, day: 7 }, note: '' });
   await db.close();
   app();
+  await screen.findByTestId('dashboard');
+  await toSummary();
   expect((await screen.findByTestId('week.detail')).props.children).toBe(ar.weekDetail(ar.weekToday, '‎0.000‎ ر.ع.', 0));
   press('week.bar.4'); // Oct 7 = Wednesday
   expect(screen.getByTestId('week.detail').props.children).toBe(ar.weekDetail('الأربعاء', '‎4.000‎ ر.ع.', 2));
@@ -981,7 +1010,9 @@ test('"why this number?": the home headline taken apart line by line, from the s
   expect(amount).toMatch(/\d/);
   expect(headline).toContain(amount);
   expect(screen.getByTestId('why.data')).toBeTruthy();
-  expect(screen.getByTestId('why.note')).toBeTruthy();
+  // How the figure works sits on its own page, one tap from the header (D-116).
+  press('header.guide');
+  expect(await screen.findByTestId('guide.why')).toBeTruthy();
 });
 
 test('money machine: a subscription and a habit priced over a year; half of one becomes a goal', async () => {
@@ -1007,6 +1038,7 @@ test('money machine: a subscription and a habit priced over a year; half of one 
 
   app();
   await screen.findByTestId('dashboard');
+  await toSummary();
   // Coffee 4 × 1.500 = 6.000 a month → 72.000; Netflix 4.500 → 54.000. Total 126.000.
   await waitFor(() => expect(label('home.money')).toContain('126.000'));
   press('home.money');
@@ -1033,6 +1065,7 @@ test('Ask Tharwati: a question in dialect is answered from the user’s own reco
 
   app();
   await screen.findByTestId('dashboard');
+  await toSummary();
   // The home entry offers the note the user writes most as its example.
   await waitFor(() => expect(label('home.ask')).toContain(ar.askQSpentOn('قهوة')));
   press('home.ask');
@@ -1075,6 +1108,8 @@ test('«For you»: urgent first, each line says why, "less like this" and openin
   await db.close();
 
   app();
+  await screen.findByTestId('dashboard');
+  await toSummary();
   await screen.findByTestId('home.foryou');
   // Due tomorrow leads, is marked as close, and cannot be hidden.
   expect(screen.getByTestId('home.foryou.0.text').props.children).toContain('قرض السيارة');

@@ -8,7 +8,7 @@ import type { Debt } from '../../domain/models';
 import { payoffPlan, suggestedExtra } from '../../domain/wealth';
 import { wealth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Footnote } from '../../ui/components';
+import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, IconButton, LabeledProgress, Row, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { formatDateNear, formatMonth } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
@@ -60,7 +60,6 @@ export default function Wealth() {
           </T>
         )}
       </HeroPanel>
-      <Footnote label={s.noteLabel}>{s.wealthGoalsNote}</Footnote>
 
       <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />
 
@@ -161,7 +160,6 @@ function DebtItem({ debt }: { debt: Debt }) {
                   : s.payoffExtraNoInterest(money(plan.extraMinor), s.monthsCount(plan.base.months - plan.withExtra.months))}
               </T>
             )}
-            <Footnote label={s.assumptionsLabel}>{s.payoffAssumption}</Footnote>
           </View>
         ))}
       {!done &&

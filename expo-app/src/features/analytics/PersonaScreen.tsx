@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { EARLY_EXPENSES, EARLY_SPAN_DAYS, MIN_SPAN_DAYS, Trait } from '../../domain/persona';
 import { persona } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { Button, Card, EmptyState, HeroPanel, Icon, LabeledProgress, Row, Screen, T, Footnote } from '../../ui/components';
+import { Button, Card, EmptyState, HeroPanel, Icon, LabeledProgress, Row, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { categoryLabel, formatPercent } from '../../ui/format';
 import { IconSize, Space } from '../../ui/theme';
@@ -16,7 +16,7 @@ import { IconSize, Space } from '../../ui/theme';
  */
 export default function Persona() {
   const st = useAppState();
-  const { s, p, money } = useUi();
+  const { s, p } = useUi();
   const r = persona(st);
   const ACTIONS: Record<string, { label: string; to: '/goals' | '/budgets' }> = {
     paydaySprinter: { label: s.pActGoals, to: '/goals' },
@@ -99,11 +99,9 @@ export default function Persona() {
       </Card>
 
       <Card title={s.traitsTitle} testID="persona.traits">
-        <Footnote label={s.aboutNumbers}>{s.personaIntro}</Footnote>
         {r.traits.map((t) => (
           <TraitRow key={t.key} t={t} />
         ))}
-        <Footnote testID="persona.basis">{s.personaBasis(r.expenses, money(r.everydayMinor))}</Footnote>
       </Card>
     </Screen>
   );

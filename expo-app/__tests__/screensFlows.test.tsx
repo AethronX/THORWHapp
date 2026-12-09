@@ -138,9 +138,14 @@ describe('month carry-over (D-082) on the home screen', () => {
     open('/');
     await screen.findByTestId('dashboard');
     expect(screen.getByTestId('summary.today')).toBeTruthy();
-    // 400 left over, 0 spent in December, 23 days left (9–31 December).
+    // 400 left over, 0 spent in December, 23 days left (9–31 December);
+    // «ملخصك» names it as carried over (D-116: the month's figures live there).
+    await act(async () => router.push('/summary'));
+    await screen.findByTestId('summary');
     expect(allText()).toContain('400.000');
     expect(allText()).toContain(ar.carriedShort);
+    await act(async () => router.back());
+    await screen.findByTestId('dashboard');
     press('summary.why');
     await screen.findByTestId('why.carried');
     expect(screen.getByTestId('why.result')).toBeTruthy();
@@ -207,7 +212,9 @@ describe('persona', () => {
     await screen.findByTestId('persona');
     await waitFor(() => expect(screen.queryByTestId('persona.empty')).toBeNull());
     expect(screen.getByTestId('persona.name')).toBeTruthy();
-    expect(screen.getByTestId('persona.basis')).toBeTruthy();
+    // What the name is based on now sits on the guide page, one tap from the header (D-116).
+    press('header.guide');
+    expect(await screen.findByTestId('guide.persona')).toBeTruthy();
   });
 });
 
@@ -304,11 +311,11 @@ describe('settings', () => {
 
 describe('home: every control opens something (D-090)', () => {
   test.each([
-    ['home.recent.all', '/expenses'],
-    ['home.month.details', '/analytics'],
-  ])('%s opens %s', async (id, path) => {
+    ['home.recent.all', '/expenses', '/'],
+    ['home.month.details', '/analytics', '/summary'], // on «ملخصك» since D-116
+  ])('%s opens %s', async (id, path, from) => {
     await seed({ expenses: [['food', 5, 12, 8]] });
-    const r = open('/');
+    const r = open(from);
     await screen.findByTestId(id);
     press(id);
     await waitFor(() => expect(r.getPathname()).toBe(path));
@@ -407,17 +414,19 @@ describe('faster entry (D-107)', () => {
 });
 
 describe('less reading (D-109)', () => {
-  test('explanations sit behind a small link; tapping it opens and closes them', async () => {
+  test('explanations sit on their own page, one tap from the header (D-116)', async () => {
     await seed({ expenses: [['food', 5, 11, 2]] });
     open('/freedom');
     await screen.findByTestId('freedom');
     const ar = STRINGS.ar;
     expect(screen.queryByText(ar.freedomHow)).toBeNull();
-    const toggle = screen.getByTestId('freedom.how.toggle');
-    expect(toggle.props.accessibilityState).toEqual({ expanded: false });
-    press('freedom.how.toggle');
+    press('header.guide');
+    await screen.findByTestId('guide');
+    expect(screen.getByTestId('guide.freedom')).toBeTruthy();
     expect(screen.getByText(ar.freedomHow)).toBeTruthy();
-    press('freedom.how.toggle');
-    expect(screen.queryByText(ar.freedomHow)).toBeNull();
+    // Only the topic asked for; the rest is one tap away.
+    expect(screen.queryByTestId('guide.invest')).toBeNull();
+    press('guide.all');
+    expect(await screen.findByTestId('guide.invest')).toBeTruthy();
   });
 });

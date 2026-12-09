@@ -9,6 +9,7 @@ import { router, useRoute } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useUi } from '../AppContext';
 import type { Strings } from '../i18n';
+import type { GuideTopic } from '../guideTopics';
 import { MIN_TAP, Space, withAlpha } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
@@ -44,7 +45,7 @@ export function Screen({ children, testID, onScroll, title }: { children: ReactN
       onScroll={page || onScroll ? handleScroll : undefined}
       scrollEventThrottle={page || onScroll ? 16 : undefined}
     >
-      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} raised={raised} />}
+      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} raised={raised} guide={page.guide} />}
       {children}
     </ScrollView>
   );
@@ -56,22 +57,27 @@ export function Screen({ children, testID, onScroll, title }: { children: ReactN
  * the same back (or close) and title in the same place on every page, and no
  * second wall of green (D-104 put the band everywhere; it drowned the content).
  */
-type StackPage = { title: (s: Strings) => string; modal?: boolean };
+/** `guide`: the «طريقة الاستخدام» topic that explains this page; the header then carries a «?». */
+type StackPage = { title: (s: Strings) => string; modal?: boolean; guide?: GuideTopic };
 export const STACK_PAGES: Record<string, StackPage> = {
+  summary: { title: (s) => s.summaryTitle },
+  analytics: { title: (s) => s.navAnalytics, guide: 'analytics' },
+  goals: { title: (s) => s.navGoals },
+  guide: { title: (s) => s.guideTitle },
   income: { title: (s) => s.incomeTitle },
   budgets: { title: (s) => s.budgetsScreenTitle },
   categories: { title: (s) => s.categories },
-  wealth: { title: (s) => s.wealthOpen },
+  wealth: { title: (s) => s.wealthOpen, guide: 'wealth' },
   principles: { title: (s) => s.principlesTitle },
-  persona: { title: (s) => s.personaTitle },
-  invest: { title: (s) => s.investTitle },
-  freedom: { title: (s) => s.freedomTitle },
+  persona: { title: (s) => s.personaTitle, guide: 'persona' },
+  invest: { title: (s) => s.investTitle, guide: 'invest' },
+  freedom: { title: (s) => s.freedomTitle, guide: 'freedom' },
   review: { title: (s) => s.reviewTitle },
   notifications: { title: (s) => s.notifyTitle },
   country: { title: (s) => s.countryTitle },
   'holding/[id]': { title: (s) => s.ledgerTitle },
   plan: { title: (s) => s.planTitle },
-  why: { title: (s) => s.whyTitle },
+  why: { title: (s) => s.whyTitle, guide: 'why' },
   money: { title: (s) => s.moneyTitle },
   ask: { title: (s) => s.askTitle },
   'expense/[id]': { title: (s) => s.addExpense, modal: true },
@@ -102,7 +108,7 @@ export function useStackPage(): StackPage | null {
  * Liquid Glass where the system has it, the system blur on older iOS, and a
  * near-opaque frost on Android and the web — never a see-through fake.
  */
-export function StackHero({ title, modal = false, raised = false }: { title: string; modal?: boolean; raised?: boolean }) {
+export function StackHero({ title, modal = false, raised = false, guide }: { title: string; modal?: boolean; raised?: boolean; guide?: GuideTopic }) {
   const { p, s } = useUi();
   const insets = useSafeAreaInsets();
   // A sheet on iOS starts below the status bar; a pushed page starts under it.
@@ -134,6 +140,15 @@ export function StackHero({ title, modal = false, raised = false }: { title: str
             {title}
           </T>
         </View>
+        {guide && (
+          <IconButton
+            icon="guide"
+            label={s.guideTitle}
+            weight="regular"
+            testID="header.guide"
+            onPress={() => router.push({ pathname: '/guide', params: { topic: guide } })}
+          />
+        )}
       </Row>
     </>
   );

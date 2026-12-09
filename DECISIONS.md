@@ -1354,3 +1354,40 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 errors and 0 warnings.
 - All 797 tests pass.
+
+## D-116 — A simple app: three tabs, a minimal home, one menu, a guide page
+
+**Why.** The owner asked for a simple, easy app with few details and only the text that is needed. Explanations should move to a separate "how to use" page, and every page should sit in one list under «ملفك», following the structure of [3Things – Daily Todo List](https://apps.apple.com/qa/app/3things-daily-todo-list/id6475672390?l=ar). Three choices were confirmed:
+- Tabs: Home + Expenses + «ملفك».
+- Home: the number, add, and the latest records only.
+- `ui.test` may be updated by moving checks to their new places, without deleting any.
+
+**What changed.**
+- **Tabs:** three instead of five. Analytics and Goals became stack pages (`src/app/analytics.tsx`, `src/app/goals.tsx`). The third tab is «ملفك» (UserCircle icon). The + button always adds an expense.
+- **Home:** the day's number with two links («ليش هذا الرقم؟», «ملخصك»), then log-by-tap, then the latest 3 records. The hero no longer overlaps the content below it. Words on the first screen dropped from 236 to 62.
+- **«ملخصك» (`/summary`, new):** everything that used to be lower on home. That covers:
+  - the month card and the weekly review;
+  - the next step and the income prompt;
+  - budgets and Ask;
+  - For you, the last 7 days, and the financial picture.
+- **«ملفك»:** one list.
+  - «صفحاتك»: summary, analytics, goals, budgets, income, categories.
+  - «أدواتك المالية»: net worth, freedom days, investing, principles, persona, money leaks, weekly review, Ask, the savings calculator.
+  - Then the settings, and «مساعدة → طريقة الاستخدام» before About.
+- **Guide page (`/guide`, new):**
+  - All explanations live here: start, the number, analytics, net worth, freedom days, persona and investing.
+  - Pages with an explanation show a ⓘ button in their header. It opens the guide on that topic only, with «كل المواضيع» to see the rest.
+  - The in-page `Footnote` links (D-109) are gone. Analytics and Goals use a plain month switcher instead of a big hero.
+- **Removed strings:** howItWorks, hideDetails, aboutNumbers, assumptionsLabel, noteLabel, personaBasis, homeMore.
+
+**Tests.** Checks moved, none deleted (assertion counts did not go down):
+- **ui:** 240 → 241. Home-section checks now open «ملخصك» first, through the `onSummary`/`toSummary` helpers. The `why.note` check became "header ⓘ opens `guide.why`".
+- **screensFlows:** 56 → 57. The D-109 toggle test became a guide-page test. `persona.basis` became `guide.persona`.
+- **bankSms:** 35 → 37.
+- **weeklyReview and freedom:** each opens «ملخصك» first.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 errors and 0 warnings.
+- All 797 tests pass.
+- Screenshots of home, summary, «ملفك», the guide, freedom days, analytics, goals and investing were studied before keeping the change.

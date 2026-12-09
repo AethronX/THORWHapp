@@ -4,7 +4,8 @@
  * Every amount here is synthetic.
  */
 import { Alert } from 'react-native';
-import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { FinanceRepository } from '../src/data/repository';
 import { migrate } from '../src/data/schema';
@@ -72,6 +73,9 @@ test('Friday: the review card → the week, freedom days, next 7 days → done, 
   await seed();
   app();
   await screen.findByTestId('dashboard');
+  // D-116: the review card sits on «ملخصك», one tap from home.
+  await act(async () => router.push('/summary'));
+  await screen.findByTestId('summary');
   expect(screen.getByTestId('home.review')).toBeTruthy();
   expect(screen.queryByTestId('home.review.streak')).toBeNull();
 
@@ -86,7 +90,7 @@ test('Friday: the review card → the week, freedom days, next 7 days → done, 
   expect(screen.getByTestId('review.nothingDue')).toBeTruthy();
 
   press('review.done');
-  await screen.findByTestId('dashboard');
+  await screen.findByTestId('summary');
   await waitFor(() => expect(screen.queryByTestId('home.review')).toBeNull());
 });
 
@@ -94,6 +98,9 @@ test('"Not now" puts the review off until next week', async () => {
   await seed();
   app();
   await screen.findByTestId('dashboard');
+  // D-116: the review card sits on «ملخصك», one tap from home.
+  await act(async () => router.push('/summary'));
+  await screen.findByTestId('summary');
   press('home.review.skip');
   await waitFor(() => expect(screen.queryByTestId('home.review')).toBeNull());
 });

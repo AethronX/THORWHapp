@@ -4,7 +4,7 @@ import { Pressable, Share, View } from 'react-native';
 import { daysFor, FREEDOM_LEVELS, type FreedomLevelKey } from '../../domain/freedom';
 import { freedom, isViewingCurrentMonth, moneyMachine } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { Button, Card, CurrentMonthOnly, HeroPanel, Icon, ProgressBar, Row, Screen, SectionHeader, T, Footnote } from '../../ui/components';
+import { Button, Card, CurrentMonthOnly, HeroPanel, Icon, ProgressBar, Row, Screen, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { formatPercent } from '../../ui/format';
 import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
@@ -137,7 +137,6 @@ export default function Freedom() {
         </Card>
       </View>
 
-      <Footnote testID="freedom.how">{s.freedomHow}</Footnote>
     </Screen>
   );
 

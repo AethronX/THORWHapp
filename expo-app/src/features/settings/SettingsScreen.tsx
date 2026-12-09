@@ -7,7 +7,7 @@ import type { Locale } from '../../state/appController';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, hasNewSign , categoryLabel } from '../../ui/format';
-import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
+import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, SectionTitle, T } from '../../ui/components';
 import { clearExportCache, pickBackupText, shareExpensesCsv, shareJsonBackup } from './exportData';
 import { parseBackup } from '../../domain/backup';
 import { SCHEMA_VERSION } from '../../data/schema';
@@ -101,7 +101,28 @@ export default function Settings() {
 
   return (
     <Screen testID="settings">
-      <HeroHeader title={s.navSettings} month={false} />
+      <HeroHeader title={s.navProfile} month={false} />
+      {/* D-116: every page of the app, one tap away; the tab bar keeps only home and expenses. */}
+      <Card title={s.profilePages}>
+        <NavRow icon="summary" label={s.summaryTitle} onPress={() => router.push('/summary')} testID="settings.summary" />
+        <NavRow icon="analytics" label={s.navAnalytics} onPress={() => router.push('/analytics')} testID="settings.analytics" />
+        <NavRow icon="goals" label={s.navGoals} onPress={() => router.push('/goals')} testID="settings.goals" />
+        <NavRow icon="wallet" label={s.budgetsScreenTitle} onPress={() => router.push('/budgets')} testID="settings.budgets" />
+        <NavRow icon="income" label={s.manageIncome} onPress={() => router.push('/income')} testID="settings.income" />
+        <NavRow icon="catOther" label={s.categories} onPress={() => router.push('/categories')} testID="settings.categories" />
+      </Card>
+      <Card title={s.toolsTitle}>
+        <NavRow icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="settings.wealth" />
+        <NavRow icon="freedom" label={s.freedomTitle} onPress={() => router.push('/freedom')} testID="settings.freedom" />
+        <NavRow icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="settings.invest" />
+        <NavRow icon="book" label={s.principlesTitle} onPress={() => router.push('/principles')} testID="settings.principles" />
+        <NavRow icon="sparkle" label={s.personaTitle} onPress={() => router.push('/persona')} testID="settings.persona" />
+        <NavRow icon="handCoins" label={s.moneyTitle} onPress={() => router.push('/money')} testID="settings.money" />
+        <NavRow icon="calendar" label={s.reviewTitle} onPress={() => router.push('/review')} testID="settings.review" />
+        <NavRow icon="message" label={s.askTitle} onPress={() => router.push('/ask')} testID="settings.ask" />
+        <NavRow icon="plan" label={s.openPlan} onPress={() => router.push('/plan')} testID="settings.plan" />
+      </Card>
+      <SectionTitle>{s.navSettings}</SectionTitle>
       <Card title={s.language}>
         <Segmented<Locale>
           testID="settings.lang"
@@ -154,18 +175,9 @@ export default function Settings() {
         <ToggleRow icon="sparkle" label={s.haptics} hint={s.hapticsHint} value={st.haptics} onChange={(v) => runGuarded(() => c.setHaptics(v), s.errGeneric)} testID="settings.haptics" />
         <NavRow icon="message" label={s.notifyTitle} onPress={() => router.push('/notifications')} testID="settings.notifications" />
       </Card>
-      <Card title={s.toolsTitle}>
-        {PlusConfig.enabled && <NavRow icon="sparkle" label={s.plusTitle} onPress={() => router.push('/plus')} testID="settings.plus" />}
-        <NavRow icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="settings.wealth" />
-        <NavRow icon="book" label={s.principlesTitle} onPress={() => router.push('/principles')} testID="settings.principles" />
-        <NavRow icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="settings.invest" />
-        <NavRow icon="plan" label={s.openPlan} onPress={() => router.push('/plan')} testID="settings.plan" />
-      </Card>
       <Card>
+        {PlusConfig.enabled && <NavRow icon="sparkle" label={s.plusTitle} onPress={() => router.push('/plus')} testID="settings.plus" />}
         <NavRow icon="smart" label={s.yourPlan} onPress={() => router.push('/profile')} testID="settings.profile" />
-        <NavRow icon="wallet" label={s.manageIncome} onPress={() => router.push('/income')} testID="settings.income" />
-        <NavRow icon="analytics" label={s.budgetsScreenTitle} onPress={() => router.push('/budgets')} testID="settings.budgets" />
-        <NavRow icon="catOther" label={s.categories} onPress={() => router.push('/categories')} testID="settings.categories" />
         <Row style={{ alignItems: 'flex-start' }}>
           <Icon name="currency" color={p.onSurfaceMuted} />
           <View style={{ flex: 1 }}>
@@ -204,6 +216,9 @@ export default function Settings() {
         <DangerZone>
           <Button kind="danger" icon="delete" label={s.deleteAllData} onPress={deleteAll} testID="settings.deleteAll" />
         </DangerZone>
+      </Card>
+      <Card title={s.profileHelp}>
+        <NavRow icon="guide" label={s.guideTitle} onPress={() => router.push('/guide')} testID="settings.guide" />
       </Card>
       <Card title={s.about}>
         <T>{s.aboutBody}</T>

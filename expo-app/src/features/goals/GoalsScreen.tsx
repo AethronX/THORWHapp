@@ -11,7 +11,6 @@ import { ProgressRing } from '../../ui/charts';
 import { formatDate, formatPercent } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
 import { Elevation, IconSize, Radii, Space } from '../../ui/theme';
-import { HeroHeader } from '../../ui/heroBand';
 
 /**
  * "Closest to done" is only said about a goal that really is near the end: the
@@ -35,9 +34,9 @@ export default function Goals() {
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="goals">
-        <HeroHeader title={s.navGoals} month={false} />
         {st.goals.length > 0 && <GoalsSummary />}
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
+          <Button size="sm" icon="add" label={s.addGoal} onPress={() => router.push('/goal/new')} testID="goals.add" />
           <Button size="sm" kind="tonal" icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="goals.wealth" />
           <Button size="sm" kind="tonal" icon="plan" label={s.openPlan} onPress={() => router.push('/plan')} testID="goals.plan" />
         </Row>

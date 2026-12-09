@@ -73,8 +73,8 @@ async function addExpenseFromPanel() {
 const type = (id: string, text: string) => fireEvent.changeText(screen.getByTestId(id), text);
 const nav = (fn: (router: typeof import('expo-router').router) => void) => act(async () => fn(require('expo-router').router));
 const label = (id: string) => screen.getByTestId(id).props.accessibilityLabel as string;
-/** This month's spending as the home summary announces it ('' before any expense); readable under an open sheet. */
-const spent = () => (screen.queryByTestId('summary.expenses', { includeHiddenElements: true })?.props.accessibilityLabel as string | undefined) ?? '';
+/** The records home lists under «latest» (D-116); readable under an open sheet. */
+const recentRows = () => screen.queryAllByTestId(/^home\.recent\.\d+$/, { includeHiddenElements: true }).length;
 const text = (id: string) => String(screen.getByTestId(id).props.children);
 
 async function onboard() {
@@ -111,7 +111,7 @@ test('paste a bank alert → quick add filled in → saved only on Save; the sam
   expect(screen.queryByTestId('bankSms.duplicate')).toBeNull();
 
   // Nothing is written yet.
-  expect(spent()).not.toContain('18.750');
+  expect(recentRows()).toBe(0);
 
   press('bankSms.continue');
   await screen.findByTestId('quickAdd');
@@ -121,7 +121,14 @@ test('paste a bank alert → quick add filled in → saved only on Save; the sam
   expect(await screen.findByTestId('quick.suggestion')).toBeTruthy();
   press('quick.save');
   await waitFor(() => expect(screen.queryByTestId('quickAdd')).toBeNull());
+  await waitFor(() => expect(recentRows()).toBe(1));
+  // The month's total on «ملخصك» counts it too.
+  await waitFor(() => expect((screen as unknown as { getPathname(): string }).getPathname()).toBe('/'));
+  await nav((router) => router.push('/summary'));
+  await screen.findByTestId('summary');
   await waitFor(() => expect(label('summary.expenses')).toContain('18.750'));
+  await nav((router) => router.back());
+  await screen.findByTestId('dashboard');
 
   // The same alert a second time: probably recorded already.
   await openBankSms();
@@ -183,12 +190,12 @@ test('withdrawals and transfers carry a hint about counting twice', async () => 
 test('a link (e.g. an iOS Shortcut) fills the message but saves nothing; long text is capped', async () => {
   app();
   await onboard();
-  const before = spent();
+  const before = recentRows();
   await nav((r) => r.push(`/bank-sms?text=${encodeURIComponent(PURCHASE)}`));
   await screen.findByTestId('bankSms');
   expect(screen.getByTestId('bankSms.input').props.value).toBe(PURCHASE);
   expect(text('bankSms.amount')).toContain('18.750');
-  expect(spent()).toBe(before);
+  expect(recentRows()).toBe(before);
 
   await nav((r) => r.replace(`/bank-sms?text=${encodeURIComponent('x'.repeat(BANK_SMS_MAX + 500))}`));
   await waitFor(() => expect(screen.getByTestId('bankSms.input').props.value).toHaveLength(BANK_SMS_MAX));

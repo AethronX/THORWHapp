@@ -11,13 +11,12 @@ import { Fonts } from "../../ui/theme";
 const ADD_ID: Record<string, string> = {
   index: "dashboard.addExpense",
   expenses: "expenses.add",
-  goals: "goals.add",
 };
 
 /**
- * Five tabs max (Material / iOS HIG guidance). Active tab: duotone icon with
- * a stronger fill; inactive: light line icon. The savings calculator lives
- * under Goals (`/plan`) instead of taking a sixth tab.
+ * Three tabs (D-116): home, expenses and «ملفك». Every other page is one tap
+ * away in the «ملفك» list, so the bar stays calm. Active tab: duotone icon
+ * with a stronger fill; inactive: light line icon.
  */
 export default function TabsLayout() {
   const { s, p, rtl } = useUi();
@@ -43,7 +42,6 @@ export default function TabsLayout() {
       />
     ),
   });
-  /** The add circle beside the tabs: a goal on Goals, an expense everywhere else. */
   /** Everything you can add, on a long press of + (D-090). */
   const menu: TabBarAddItem[] = [
     { key: "expense", icon: "expense", label: s.addExpense, onPress: () => router.push("/quick-add") },
@@ -53,20 +51,13 @@ export default function TabsLayout() {
     { key: "budget", icon: "wallet", label: s.addBudget, onPress: () => router.push("/budgets") },
     { key: "debt", icon: "scales", label: s.addDebt, onPress: () => router.push("/debt/new") },
   ];
-  const addFor = (route: string): TabBarAdd =>
-    route === "goals"
-      ? {
-          label: s.addGoal,
-          testID: ADD_ID.goals,
-          onPress: () => router.push("/goal/new"),
-          menu,
-        }
-      : {
-          label: s.addExpense,
-          testID: ADD_ID[route] ?? "tabs.add",
-          onPress: () => router.push("/quick-add"),
-          menu,
-        };
+  /** The add circle beside the tabs: an expense, with everything else on a long press. */
+  const addFor = (route: string): TabBarAdd => ({
+    label: s.addExpense,
+    testID: ADD_ID[route] ?? "tabs.add",
+    onPress: () => router.push("/quick-add"),
+    menu,
+  });
   /*
    * Apple's material on the navigation layer only (D-057): the bar floats over
    * content, which is exactly what it is designed for. Content stays opaque —
@@ -103,15 +94,7 @@ export default function TabsLayout() {
           name="expenses"
           options={{ ...tab(s.navExpenses, "expenses"), headerShown: false }}
         />
-        <Tabs.Screen
-          name="analytics"
-          options={{ ...tab(s.navAnalytics, "analytics"), headerShown: false }}
-        />
-        <Tabs.Screen
-          name="goals"
-          options={{ ...tab(s.navGoals, "goals"), headerShown: false }}
-        />
-        <Tabs.Screen name="settings" options={{ ...tab(s.navSettings, "settings"), headerShown: false }} />
+        <Tabs.Screen name="settings" options={{ ...tab(s.navProfile, "profile"), headerShown: false }} />
       </Tabs>
     </>
   );

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useTrack } from '../../ui/useTrack';
 import { safeToSpend } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { Card, EmptyState, Row, Screen, T, Footnote } from '../../ui/components';
+import { Card, EmptyState, Row, Screen, T } from '../../ui/components';
 import { formatDateNear } from '../../ui/format';
 import { Radii, Space } from '../../ui/theme';
 
@@ -92,7 +92,6 @@ export default function Why() {
           <T variant="label">{s.whyReview}</T>
         </Card>
       </Row>
-      <Footnote label={s.aboutNumbers} testID="why.note">{s.whyNote}</Footnote>
     </Screen>
   );
 }

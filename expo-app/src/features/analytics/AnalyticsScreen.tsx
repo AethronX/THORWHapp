@@ -19,13 +19,12 @@ import {
   weekdayHabit,
 } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, SectionHeader, T, Footnote } from '../../ui/components';
+import { AnimatedAmount, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, MonthSwitcher, Row, Screen, SectionHeader, T } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
 import { Elevation, IconSize, Palette, Radii, Space } from '../../ui/theme';
-import { HeroHeader } from '../../ui/heroBand';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
   ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
@@ -64,7 +63,7 @@ export default function Analytics() {
   if (!hasAny) {
     return (
       <Screen testID="analytics">
-        <HeroHeader title={s.navAnalytics} overlap={false} />
+        <MonthSwitcher />
         <EmptyState icon="analytics" title={s.analyticsEmpty} />
       </Screen>
     );
@@ -108,7 +107,7 @@ export default function Analytics() {
 
   return (
     <Screen testID="analytics">
-      <HeroHeader title={s.navAnalytics} />
+      <MonthSwitcher />
 
       {/*
         One question per band (D-053, D-064): how the month stands (one large
@@ -331,7 +330,6 @@ export default function Analytics() {
                 .join(s.listSep)}
             />
             <HeatLegend less={s.calendarLess} more={s.calendarMore} />
-            <Footnote>{s.calendarNote}</Footnote>
             <T variant="small" muted testID="analytics.noSpend">
               {s.calendarNoSpend(noSpendDays)}
             </T>

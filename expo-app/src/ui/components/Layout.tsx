@@ -1,48 +1,13 @@
-/** Layout blocks: rows, section titles and headers, cards and footnotes. */
-import { ReactNode, useState } from 'react';
-import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
+/** Layout blocks: rows, section titles and headers and cards. */
+import { ReactNode } from 'react';
+import { StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppState, useUi } from '../AppContext';
 import { hijriMonthLabel } from '../format';
 import { GlassSheen, useGlassCard } from '../glass';
-import { IconSize, MIN_TAP, Radii, Space } from '../theme';
-import { Icon, T } from './Text';
+import { MIN_TAP, Radii, Space } from '../theme';
+import { T } from './Text';
 import { MonthSwitcher } from './Feedback';
-
-/**
- * D-109: explanation on request. A paragraph that says how a number is worked
- * out, or what a screen is for, is read once — after that it is just more
- * words between the person and their numbers. It folds into one small "ⓘ"
- * line that opens in place. Warnings and disclaimers never use this: they stay
- * in full view.
- */
-export function Footnote({ children, label, testID }: { children: ReactNode; label?: string; testID?: string }) {
-  const { p, s } = useUi();
-  const [open, setOpen] = useState(false);
-  return (
-    <View testID={testID} style={{ gap: Space.xxs }}>
-      <Pressable
-        testID={testID ? `${testID}.toggle` : undefined}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityLabel={label ?? s.howItWorks}
-        hitSlop={Space.sm}
-        onPress={() => setOpen((x) => !x)}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: Space.xxs, alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1, minHeight: 28 })}
-      >
-        <Icon name="info" size={IconSize.sm} color={p.textSubtle} weight="regular" />
-        <T variant="small" color={p.textSubtle}>
-          {open ? s.hideDetails : (label ?? s.howItWorks)}
-        </T>
-      </Pressable>
-      {open && (
-        <T variant="small" muted testID={testID}>
-          {children}
-        </T>
-      )}
-    </View>
-  );
-}
 
 export function Row({ children, style, gap = Space.sm, testID }: { children: ReactNode; style?: StyleProp<ViewStyle>; gap?: number; testID?: string }) {
   return (

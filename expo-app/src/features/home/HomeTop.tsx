@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTrack } from '../../ui/useTrack';
-import { FADE, Wallpaper } from '../../ui/heroBand';
+import { Wallpaper } from '../../ui/heroBand';
 import { Pressable, View } from 'react-native';
 import { isViewingCurrentMonth, netCashFlow, safeToSpend } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
@@ -12,9 +12,9 @@ import { IconSize, Radii, Space, withAlpha } from '../../ui/theme';
 
 /**
  * Home header v3 (D-084), after the layout of the best banking apps: no boxed
- * hero. The month's number stands large and centred on a deep-green wallpaper
- * that fades into the canvas, with round actions under it; the month's
- * figures and the latest records follow in plain cards.
+ * hero. The day's number stands large and centred on a deep-green wallpaper;
+ * since D-116 nothing overlaps its edge — logging and the latest records
+ * follow on the plain canvas, and the month's figures live in «ملخصك».
  */
 export function HomeTop() {
   const st = useAppState();
@@ -44,7 +44,7 @@ export function HomeTop() {
   );
 
   return (
-    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: -FADE + Space.sm, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: FADE, gap: Space.lg }}>
+    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: Space.xl, gap: Space.lg }}>
       <Wallpaper />
       <ScreenHeader title={s.appTitle} onHero />
 
@@ -81,24 +81,33 @@ export function HomeTop() {
             </T>
           </View>
         )}
-        {/* F-21: the headline is checkable — one tap shows every line behind it. */}
-        {safe && (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push('/why')}
-            hitSlop={Space.sm}
-            testID="summary.why"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14), paddingHorizontal: Space.md, paddingVertical: Space.xs }}
-          >
-            <T variant="label" color={p.onHero}>
-              {s.whyLink}
-            </T>
-            <Icon name="forward" weight="regular" size={IconSize.xs} color={p.onHero} />
-          </Pressable>
-        )}
+        {/* F-21: the headline is checkable; «ملخصك» holds the rest of the month (D-116). */}
+        <Row gap={Space.sm} style={{ justifyContent: 'center' }}>
+          {safe && <HeroLink label={s.whyLink} to="/why" testID="summary.why" />}
+          <HeroLink label={s.summaryTitle} to="/summary" testID="home.summary" />
+        </Row>
       </View>
 
     </View>
+  );
+}
+
+/** A small pill link on the green header. */
+function HeroLink({ label, to, testID }: { label: string; to: '/why' | '/summary'; testID: string }) {
+  const { p } = useUi();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.push(to)}
+      hitSlop={Space.sm}
+      testID={testID}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14), paddingHorizontal: Space.md, paddingVertical: Space.xs }}
+    >
+      <T variant="label" color={p.onHero}>
+        {label}
+      </T>
+      <Icon name="forward" weight="regular" size={IconSize.xs} color={p.onHero} />
+    </Pressable>
   );
 }
 
