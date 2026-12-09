@@ -1967,3 +1967,11 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Change.** (1) The «هذا الشهر» card is removed from Home (`MonthLine` deleted): the hero's itemised line says it, and «ملخصك» keeps the full month. (2) The hero label is «المتبقي لك» (the month stays in the picker). (3) `ScreenHeader` on Home gets `hijri={false}`; the other tabs keep it (D-055). Order of Home is now: headline, log-by-touch, net worth (when recorded), last-7-days chart, one alert, latest records.
 
 **Check.** `tsc`, eslint and 829 tests pass (tests updated for the removed card). Seen in the web preview at 390 px. Not a usability test with people: ratings of "excellent" remain my judgement, not measured.
+
+## D-148 — Home header: one big number and one line (owner: "ten scattered numbers"; reverses the itemised line of D-146)
+
+**Problem (owner).** The header showed the remaining balance, then income, carried-over and spent, then the daily amount: about six figures stacked on the green band. The itemised line added in D-146 made the clutter, even though it answered a real question (what is this number made of).
+
+**Decision.** The header is the remaining balance, and under it one line: «متاح لك اليوم X · لين راتبك بعد N يوم». The sum behind the balance (income, carried-over, spent) is not repeated there: it is already on the page behind «ليش هذا الرقم؟» (`why.income`, `why.carried`, `why.spent`). Months with no daily figure get a plain sentence instead of a number: «دخلك زائد المرحّل ناقص ما صرفت». Rule kept for later changes: the header may carry at most two figures.
+
+**Check.** `tsc`, eslint and 829 tests pass (the D-146 test now checks that the breakdown line is gone and that the carried amount is on the why page). Seen in the web preview at 390 px.

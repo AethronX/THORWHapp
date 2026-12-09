@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTrack } from '../../ui/useTrack';
 import { Wallpaper } from '../../ui/heroBand';
 import { Pressable, View } from 'react-native';
-import { expenseTotal, incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend } from '../../state/selectors';
+import { incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, ScreenHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -22,12 +22,6 @@ export function HomeTop() {
   const { s, p, money, say } = useUi();
   const safe = safeToSpend(st);
   const remaining = monthRemaining(st);
-  // D-146: the headline says what it is made of, so its value can be checked at a glance.
-  const income = incomeTotal(st);
-  const carried = st.carryOverMinor;
-  const spentNow = expenseTotal(st);
-  const breakdown = `${s.income} ${money(income)}${carried > 0 ? ` · ${s.carriedShort} ${money(carried)}` : ''} · ${s.monthSpent} ${money(spentNow)}`;
-  // No income yet this month: the day's figure cannot exist, so the one thing to do is say so and offer it.
   const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const month = formatMonth(st.month, st.locale);
@@ -76,18 +70,15 @@ export function HomeTop() {
             style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}
           >
             <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={[HEADLINE, heroGlowText(p)]} />
-            <T variant="small" center color={p.onHeroMuted} testID="summary.breakdown">
-              {breakdown}
-            </T>
             <T variant="small" center color={p.onHeroMuted} testID="summary.todayNote">
               {safe.perDayMinor > 0 ? `${s.todayAvailable}: ${money(safe.perDayMinor)} · ${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}` : s.safeZero}
             </T>
           </View>
         ) : (
-          <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${breakdown}`)} testID="summary.net" style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}>
+          <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${s.heroSumDef}`)} testID="summary.net" style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}>
             <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={[HEADLINE, heroGlowText(p)]} />
             <T variant="small" center color={p.onHeroMuted} testID={needsIncome ? 'home.incomeHint' : 'summary.definition'}>
-              {needsIncome ? s.homeIncomeHint : breakdown}
+              {needsIncome ? s.homeIncomeHint : s.heroSumDef}
             </T>
           </View>
         )}

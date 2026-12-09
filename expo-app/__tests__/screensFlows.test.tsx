@@ -152,13 +152,15 @@ describe('month carry-over (D-082) on the home screen', () => {
     expect(screen.getByTestId('why.result')).toBeTruthy();
   });
 
-  test('the headline is the remaining balance and names what it is made of (D-146)', async () => {
+  test('the headline is the remaining balance; the sum behind it is on its own page (D-146/D-148)', async () => {
     await seed({ income: null, prevIncome: 1000, expenses: [['food', 600, 11, 10]] });
     open('/');
     await screen.findByTestId('dashboard');
-    // 400 left over from November is all there is in December so far: headline 400, itemised under it.
-    expect(allText()).toContain('400.000');
-    expect(JSON.stringify(screen.getByTestId('summary.breakdown').props.children)).toContain(ar.carriedShort);
+    expect(allText()).toContain('400.000'); // 400 left over from November is all December has so far
+    expect(screen.queryByTestId('summary.breakdown')).toBeNull();
+    press('summary.why');
+    await screen.findByTestId('why.carried');
+    expect(within(screen.getByTestId('why.carried')).getByText(/400\.000/)).toBeTruthy();
   });
   test('an overspent November carries nothing into December', async () => {
     await seed({ income: null, prevIncome: 500, expenses: [['food', 800, 11, 10]] });
@@ -640,7 +642,7 @@ describe('home answers four questions (D-129)', () => {
     open('/');
     await screen.findByTestId('dashboard');
     expect(within(screen.getByTestId('home.s.netWorth.value')).getByText(/2,000\.000/)).toBeTruthy();
-    expect(JSON.stringify(screen.getByTestId('summary.breakdown').props.children)).toContain('95.000');
+    expect(screen.queryByTestId('summary.breakdown')).toBeNull(); // one number in the header, the sum lives behind «ليش هذا الرقم؟»
     expect(screen.getByTestId('home.week')).toBeTruthy();
     // One alert only, the budget at 85 %; the transport budget is not mentioned anywhere on Home.
     expect(screen.getByTestId(`home.attention.near:${cat.get('food' as never)}`).props.children).toBe(ar.homeAttnNear(ar.cat.food, '\u200E85%\u200E'));

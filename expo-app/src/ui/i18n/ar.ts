@@ -811,6 +811,7 @@ export const ar: Strings = {
   homeAttention: 'يحتاج انتباهك',
   homeAttnNear: (category: string, pct: string) => `«${category}» وصل ${pct} من المبلغ المخصص له`,
   homeNetWorthTitle: 'كم تملك',
+  heroSumDef: 'دخلك زائد المرحّل ناقص ما صرفت',
   heroLeft: 'المتبقي لك',
   homeMonthTitle: 'هذا الشهر',
   homeIncome: 'الدخل',
