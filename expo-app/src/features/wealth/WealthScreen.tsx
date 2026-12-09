@@ -8,7 +8,7 @@ import type { Debt } from '../../domain/models';
 import { payoffPlan, suggestedExtra } from '../../domain/wealth';
 import { wealth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, IconButton, LabeledProgress, Row, runGuarded, Screen, T } from '../../ui/components';
+import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Tag } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { formatDateNear, formatMonth } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
@@ -86,9 +86,7 @@ export default function Wealth() {
                   </T>
                 </View>
                 {a.isEstimate && (
-                  <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.pill, paddingHorizontal: Space.sm }}>
-                    <T variant="small">{s.estimateTag}</T>
-                  </View>
+                  <Tag label={s.estimateTag} />
                 )}
                 <T variant="amount">{money(a.valueMinor)}</T>
               </Row>

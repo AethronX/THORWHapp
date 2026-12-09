@@ -1,17 +1,17 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { Day } from '../../core/dates';
 import { categoriesByUse, isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, DangerZone, Field, Icon, runGuarded, Screen, T } from '../../ui/components';
+import { Button, Chip, DangerZone, Field, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { DateField } from '../../ui/DateField';
 import { amountErrorText, categoryIcon, categoryLabel, currencySymbol } from '../../ui/format';
-import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { Space } from '../../ui/theme';
 
 /** Add (`/expense/new`) or edit (`/expense/<id>`) an expense. */
 export default function ExpenseForm() {
@@ -78,21 +78,11 @@ export default function ExpenseForm() {
         />
         <View style={{ gap: Space.sm }}>
           <T variant="label">{s.category}</T>
-          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
+          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
             {cats.map((cat) => {
               const selected = cat.id === categoryId;
               return (
-                <Pressable
-                  key={cat.id}
-                  testID={`expense.cat.${cat.id}`}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  onPress={() => setCategoryId(cat.id)}
-                  style={{ minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: 1, borderColor: selected ? p.primary : p.borderStrong, backgroundColor: selected ? p.primaryContainer : p.surface }}
-                >
-                  <Icon name={selected ? 'check' : categoryIcon(cat)} size={IconSize.md} color={selected ? p.onPrimaryContainer : p.onSurfaceMuted} />
-                  <T color={selected ? p.onPrimaryContainer : p.onSurface}>{categoryLabel(cat, s)}</T>
-                </Pressable>
+                <Chip key={cat.id} testID={`expense.cat.${cat.id}`} label={categoryLabel(cat, s)} icon={categoryIcon(cat)} selected={selected} onPress={() => setCategoryId(cat.id)} />
               );
             })}
           </View>

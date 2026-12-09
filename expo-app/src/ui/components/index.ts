@@ -10,3 +10,4 @@ export * from './Inputs';
 export * from './Layout';
 export * from './Screen';
 export * from './Text';
+export * from './Chips';

@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { dayKey } from '../../core/dates';
 import { recordingStreak } from '../../domain/persona';
 import { dueToRecord, recentSpending, shortcutCategories } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Icon, Row, runGuarded, SectionHeader, T } from '../../ui/components';
+import { ActionChip, Icon, Row, runGuarded, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { categoryIcon, categoryLabel } from '../../ui/format';
@@ -47,7 +47,6 @@ export function QuickBar() {
   const restToday = st.restDays.includes(dayKey(st.today));
   // D-118: an honest day without spending is a recorded day; one tap says so.
   const noSpend = () => {
-    haptic.tick();
     void runGuarded(() => c.markNoSpendToday(), s.errGeneric);
   };
   const cats = shortcutCategories(st);
@@ -80,18 +79,7 @@ export function QuickBar() {
                 </T>
               </Row>
             ) : (
-              <Pressable
-                accessibilityRole="button"
-                onPress={noSpend}
-                hitSlop={Space.sm}
-                testID="quickBar.noSpend"
-                style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, borderWidth: 1, borderColor: p.outline, paddingHorizontal: Space.sm, paddingVertical: Space.xxs }}
-              >
-                <Icon name="check" size={IconSize.xs} color={p.textSubtle} />
-                <T variant="small" muted>
-                  {s.noSpendToday}
-                </T>
-              </Pressable>
+              <ActionChip testID="quickBar.noSpend" icon="check" label={s.noSpendToday} onPress={noSpend} />
             )}
           </View>
         }

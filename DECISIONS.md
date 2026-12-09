@@ -1469,3 +1469,37 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 errors and 0 warnings.
 - All 814 tests pass.
 - Screenshots of home before and after «ما صرفت», and of Quick add with the chip, were studied before keeping the change.
+
+## D-119 — One look for chips, and one verb for logging money
+
+**Why.** The owner asked to unify some details and left the choice to us. The most visible drift was the small pills. Five screens each drew their own, with different heights (28 to 48 points), borders (1 or 1.5), and selected colours. The Expenses filter used a solid green fill; the others used a light tint.
+
+**What changed.**
+- **New `ui/components/Chips.tsx`** has three components:
+  - `Chip`: one choice in a set.
+    - 40 points high, with hitSlop to reach the touch target.
+    - Selected: tonal fill, primary border, and a check mark in place of the icon, so selection is never shown by colour alone.
+  - `ActionChip`: a one-tap suggestion, primary text on a muted fill.
+  - `Tag`: a read-only label.
+- **Now using them:**
+  - Quick add: today/yesterday, categories, and the «مثل عادتك» amount.
+  - Expense form categories.
+  - Expenses filters, which drop the solid fill.
+  - Asset kind.
+  - The home «ما صرفت شي اليوم» pill.
+  - The «تقديري» tag on Wealth.
+  - The existing `ui/Chips` group (Invest, Holding form) now renders `Chip`.
+- **Wording:** spending and income use «سجّل»; things you own or set up (goal, budget, asset, obligation, category) keep «أضف».
+  - addExpense becomes «سجّل مصروف».
+  - addIncome and gAddIncomeAction become «سجّل دخل» and «سجّل الدخل».
+  - English uses "Log".
+- **Unchanged:** every testID and accessibility role and state.
+- **Not touched:** the settings segmented control and the list-style radio rows (currency, country, quiz). They are different patterns on purpose.
+
+**Guard.** `__tests__/chips.test.ts` fails if any screen outside the shared file styles a radio element as a pill. It was checked against the old AssetForm code and caught it.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 816 tests pass.
+- 79 screenshots were taken before and after and compared: Quick add, expense form, Expenses filters (light, dark), asset form, home, and Wealth.

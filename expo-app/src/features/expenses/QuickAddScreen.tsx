@@ -9,13 +9,13 @@ import { usualAmount } from '../../domain/habit';
 import { suggestCategory } from '../../domain/smart';
 import { parseTextEntry } from '../../domain/textEntry';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, Icon, Row, runGuarded, StackHero, T } from '../../ui/components';
+import { ActionChip, Button, Chip, Icon, Row, runGuarded, StackHero, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { PhIcon } from '../../ui/icons';
 import { categoryIcon, categoryLabel, currencySymbol } from '../../ui/format';
 import { PressScale } from '../../ui/motion';
-import { iconTone, Fonts, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { Fonts, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 const LRM = '‎';
 const group = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -129,22 +129,7 @@ export default function QuickAdd() {
         )}
         <Row gap={Space.xs}>
           {[false, true].map((y) => (
-            <PressScale
-              key={String(y)}
-              testID={y ? 'quick.yesterday' : 'quick.today'}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: yesterday === y }}
-              onPress={() => {
-                haptic.tick();
-                setYesterday(y);
-              }}
-              hitSlop={{ top: 6, bottom: 6 }}
-              style={{ paddingHorizontal: Space.md, minHeight: 36, justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: yesterday === y ? p.primaryContainer : 'transparent', borderWidth: 1, borderColor: yesterday === y ? p.primary : p.outline }}
-            >
-              <T variant="label" color={yesterday === y ? p.onPrimaryContainer : p.onSurfaceMuted}>
-                {y ? s.yesterday : s.today}
-              </T>
-            </PressScale>
+            <Chip key={String(y)} testID={y ? 'quick.yesterday' : 'quick.today'} label={y ? s.yesterday : s.today} selected={yesterday === y} onPress={() => setYesterday(y)} />
           ))}
         </Row>
       </View>
@@ -176,20 +161,7 @@ export default function QuickAdd() {
             <View />
           )}
           {usual != null && (
-            <Pressable
-              testID="quick.usual"
-              accessibilityRole="button"
-              onPress={() => {
-                haptic.tick();
-                setAmount(minorToEditable(usual, st.currency));
-              }}
-              hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
-              style={{ minHeight: 28, justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: p.surfaceMuted, paddingHorizontal: Space.sm }}
-            >
-              <T variant="small" color={p.primary}>
-                {s.usualAmount(money(usual))}
-              </T>
-            </Pressable>
+            <ActionChip testID="quick.usual" label={s.usualAmount(money(usual))} onPress={() => setAmount(minorToEditable(usual, st.currency))} />
           )}
           <Pressable
             testID="quick.fromBank"
@@ -215,23 +187,8 @@ export default function QuickAdd() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: Space.sm, paddingVertical: Space.xxs }} accessibilityRole="radiogroup">
         {ordered.map((cat) => {
           const selected = cat.id === categoryId;
-          const tone = iconTone(p);
           return (
-            <PressScale
-              key={cat.id}
-              testID={`quick.cat.${cat.id}`}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={categoryLabel(cat, s)}
-              onPress={() => {
-                haptic.tick();
-                setPicked(cat.id);
-              }}
-              style={{ minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: 1.5, borderColor: selected ? p.primary : p.outline, backgroundColor: selected ? p.primaryContainer : p.surface }}
-            >
-              <Icon name={categoryIcon(cat)} size={IconSize.md} color={selected ? p.onPrimaryContainer : tone.fg} />
-              <T color={selected ? p.onPrimaryContainer : p.onSurface}>{categoryLabel(cat, s)}</T>
-            </PressScale>
+            <Chip key={cat.id} testID={`quick.cat.${cat.id}`} label={categoryLabel(cat, s)} icon={categoryIcon(cat)} selected={selected} onPress={() => setPicked(cat.id)} />
           );
         })}
       </ScrollView>

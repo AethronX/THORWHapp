@@ -7,7 +7,7 @@ import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, CategoryBadge, EmptyState, Icon, READABLE_WIDTH, Row, T } from '../../ui/components';
+import { AnimatedAmount, Button, CategoryBadge, Chip, EmptyState, Icon, READABLE_WIDTH, Row, T } from '../../ui/components';
 import { GlassSheen, useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
 import { Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
@@ -176,31 +176,7 @@ export default function Expenses() {
                     const selected = (c?.id ?? null) === categoryId;
                     const label = c ? categoryLabel(c, s) : s.filterAll;
                     return (
-                      <Pressable
-                        key={c?.id ?? 'all'}
-                        testID={`expenses.filter.${c?.id ?? 'all'}`}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected }}
-                        accessibilityLabel={label}
-                        onPress={() => setCategoryId(c?.id ?? null)}
-                        hitSlop={{ top: 4, bottom: 4 }}
-                        style={{
-                          minHeight: 40,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: Space.xs,
-                          paddingHorizontal: Space.md,
-                          borderRadius: Radii.pill,
-                          borderWidth: 1,
-                          borderColor: selected ? p.primary : p.outline,
-                          backgroundColor: selected ? p.primary : p.surface,
-                        }}
-                      >
-                        {c && <Icon name={categoryIcon(c)} size={IconSize.sm} color={selected ? p.onPrimary : p.onSurfaceMuted} />}
-                        <T variant="label" color={selected ? p.onPrimary : p.onSurface}>
-                          {label}
-                        </T>
-                      </Pressable>
+                      <Chip key={c?.id ?? 'all'} testID={`expenses.filter.${c?.id ?? 'all'}`} label={label} icon={c ? categoryIcon(c) : undefined} selected={selected} onPress={() => setCategoryId(c?.id ?? null)} />
                     );
                   })}
                 </ScrollView>

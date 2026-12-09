@@ -1,20 +1,20 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { ASSET_KINDS, AssetKind } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, confirm, DangerZone, Field, Row, runGuarded, Screen, T, Toggle } from '../../ui/components';
+import { Button, Chip, confirm, DangerZone, Field, Row, runGuarded, Screen, T, Toggle } from '../../ui/components';
 import { amountErrorText, currencySymbol } from '../../ui/format';
-import { Radii, Space } from '../../ui/theme';
+import { Space } from '../../ui/theme';
 
 /** Add (`/asset/new`) or edit (`/asset/<id>`) something the user owns, valued manually. */
 export default function AssetForm() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const st = useAppState();
   const c = useController();
-  const { s, p } = useUi();
+  const { s } = useUi();
   const existing = id === 'new' ? undefined : st.assets.find((a) => String(a.id) === id);
 
   const [name, setName] = useState(existing?.name ?? '');
@@ -52,19 +52,7 @@ export default function AssetForm() {
             {ASSET_KINDS.map((k) => {
               const selected = k === kind;
               return (
-                <Pressable
-                  key={k}
-                  testID={`asset.kind.${k}`}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  hitSlop={{ top: 4, bottom: 4 }}
-                  onPress={() => setKind(k)}
-                  style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: 1, borderColor: selected ? p.primary : p.outline, backgroundColor: selected ? p.primaryContainer : p.surface }}
-                >
-                  <T variant="label" color={selected ? p.onPrimaryContainer : p.onSurface}>
-                    {s.assetKind[k]}
-                  </T>
-                </Pressable>
+                <Chip key={k} testID={`asset.kind.${k}`} label={s.assetKind[k]} selected={selected} onPress={() => setKind(k)} />
               );
             })}
           </View>
