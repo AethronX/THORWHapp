@@ -152,6 +152,14 @@ describe('month carry-over (D-082) on the home screen', () => {
     expect(screen.getByTestId('why.result')).toBeTruthy();
   });
 
+  test('the headline is the remaining balance and names what it is made of (D-146)', async () => {
+    await seed({ income: null, prevIncome: 1000, expenses: [['food', 600, 11, 10]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    // 400 left over from November is all there is in December so far: headline 400, itemised under it.
+    expect(allText()).toContain('400.000');
+    expect(JSON.stringify(screen.getByTestId('summary.breakdown').props.children)).toContain(ar.carriedShort);
+  });
   test('an overspent November carries nothing into December', async () => {
     await seed({ income: null, prevIncome: 500, expenses: [['food', 800, 11, 10]] });
     open('/');

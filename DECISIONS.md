@@ -1951,3 +1951,11 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 - «Reduce transparency» gives an opaque sheet, like every other glass card (D-072).
 
 **Check.** `tsc`, eslint and 828 tests pass. Seen in the web preview in light and dark (390 px, Arabic); the real iOS/Android blur is not visible from here.
+
+## D-146 — The Home headline names what it is made of; every month shows the same number (owner report)
+
+**Problem (owner).** "What does the number on the home screen show, and what is its value?" After D-142 the current month's headline was the remaining balance (income + carry − spent), but past months and a month without income still showed income − spent *without* the carry, so the same word «المتبقي» meant two different amounts, and nothing said what the figure contained.
+
+**Decision.** (1) The carry-over rule is unchanged: asked, the owner kept the cumulative one (D-082: whatever is left of any month moves to the next). (2) The headline is `monthRemaining` in every case (current month, past month, month with no income yet). (3) A line under it spells the sum out: «الدخل X · من الشهر الماضي Y · صُرف هذا الشهر Z» (the carry part only when there is one). (4) «متاح لك اليوم» stays one line below, as D-142 set.
+
+**Check.** `tsc`, eslint and 829 tests pass (new test: carry-over month shows 400 with its «من الشهر الماضي» part). Seen in the web preview: headline 1,550.000 = income 1,700.000 − spent 150.000, equal to the card below it.
