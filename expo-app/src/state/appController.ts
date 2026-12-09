@@ -9,7 +9,7 @@ import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
 import { SCHEMA_VERSION , migrate } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
-import { addMonths, Day, dayFromDate, dayKey, monthOf, sameMonth, YearMonth } from '../core/dates';
+import { addMonths, Day, dayFromDate, daysInMonth, dayKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
@@ -18,6 +18,8 @@ import { carriedIn, type MonthTotals } from '../domain/analytics';
 import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
 import { parseProfile, Profile } from '../domain/profile';
 import type { Day as DayT } from '../core/dates';
+import { parseCarryOverrides, parseSalaryPlan, type SalaryPlan } from './settingsParse';
+export type { SalaryPlan };
 
 /** Away at least this long before a return counts as a new visit. */
 const MIN_AWAY_MS = 30_000;
@@ -75,6 +77,8 @@ export interface AppState {
   readonly carryOverMinor: number;
   /** The automatic carry for the viewed month, and whether the user replaced it by hand (D-153). */
   readonly carryAutoMinor: number;
+  /** Salary the app records by itself on payday (D-156); null = off. */
+  readonly salaryPlan: SalaryPlan | null;
   readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
@@ -94,18 +98,6 @@ export interface AppState {
  * and call methods; all money logic lives in the domain engine. Every
  * mutation: repository write -> reload the viewed month -> new snapshot.
  */
-/** Tolerant reader: anything malformed is ignored, never thrown. */
-export function parseCarryOverrides(raw: string | undefined): Record<string, number> {
-  try {
-    const o = raw ? JSON.parse(raw) : {};
-    const out: Record<string, number> = {};
-    if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (/^\d{4}-\d{2}$/.test(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0) out[k] = v;
-    return out;
-  } catch {
-    return {};
-  }
-}
-
 export class AppController {
   private repo: FinanceRepository | null = null;
   private listeners = new Set<() => void>();
@@ -153,6 +145,7 @@ export class AppController {
       previousMonthHasIncome: false,
       carryOverMinor: 0,
       carryAutoMinor: 0,
+      salaryPlan: null,
       carryManual: false,
       profile: null,
       trend: [],
@@ -195,6 +188,7 @@ export class AppController {
       this.repo = new FinanceRepository(db, this.clock);
       const patch = await this.readSettings();
       this.set({ ...patch, ...(await this.load(this.state.month)), status: 'ready' });
+      await this.applyAutoSalary();
       void this.track('app_opened');
     } catch {
       // Never log the error: it may contain user amounts.
@@ -280,6 +274,7 @@ export class AppController {
       events: parseEvents(s[SettingKeys.events]),
       notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
       restDays: parseRestDays(s[SettingKeys.restDays]),
+      salaryPlan: parseSalaryPlan(s[SettingKeys.salaryPlan]),
     };
     return patch;
   }
@@ -411,6 +406,8 @@ export class AppController {
     monthlyIncomeMinor?: number | null;
     incomeLabel?: string;
     profile?: Profile | null;
+    /** Record this salary by itself every payday from now on (D-156). */
+    salaryPlan?: SalaryPlan | null;
     goal?: { name: string; targetMinor: number; targetDate: DayT } | null;
     budget?: { categoryKey: string; limitMinor: number } | null;
   }) {
@@ -427,6 +424,12 @@ export class AppController {
         }),
       { currency: args.currency, onboarded: true, profile: args.profile ?? this.state.profile },
     );
+    if (args.salaryPlan) {
+      // This month's salary was just recorded by onboarding; the plan takes over from next month.
+      const m = monthOf(dayFromDate(this.clock()));
+      await this.r.setSetting(SettingKeys.salaryApplied, `${m.year}-${String(m.month).padStart(2, '0')}`);
+      await this.setSalaryPlan(args.salaryPlan);
+    }
     void this.track('onboarding_completed');
     if (args.monthlyIncomeMinor) void this.track('salary_setup_completed');
     if (args.budget) void this.track('budget_created');
@@ -438,6 +441,33 @@ export class AppController {
   async setProfile(profile: Profile) {
     await this.r.setSetting(SettingKeys.profile, JSON.stringify(profile));
     this.set({ profile });
+  }
+
+  /** Turn the automatic salary on (new amount/day) or off (null), then catch up if payday has passed (D-156). */
+  async setSalaryPlan(plan: SalaryPlan | null) {
+    if (plan) await this.r.setSetting(SettingKeys.salaryPlan, JSON.stringify(plan));
+    else await this.r.setSetting(SettingKeys.salaryPlan, '');
+    this.set({ salaryPlan: plan });
+    await this.applyAutoSalary();
+  }
+
+  /**
+   * On or after payday, this month gets the salary once, by itself. Incomes are kept
+   * per month, so «the same date» means: it appears when the day arrives, not before
+   * (the remaining balance then rises on payday, as in real life). A month that already
+   * has income is left alone — never a duplicate of what the user typed.
+   */
+  async applyAutoSalary() {
+    const plan = this.state.salaryPlan;
+    if (!plan) return;
+    const today = dayFromDate(this.clock());
+    const m = monthOf(today);
+    const key = `${m.year}-${String(m.month).padStart(2, '0')}`;
+    if ((await this.r.loadSettings())[SettingKeys.salaryApplied] === key) return;
+    if (today.day < Math.min(plan.day, daysInMonth(m.year, m.month))) return;
+    if ((await this.r.incomesFor(m)).length === 0) await this.r.addIncome(m, plan.amountMinor, plan.label);
+    await this.r.setSetting(SettingKeys.salaryApplied, key);
+    await this.loadLatest(this.state.month);
   }
 
   /** Set (minor) or clear (null → automatic) the carry-over that flows into `month` (D-153). */

@@ -32,5 +32,9 @@ export const SettingKeys = {
   restDays: 'rest_days',
   /** JSON { "YYYY-MM": minor } — carry-over the user typed in by hand for a month (D-153). */
   carryOverrides: 'carry_overrides',
+  /** JSON { amountMinor, day, label } — the salary the app records by itself on payday (D-156). */
+  salaryPlan: 'salary_plan',
+  /** "YYYY-MM" of the month the automatic salary was last recorded for. */
+  salaryApplied: 'salary_applied',
   /** JSON ["month", …]: which optional sections Home shows (D-125). */
 } as const;

@@ -21,7 +21,7 @@ import { useReducedMotion } from '../../ui/motion';
  * only worth asking if the answers change what the user sees — each one here
  * feeds the plan, the "safe to spend" figure or the insights.
  */
-type Stage = { kind: 'intro'; page: number } | { kind: 'quiz' } | { kind: 'setup' } | { kind: 'plan'; currency: Currency; incomeMinor: number | null };
+type Stage = { kind: 'intro'; page: number } | { kind: 'quiz' } | { kind: 'setup' } | { kind: 'plan'; currency: Currency; incomeMinor: number | null; auto: boolean };
 
 export default function Onboarding() {
   const [stage, setStage] = useState<Stage>({ kind: 'intro', page: 0 });
@@ -50,8 +50,8 @@ export default function Onboarding() {
       />
     );
   if (stage.kind === 'setup')
-    return <Setup profile={profile} onBack={back} onContinue={(currency, incomeMinor) => setStage({ kind: 'plan', currency, incomeMinor })} />;
-  return <PlanReview profile={profile} currency={stage.currency} incomeMinor={stage.incomeMinor} onBack={back} />;
+    return <Setup profile={profile} onBack={back} onContinue={(currency, incomeMinor, auto) => setStage({ kind: 'plan', currency, incomeMinor, auto })} />;
+  return <PlanReview profile={profile} currency={stage.currency} incomeMinor={stage.incomeMinor} auto={stage.auto} onBack={back} />;
 }
 
 /** Top-left "Back" for the later onboarding steps (Android's back button does the same). */
@@ -184,7 +184,7 @@ function Intro({ page, onPage }: { page: number; onPage: (p: number) => void }) 
 // 3. Currency & income
 // -----------------------------------------------------------------------------
 
-function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onContinue: (c: Currency, incomeMinor: number | null) => void; onBack: () => void }) {
+function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onContinue: (c: Currency, incomeMinor: number | null, auto: boolean) => void; onBack: () => void }) {
   const c = useController();
   const st = useAppState();
   const { s, p } = useUi();
@@ -194,6 +194,9 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
   const shown = allCurrencies ? CURRENCIES : CURRENCIES.filter((cur, i) => i < 6 || cur.code === currency.code);
   const [income, setIncome] = useState('');
   const [busy, setBusy] = useState(false);
+  // D-156: a fixed salary with a known payday can be recorded by itself every month.
+  const payday = profile && (profile.incomeType === 'salary' || profile.incomeType === 'allowance') ? profile.payday : null;
+  const [auto, setAuto] = useState(true);
   const parsed = income.trim() === '' ? null : parseAmount(income, currency);
   const error = parsed && !parsed.ok ? amountErrorText(parsed.error, currency, s) : null;
 
@@ -201,7 +204,7 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
     if (parsed && !parsed.ok) return;
     const incomeMinor = parsed?.ok ? parsed.minor : null;
     // Questions answered → show the personal plan first.
-    if (profile) return onContinue(currency, incomeMinor);
+    if (profile) return onContinue(currency, incomeMinor, auto && payday != null && incomeMinor != null && incomeMinor > 0);
     setBusy(true);
     await runGuarded(() => c.completeOnboarding({ currency, monthlyIncomeMinor: incomeMinor, incomeLabel: s.salaryLabel }), s.errGeneric);
     setBusy(false);
@@ -249,6 +252,19 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
           error={error}
           ltr
         />
+        {payday != null && (
+          <Card testID="setup.auto">
+            <Row style={{ justifyContent: 'space-between' }}>
+              <View style={{ flex: 1, gap: Space.xxs }}>
+                <T variant="subtitle">{s.autoSalaryToggle}</T>
+                <T variant="small" muted>
+                  {s.autoSalaryHint(payday)}
+                </T>
+              </View>
+              <Toggle testID="setup.auto.toggle" value={auto} onValueChange={setAuto} accessibilityLabel={s.autoSalaryToggle} />
+            </Row>
+          </Card>
+        )}
         <Row style={{ alignItems: 'flex-start' }}>
           <Icon name="lock" size={IconSize.lg} color={p.primary} />
           <View style={{ flex: 1 }}>
@@ -267,7 +283,7 @@ function Setup({ profile, onContinue, onBack }: { profile: Profile | null; onCon
 // 4. Personal plan (only when the questions were answered)
 // -----------------------------------------------------------------------------
 
-function PlanReview({ profile, currency, incomeMinor, onBack }: { profile: Profile | null; currency: Currency; incomeMinor: number | null; onBack: () => void }) {
+function PlanReview({ profile, currency, incomeMinor, auto, onBack }: { profile: Profile | null; currency: Currency; incomeMinor: number | null; auto: boolean; onBack: () => void }) {
   const c = useController();
   const st = useAppState();
   const { s, p } = useUi();
@@ -289,6 +305,7 @@ function PlanReview({ profile, currency, incomeMinor, onBack }: { profile: Profi
           monthlyIncomeMinor: incomeMinor,
           incomeLabel: s.salaryLabel,
           profile,
+          salaryPlan: auto && profile?.payday != null && incomeMinor ? { amountMinor: incomeMinor, day: profile.payday, label: s.salaryLabel } : null,
           goal:
             useGoal && plan.goal && target
               ? {

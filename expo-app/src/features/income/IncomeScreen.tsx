@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { incomeTotal } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, confirm, EmptyState, Icon, MonthSwitcher, Row, runGuarded, Screen, T, TotalRow } from '../../ui/components';
+import { Button, Card, confirm, EmptyState, Icon, MonthSwitcher, Toggle, Row, runGuarded, Screen, T, TotalRow } from '../../ui/components';
 import { AmountEditor } from '../../ui/InlineEditor';
 import { MIN_TAP, Space } from '../../ui/theme';
 
@@ -31,6 +31,19 @@ export default function Income() {
     <Screen testID="income">
       <MonthSwitcher />
       <TotalRow label={s.incomeTotal} value={money(incomeTotal(st))} testID="income.total" />
+      {st.salaryPlan && (
+        <Card testID="income.auto">
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1, gap: Space.xxs }}>
+              <T variant="subtitle">{s.autoSalaryTitle}</T>
+              <T variant="small" muted testID="income.auto.line">
+                {s.autoSalaryLine(money(st.salaryPlan.amountMinor), st.salaryPlan.day)}
+              </T>
+            </View>
+            <Toggle testID="income.auto.off" value onValueChange={() => runGuarded(() => c.setSalaryPlan(null), s.errGeneric)} accessibilityLabel={s.autoSalaryTitle} />
+          </Row>
+        </Card>
+      )}
       {editing != null ? (
         <AmountEditor
           key={String(editing)}
