@@ -42,7 +42,7 @@ const runtime = `exposdk:${sdkMajor}.0.0`;
  * no-op.
  */
 const onWindows = process.platform === 'win32';
-const winQuote = (a) => (onWindows && /\s/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
+const winQuote = (a) => (onWindows && /[\s&]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 const run = (cmd, args) => spawnSync(cmd, args.map(winQuote), { stdio: 'inherit', shell: onWindows, env: { ...process.env, THARWATI_EXPO_GO: '1' } });
 
 console.log(`\n→ رفع التحديث إلى القناة «${CHANNEL}» (runtime ${runtime})…\n`);

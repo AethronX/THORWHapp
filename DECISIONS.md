@@ -1903,3 +1903,9 @@ The English strings changed in the same places.
 **Code fixes.** The tab bar uses `emitter` and `navigateToTab` (the `navigation` prop is gone); `renderRouter` is async in tests; three small type fixes.
 
 **Check.** `tsc` clean, eslint clean, 827 tests pass. Not run on a device from here: the owner opens the new link in Expo Go.
+
+## D-141 — `expo-go:update` quotes arguments containing `&` on Windows
+
+**Why.** The permanent link contains `&`; with `shell: true` on Windows `cmd` treated it as a command separator, so the QR step failed with "'runtime-version' is not recognized". The upload itself had already succeeded.
+
+**Change.** `winQuote` now also quotes arguments that contain `&`.
