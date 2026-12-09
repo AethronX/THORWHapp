@@ -952,6 +952,7 @@ test('investments ledger: add a holding, buy, an over-sale is refused, sell, pri
   // Buy 10 units at 1.000 with a 0.500 fee, with the reason behind it.
   type('tx.units', '10');
   type('tx.price', '1');
+  press('tx.more');
   type('tx.fee', '0.5');
   type('tx.reason', 'ادخار طويل الأجل');
   press('tx.save');

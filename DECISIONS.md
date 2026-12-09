@@ -1762,3 +1762,23 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 827 tests pass.
+
+## D-132 — Holding detail: one save, grouped fields, clear result
+
+**Why.** The brief says: «احذف التكرار البصري. اجمع الحقول ذات الصلة. استخدم خطوة واحدة للحفظ. وضح الحالات والنتائج». The old page had three cards above the history, two save buttons on screen at once, and six transaction fields always open.
+
+**Change.**
+- **Price:** the unit price moves into the summary card, under a divider.
+  - With no price, the field is open, because that is the next step.
+  - With a price, the field waits behind «حدّث السعر».
+  - The label is now just «سعر الوحدة»; the as-of line already says «ليس سعر سوق».
+- **New transaction:** the card shows the kind, units and price (or amount), and the date.
+  - The fee, the reason and the risks sit behind «أضف عمولة أو سبب القرار».
+- **Result:** after a save the card says «تم التسجيل. الأرقام فوق محدّثة.» An error replaces it.
+
+**Tests.** One step was added and none removed: the ledger test presses `tx.more` before typing the fee.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 827 tests pass.

@@ -80,6 +80,9 @@ function HoldingDetail({ id }: { id: number }) {
   const [risks, setRisks] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
+  const [done, setDone] = useState(false);
+  const [editPrice, setEditPrice] = useState(false);
   if (!holding) return <Screen testID="holdingMissing">{null}</Screen>;
 
   const cur = currencyFromCode(holding.currency).code === holding.currency ? currencyFromCode(holding.currency) : { code: holding.currency, exponent: 2 };
@@ -96,11 +99,13 @@ function HoldingDetail({ id }: { id: number }) {
     if (await runGuarded(() => c.setHoldingPrice(id, r.minor), s.errGeneric)) {
       haptic.success();
       setPrice('');
+      setEditPrice(false);
     }
   }
 
   async function record() {
     setError(null);
+    setDone(false);
     const isTrade = kind === 'buy' || kind === 'sell';
     const q = isTrade ? parseAmount(units, UNITS) : { ok: true as const, minor: 0 };
     const pr = isTrade ? parseAmount(unitPrice, cur, { allowZero: true }) : { ok: true as const, minor: 0 };
@@ -120,6 +125,8 @@ function HoldingDetail({ id }: { id: number }) {
       setFee('');
       setReason('');
       setRisks('');
+      setMore(false);
+      setDone(true);
     } catch (e) {
       setError(String((e as Error)?.message).includes('sellMoreThanHeld') ? s.txSellTooMuch : s.txInvalid);
     } finally {
@@ -158,22 +165,35 @@ function HoldingDetail({ id }: { id: number }) {
           {pos.realizedMinor !== 0 && stat(s.ledgerRealized, m(pos.realizedMinor, true), 'holding.realized')}
           {pos.dividendsMinor > 0 && stat(s.ledgerDividends, m(pos.dividendsMinor), 'holding.dividends')}
           {pos.feesMinor > 0 && stat(s.ledgerFees, m(pos.feesMinor), 'holding.fees')}
-        </Card>
 
-        <Card title={s.holdingPrice} testID="holding.priceCard">
-          <T variant="small" muted testID="holding.priceAsOf">
-            {holding.priceMinor != null && holding.priceDay ? `${m(holding.priceMinor)} · ${s.holdingPriceAsOf(formatDateNear(holding.priceDay, st.locale, st.today))}` : s.holdingNoPrice}
-          </T>
-          <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
-            <View style={{ flex: 1 }}>
-              <Field testID="holding.price" label={s.holdingSetPrice} keyboardType="decimal-pad" value={price} onChangeText={setPrice} ltr />
-            </View>
-            <Button size="sm" kind="tonal" label={s.save} onPress={savePrice} testID="holding.savePrice" />
-          </Row>
+          {/* Price lives with the figures it drives. With no price the field is open; with one, it waits behind a button. */}
+          <View testID="holding.priceCard" style={{ gap: Space.xs, paddingTop: Space.sm, borderTopWidth: 1, borderTopColor: p.outline }}>
+            <T variant="small" muted testID="holding.priceAsOf">
+              {holding.priceMinor != null && holding.priceDay ? `${s.holdingPrice}: ${m(holding.priceMinor)} · ${s.holdingPriceAsOf(formatDateNear(holding.priceDay, st.locale, st.today))}` : s.holdingNoPrice}
+            </T>
+            {holding.priceMinor == null || editPrice ? (
+              <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
+                <View style={{ flex: 1 }}>
+                  <Field testID="holding.price" label={s.holdingSetPrice} keyboardType="decimal-pad" value={price} onChangeText={setPrice} ltr />
+                </View>
+                <Button size="sm" kind="tonal" label={s.save} onPress={savePrice} testID="holding.savePrice" />
+              </Row>
+            ) : (
+              <Button size="sm" kind="text" label={s.holdingSetPrice} onPress={() => setEditPrice(true)} testID="holding.editPrice" style={{ alignSelf: 'flex-start' }} />
+            )}
+          </View>
         </Card>
 
         <Card title={s.txTitle} testID="holding.tx">
-          <Chips testID="tx.kind" value={kind} onChange={setKind} options={(['buy', 'sell', 'dividend', 'fee'] as const).map((k) => [k, s.txKind[k]] as const)} />
+          <Chips
+            testID="tx.kind"
+            value={kind}
+            onChange={(k) => {
+              setKind(k);
+              setDone(false);
+            }}
+            options={(['buy', 'sell', 'dividend', 'fee'] as const).map((k) => [k, s.txKind[k]] as const)}
+          />
           {kind === 'buy' || kind === 'sell' ? (
             <Row gap={Space.sm} style={{ alignItems: 'flex-end' }}>
               <View style={{ flex: 1 }}>
@@ -186,13 +206,24 @@ function HoldingDetail({ id }: { id: number }) {
           ) : (
             <Field testID="tx.amount" label={s.txAmount} keyboardType="decimal-pad" value={amount} onChangeText={setAmount} ltr />
           )}
-          {(kind === 'buy' || kind === 'sell') && <Field testID="tx.fee" label={s.txFee} keyboardType="decimal-pad" value={fee} onChangeText={setFee} ltr />}
           <DateField label={s.txDate} value={day} onChange={setDay} max={st.today} testID="tx.day" />
-          <Field testID="tx.reason" label={s.txReason} value={reason} onChangeText={setReason} maxLength={300} multiline />
-          {(kind === 'buy' || kind === 'sell') && <Field testID="tx.risks" label={s.txRisks} value={risks} onChangeText={setRisks} maxLength={300} multiline />}
+          {/* Fee, reason and risks are optional: one tap away, never in the way. */}
+          <Button size="sm" kind="text" label={more ? s.txMoreHide : s.txMore} onPress={() => setMore((v) => !v)} testID="tx.more" style={{ alignSelf: 'flex-start' }} />
+          {more && (
+            <>
+              {(kind === 'buy' || kind === 'sell') && <Field testID="tx.fee" label={s.txFee} keyboardType="decimal-pad" value={fee} onChangeText={setFee} ltr />}
+              <Field testID="tx.reason" label={s.txReason} value={reason} onChangeText={setReason} maxLength={300} multiline />
+              {(kind === 'buy' || kind === 'sell') && <Field testID="tx.risks" label={s.txRisks} value={risks} onChangeText={setRisks} maxLength={300} multiline />}
+            </>
+          )}
           {error && (
             <T variant="small" color={p.negative} testID="tx.error">
               {error}
+            </T>
+          )}
+          {done && !error && (
+            <T variant="small" color={p.positive} testID="tx.done">
+              {s.txDone}
             </T>
           )}
           <Button label={s.txSave} onPress={record} disabled={busy} testID="tx.save" />
