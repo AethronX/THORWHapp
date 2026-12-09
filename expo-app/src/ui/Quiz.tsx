@@ -3,79 +3,65 @@ import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { CategoryKey } from '../domain/models';
-import { DEFAULT_PROFILE, IncomeType, MainGoal, Profile, SavingHabit } from '../domain/profile';
+import { DEFAULT_PROFILE, MainGoal, Profile, SavingHabit } from '../domain/profile';
+import { applyAnswer, focusOptions, goalOptions, incomeOptions, quizSteps, SEGMENTS, type StepKey } from '../domain/quizFlow';
 import { useUi } from './AppContext';
 import { Button, Icon, IconName, ProgressBar, Row, Screen, T } from './components';
 import { categoryTone, IconSize, MIN_TAP, Radii, Space } from './theme';
 
 /**
- * The 5-question profile quiz, shared by first-run onboarding and
- * Settings → "My plan & answers". `onDone(null)` = skipped.
+ * The adaptive profile quiz (D-154), shared by first-run onboarding and
+ * Settings → "My plan & answers". `onDone(null)` = skipped. The questions
+ * come from domain/quizFlow.ts: «who are you?» first, then a path that
+ * changes with every answer.
  */
-type StepKey = 'goal' | 'income' | 'payday' | 'focus' | 'habit';
 
 export function Quiz({ onDone, initial, skipLabel }: { onDone: (p: Profile | null) => void; initial?: Profile | null; skipLabel?: string }) {
   const { s, p } = useUi();
   const [answers, setAnswers] = useState<Profile>(initial ?? DEFAULT_PROFILE);
   const [step, setStep] = useState(0);
-  // Payday is only asked when there is a fixed salary.
-  const steps: StepKey[] = ['goal', 'income', ...(answers.incomeType === 'salary' ? (['payday'] as const) : []), 'focus', 'habit'];
+  const steps = quizSteps(answers);
   const key = steps[Math.min(step, steps.length - 1)];
 
   function answer(patch: Partial<Profile>) {
-    const next = { ...answers, ...patch };
+    const next = applyAnswer(answers, patch);
     setAnswers(next);
-    const nextSteps: StepKey[] = ['goal', 'income', ...(next.incomeType === 'salary' ? (['payday'] as const) : []), 'focus', 'habit'];
-    if (step + 1 >= nextSteps.length) onDone(next);
+    if (step + 1 >= quizSteps(next).length) onDone(next);
     else setStep(step + 1);
   }
 
-  const options: Record<Exclude<StepKey, 'payday'>, { title: string; items: { id: string; label: string; icon: IconName; tone?: string; onPress: () => void; selected: boolean }[] }> = {
-    goal: {
-      title: s.qGoal,
-      items: (
-        [
-          ['emergency', s.goalEmergency, 'shield'],
-          ['control', s.goalControl, 'scales'],
-          ['debt', s.goalDebt, 'catDebt'],
-          ['purchase', s.goalPurchase, 'target'],
-          ['track', s.goalTrack, 'analytics'],
-        ] as [MainGoal, string, IconName][]
-      ).map(([id, label, icon]) => ({ id, label, icon, selected: answers.goal === id, onPress: () => answer({ goal: id }) })),
-    },
+  type Item = { id: string; label: string; icon: IconName; tone?: string; onPress: () => void; selected: boolean };
+  const pick = <T extends string>(rows: readonly (readonly [T, string, IconName])[], current: T | undefined, field: keyof Profile, id?: (v: T) => string): Item[] =>
+    rows.map(([v, label, icon]) => ({ id: id ? id(v) : v, label, icon, selected: current === v, onPress: () => answer({ [field]: v } as Partial<Profile>) }));
+  const goalLabel: Record<MainGoal, [string, IconName]> = {
+    emergency: [s.goalEmergency, 'shield'],
+    control: [s.goalControl, 'scales'],
+    debt: [s.goalDebt, 'catDebt'],
+    purchase: [s.goalPurchase, 'target'],
+    track: [s.goalTrack, 'analytics'],
+  };
+  const focusIcon: Partial<Record<CategoryKey, IconName>> = { food: 'catFood', shopping: 'catShopping', transport: 'catTransport', entertainment: 'catEntertainment', family: 'catFamily', telecom: 'catTelecom', health: 'catHealth' };
+  const segLabel = { student: [s.segStudent, 'catEducation'], employee: [s.segEmployee, 'calendar'], selfEmployed: [s.segSelf, 'chartUp'], retired: [s.segRetired, 'hourglass'], homemaker: [s.segHomemaker, 'catFamily'], seeking: [s.segSeeking, 'question'] } as const;
+  const incomeLabel = { salary: [s.incomeSalary, 'calendar'], irregular: [s.incomeIrregular, 'chartUp'], allowance: [s.incomeAllowance, 'catEducation'], none: [s.incomeNone, 'hourglass'] } as const;
+
+  const options: Record<Exclude<StepKey, 'payday'>, { title: string; items: Item[] }> = {
+    who: { title: s.qWho, items: pick(SEGMENTS.map((g) => [g, segLabel[g][0], segLabel[g][1]] as const), answers.segment, 'segment') },
+    goal: { title: s.qGoal, items: pick(goalOptions(answers.segment).map((g) => [g, goalLabel[g][0], goalLabel[g][1]] as const), answers.goal, 'goal') },
     income: {
       title: s.qIncome,
-      items: (
-        [
-          ['salary', s.incomeSalary, 'calendar'],
-          ['irregular', s.incomeIrregular, 'chartUp'],
-          ['allowance', s.incomeAllowance, 'catEducation'],
-          ['none', s.incomeNone, 'hourglass'],
-        ] as [IncomeType, string, IconName][]
-      ).map(([id, label, icon]) => ({
-        id,
-        label,
-        icon,
-        selected: answers.incomeType === id,
-        onPress: () => answer({ incomeType: id, payday: id === 'salary' ? answers.payday : null }),
-      })),
+      items: incomeOptions(answers.segment).map((id) => ({ id, label: incomeLabel[id][0], icon: incomeLabel[id][1] as IconName, selected: answers.incomeType === id, onPress: () => answer({ incomeType: id }) })),
     },
+    living: { title: s.qLiving, items: pick([['family', s.livingFamily, 'catFamily'], ['rent', s.livingRent, 'catHousing'], ['dorm', s.livingDorm, 'catEducation']] as const, answers.living, 'living', (v) => `live.${v}`) },
+    debt: { title: s.qOwe, items: pick([['none', s.oweNone, 'savings'], ['some', s.oweSome, 'scales'], ['heavy', s.oweHeavy, 'catDebt']] as const, answers.owe, 'owe', (v) => `owe.${v}`) },
+    dependents: { title: s.qDependents, items: pick([['no', s.depNo, 'coins'], ['yes', s.depYes, 'catFamily']] as const, answers.dependents, 'dependents', (v) => `dep.${v}`) },
+    buffer: { title: s.qBuffer, items: pick([['none', s.bufNone, 'hourglass'], ['short', s.bufShort, 'scales'], ['solid', s.bufSolid, 'shield']] as const, answers.buffer, 'buffer', (v) => `buf.${v}`) },
     focus: {
       title: s.qFocus,
       items: [
-        ...(
-          [
-            ['food', 'catFood'],
-            ['shopping', 'catShopping'],
-            ['transport', 'catTransport'],
-            ['entertainment', 'catEntertainment'],
-            ['family', 'catFamily'],
-            ['telecom', 'catTelecom'],
-          ] as [CategoryKey, IconName][]
-        ).map(([id, icon]) => ({
+        ...focusOptions(answers.segment).map((id) => ({
           id,
           label: s.cat[id],
-          icon,
+          icon: focusIcon[id] ?? ('question' as IconName),
           tone: categoryTone(p, id, 0).fg,
           selected: answers.focusCategory === id,
           onPress: () => answer({ focusCategory: id }),
@@ -110,7 +96,7 @@ export function Quiz({ onDone, initial, skipLabel }: { onDone: (p: Profile | nul
       </View>
       <Screen testID={`quiz.${key}`}>
         {key === 'payday' ? (
-          <PaydayStep value={answers.payday} onPick={(d) => answer({ payday: d })} />
+          <PaydayStep value={answers.payday} allowance={answers.incomeType === 'allowance'} onPick={(d) => answer({ payday: d })} />
         ) : (
           <>
             <T variant="headline">{options[key].title}</T>
@@ -152,12 +138,12 @@ export function Quiz({ onDone, initial, skipLabel }: { onDone: (p: Profile | nul
   );
 }
 
-function PaydayStep({ value, onPick }: { value: number | null; onPick: (d: number | null) => void }) {
+function PaydayStep({ value, allowance, onPick }: { value: number | null; allowance: boolean; onPick: (d: number | null) => void }) {
   const { s, p } = useUi();
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   return (
     <View style={{ gap: Space.lg }}>
-      <T variant="headline">{s.qPayday}</T>
+      <T variant="headline">{allowance ? s.qPaydayAllowance : s.qPayday}</T>
       <T muted>{s.paydayHint}</T>
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
         {days.map((d) => {

@@ -247,18 +247,23 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
   await screen.findByTestId('onb.skip');
   press('onb.skip');
 
-  // Q1 goal → Q2 income → Q3 payday (salary only) → Q4 focus → Q5 habit.
-  expect((await screen.findByTestId('quiz.progress')).props.children).toBe(ar.quizProgress(1, 5));
+  // D-154: who → goal → payday → debt → dependents → focus → habit (an employee's path).
+  expect((await screen.findByTestId('quiz.progress')).props.children).toBe(ar.quizProgress(1, 6));
+  press('quiz.opt.employee');
+  await screen.findByTestId('quiz.goal');
+  expect(screen.getByTestId('quiz.progress').props.children).toBe(ar.quizProgress(2, 7));
   press('quiz.opt.emergency');
-  await screen.findByTestId('quiz.income');
-  press('quiz.opt.salary');
   await screen.findByTestId('quiz.payday');
   press('quiz.payday.25');
+  await screen.findByTestId('quiz.debt');
+  press('quiz.opt.owe.none');
+  await screen.findByTestId('quiz.dependents');
+  press('quiz.opt.dep.no');
   await screen.findByTestId('quiz.focus');
   // Back works and keeps answers.
   press('quiz.back');
-  await screen.findByTestId('quiz.payday');
-  press('quiz.payday.25');
+  await screen.findByTestId('quiz.dependents');
+  press('quiz.opt.dep.no');
   await screen.findByTestId('quiz.focus');
   press('quiz.opt.food');
   await screen.findByTestId('quiz.habit');
@@ -311,12 +316,16 @@ test('Settings → retake the questionnaire updates the saved answers', async ()
   app();
   await onboard('900');
   await nav((router) => router.push('/profile'));
+  await screen.findByTestId('quiz.who');
+  press('quiz.opt.student');
   await screen.findByTestId('quiz.goal');
-  press('quiz.opt.debt');
+  press('quiz.opt.control');
   await screen.findByTestId('quiz.income');
   press('quiz.opt.irregular'); // irregular income → payday question is skipped
+  await screen.findByTestId('quiz.living');
+  press('quiz.opt.live.family');
   await screen.findByTestId('quiz.focus');
-  expect(screen.getByTestId('quiz.progress').props.children).toBe(ar.quizProgress(3, 4));
+  expect(screen.getByTestId('quiz.progress').props.children).toBe(ar.quizProgress(5, 6));
   press('quiz.opt.none');
   await screen.findByTestId('quiz.habit');
   press('quiz.opt.rarely');
