@@ -1331,3 +1331,26 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 errors and 0 warnings.
 - All 794 tests pass.
+
+## D-115 — Components subscribe only to the state they use
+
+**Why.** `useUi()` (strings, palette and formatters) subscribed to the whole app state, and nearly every component uses it, down to each piece of text and each icon. As a result, adding one expense re-rendered every label on screen.
+
+**What changed.**
+- New `useAppSelector(select, equal)`. It uses `useSyncExternalStore`, caches the selected value per state, and re-renders only when that slice changes.
+- New `shallowEqual` helper.
+- `useUi()` now selects only the five settings it depends on: locale, currency, hideAmounts, arabicDigits and classicSign.
+- Screens that show records still use `useAppState()`.
+
+**Tests** (`__tests__/selectiveState.test.tsx`):
+- A strings-only component does not re-render when an expense is added, and does re-render when the language changes. This test fails on the old `useUi` and passes on the new one.
+- A selected slice re-renders only when that slice changes.
+
+**Visual check for the whole restructure (D-110 to D-115).** The pre-restructure commit (56cdcaa) and the new code were both built and screenshotted on the same day: 76 screens, light, dark and English.
+- 75 screens are pixel-identical.
+- The only difference is the onboarding intro, whose badges drift in a continuous animation. It differs between two runs of the old code as well.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 errors and 0 warnings.
+- All 797 tests pass.

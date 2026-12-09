@@ -1,5 +1,5 @@
 import { currencyFromCode } from '../core/currency';
-import { createContext, ReactNode, useContext, useMemo, useSyncExternalStore } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
 
 import type { AppController, AppState } from '../state/appController';
 import { Strings } from './i18n';
@@ -25,6 +25,41 @@ export function useAppState(): AppState {
   return useSyncExternalStore(c.subscribe, c.getState, c.getState);
 }
 
+/** Field-by-field equality for small selected objects. */
+export function shallowEqual<T extends object>(a: T, b: T): boolean {
+  if (Object.is(a, b)) return true;
+  const ka = Object.keys(a) as (keyof T)[];
+  return ka.length === Object.keys(b).length && ka.every((k) => Object.is(a[k], b[k]));
+}
+
+/**
+ * A slice of the app state; re-renders only when that slice changes (D-115).
+ * The result is cached per state, so React sees a stable snapshot. Pass a
+ * module-level selector where you can; an inline one works too.
+ */
+export function useAppSelector<T>(select: (s: AppState) => T, equal: (a: T, b: T) => boolean = Object.is): T {
+  const c = useController();
+  const cache = useRef<{ state: AppState; value: T } | null>(null);
+  const get = useCallback(() => {
+    const state = c.getState();
+    const prev = cache.current;
+    if (prev && prev.state === state) return prev.value;
+    const next = select(state);
+    const value = prev && equal(prev.value, next) ? prev.value : next;
+    cache.current = { state, value };
+    return value;
+  }, [c, select, equal]);
+  return useSyncExternalStore(c.subscribe, get, get);
+}
+
+const uiSlice = (st: AppState) => ({
+  locale: st.locale,
+  currency: st.currency,
+  hideAmounts: st.hideAmounts,
+  arabicDigits: st.arabicDigits,
+  classicSign: st.classicSign,
+});
+
 export interface UiKit {
   s: Strings;
   p: Palette;
@@ -41,8 +76,9 @@ export interface UiKit {
   say: (text: string) => string;
 }
 
+/** Strings, palette and formatters. Subscribes only to the settings they depend on. */
 export function useUi(): UiKit {
-  const st = useAppState();
+  const st = useAppSelector(uiSlice, shallowEqual);
   return useMemo(
     () => ({
       s: stringsFor(st.locale),
