@@ -1566,3 +1566,18 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 821 tests pass, including 2 new D-122 tests.
+
+## D-123 — Investing calculators on their own page
+**Problem.** The Invest page held readiness, ledger, learning and two calculators, so it ran to six screens. It ranked lowest in the design review (77).
+
+**Decision.** With the owner's approval, and including the edit to the protected `__tests__/ui.test.tsx`:
+- **New page:** "cost of waiting" and the three learning calculators move to `/invest-calc` («حاسبات الاستثمار»). The page has its own header and opens with the same investing disclaimer (D-050).
+- **Invest page:** a card «افتح الحاسبات» leads to the new page, and the jump index keeps three sections.
+- **Unchanged:** every field still starts empty, and every result is arithmetic on the user's own assumptions.
+- **Tests:** `ui.test.tsx` now reaches the calculators through the new page. Every assertion was kept; none was removed.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 823 tests pass. New: a D-123 flow test and an accessibility check of the new page.
+- Both pages were screenshotted in the web preview.

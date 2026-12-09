@@ -813,6 +813,15 @@ test('investing: readiness from own data, holdings, cost of waiting on the user�
   // Legal guardrails (D-050): the disclaimer is read before anything else, and
   // the app never fills in a return rate — that number is the user's assumption.
   expect(screen.getByTestId('invest.notice')).toBeTruthy();
+  // Learn: expands in place.
+  expect(screen.queryByTestId('learn.sukuk.body')).toBeNull();
+  press('learn.sukuk');
+  expect(screen.getByTestId('learn.sukuk.body')).toBeTruthy();
+  expect(screen.getByTestId('invest.disclaimer').props.children).toBe(ar.investDisclaimer);
+  // The calculators have their own page (D-123), with the same disclaimer first.
+  press('invest.openCalc');
+  await screen.findByTestId('investCalc');
+  expect(screen.getByTestId('investCalc.disclaimer').props.children).toBe(ar.investDisclaimer);
   expect(screen.getByTestId('wait.rate').props.value).toBe('');
   expect(screen.getByTestId('wait.invalid')).toBeTruthy();
   // Time and an amount: 100 a month, 0 % assumed, 20 years, delay 5 → 24,000 vs 18,000.
@@ -822,11 +831,6 @@ test('investing: readiness from own data, holdings, cost of waiting on the user�
   expect(screen.getByTestId('wait.later').props.children).toBe(ar.waitLater('5 سنوات', omr('18,000.000'), omr('18,000.000')));
   type('wait.delay', '25');
   expect(screen.getByTestId('wait.invalid')).toBeTruthy();
-  // Learn: expands in place.
-  expect(screen.queryByTestId('learn.sukuk.body')).toBeNull();
-  press('learn.sukuk');
-  expect(screen.getByTestId('learn.sukuk.body')).toBeTruthy();
-  expect(screen.getByTestId('invest.disclaimer').props.children).toBe(ar.investDisclaimer);
 });
 
 test('review fixes: a double tap records a goal contribution once; current-month tools explain past months', async () => {
@@ -980,7 +984,13 @@ test('learning calculators: empty until the user types, results phrased as arith
   await db.close();
   app();
   await screen.findByTestId('dashboard');
+  // Concepts open in place on the Invest page.
   await nav((router) => router.push('/invest'));
+  await screen.findByTestId('invest');
+  press('concept.realized');
+  expect(screen.getByTestId('concept.realized.body')).toBeTruthy();
+  // The calculators are on their own page (D-123).
+  await nav((router) => router.push('/invest-calc'));
   await screen.findByTestId('invest.calc');
   // Nothing pre-filled: no number of ours is ever shown as an expectation.
   expect(screen.getByTestId('calc.rate').props.value).toBe('');
@@ -990,9 +1000,6 @@ test('learning calculators: empty until the user types, results phrased as arith
   type('calc.amount', '1000');
   type('calc.rate', '50');
   expect(String(screen.getByTestId('calc.result').props.children)).toContain('100');
-  // Concepts open in place.
-  press('concept.realized');
-  expect(screen.getByTestId('concept.realized.body')).toBeTruthy();
 });
 
 test('"why this number?": the home headline taken apart line by line, from the same selector (F-21)', async () => {

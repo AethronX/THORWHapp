@@ -141,6 +141,7 @@ const ROUTES: [string, string][] = [
   ['/ask', 'ask'],
   ['/country', 'country'],
   ['/invest', 'invest'],
+  ['/invest-calc', 'investCalc'],
   ['/principles', 'principles'],
   ['/persona', 'persona'],
   ['/plus', 'plus'],

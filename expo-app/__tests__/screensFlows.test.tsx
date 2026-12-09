@@ -525,3 +525,22 @@ describe('analytics trend (D-122)', () => {
     expect(allText()).toContain(ar.trendTitle);
   });
 });
+
+describe('invest calculators page (D-123)', () => {
+  test('Invest no longer carries the calculators; a card opens them on their own page', async () => {
+    await seed();
+    open('/invest');
+    await screen.findByTestId('invest');
+    expect(screen.queryByTestId('invest.calc')).toBeNull();
+    expect(screen.queryByTestId('wait.rate')).toBeNull();
+    expect(screen.queryByTestId('invest.jump.calc')).toBeNull();
+    expect(screen.getByTestId('invest.jump.learn')).toBeTruthy();
+    press('invest.openCalc');
+    await screen.findByTestId('investCalc');
+    // A stack page like the rest: back button and its own title in the header.
+    expect(screen.getByTestId('header.back')).toBeTruthy();
+    expect(allText()).toContain(ar.investCalcTitle);
+    expect(screen.getByTestId('invest.calc')).toBeTruthy();
+    expect(screen.getByTestId('wait.rate').props.value).toBe('');
+  });
+});

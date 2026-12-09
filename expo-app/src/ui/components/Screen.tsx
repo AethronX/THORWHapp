@@ -72,6 +72,7 @@ export const STACK_PAGES: Record<string, StackPage> = {
   principles: { title: (s) => s.principlesTitle, guide: 'principles' },
   persona: { title: (s) => s.personaTitle, guide: 'persona' },
   invest: { title: (s) => s.investTitle, guide: 'invest' },
+  'invest-calc': { title: (s) => s.investCalcTitle, guide: 'invest' },
   freedom: { title: (s) => s.freedomTitle, guide: 'freedom' },
   review: { title: (s) => s.reviewTitle },
   notifications: { title: (s) => s.notifyTitle },
