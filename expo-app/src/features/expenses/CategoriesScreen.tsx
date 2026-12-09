@@ -14,6 +14,7 @@ export default function Categories() {
   const [editing, setEditing] = useState<Category | 'new' | null>(null);
 
   async function remove(cat: Category) {
+    setEditing(null);
     const yes = await confirm({ title: s.deleteCategoryConfirm, confirmLabel: s.delete, cancelLabel: s.cancel, destructive: true });
     if (!yes) return;
     try {
@@ -34,6 +35,15 @@ export default function Categories() {
           // freeze it in the current language.
           initial={editing === 'new' ? '' : (editing.name ?? '')}
           onCancel={() => setEditing(null)}
+          // D-120: delete lives inside the editor, not on every row, so one stray tap can't start it.
+          onDelete={
+            editing === 'new'
+              ? undefined
+              : async () => {
+                  await remove(editing);
+                }
+          }
+          deleteTestID={editing === 'new' ? undefined : `category.delete.${editing.id}`}
           onSave={async (name) => {
             const ok = await runGuarded(() => (editing === 'new' ? c.addCategory(name) : c.renameCategory(editing.id, name)), s.errGeneric);
             if (ok) setEditing(null);
@@ -49,7 +59,6 @@ export default function Categories() {
             <T>{categoryLabel(cat, s)}</T>
           </View>
           <IconButton icon="edit" label={`${s.rename}: ${categoryLabel(cat, s)}`} onPress={() => setEditing(cat)} testID={`category.rename.${cat.id}`} />
-          <IconButton icon="delete" label={`${s.delete}: ${categoryLabel(cat, s)}`} onPress={() => remove(cat)} testID={`category.delete.${cat.id}`} />
         </Row>
       ))}
       <View style={{ height: Space.lg }} />
@@ -57,7 +66,7 @@ export default function Categories() {
   );
 }
 
-function NameEditor({ title, initial, onSave, onCancel }: { title: string; initial: string; onSave: (name: string) => Promise<void>; onCancel: () => void }) {
+function NameEditor({ title, initial, onSave, onCancel, onDelete, deleteTestID }: { title: string; initial: string; onSave: (name: string) => Promise<void>; onCancel: () => void; onDelete?: () => Promise<void>; deleteTestID?: string }) {
   const { s } = useUi();
   const [name, setName] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -81,6 +90,7 @@ function NameEditor({ title, initial, onSave, onCancel }: { title: string; initi
         />
         <Button kind="text" label={s.cancel} onPress={onCancel} />
       </Row>
+      {onDelete && <Button kind="danger" size="sm" icon="delete" label={s.delete} onPress={onDelete} testID={deleteTestID} />}
     </Card>
   );
 }

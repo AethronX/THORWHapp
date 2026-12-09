@@ -321,6 +321,7 @@ export const en = {
   freedomLadder: 'The freedom ladder',
   freedomLevel: { week: 'A week of calm', month: 'A month of calm', shield: 'Emergency shield', calm: 'Peace of mind', year: 'A year of freedom' } as Record<FreedomLevelKey, string>,
   freedomSpan: { week: '7 days', month: '1 month', shield: '3 months', calm: '6 months', year: '1 year' } as Record<FreedomLevelKey, string>,
+  freedomAboutYears: (y: string) => `That is about ${y} years`,
   freedomReached: 'Reached',
   freedomGap: (amount: string) => `${amount} to go`,
   freedomEta: (months: string) => `about ${months} at your pace`,

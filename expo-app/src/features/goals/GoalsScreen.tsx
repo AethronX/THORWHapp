@@ -37,8 +37,8 @@ export default function Goals() {
         {st.goals.length > 0 && <GoalsSummary />}
         <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
           <Button size="sm" icon="add" label={s.addGoal} onPress={() => router.push('/goal/new')} testID="goals.add" />
-          <Button size="sm" kind="tonal" icon="coins" label={s.wealthOpen} onPress={() => router.push('/wealth')} testID="goals.wealth" />
-          <Button size="sm" kind="tonal" icon="plan" label={s.openPlan} onPress={() => router.push('/plan')} testID="goals.plan" />
+          {/* D-120: net worth stays one tap away in «ملفك»; two actions fit one line. */}
+          <Button size="sm" kind="text" icon="plan" label={s.openPlan} onPress={() => router.push('/plan')} testID="goals.plan" />
         </Row>
         {st.goals.length === 0 ? (
           <EmptyState icon="goals" title={s.goalsEmpty} body={s.goalsEmptyBody} />

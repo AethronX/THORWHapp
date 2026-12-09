@@ -355,6 +355,7 @@ export const ar: Strings = {
   freedomLadder: 'سلّم الحرية',
   freedomLevel: { week: 'أسبوع أمان', month: 'شهر أمان', shield: 'درع الطوارئ', calm: 'راحة البال', year: 'سنة حرية' },
   freedomSpan: { week: '7 أيام', month: 'شهر', shield: '3 أشهر', calm: '6 أشهر', year: 'سنة' },
+  freedomAboutYears: (y: string) => `يعني حوالي ${y} سنة`,
   freedomReached: 'وصلت',
   freedomGap: (amount) => `باقي ${amount}`,
   freedomEta: (months) => `حوالي ${months} بوتيرتك`,

@@ -21,15 +21,26 @@ export default function Budgets() {
   const spentBy = new Map(spends(st).map((x) => [x.category.id, x.spentMinor]));
   // Looking ahead (D-062): at this month's pace, does the limit hold? Current month, everyday categories only.
   const outlook = budgetOutlooks(st);
+  // D-120: categories with a limit first; the rest gather under one «بدون حد» heading
+  // instead of repeating it on every row.
+  const limited = st.categories.filter((x) => st.budgets.has(x.id));
+  const open = st.categories.filter((x) => !st.budgets.has(x.id));
 
   return (
     <Screen testID="budgets">
       {st.budgets.size > 0 && <TotalRow label={s.monthlyLimit} value={money(totalBudget(st))} />}
-      {st.categories.map((cat) => {
+      {[...limited, ...open].map((cat, i) => {
+        const header =
+          i === limited.length && limited.length > 0 ? (
+            <T key={`h${cat.id}`} variant="label" muted testID="budgets.openHeader" style={{ marginTop: Space.md }}>
+              {s.noLimit}
+            </T>
+          ) : null;
         const limit = st.budgets.get(cat.id);
         const o = limit != null ? outlook.get(cat.id) : undefined;
         if (editing === cat.id) {
-          return (
+          return [
+            header,
             <AmountEditor
               key={cat.id}
               testID="budget.editor"
@@ -42,10 +53,11 @@ export default function Budgets() {
               onSave={async (minor) => {
                 if (await runGuarded(() => c.setBudget(cat.id, minor), s.errGeneric)) setEditing(null);
               }}
-            />
-          );
+            />,
+          ];
         }
-        return (
+        return [
+          header,
           <Pressable
             key={cat.id}
             testID={`budget.row.${cat.id}`}
@@ -75,10 +87,16 @@ export default function Budgets() {
                   </T>
                 )}
               </View>
-              {limit == null ? <T muted>{s.noLimit}</T> : <T variant="amount">{money(limit)}</T>}
+              {limit == null ? (
+                <T variant="small" color={p.primary}>
+                  {s.moneyLimit}
+                </T>
+              ) : (
+                <T variant="amount">{money(limit)}</T>
+              )}
             </Row>
-          </Pressable>
-        );
+          </Pressable>,
+        ];
       })}
     </Screen>
   );

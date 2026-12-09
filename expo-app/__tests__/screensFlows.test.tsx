@@ -182,6 +182,7 @@ describe('categories', () => {
     press('category.save');
     await screen.findByText('هدايا وعزائم');
     acceptAlerts();
+    press(`category.rename.${id}`);
     press(`category.delete.${id}`);
     await waitFor(() => expect(screen.queryByText('هدايا وعزائم')).toBeNull());
   });
@@ -191,6 +192,7 @@ describe('categories', () => {
     open('/categories');
     await screen.findByTestId('categories');
     acceptAlerts();
+    press(`category.rename.${cat.get('food' as never)}`);
     press(`category.delete.${cat.get('food' as never)}`);
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(ar.categoryArchivedNote));
   });
@@ -467,5 +469,25 @@ describe('the logging habit (D-118)', () => {
     press('quick.usual');
     expect(screen.getByTestId('quick.amount').props.children).toBe('\u200E1.5\u200E\u00A0ر.ع.');
     expect(screen.queryByTestId('quick.usual')).toBeNull();
+  });
+});
+
+describe('weak screens lifted (D-120)', () => {
+  test('categories: delete is not on every row, only inside the editor', async () => {
+    const cat = await seed();
+    open('/categories');
+    await screen.findByTestId('categories');
+    expect(screen.queryAllByTestId(/^category\.delete\./)).toHaveLength(0);
+    const id = cat.get('food' as never);
+    press(`category.rename.${id}`);
+    expect(screen.getByTestId(`category.delete.${id}`)).toBeTruthy();
+  });
+
+  test('budgets: no limits set means no «بدون حد» heading and a «حط حد» on each row', async () => {
+    await seed();
+    open('/budgets');
+    await screen.findByTestId('budgets');
+    expect(screen.queryByTestId('budgets.openHeader')).toBeNull();
+    expect(screen.getAllByText(ar.moneyLimit).length).toBeGreaterThan(0);
   });
 });

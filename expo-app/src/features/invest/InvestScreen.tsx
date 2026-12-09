@@ -119,9 +119,12 @@ function ReadinessRow({ item }: { item: ReadinessItem }) {
         </View>
         <StatusChip status={item.status} testID={`invest.r.${item.key}.status`} />
       </Row>
-      <T variant="small" muted testID={`invest.r.${item.key}.text`}>
-        {text}
-      </T>
+      {/* D-120: a passed check is the chip alone; only what still needs work explains itself. */}
+      {item.status !== 'good' && (
+        <T variant="small" muted testID={`invest.r.${item.key}.text`}>
+          {text}
+        </T>
+      )}
       {action && (
         <Button
           kind="text"

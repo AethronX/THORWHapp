@@ -1503,3 +1503,39 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 warnings.
 - 816 tests pass.
 - 79 screenshots were taken before and after and compared: Quick add, expense form, Expenses filters (light, dark), asset form, home, and Wealth.
+
+## D-120 — Lifting the weakest screens from the design ranking
+
+**Why.** The owner asked to raise every screen toward 90+ on the ranking (33 screens scored on six criteria). This batch fixes the cheapest, safest wins on the lowest-scoring screens.
+
+**What changed.**
+- **Tab bar labels:** 11 → 12 points. The smallest text in the app is now 12, the Material minimum.
+- **Categories:**
+  - The delete button no longer sits on every row beside edit.
+  - It lives inside the edit card, as a danger button, still behind a confirm. One stray tap can't start it.
+- **Budgets:**
+  - Categories with a limit come first.
+  - The rest gather under one «بدون حد» heading, each with a «حط حد» link, instead of repeating «بدون حد» on every row.
+- **Freedom:**
+  - Large day counts also read in years («يعني حوالي 17 سنة»).
+  - Once every step is reached, the five «وصلت» rows give way to the one-line summary.
+- **Investing:** a passed readiness check shows its chip only. Only checks that still need work explain themselves. First-screen words: 129 → 98.
+- **Summary:** row subtitles may take two lines, so no text is cut with «…».
+- **Goals:**
+  - The net-worth shortcut is dropped; it stays one tap away in «ملفك».
+  - The savings calculator is a text button, so the actions fit one line.
+- **Left as is, on purpose:**
+  - The ×12 line in Money leaks, which is checked by the protected `ui.test`.
+  - Income rows, which store a month and no date.
+  - The holding page's two saves, which do different jobs.
+
+**Re-scored honestly.** Not every screen is 90+ yet.
+- Home, Expenses and «ملفك» rose by a point each.
+- Categories 81 → 85. Budgets 81 → 88. Freedom 85 → 88. Goals 84 → 87. Summary 80 → 81. Investing 74 → 77.
+- The rest need deeper redesigns: Investing split into pages, Principles and Persona shortened, Money leaks restructured (needs permission to touch `ui.test`).
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 818 tests pass, including 2 new D-120 tests.
+- 79 screenshots were re-taken, re-measured and reviewed.

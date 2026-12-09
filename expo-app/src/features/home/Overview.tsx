@@ -187,7 +187,7 @@ function Tile({ testID, icon, tone, title, value, sub, valueColor, a11y, to, fir
           {title}
         </T>
         {sub ? (
-          <T variant="small" color={p.textSubtle} numberOfLines={1}>
+          <T variant="small" color={p.textSubtle} numberOfLines={2}>
             {sub}
           </T>
         ) : null}

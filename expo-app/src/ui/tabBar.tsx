@@ -208,7 +208,7 @@ export function FloatingTabBar({
                     minimumFontScale={0.85}
                     style={{
                       fontFamily: Fonts.medium,
-                      fontSize: 11,
+                      fontSize: 12,
                       lineHeight: 16,
                       color,
                       paddingHorizontal: 2,

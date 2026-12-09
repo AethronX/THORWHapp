@@ -45,6 +45,11 @@ export default function Freedom() {
             <T variant="display" color={p.onHero} testID="freedom.days">
               {s.freedomDays(r.days)}
             </T>
+            {r.days >= 365 && (
+              <T variant="label" color={p.onHero} testID="freedom.years">
+                {s.freedomAboutYears(r.days >= 3650 ? String(Math.round(r.days / 365)) : (r.days / 365).toFixed(1))}
+              </T>
+            )}
             <T color={p.onHero}>{r.days > 0 ? s.freedomLead(s.freedomDays(r.days)) : s.freedomZero}</T>
             {reached && (
               <Row gap={Space.xs} testID="freedom.reached">
@@ -75,9 +80,9 @@ export default function Freedom() {
         <View style={{ gap: Space.md }}>
           <SectionHeader title={s.freedomLadder} />
           <Card testID="freedom.ladder">
-            {FREEDOM_LEVELS.map((l) => (
-              <Rung key={l.key} level={l.key} done={r.months >= l.months} next={r.next?.key === l.key} />
-            ))}
+            {/* D-120: once every step is reached, five «وصلت» rows say less than one line. */}
+            {r.next &&
+              FREEDOM_LEVELS.map((l) => <Rung key={l.key} level={l.key} done={r.months >= l.months} next={r.next?.key === l.key} />)}
             {!r.next && (
               <T variant="small" color={p.positive} testID="freedom.allReached">
                 {s.freedomAllReached}
