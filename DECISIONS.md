@@ -1987,3 +1987,6 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 
 ## D-151 — معيار التقنيات 2026
 - فُحصت الإصدارات من npm: Expo 58 كله أحدث. RN/Reanimated/svg أحدث منها موجودة لكنها خارج توافق Expo Go فلا نرقّي (الرابط الدائم أهم). اعتُمد TypeScript 7 للفحص السريع فقط. التفاصيل: docs/TECH_BENCHMARK_2026.md.
+
+## D-152 — اهتزاز خفيف عند الضغط على الأزرار
+- `haptic.tap()` (Light) داخل مكونات الضغط المشتركة: Button وIconButton وPressScale (بطاقات، اختصارات التصنيفات…). يحترم إعداد «الاهتزاز» في الإعدادات (setHapticsEnabled) ولا يعمل على الويب. اهتزاز النجاح/التحذير بعد الحفظ يبقى كما هو.

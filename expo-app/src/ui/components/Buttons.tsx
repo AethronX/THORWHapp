@@ -3,6 +3,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { ActivityIndicator, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useUi } from '../AppContext';
+import { haptic } from '../feedback';
 import { PressScale, useReducedMotion } from '../motion';
 import { IconName } from '../icons';
 import { Elevation, Fonts, IconSize, MIN_TAP, Motion, Radii, Space } from '../theme';
@@ -57,6 +58,7 @@ export function Button({
   const busy = !!loading || pending;
   const press = () => {
     if (inFlight.current || busy) return;
+    haptic.tap();
     const r = onPress();
     if (r && typeof (r as Promise<unknown>).then === 'function') {
       inFlight.current = true;
@@ -144,7 +146,10 @@ export function IconButton({ icon, label, onPress, disabled, testID, compact = f
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        haptic.tap();
+        onPress();
+      }}
       hitSlop={compact ? { top: (MIN_TAP - h) / 2, bottom: (MIN_TAP - h) / 2, left: (MIN_TAP - w) / 2, right: (MIN_TAP - w) / 2 } : 4}
       style={({ pressed }) => ({ width: w, height: h, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}
     >

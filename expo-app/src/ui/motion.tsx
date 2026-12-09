@@ -1,3 +1,4 @@
+import { haptic } from './feedback';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 
@@ -111,6 +112,10 @@ export function PressScale({
     <Pressable
       {...rest}
       style={outerStyle}
+      onPress={(e) => {
+        haptic.tap();
+        rest.onPress?.(e);
+      }}
       onPressIn={(e) => {
         to(scaleTo);
         rest.onPressIn?.(e);
