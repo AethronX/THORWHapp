@@ -2,16 +2,16 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { minorToEditable } from '../core/amountParser';
-import { dayKey } from '../core/dates';
-import { guidanceBasis, type Guidance } from '../domain/guidance';
-import { useAppState, useController, useUi } from './AppContext';
-import { Button, Card, Icon, Row, runGuarded, T } from './components';
-import { haptic } from './feedback';
-import type { Locale } from '../state/appController';
-import { categoryLabel, formatDate, formatPercent } from './format';
-import type { Strings } from './i18n';
-import { IconSize, Radii, Space } from './theme';
+import { minorToEditable } from '../../core/amountParser';
+import { dayKey } from '../../core/dates';
+import { guidanceBasis, type Guidance } from '../../domain/guidance';
+import { useAppState, useController, useUi } from '../../ui/AppContext';
+import { Button, Card, Icon, Row, runGuarded, T } from '../../ui/components';
+import { haptic } from '../../ui/feedback';
+import type { Locale } from '../../state/appController';
+import { categoryLabel, formatDate, formatPercent } from '../../ui/format';
+import type { Strings } from '../../ui/i18n';
+import { IconSize, Radii, Space } from '../../ui/theme';
 
 interface Text {
   title: string;

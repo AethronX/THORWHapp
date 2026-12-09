@@ -2,9 +2,9 @@ import { File, Paths } from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
 
-import type { Currency } from '../core/currency';
-import { SCHEMA_VERSION } from '../data/schema';
-import { buildBackup, minorToDecimal, toCsv } from '../domain/backup';
+import type { Currency } from '../../core/currency';
+import { SCHEMA_VERSION } from '../../data/schema';
+import { buildBackup, minorToDecimal, toCsv } from '../../domain/backup';
 
 /** Write `content` to a cache file and open the system share sheet. Returns false if sharing is unavailable. */
 async function shareFile(name: string, content: string, mimeType: string, uti: string, title: string): Promise<boolean> {

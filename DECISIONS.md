@@ -1310,3 +1310,24 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 errors and 0 warnings.
 - All 790 tests pass.
+
+## D-114 — Feature folders, thin routes and an enforced layering
+
+**What changed.**
+- **Screens:**
+  - Every screen moved from `src/app/` to `src/features/<feature>/`. The features are home, expenses, income, analytics, goals, wealth, invest, settings and onboarding.
+  - Each route file is now one line that re-exports its screen, so URLs are unchanged.
+  - Three UI modules used by one feature only moved into that feature: `Guidance`, `exportData`/`settingsRows` and `principlesText`.
+- **Layering fix:** `state/selectors` imported the UI strings to find the emergency goal. That name is data, so it now lives in `domain/models` as `EMERGENCY_GOAL_NAMES`, and the string files reuse it.
+- **Repository:** went from 808 to 685 lines. It was split into `settingKeys`, `validation`, `rows` and `backupTables`, and the old imports still work through re-exports.
+- **New test `__tests__/structure.test.ts`:**
+  - Layers import only downwards.
+  - A feature never imports another feature.
+  - Routes stay thin.
+  - No source file is over 700 lines (string files excepted).
+- **`ARCHITECTURE.md`:** rewritten for the Expo app. It still described the removed Flutter prototype.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 errors and 0 warnings.
+- All 794 tests pass.

@@ -1,76 +1,18 @@
 import { addDays, addMonths, Day, dayFromDate, dayKey, daysInMonth, firstDayKey, lastDayKey, monthKey, parseDayKey, parseMonthKey, YearMonth } from '../core/dates';
-import { BACKUP_TABLES, type BackupRow, type BackupTable } from '../domain/backup';
+import type { BackupRow, BackupTable } from '../domain/backup';
 import { HOLDING_KINDS, LedgerError, position, type Holding, type HoldingKind, type LedgerTx, type LedgerTxKind } from '../domain/ledger';
 import type { MonthTotals } from '../domain/analytics';
 import { ASSET_KINDS } from '../domain/models';
 import type { Asset, AssetKind, Budget, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
+import { exportTables, restoreTables } from './backupTables';
 import type { Db, DbExecutor } from './db';
+import { toCategory, type CategoryRow } from './rows';
+import { SettingKeys } from './settingKeys';
+import { nonBlank, nonNegative, positive, validDebt, ValidationError } from './validation';
 
-export const SettingKeys = {
-  currency: 'currency',
-  locale: 'locale',
-  onboarded: 'onboarded',
-  themeMode: 'theme_mode',
-  /** Questionnaire answers (JSON, validated by parseProfile on read). */
-  profile: 'profile',
-  /** '1' = ask for biometrics / device passcode on open. */
-  appLock: 'app_lock',
-  /** '1' = mask amounts on screen (privacy in public). */
-  hideAmounts: 'hide_amounts',
-  /** '0' = haptic feedback off. */
-  haptics: 'haptics',
-  /** 'arab' = show Arabic-Indic digits (١٢٣); default Western (123). */
-  digits: 'digits',
-  /** 'classic' = «ر.ع.»-style abbreviations instead of the new official currency signs. */
-  currencySign: 'currency_sign',
-  /** JSON { guidanceId: "YYYY-MM" } — steps the user said "not now" to, per month. */
-  dismissedGuidance: 'dismissed_guidance',
-  /** ISO 3166-1 alpha-2 of where the user lives; decides the weekend (D-055). */
-  country: 'country',
-  /** JSON FeedPrefs (domain/feed.ts): what the «For you» card learned, on this device only. */
-  feedPrefs: 'feed_prefs',
-  /** JSON ReviewLog (domain/weeklyReview.ts): the last weekly review, its streak and the freedom days then. */
-  weeklyReview: 'weekly_review',
-  /** JSON EventLog (domain/events.ts): per-day event counts, device only (D-081). */
-  events: 'usage_events',
-  /** JSON NotifyPrefs (domain/notifyPlan.ts): which local reminders are on (D-081). */
-  notify: 'notify_prefs',
-} as const;
+export { SettingKeys } from './settingKeys';
+export { ValidationError } from './validation';
 
-export class ValidationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ValidationError';
-  }
-}
-
-function positive(v: number) {
-  if (!Number.isSafeInteger(v) || v <= 0) throw new ValidationError('Amount must be > 0');
-}
-
-function nonBlank(s: string, what: string): string {
-  const t = s.trim();
-  if (t === '') throw new ValidationError(`${what} is empty`);
-  return t;
-}
-
-type CategoryRow = {
-  id: number;
-  key: string | null;
-  name: string | null;
-  icon_code: number;
-  is_essential: number;
-  archived: number;
-};
-
-const toCategory = (r: CategoryRow): Category => ({
-  id: r.id,
-  key: r.key,
-  name: r.name,
-  iconCode: r.icon_code,
-  isEssential: r.is_essential === 1,
-  archived: r.archived === 1,
-});
 
 /**
  * Single local repository for all user finance data. v1 is local-only and
@@ -494,58 +436,14 @@ export class FinanceRepository {
     });
   }
 
-  /** Every table, as stored, for a manual backup file. */
-  async exportTables(): Promise<Record<string, Record<string, unknown>[]>> {
-    const out: Record<string, Record<string, unknown>[]> = {};
-    // One transaction, so a write landing mid-export cannot produce a file
-    // whose tables disagree with each other (D-054).
-    await this.db.transaction(async (tx) => {
-      for (const t of EXPORT_TABLES) out[t] = await tx.all<Record<string, unknown>>(`SELECT * FROM ${t} ORDER BY rowid`);
-    });
-    return out;
+  /** Every table, as stored, for a manual backup file (see backupTables.ts). */
+  exportTables(): Promise<Record<string, Record<string, unknown>[]>> {
+    return exportTables(this.db);
   }
 
-  /**
-   * Replaces EVERYTHING with the rows of a parsed backup, in one transaction
-   * (D-058). Any failure — an unknown column, a row whose category does not
-   * exist, a constraint — rolls the whole thing back and the current data is
-   * left exactly as it was. Table names come from our own fixed list and every
-   * column is checked against the real table, so nothing in the file is ever
-   * spliced into SQL unchecked. This device's app-lock setting is kept: it
-   * belongs to the phone, not to the data.
-   */
-  async restoreTables(tables: Partial<Record<BackupTable, BackupRow[]>>): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      const keep = await tx.all<{ key: string; value: string }>('SELECT key, value FROM settings WHERE key = ?', [SettingKeys.appLock]);
-      for (const t of [...BACKUP_TABLES].reverse()) await tx.run(`DELETE FROM ${t}`);
-      for (const t of BACKUP_TABLES) {
-        const rows = tables[t];
-        if (!rows || rows.length === 0) continue;
-        const columns = new Set((await tx.all<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name));
-        for (const row of rows) {
-          const keys = Object.keys(row);
-          if (keys.length === 0) throw new ValidationError(`Empty row in ${t}`);
-          for (const k of keys) if (!columns.has(k)) throw new ValidationError(`Unknown column ${t}.${k}`);
-          await tx.run(
-            `INSERT INTO ${t} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`,
-            keys.map((k) => row[k]),
-          );
-        }
-      }
-      await tx.run('DELETE FROM settings WHERE key = ?', [SettingKeys.appLock]);
-      for (const r of keep) await tx.run('INSERT INTO settings (key, value) VALUES (?, ?)', [r.key, r.value]);
-      // Verify BEFORE commit (THARWATI_AUDIT F-04): every row landed and every
-      // reference points at a row that exists. Any doubt throws, and the
-      // transaction rolls back to the data the user had.
-      for (const t of BACKUP_TABLES) {
-        if (t === 'settings') continue;
-        const want = tables[t]?.length ?? 0;
-        const got = await tx.first<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`);
-        if ((got?.n ?? 0) !== want) throw new ValidationError(`Restore count mismatch in ${t}`);
-      }
-      const broken = await tx.all<{ table: string }>('PRAGMA foreign_key_check');
-      if (broken.length > 0) throw new ValidationError(`Restore left ${broken.length} broken reference(s)`);
-    });
+  /** Replaces everything with a parsed backup, all or nothing (see backupTables.ts). */
+  restoreTables(tables: Partial<Record<BackupTable, BackupRow[]>>): Promise<void> {
+    return restoreTables(this.db, tables);
   }
 
   // -- investments ledger (v3, D-059) -------------------------------------------
@@ -785,23 +683,3 @@ export class FinanceRepository {
   }
 }
 
-function nonNegative(minor: number) {
-  if (!Number.isSafeInteger(minor) || minor < 0) throw new ValidationError('Amount must be zero or more');
-}
-
-/** Rate 0..100 % with at most 2 decimals → basis points; payment and remaining checked. */
-function validDebt(d: { name: string; remainingMinor: number; annualRatePercent: number; monthlyPaymentMinor: number; dueDay: number | null }) {
-  const name = nonBlank(d.name, 'Debt name');
-  positive(d.remainingMinor);
-  nonNegative(d.monthlyPaymentMinor);
-  const rateBp = Math.round(d.annualRatePercent * 100);
-  if (!Number.isFinite(d.annualRatePercent) || rateBp < 0 || rateBp > 10000 || Math.abs(rateBp - d.annualRatePercent * 100) > 1e-6) {
-    throw new ValidationError('Rate must be 0–100 with at most 2 decimals');
-  }
-  if (d.dueDay != null && (!Number.isInteger(d.dueDay) || d.dueDay < 1 || d.dueDay > 31)) throw new ValidationError('Due day must be 1–31');
-  return { name, rateBp };
-}
-
-/** Tables included in a backup (fixed list — never interpolate user input into SQL). */
-/** One list for export and restore, so a table can never be backed up but not restored. */
-const EXPORT_TABLES = BACKUP_TABLES;

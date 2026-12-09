@@ -83,6 +83,12 @@ export interface Asset {
   updatedDay: Day;
 }
 
+/**
+ * The name an emergency-fund goal is created with, in every language the app
+ * speaks. Data, not just a label: readiness checks recognise the goal by it.
+ */
+export const EMERGENCY_GOAL_NAMES = { ar: 'صندوق الطوارئ', en: 'Emergency fund' } as const;
+
 export const isGoalReached = (g: SavingsGoal) => g.savedMinor >= g.targetMinor;
 
 export interface CategorySpend {

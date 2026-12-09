@@ -1,92 +1,53 @@
-# Architecture — Tharwati v0.1
+# Architecture — Tharwati (Expo app)
 
-> **Historical (legacy Flutter v0.1).** The live Expo app is described in [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md). This file is kept unchanged below for history ([docs/INDEX.md](docs/INDEX.md)).
+Offline, Arabic-first personal finance on Expo SDK 57, React Native 0.86, React 19, TypeScript (strict), expo-sqlite and expo-router.
 
-## Shape
+Everything stays on the device. There is no server, no account, no tracking and no ad SDK.
 
-Local-first Flutter app. No backend, no account, no network in release builds.
-Five layers, dependencies point **downwards only**:
+## Layers (`expo-app/src/`)
 
-```
-presentation/   Widgets, screens, design tokens, formatting   (Flutter)
-      │ reads state / calls methods
-application/    AppController (ChangeNotifier) + AppScope      (Flutter foundation)
-      │ calls
-domain/         finance_engine, insights, models               (pure Dart)
-data/           SQLite schema + migrations, FinanceRepository  (sqflite)
-core/           Currency, amount parsing, calendar dates       (pure Dart)
-```
+Each layer imports only from the layers above it in this table. `__tests__/structure.test.ts` enforces this.
 
-`infrastructure/` (billing, sync, AI proxy, analytics) does not exist yet on purpose; each will be
-added behind an interface only when its feature is scheduled (see ROADMAP.md).
-
-| Folder | Owns | Must not |
+| Layer | Holds | May import |
 |---|---|---|
-| `lib/core` | `Currency` (ISO exponent), `parseAmount` (string → minor units, no floats), `YearMonth`, day keys | import Flutter |
-| `lib/domain` | All money maths (`finance/finance_engine.dart`), rule-based `insights.dart`, entities | import Flutter, touch I/O or the clock (time is injected) |
-| `lib/data` | Schema, versioned migrations, all SQL (parameterised), integrity checks | contain business rules beyond invariants |
-| `lib/application` | Screen-facing state, derived totals, orchestration, delete-all | contain formulas (delegates to domain) |
-| `lib/presentation` | UI only. Formatting, localisation, validation messages | compute money (only calls engine for display values) |
-| `lib/l10n` | ARB files (ar = primary, en) + generated `AppLocalizations` | — |
+| `core/` | Pure helpers: money in integer minor units, amount parsing, calendar dates, digits, currencies | nothing |
+| `config/` | Build-time constants | core |
+| `domain/` | Pure finance logic: engine, guidance, forecasts, freedom, persona, ledger, models | core, config |
+| `data/` | SQLite: the `db` driver seam, `schema` and migrations, the `repository`, `rows` mapping, `validation`, `backupTables`, `settingKeys` | core, domain, config |
+| `state/` | `AppController` (one store, loads from the repository), `selectors`, assistant, feed | core, domain, data, config |
+| `ui/` | The shared design system: `theme` tokens, `components/` (Text, Screen, Layout, Buttons, Display, Inputs, Feedback), icons, charts, motion, glass, `i18n/` (`ar.ts`, `en.ts`), format, `AppContext` | everything above |
+| `features/<name>/` | Screens and their pieces: home, expenses, income, analytics, goals, wealth, invest, settings, onboarding | everything above, never another feature |
+| `app/` | Expo Router routes only. A route is one line that re-exports its feature screen; `_layout` files set up navigation | everything |
 
-## State management
-One `AppController` (`ChangeNotifier`) provided by an `InheritedNotifier` (`AppScope`).
-Every mutation goes `screen → controller → repository → reload month → notifyListeners`.
-Reloading the visible month after each write is O(rows in a month) and keeps a single source of
-truth (the DB). Rationale and the trigger to revisit: DECISIONS D-003.
+## Rules that tests enforce
 
-Errors: mutations are invoked through `runGuarded` (presentation/widgets/common.dart), which shows a
-generic localised message and **does not log the error payload** (it may contain amounts).
-DB open failure shows a retry screen (`LoadStatus.error`).
+- **Layering:** layers import only downwards, and no feature imports another feature.
+- **Routes:** route files stay thin (at most 6 lines), apart from `_layout`.
+- **File size:** no source file is longer than 700 lines. The string files are the exception.
+- **Lint:** zero errors and zero warnings (`eslint . --max-warnings 0`), as a CI gate.
+- **Money:** amounts are integers in minor units (baisa for OMR). Floating-point money is never stored.
+- **Design:** the design-system tests check minimum tap targets, contrast, type scale and colour harmony.
+- **Copy:** the voice test keeps the Arabic copy free of single-country slang.
 
-## Data model (schema v1, `lib/data/database.dart`)
+## State
 
-| Table | Key columns | Notes |
-|---|---|---|
-| `settings` | key, value | currency, locale, theme, onboarded |
-| `categories` | id, key (built-in, localised), name (custom/renamed), icon_code, is_essential, archived, sort_order | CHECK: has key or non-blank name. Used categories are **archived**, never deleted |
-| `expenses` | id, amount_minor > 0, category_id → categories (RESTRICT), day `YYYY-MM-DD`, note, created_at, updated_at | index on day, category |
-| `incomes` | id, month `YYYY-MM`, amount_minor > 0, label | per-month lines; "copy last month" is explicit |
-| `budgets` | category_id (PK, → categories CASCADE), limit_minor > 0 | recurring monthly limit |
-| `goals` | id, name (non-blank), target_minor > 0, target_day | |
-| `goal_contributions` | id, goal_id → goals (CASCADE), amount_minor ≠ 0, day | saved = Σ contributions; withdrawals can't go below 0 (checked in a transaction) |
+- **Store:** `AppController` holds one immutable `AppState`. Every write goes through the controller to the repository and then reloads the month, so the screen and the database cannot disagree.
+- **Subscriptions:** screens read the state with `useAppState()` and derive figures with pure functions from `state/selectors`.
+- **Ordering:** loads are sequence-numbered, so a slow load never overwrites a newer one.
 
-`PRAGMA foreign_keys = ON` on every connection. Invariants are enforced **both** in the repository
-(friendly errors) and as SQL `CHECK`/FK constraints (defence in depth; tested by inserting bad rows
-directly).
+## Data
 
-### Migrations
-`schemaVersion` + an append-only map of steps `{1: _v1, 2: _v2, ...}`; `onCreate` replays all steps
-from 0, `onUpgrade` replays `(from, to]`. A DB from a **newer** app version is refused (error screen),
-never wiped. Test: `test/data/repository_test.dart` → "schema & migrations".
+- **Schema:** SQLite, with numbered migrations in `data/schema.ts`. A migration only adds tables or columns; nothing destructive.
+- **Backup:** export reads every table in one transaction. Restore replaces all data in one transaction, checks every column name, verifies row counts and foreign keys before it commits, and rolls back on any doubt.
 
-### Time
-Calendar days are stored as local `YYYY-MM-DD` strings and months as `YYYY-MM` — never converted via a
-time zone (D-006). Audit timestamps are UTC epoch ms. "Today" comes from an injectable clock.
+## Localisation and RTL
 
-## Localisation & RTL
-`flutter gen-l10n` from `lib/l10n/app_{ar,en}.arb` (English is the template for tooling; Arabic is
-the default UI locale). Directionality comes from the locale; layouts use `EdgeInsetsDirectional`
-/ `AlignmentDirectional`. Amounts are shown with Western digits and wrapped in LRM marks in Arabic
-so sign and digits do not reorder. Built-in category names are localised by `key`. Currency symbol per
-locale is in `presentation/format.dart`. Input accepts Arabic-Indic digits and `٫`.
+- **Strings:** one file per language in `ui/i18n/`. `Strings` is the type of the English dictionary, so a key missing in Arabic is a compile error.
+- **Layout direction:** set explicitly by the app, not by the device language.
 
-## Design system
-`presentation/theme/tokens.dart` is the single source of colour, spacing, radius, type and minimum
-tap size; `app_theme.dart` maps it onto Material 3 for light and dark. Shared components live in
-`presentation/widgets/common.dart` (`SectionCard`, `EmptyState`, `ErrorView`, `LabeledProgress`,
-`AmountField`, `TotalRow`, `MonthSwitcher`, `confirmDialog`, `runGuarded`).
-Font: IBM Plex Sans Arabic (Arabic + Latin, OFL, bundled in `assets/fonts`).
+## Testing
 
-## Testability seams
-- `AppController(dbFactory:, dbPath:, clock:)` — tests use `sqflite_common_ffi` and a temp file.
-- Engine and insights are pure functions with injected `today`.
-- Widgets expose stable `Key`s for the end-to-end test.
-
-## Future extension points (not built)
-| Need | Planned seam |
-|---|---|
-| Paid plans | `EntitlementService` interface; Play Billing adapter; server-side purchase verification (MONETIZATION.md) |
-| Sync | Repository interface + remote implementation; conflict policy per DECISIONS (to be written before sync starts) |
-| Optional AI coach | Server proxy holding provider keys; app sends minimal aggregates only; feature flag |
-| Analytics | Event interface with a no-op default; opt-in; no amounts or notes (docs/METRICS.md) |
+- **Unit tests:** plain Jest for the domain and the data layer.
+- **End-to-end:** the real router (`renderRouter('./src/app')`) runs on a sql.js-backed database.
+- **Protected suite:** `__tests__/ui.test.tsx` is protected. It may change only with the owner's permission.
+- **More:** see `TESTING.md`.

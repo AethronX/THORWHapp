@@ -1,6 +1,6 @@
-import type { PrincipleResult } from '../domain/principles';
-import { formatPercent } from './format';
-import type { Strings } from './i18n';
+import type { PrincipleResult } from '../../domain/principles';
+import { formatPercent } from '../../ui/format';
+import type { Strings } from '../../ui/i18n';
 
 /** The user's situation for one principle, in words, with their own numbers. */
 export function principleText(r: PrincipleResult, s: Strings, money: (m: number) => string, catName: (id: number) => string): string {

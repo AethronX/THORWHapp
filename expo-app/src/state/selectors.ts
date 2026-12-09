@@ -25,10 +25,9 @@ import { moneyMachine as findMoney, MoneyMachine } from '../domain/moneyMachine'
 import { dailyTotals, detectRecurring, RecurringPayment, unusualExpense, UnusualExpense, weekdayPattern, WeekdayPattern } from '../domain/smart';
 import { suggestPlan } from '../domain/profile';
 import { budgetOutlook, BudgetOutlook, goalEta, GoalEta } from '../domain/forecast';
-import type { Category, CategorySpend } from '../domain/models';
+import { EMERGENCY_GOAL_NAMES, type Category, type CategorySpend } from '../domain/models';
 import { DUE_NOTICE_DAYS, HORIZON_DAYS, type NotifyFacts } from '../domain/notifyPlan';
 import type { AppState } from './appController';
-import { STRINGS } from '../ui/i18n';
 
 export const incomeTotal = (s: AppState) => fe.sumMinor(s.incomes.map((i) => i.amountMinor));
 export const expenseTotal = (s: AppState) => fe.sumMinor(s.expenses.map((e) => e.amountMinor));
@@ -230,7 +229,7 @@ export function readiness(s: AppState) {
     // Complete months only: the open month would always look "unsteady".
     pastMonthTotals: s.trend.filter((t) => !sameMonth(t.month, monthOf(s.today))).map((t) => t.expensesMinor),
     goals: s.goals,
-    emergencyNames: [STRINGS.ar.emergencyGoalName, STRINGS.en.emergencyGoalName],
+    emergencyNames: Object.values(EMERGENCY_GOAL_NAMES),
   });
 }
 

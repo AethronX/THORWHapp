@@ -1,5 +1,6 @@
 /** English strings. The `Strings` type comes from this dictionary, so a key missing in Arabic is a compile error. */
 import type { FreedomLevelKey } from '../../domain/freedom';
+import { EMERGENCY_GOAL_NAMES } from '../../domain/models';
 import type { PrincipleKey } from '../../domain/principles';
 
 export const en = {
@@ -220,7 +221,7 @@ export const en = {
   planRuleNote: 'General rules of thumb (such as 50/30/20), not financial advice.',
   planNoIncomeNote: 'Add your income to see suggested amounts.',
   planStart: 'Start with my plan',
-  emergencyGoalName: 'Emergency fund',
+  emergencyGoalName: EMERGENCY_GOAL_NAMES.en as string,
   purchaseGoalName: 'My goal',
   yourPlan: 'My plan & answers',
   // --- analytics ---

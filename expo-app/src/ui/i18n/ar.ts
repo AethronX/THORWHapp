@@ -1,4 +1,5 @@
 /** Arabic strings: the default UI language. */
+import { EMERGENCY_GOAL_NAMES } from '../../domain/models';
 import type { Strings } from './en';
 
 /** Arabic CLDR plural categories. */
@@ -260,7 +261,7 @@ export const ar: Strings = {
   planRuleNote: 'قواعد إرشادية عامة (مثل قاعدة 50/30/20)، وليست نصيحة مالية.',
   planNoIncomeNote: 'أضف دخلك عشان تطلع لك المبالغ المقترحة.',
   planStart: 'ابدأ خطتي',
-  emergencyGoalName: 'صندوق الطوارئ',
+  emergencyGoalName: EMERGENCY_GOAL_NAMES.ar,
   purchaseGoalName: 'هدفي',
   yourPlan: 'خطتي وإجاباتي',
   navAnalytics: 'التحليلات',

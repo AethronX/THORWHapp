@@ -6,7 +6,7 @@ import { guidance, isViewingCurrentMonth, spends, weeklyReviewDue } from '../../
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, LabeledProgress, Row, runGuarded, Screen, SectionTitle, T } from '../../ui/components';
 import { categoryLabel } from '../../ui/format';
-import { NextStepCard } from '../../ui/Guidance';
+import { NextStepCard } from './Guidance';
 import { Reveal } from '../../ui/motion';
 import { Section } from './Section';
 import { HomeTop } from './HomeTop';

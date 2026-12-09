@@ -1,8 +1,8 @@
 /** Rows shared by the settings screens (moved from (tabs)/settings.tsx for the reminders screen, D-081). */
 import { Pressable, View } from 'react-native';
-import { useUi } from './AppContext';
-import { Icon, type IconName, Row, T, Toggle } from './components';
-import { IconSize, MIN_TAP, Radii, Space } from './theme';
+import { useUi } from '../../ui/AppContext';
+import { Icon, type IconName, Row, T, Toggle } from '../../ui/components';
+import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 export function NavRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
   const { p } = useUi();
