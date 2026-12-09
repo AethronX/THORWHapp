@@ -559,3 +559,33 @@ describe('appearance (D-124)', () => {
     await waitFor(() => expect(bg()).toContain(light.background));
   });
 });
+
+describe('customizable home (D-125)', () => {
+  test('a brand-new month with no numbers shows no section at all: no zeros, no empty cards', async () => {
+    await seed({ income: null });
+    open('/');
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('home.s.month')).toBeNull();
+    expect(screen.queryByTestId('home.s.upcoming')).toBeNull();
+    expect(screen.getByTestId('home.customize')).toBeTruthy();
+  });
+
+  test('the month line shows by default; net worth appears only once turned on and once there is something to show', async () => {
+    await seed({ expenses: [['food', 40, 12, 2]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    expect(screen.getByTestId('home.s.month.income')).toBeTruthy();
+    expect(within(screen.getByTestId('home.s.month.spent')).getByText(/40\.000/)).toBeTruthy();
+    expect(screen.queryByTestId('home.s.netWorth')).toBeNull();
+    press('home.customize');
+    await screen.findByTestId('homeSections');
+    fireEvent(screen.getByTestId('homeSections.netWorth'), 'valueChange', true);
+    fireEvent(screen.getByTestId('homeSections.month'), 'valueChange', false);
+    await waitFor(() => expect(screen.getByTestId('homeSections.netWorth').props.value).toBe(true));
+    act(() => router.back());
+    await screen.findByTestId('dashboard');
+    // Turned on, but no asset or debt recorded yet: still nothing on Home.
+    expect(screen.queryByTestId('home.s.netWorth')).toBeNull();
+    expect(screen.queryByTestId('home.s.month')).toBeNull();
+  });
+});

@@ -30,4 +30,6 @@ export const SettingKeys = {
   notify: 'notify_prefs',
   /** JSON ["YYYY-MM-DD", …]: days the user said nothing was spent; they keep the logging streak (D-118). */
   restDays: 'rest_days',
+  /** JSON ["month", …]: which optional sections Home shows (D-125). */
+  homeSections: 'home_sections',
 } as const;

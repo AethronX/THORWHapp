@@ -1602,3 +1602,27 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 warnings.
 - 824 tests pass, including a new D-124 test.
 - Eight main screens were screenshotted in dark in the web preview.
+
+## D-125 — A customizable Home that stays simple by default
+**Why.** The design brief proposes a ten-part home. The owner chose "simple + customizable": D-116's minimal home stays, with two short sections on by default and the rest opt-in (owner's answer, 9 Dec 2026).
+
+**What changed.**
+- **Always on Home:** the day's number, «سجّل بلمسة» and the latest records.
+- **On by default:**
+  - «هذا الشهر»: income, spent and left as three rows. It opens «ملخصك».
+  - «القادم»: the next three instalments or expected bills within 10 days, from D-062.
+- **Opt-in:**
+  - «الميزانيات»: the two closest to their limit (≥ 80 %), or one calm line saying all are within their limits.
+  - «الأهداف»: the two active goals nearest to done.
+  - «صافي الثروة»: one figure, plus what you own and what you owe.
+- **Hidden when empty:** each section renders nothing until it has real data, so a new user sees no zeros and no empty cards.
+- **«خصّص الرئيسية»** (`/home-sections`): reached from a link at the bottom of Home and from «ملفك». It is stored in the `home_sections` setting (key/value, no migration).
+- **Bug fixed during the work:** two quick toggles used to overwrite each other. State now updates before the save, and rolls back if the save fails.
+
+**Tried and changed.** Three amounts side by side clipped on a 390 pt screen («… 2,400.000» lost its currency sign). The month section uses rows instead.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 830 tests pass. New: `homeSections.test.ts`, two flow tests, and an accessibility check of the new page.
+- Home was screenshotted with the default sections, with all sections, and in dark.

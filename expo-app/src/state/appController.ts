@@ -4,6 +4,7 @@ import { completeReview, EMPTY_LOG, parseReviewLog, type ReviewLog, serializeRev
 import { countryFromCode } from '../core/countries';
 import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/notifyPlan';
 import { markRestDay, parseRestDays } from '../domain/habit';
+import { DEFAULT_HOME_SECTIONS, HomeSection, parseHomeSections, toggleHomeSection } from '../domain/homeSections';
 import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents, record, serializeEvents } from '../domain/events';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
@@ -53,6 +54,8 @@ export interface AppState {
   readonly notifyPrefs: NotifyPrefs;
   /** Days the user said nothing was spent ("YYYY-MM-DD", sorted); they keep the logging streak (D-118). */
   readonly restDays: readonly string[];
+  /** D-125: optional Home sections the user turned on. */
+  readonly homeSections: readonly HomeSection[];
   readonly onboarded: boolean;
   /** The month being viewed. */
   readonly month: YearMonth;
@@ -121,6 +124,7 @@ export class AppController {
       events: EMPTY_EVENTS,
       notifyPrefs: DEFAULT_NOTIFY,
       restDays: [],
+      homeSections: DEFAULT_HOME_SECTIONS,
       onboarded: false,
       month: monthOf(today),
       today,
@@ -257,6 +261,7 @@ export class AppController {
       events: parseEvents(s[SettingKeys.events]),
       notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
       restDays: parseRestDays(s[SettingKeys.restDays]),
+      homeSections: parseHomeSections(s[SettingKeys.homeSections]),
     };
     return patch;
   }
@@ -442,6 +447,20 @@ export class AppController {
   async setClassicSign(classicSign: boolean) {
     await this.r.setSetting(SettingKeys.currencySign, classicSign ? 'classic' : 'new');
     this.set({ classicSign });
+  }
+
+  /** D-125: shows or hides one optional Home section. */
+  async setHomeSection(key: HomeSection, on: boolean) {
+    // State first, so two quick taps build on each other instead of the second undoing the first.
+    const before = this.state.homeSections;
+    const homeSections = toggleHomeSection(before, key, on);
+    this.set({ homeSections });
+    try {
+      await this.r.setSetting(SettingKeys.homeSections, JSON.stringify(homeSections));
+    } catch (e) {
+      if (this.state.homeSections === homeSections) this.set({ homeSections: before });
+      throw e;
+    }
   }
 
   async setHideAmounts(hideAmounts: boolean) {

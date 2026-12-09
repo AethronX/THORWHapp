@@ -134,6 +134,9 @@ export default function Settings() {
           onChange={(l) => runGuarded(() => c.setLocale(l), s.errGeneric)}
         />
       </Card>
+      <Card>
+        <NavRow icon="summary" label={s.homeCustomize} onPress={() => router.push('/home-sections')} testID="settings.homeSections" />
+      </Card>
       {/* D-124: dark is optional again; light stays the default. */}
       <Card title={s.theme}>
         <Segmented<ThemeMode>
