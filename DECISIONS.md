@@ -1714,3 +1714,34 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
   - The 6 D-125 tests (its unit-test file and two flow tests) are replaced by two D-129 flow tests: a new user sees no section, and a full month shows the order and a single alert.
   - The week-chart check in `ui.test` now reads Home instead of «ملخصك».
 - Screenshotted at 360 in light and dark.
+
+## D-130 — Progressive disclosure on three busy pages: money leaks, weekly review, «ملخصك»
+**Why.** The brief asks each page to show the essentials first and keep the details one tap away, without repeating anything.
+
+**What changed.**
+- **Money leaks:**
+  - Each card shows the item, its tag, and one quiet line: «X في الشهر · Y في السنة».
+  - The «× 12» formula and the "cut it by half" line no longer repeat on every card.
+  - The formula is explained **once**, under «كيف انحسب؟» in the hero.
+  - «خلّها هدف» still prefills half the yearly amount.
+  - The `ui.test` checks on `money.leak.N.math` still pass unchanged, because the line still contains the yearly amount.
+- **Weekly review:** the page now shows, in this order:
+  1. **one result**: the week's spending against the usual week;
+  2. **one improvement**: the "saved" card, or else savings added this week, or else more freedom days;
+  3. **one suggestion**: the budget tip.
+  - «التقرير الكامل» opens the rest: the change from last week, the top category, budgets and savings, freedom days and the next 7 days.
+  - «تمّت المراجعة» stays at the bottom.
+- **«ملخصك»:**
+  - **Above:** the month card (spent, left, income), the weekly-review card when one is due, one next step, and the income prompt when needed.
+  - **Behind «كل التفاصيل»:** Ask, «لك» and the tiles.
+  - **Removed:** the budget list and the "all within limits" line. Budgets is a tab (D-128), and Home names the one budget that needs a look (D-129).
+
+**Tests.** Checks were moved, and none were deleted (owner's permission, 9 Dec 2026):
+- The `ui.test` helpers `toSummary` and `onSummary` press «كل التفاصيل» after opening the page.
+- The weekly-review test opens «التقرير الكامل» before reading freedom days.
+- The freedom test opens «كل التفاصيل» before reading its tile.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 827 tests pass.

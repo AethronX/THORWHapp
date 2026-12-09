@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { minorToEditable } from '../../core/amountParser';
 import type { Leak } from '../../domain/moneyMachine';
 import { FREE_LIMITS, hasPlus } from '../../domain/plus';
 import { moneyMachine } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { Button, Card, CategoryBadge, CurrentMonthOnly, EmptyState, HeroPanel, Row, Screen, T } from '../../ui/components';
+import { Button, Card, CategoryBadge, CurrentMonthOnly, EmptyState, HeroPanel, Icon, Row, Screen, T } from '../../ui/components';
 import { categoryLabel } from '../../ui/format';
-import { Radii, Space } from '../../ui/theme';
+import { IconSize, Space } from '../../ui/theme';
 
 /**
  * Money leaks (تسريبات المال). Small repeats — subscriptions and habits — priced
@@ -20,6 +21,7 @@ export default function Money() {
   const st = useAppState();
   const { s, p, money, say } = useUi();
   const m = moneyMachine(st);
+  const [how, setHow] = useState(false);
   if (!m) return <Screen testID="money">{<CurrentMonthOnly />}</Screen>;
   if (m.leaks.length === 0)
     return (
@@ -46,6 +48,20 @@ export default function Money() {
         <T variant="small" color={p.onHeroMuted} testID="money.data">
           {s.moneyData(m.basedOn)}
         </T>
+        {/* D-130: the formula is explained once, on request — not repeated on every card. */}
+        <Pressable testID="money.how" accessibilityRole="button" accessibilityState={{ expanded: how }} onPress={() => setHow(!how)} hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }} style={{ alignSelf: 'flex-start' }}>
+          <Row gap={Space.xs}>
+            <Icon name="info" size={IconSize.sm} color={p.heroAccent} />
+            <T variant="label" color={p.heroAccent}>
+              {s.safeHow}
+            </T>
+          </Row>
+        </Pressable>
+        {how && (
+          <T variant="small" color={p.onHero} testID="money.howBody">
+            {s.moneyHowBody}
+          </T>
+        )}
       </HeroPanel>
       {shown.map((l, i) => (
         <LeakCard key={`${l.kind}.${l.categoryId}.${l.label}`} leak={l} index={i} />
@@ -76,14 +92,10 @@ export default function Money() {
             </View>
             <T variant="amount">{money(leak.annualMinor)}</T>
           </Row>
-          <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.sm, padding: Space.md, gap: Space.xs }}>
-            <T variant="small" testID={`money.leak.${index}.math`}>
-              {s.moneyMath(money(leak.monthlyMinor), money(leak.annualMinor))}
-            </T>
-            <T variant="small" color={p.positive}>
-              {s.moneyHalf(money(half))}
-            </T>
-          </View>
+          {/* The month and the year, side by side in one quiet line; the formula lives behind «كيف انحسب؟». */}
+          <T variant="small" muted testID={`money.leak.${index}.math`}>
+            {s.moneyMath(money(leak.monthlyMinor), money(leak.annualMinor))}
+          </T>
         </View>
         <Row gap={Space.sm} style={{ flexWrap: 'wrap' }}>
           <Button

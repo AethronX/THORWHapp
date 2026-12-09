@@ -76,6 +76,7 @@ test('home tile → freedom days, the ladder, the summit; sharing sends no amoun
   // D-116: the freedom tile sits on «ملخصك», one tap from home.
   await act(async () => router.push('/summary'));
   await screen.findByTestId('summary');
+  press('summary.more'); // D-130: the tiles sit behind «كل التفاصيل».
   expect(text('home.freedom.text')).toBe(ar.freedomDays(91));
 
   press('home.freedom');
@@ -120,6 +121,7 @@ test('a new user sees what is needed, never an invented number', async () => {
   // D-116: the freedom tile sits on «ملخصك», one tap from home.
   await act(async () => router.push('/summary'));
   await screen.findByTestId('summary');
+  press('summary.more'); // D-130: the tiles sit behind «كل التفاصيل».
   expect(text('home.freedom.text')).toBe(ar.tileNeedsData);
 
   await act(async () => router.push('/freedom'));

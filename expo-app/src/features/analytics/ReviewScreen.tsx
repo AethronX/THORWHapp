@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useTrack } from '../../ui/useTrack';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { daysFor } from '../../domain/freedom';
@@ -26,6 +27,7 @@ export default function Review() {
   const c = useController();
   const { s, p, money, say } = useUi();
   useTrack('weekly_review_viewed');
+  const [full, setFull] = useState(false);
   if (!isViewingCurrentMonth(st)) return <Screen testID="review">{<CurrentMonthOnly />}</Screen>;
 
   const w = weekInReview(st);
@@ -61,6 +63,9 @@ export default function Review() {
     else change = s.reviewFreedomSame;
   }
 
+  // The one improvement worth saying when the week was not under the usual (the saved card covers that case).
+  const better = x.savings?.addedThisWeek ? s.reviewSavingsAdded : r.status === 'ok' && last != null && r.days > last ? change : null;
+
   /** Contextual opt-in (D-081): only the weekly reminder, and only after the user asks for it. */
   async function remindWeekly() {
     if (!(await requestPermission().catch(() => false))) return;
@@ -92,16 +97,6 @@ export default function Review() {
             {versus}
           </T>
         )}
-        {x.direction && x.change != null && (
-          <T variant="small" color={p.onHeroMuted} testID="review.lastWeek">
-            {s.reviewVsLastWeek(x.direction, formatPercent(Math.abs(x.change)))}
-          </T>
-        )}
-        {top && w.top && (
-          <T variant="small" color={p.onHeroMuted} testID="review.top">
-            {s.reviewTop(categoryLabel(top, s), money(w.top.amountMinor))}
-          </T>
-        )}
       </HeroPanel>
 
       {under > 0 && underDays != null && underDays > 0 && (
@@ -111,32 +106,12 @@ export default function Review() {
         </Card>
       )}
 
-      {(x.budgets || x.savings) && (
-        <Card testID="review.progress">
-          {x.budgets && (
-            <View style={{ gap: Space.xs }}>
-              <T variant="label" muted>
-                {s.reviewBudgetsTitle}
-              </T>
-              <T testID="review.budgets">{s.reviewBudgetsLine(x.budgets.within, x.budgets.total)}</T>
-            </View>
-          )}
-          {x.savings && (
-            <View style={{ gap: Space.xs }}>
-              <T variant="label" muted>
-                {s.reviewSavingsTitle}
-              </T>
-              <T testID="review.savings">{s.reviewSavingsLine(money(x.savings.savedMinor), money(x.savings.targetMinor), formatPercent(x.savings.fraction))}</T>
-              {x.savings.addedThisWeek && (
-                <T variant="small" color={p.positive} testID="review.savingsAdded">
-                  {s.reviewSavingsAdded}
-                </T>
-              )}
-            </View>
-          )}
+      {/* D-130: one result (above), one improvement, one suggestion; the rest is the full report, on request. */}
+      {!(under > 0 && underDays != null && underDays > 0) && better && (
+        <Card variant="tonal" testID="review.better">
+          <T>{better}</T>
         </Card>
       )}
-
       {tipText && (
         <Card variant="tonal" title={s.reviewTipTitle} testID="review.tip">
           <T>{tipText}</T>
@@ -144,40 +119,85 @@ export default function Review() {
         </Card>
       )}
 
-      <Card title={s.freedomTitle} testID="review.freedom">
-        {r.status === 'ok' ? (
-          <View accessible accessibilityLabel={say([s.freedomDays(r.days), change].filter(Boolean).join(s.listSep))} style={{ gap: Space.xs }}>
-            <T variant="amount" testID="review.freedom.days">
-              {s.freedomDays(r.days)}
-            </T>
-            {change && (
-              <T variant="small" color={last != null && r.days > last ? p.positive : p.onSurfaceMuted} testID="review.freedom.change">
-                {change}
+      <Button kind="text" icon={full ? 'close' : 'summary'} label={full ? s.reviewFullHide : s.reviewFull} onPress={() => setFull(!full)} testID="review.full" style={{ alignSelf: 'center' }} />
+      {full && (
+        <>
+          {((x.direction && x.change != null) || (top && w.top)) && (
+          <Card testID="review.more">
+            {x.direction && x.change != null && (
+              <T variant="small" muted testID="review.lastWeek">
+                {s.reviewVsLastWeek(x.direction, formatPercent(Math.abs(x.change)))}
               </T>
             )}
-          </View>
-        ) : (
-          <T muted>{s.freedomNeedsData}</T>
-        )}
-        <Button kind="text" icon="freedom" label={s.freedomLadder} onPress={() => router.push('/freedom')} testID="review.openFreedom" style={{ alignSelf: 'flex-start' }} />
-      </Card>
-
-      <Card title={s.reviewNext} testID="review.next">
-        {due.length ? (
-          due.map((x, i) => (
-            <Row key={`${x.kind}.${i}`} gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-              <Icon name="calendar" size={IconSize.md} color={p.primary} />
-              <T style={{ flex: 1 }} testID={`review.due.${i}`}>
-                {dueLine(x)}
+            {top && w.top && (
+              <T variant="small" muted testID="review.top">
+                {s.reviewTop(categoryLabel(top, s), money(w.top.amountMinor))}
               </T>
-            </Row>
-          ))
-        ) : (
-          <T muted testID="review.nothingDue">
-            {s.reviewNothingDue}
-          </T>
+            )}
+          </Card>
+          )}
+        {(x.budgets || x.savings) && (
+          <Card testID="review.progress">
+            {x.budgets && (
+              <View style={{ gap: Space.xs }}>
+                <T variant="label" muted>
+                  {s.reviewBudgetsTitle}
+                </T>
+                <T testID="review.budgets">{s.reviewBudgetsLine(x.budgets.within, x.budgets.total)}</T>
+              </View>
+            )}
+            {x.savings && (
+              <View style={{ gap: Space.xs }}>
+                <T variant="label" muted>
+                  {s.reviewSavingsTitle}
+                </T>
+                <T testID="review.savings">{s.reviewSavingsLine(money(x.savings.savedMinor), money(x.savings.targetMinor), formatPercent(x.savings.fraction))}</T>
+                {x.savings.addedThisWeek && (
+                  <T variant="small" color={p.positive} testID="review.savingsAdded">
+                    {s.reviewSavingsAdded}
+                  </T>
+                )}
+              </View>
+            )}
+          </Card>
         )}
-      </Card>
+
+        <Card title={s.freedomTitle} testID="review.freedom">
+          {r.status === 'ok' ? (
+            <View accessible accessibilityLabel={say([s.freedomDays(r.days), change].filter(Boolean).join(s.listSep))} style={{ gap: Space.xs }}>
+              <T variant="amount" testID="review.freedom.days">
+                {s.freedomDays(r.days)}
+              </T>
+              {change && (
+                <T variant="small" color={last != null && r.days > last ? p.positive : p.onSurfaceMuted} testID="review.freedom.change">
+                  {change}
+                </T>
+              )}
+            </View>
+          ) : (
+            <T muted>{s.freedomNeedsData}</T>
+          )}
+          <Button kind="text" icon="freedom" label={s.freedomLadder} onPress={() => router.push('/freedom')} testID="review.openFreedom" style={{ alignSelf: 'flex-start' }} />
+        </Card>
+
+        <Card title={s.reviewNext} testID="review.next">
+          {due.length ? (
+            due.map((x, i) => (
+              <Row key={`${x.kind}.${i}`} gap={Space.sm} style={{ alignItems: 'flex-start' }}>
+                <Icon name="calendar" size={IconSize.md} color={p.primary} />
+                <T style={{ flex: 1 }} testID={`review.due.${i}`}>
+                  {dueLine(x)}
+                </T>
+              </Row>
+            ))
+          ) : (
+            <T muted testID="review.nothingDue">
+              {s.reviewNothingDue}
+            </T>
+          )}
+        </Card>
+        </>
+      )}
 
       <View style={{ gap: Space.sm }}>
         <Button icon="check" label={s.reviewDone} onPress={done} testID="review.done" />

@@ -85,6 +85,9 @@ test('Friday: the review card → the week, freedom days, next 7 days → done, 
   // 10 this week against a usual 30: 20 under, said as good news, and offered to savings.
   expect(text('review.versus')).toBe(ar.reviewUnder('‎20.000‎ ر.ع.'));
   expect(screen.getByTestId('review.saved')).toBeTruthy();
+  // D-130: freedom days and the next 7 days are in the full report, closed by default.
+  expect(screen.queryByTestId('review.freedom')).toBeNull();
+  press('review.full');
   expect(text('review.freedom.days')).toBe(ar.freedomDays(91));
   expect(text('review.freedom.change')).toBe(ar.reviewFreedomFirst);
   expect(screen.getByTestId('review.nothingDue')).toBeTruthy();

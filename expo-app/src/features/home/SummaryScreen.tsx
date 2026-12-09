@@ -1,11 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { spendUsage } from '../../domain/models';
 import { guidance, isViewingCurrentMonth, spends, weeklyReviewDue } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, LabeledProgress, Row, runGuarded, Screen, T } from '../../ui/components';
-import { categoryLabel } from '../../ui/format';
+import { Button, Row, runGuarded, Screen, T } from '../../ui/components';
 import { NextStepCard } from './Guidance';
 import { Reveal } from '../../ui/motion';
 import { Section } from './Section';
@@ -34,16 +32,14 @@ import { Overview } from './Overview';
 export default function SummaryScreen() {
   const st = useAppState();
   const c = useController();
-  const { s, money } = useUi();
+  const { s } = useUi();
   const current = isViewingCurrentMonth(st);
   // D-095: alerts live in the next-step card; home no longer repeats them in a second list.
   const [copying, setCopying] = useState(false);
+  const [more, setMore] = useState(false);
   const steps = guidance(st, { emergency: s.emergencyGoalName, season: s.seasonGoalName });
   const top = steps[0];
   const budgeted = spends(st).filter((x) => x.limitMinor != null);
-  const attention = budgeted.filter((x) => (spendUsage(x) ?? 0) >= 0.8);
-  const named = top?.kind === 'overBudget' ? top.categoryId : null;
-  const urgent = attention.filter((x) => x.category.id !== named);
 
 
   return (
@@ -85,36 +81,19 @@ export default function SummaryScreen() {
           </Section>
         )}
 
-        {/* D-107: a budget that needs a look is action, not reading — it sits with the essentials,
-            minus the one the next-step card already names, so nothing is said twice. */}
-        {urgent.length > 0 && (
-          <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
-            {urgent.map((x) => (
-              <LabeledProgress
-                key={x.category.id}
-                budget
-                value={spendUsage(x) ?? 0}
-                label={categoryLabel(x.category, s)}
-                trailing={x.spentMinor > x.limitMinor! ? s.overBy(money(x.spentMinor - x.limitMinor!)) : s.budgetUsage(money(x.spentMinor), money(x.limitMinor!))}
-              />
-            ))}
-          </Section>
-        )}
-
-
-        {current && <AskBar />}
-        {current && <ForYou />}
-
-        {/* All within limits: one calm line. Anything that needs attention is already the next step above. */}
-        {budgeted.length > 0 && urgent.length === 0 && attention.length === 0 && (
-          <Section title={s.budgetsTitle} action={<Button size="sm" kind="text" label={s.seeAll} onPress={() => router.push('/budgets')} testID="dashboard.budgets" />}>
-            <T muted testID="dashboard.budgetsOk">
-              {s.budgetsAllOk(budgeted.length)}
-            </T>
-          </Section>
-        )}
-
-        <Overview noBudgets={budgeted.length === 0} />
+        {/* D-130: three figures and one step above; everything else is one tap further, not a long scroll.
+            Budgets are a tab (D-128) and Home names the one that needs a look (D-129), so no budget list here. */}
+        <Button
+          kind="text"
+          icon={more ? 'close' : 'summary'}
+          label={more ? s.summaryLess : s.summaryMore}
+          onPress={() => setMore(!more)}
+          testID="summary.more"
+          style={{ alignSelf: 'center' }}
+        />
+        {more && current && <AskBar />}
+        {more && current && <ForYou />}
+        {more && <Overview noBudgets={budgeted.length === 0} />}
       </Screen>
     </View>
   );

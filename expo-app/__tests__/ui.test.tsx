@@ -107,6 +107,7 @@ async function onSummary(check: () => unknown) {
   await waitFor(() => expect((screen as unknown as { getPathname(): string }).getPathname()).toBe('/')); // a closing sheet finishes first
   await nav((router) => router.push('/summary'));
   await screen.findByTestId('summary');
+  press('summary.more'); // D-130: the tiles and the feed sit behind «كل التفاصيل».
   await check();
   await nav((router) => router.back());
   await screen.findByTestId('dashboard');
@@ -114,6 +115,7 @@ async function onSummary(check: () => unknown) {
 const toSummary = async () => {
   await nav((router) => router.push('/summary'));
   await screen.findByTestId('summary');
+  press('summary.more'); // D-130: the tiles and the feed sit behind «كل التفاصيل».
 };
 
 /** FAB → Quick add → "More details" → the full expense form. */
@@ -1144,7 +1146,7 @@ test('«For you»: urgent first, each line says why, "less like this" and openin
   await screen.findByTestId('budgets');
   expect(screen.getByTestId(`budget.outlook.${food}`).props.children).toBe(ar.budgetRunout('15 أكتوبر'));
   // D-128: budgets is a tab; «ملخصك» is opened again rather than gone back to.
-  await nav((r) => r.push('/summary'));
+  await toSummary();
   // …and the card says what it learned.
   await waitFor(() => expect(screen.getByTestId('home.foryou.learned').props.children).toBe(ar.feedLearned(ar.feedTopic.budgets)));
 
