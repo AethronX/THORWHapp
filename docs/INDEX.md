@@ -71,6 +71,13 @@ Status key:
 | [THARWATI_SCREEN_AUDIT](THARWATI_SCREEN_AUDIT.md) | Screen scores on 10 criteria, before/after | Current |
 | [THARWATI_VISUAL_TEST_REPORT](THARWATI_VISUAL_TEST_REPORT.md) | 256-shot sweep: widths, RTL/LTR, light/dark | Current |
 | [THARWATI_DESIGN_CHANGELOG](THARWATI_DESIGN_CHANGELOG.md) | Design-revolution batch changes | Current |
+| [THARWATI_COGNITIVE_UX_RESEARCH](THARWATI_COGNITIVE_UX_RESEARCH.md) | Zero-distraction research: IA, tabs, progressive disclosure, with sources | Current |
+| [THARWATI_SCREEN_COMPLEXITY_AUDIT](THARWATI_SCREEN_COMPLEXITY_AUDIT.md) | Diagnostic 0–100 complexity index for 32 routes, before/after D-128…D-136 | Current |
+| [THARWATI_NAVIGATION_REDESIGN](THARWATI_NAVIGATION_REDESIGN.md) | Five tabs, the «المزيد» map, the Home order | Current |
+| [THARWATI_SIMPLIFICATION_CHANGELOG](THARWATI_SIMPLIFICATION_CHANGELOG.md) | What moved behind which tap, D-128…D-136 | Current |
+| [THARWATI_USABILITY_TEST_REPORT](THARWATI_USABILITY_TEST_REPORT.md) | 8 automated task scenarios, before/after (technical only, no participants) | Current |
+| [THARWATI_FINAL_UX_ACCEPTANCE](THARWATI_FINAL_UX_ACCEPTANCE.md) | Acceptance criteria, status and open owner decisions | Current |
+| [`screenshots/zero-distraction/`](screenshots/zero-distraction/) | Before/after images and raw measurement JSON | Reference |
 | [`SECURITY.md`](../SECURITY.md) | Initial v0.1 threat model | Historical |
 | [`PRIVACY.md`](../PRIVACY.md), [PRIVACY_POLICY_AR](PRIVACY_POLICY_AR.md) | What data exists and where; public policy draft | Reference |
 | [TESTING_STRATEGY](TESTING_STRATEGY.md) | Test layers, gaps, rules | **Canonical** |
