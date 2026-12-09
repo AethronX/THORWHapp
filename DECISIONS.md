@@ -1257,3 +1257,31 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 errors and 0 warnings.
 - CI runs `eslint . --max-warnings 0` as a gate.
 - All 790 tests pass.
+
+## D-112 — Large shared files split by concern
+
+**Why.** Two shared files were too large to read or review:
+- `src/ui/i18n.ts`: 2,044 lines, both languages in one file.
+- `src/ui/components.tsx`: 1,032 lines, every UI building block in one file.
+
+**What changed** (code moved only, nothing rewritten):
+- **`src/ui/i18n/`:**
+  - `en.ts` holds the English strings and defines the `Strings` type.
+  - `ar.ts` holds the Arabic strings and the Arabic plural helpers.
+  - `index.ts` exports `STRINGS`.
+- **`src/ui/components/`:**
+  - `Text`: T, Icon, and the handling of digits and currency signs.
+  - `Screen`: the scroll body, the stack-page header and the wallpaper.
+  - `Layout`: Row, section headers, Card and Footnote.
+  - `Buttons`: Button, IconButton, DangerZone and Fab.
+  - `Display`: amounts, progress bars, chips, totals, badges, HeroPanel and StatusChip.
+  - `Inputs`: Field and Toggle.
+  - `Feedback`: EmptyState, Loading, MonthSwitcher, confirm and runGuarded.
+  - `index.ts` re-exports everything, so every existing import of `ui/components` and `ui/i18n` still works.
+- Two stale duplicate doc comments were dropped.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 errors and 0 warnings.
+- All 790 tests pass.
+- No file in `ui/components/` is longer than 230 lines.

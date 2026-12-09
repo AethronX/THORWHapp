@@ -1,0 +1,203 @@
+/** The screen scaffold: scroll body, stack-page header and the header wallpaper. */
+import { ReactNode, useId, useState } from 'react';
+import { BlurView } from 'expo-blur';
+import { GlassView } from 'expo-glass-effect';
+import { NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { router, useRoute } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useUi } from '../AppContext';
+import type { Strings } from '../i18n';
+import { MIN_TAP, Space, withAlpha } from '../theme';
+import { T } from './Text';
+import { Row } from './Layout';
+import { IconButton, liquidGlass } from './Buttons';
+
+/** Widest a single column of text and amounts should ever get. */
+export const READABLE_WIDTH = 720;
+
+/**
+ * `onScroll` lets a floating button step aside while the user reads (see `useFabOnScroll`).
+ * On a tablet or an unfolded phone the column stops at READABLE_WIDTH and
+ * centres (D-078): Android 16 lets every app fill a large screen, and a line
+ * of Arabic 1,200 points wide is not read, it is searched.
+ */
+export function Screen({ children, testID, onScroll, title }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title, when it differs from its default (edit vs add). */ title?: string }) {
+  const { p, s } = useUi();
+  const page = useStackPage();
+  // D-108: on a page, the header stays put and the content glides under its frosted glass;
+  // its hairline appears only once something is actually underneath.
+  const [raised, setRaised] = useState(false);
+  const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const up = e.nativeEvent.contentOffset.y > 2;
+    if (up !== raised) setRaised(up);
+    onScroll?.(e);
+  };
+  return (
+    <ScrollView
+      testID={testID}
+      style={{ backgroundColor: p.background }}
+      contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
+      keyboardShouldPersistTaps="handled"
+      stickyHeaderIndices={page ? [0] : undefined}
+      onScroll={page || onScroll ? handleScroll : undefined}
+      scrollEventThrottle={page || onScroll ? 16 : undefined}
+    >
+      {page && <StackHero title={title ?? page.title(s)} modal={page.modal} raised={raised} />}
+      {children}
+    </ScrollView>
+  );
+}
+
+/**
+ * D-105: the green band belongs to the five tabs only — the doors into the app.
+ * A page pushed over them, or a sheet, gets one calm header on the canvas:
+ * the same back (or close) and title in the same place on every page, and no
+ * second wall of green (D-104 put the band everywhere; it drowned the content).
+ */
+type StackPage = { title: (s: Strings) => string; modal?: boolean };
+export const STACK_PAGES: Record<string, StackPage> = {
+  income: { title: (s) => s.incomeTitle },
+  budgets: { title: (s) => s.budgetsScreenTitle },
+  categories: { title: (s) => s.categories },
+  wealth: { title: (s) => s.wealthOpen },
+  principles: { title: (s) => s.principlesTitle },
+  persona: { title: (s) => s.personaTitle },
+  invest: { title: (s) => s.investTitle },
+  freedom: { title: (s) => s.freedomTitle },
+  review: { title: (s) => s.reviewTitle },
+  notifications: { title: (s) => s.notifyTitle },
+  country: { title: (s) => s.countryTitle },
+  'holding/[id]': { title: (s) => s.ledgerTitle },
+  plan: { title: (s) => s.planTitle },
+  why: { title: (s) => s.whyTitle },
+  money: { title: (s) => s.moneyTitle },
+  ask: { title: (s) => s.askTitle },
+  'expense/[id]': { title: (s) => s.addExpense, modal: true },
+  plus: { title: (s) => s.plusTitle, modal: true },
+  'debt/[id]': { title: (s) => s.addDebt, modal: true },
+  'asset/[id]': { title: (s) => s.addAsset, modal: true },
+  'quick-add': { title: (s) => s.quickAdd, modal: true },
+  'bank-sms': { title: (s) => s.bankSmsTitle, modal: true },
+  'goal/[id]': { title: (s) => s.addGoal, modal: true },
+};
+
+/** The stack page this screen is, or null on a tab, onboarding or outside a navigator. */
+export function useStackPage(): StackPage | null {
+  let name: string | undefined;
+  try {
+    // Always called, once per render; the try only catches "not inside a navigator".
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    name = useRoute().name;
+  } catch {
+    name = undefined;
+  }
+  return name != null && Object.prototype.hasOwnProperty.call(STACK_PAGES, name) ? STACK_PAGES[name] : null;
+}
+
+/**
+ * The header of a stack page: back (or close, on a sheet) and the title, on
+ * frosted glass that stays put while the page scrolls under it (D-108). Real
+ * Liquid Glass where the system has it, the system blur on older iOS, and a
+ * near-opaque frost on Android and the web — never a see-through fake.
+ */
+export function StackHero({ title, modal = false, raised = false }: { title: string; modal?: boolean; raised?: boolean }) {
+  const { p, s } = useUi();
+  const insets = useSafeAreaInsets();
+  // A sheet on iOS starts below the status bar; a pushed page starts under it.
+  const top = modal && Platform.OS === 'ios' ? Space.sm : insets.top + Space.md;
+  const frame: ViewStyle = {
+    marginHorizontal: -Space.gutter,
+    marginTop: -Space.gutter,
+    paddingHorizontal: Space.sm,
+    paddingTop: top,
+    paddingBottom: Space.xs,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: raised ? p.outline : 'transparent',
+  };
+  const body = (
+    <>
+      {/* Dark clock and battery on the light canvas; the tab underneath gets its light ones back on return. */}
+      <StatusBar style="dark" />
+      <Row gap={Space.xs} style={{ minHeight: MIN_TAP }}>
+        <IconButton
+          icon={modal ? 'close' : 'back'}
+          label={modal ? s.cancel : s.back}
+          // A clean line chevron, as on every platform's own back button; duotone reads as a "play" triangle.
+          weight="regular"
+          testID={modal ? 'modal.cancel' : 'header.back'}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
+        <View style={{ flex: 1, minWidth: 0 }} accessibilityRole="header">
+          <T variant="headline" numberOfLines={2}>
+            {title}
+          </T>
+        </View>
+      </Row>
+    </>
+  );
+  if (liquidGlass()) {
+    return (
+      <GlassView glassEffectStyle="regular" style={frame}>
+        {body}
+      </GlassView>
+    );
+  }
+  // Older iOS: the system's own chrome material (a real blur), veiled with the canvas so the
+  // header keeps the app's tone. Android blurs only what it is explicitly pointed at (a
+  // BlurTargetView), which a header inside the scroll it covers cannot be, and the web build
+  // does not blur reliably: both get the clean near-opaque frost — Material's own pinned bar.
+  if (Platform.OS === 'ios') {
+    return (
+      <BlurView intensity={80} tint="systemChromeMaterialLight" style={[frame, { backgroundColor: withAlpha(p.background, 0.6) }]}>
+        {body}
+      </BlurView>
+    );
+  }
+  return <View style={[frame, { backgroundColor: withAlpha(p.background, 0.985) }]}>{body}</View>;
+}
+
+/**
+ * How far the first card reaches up into the band (D-093). The band ends in a
+ * clean curved edge instead of a long fade: a fade from green into a light grey
+ * canvas passes through a muddy grey-green, which is what made the screens look cheap.
+ */
+export const FADE = 72;
+const CURVE = 28;
+
+/** The deep-green wallpaper behind the header: brand green lit from the top, ending in a curved edge. */
+export function Wallpaper() {
+  const { p } = useUi();
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      // The solid base is the gradient's middle stop: the band is green from the first frame,
+      // before the gradient has measured itself (no white flash behind a white title, D-104).
+      style={[StyleSheet.absoluteFill, { backgroundColor: p.dark ? '#093F31' : p.hero, borderBottomLeftRadius: CURVE, borderBottomRightRadius: CURVE, overflow: 'hidden' }]}
+      onLayout={(e) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        if (w !== size.w || h !== size.h) setSize({ w, h });
+      }}
+    >
+      {size.w > 0 && (
+        <Svg width={size.w} height={size.h}>
+          <Defs>
+            <LinearGradient id={`base${id}`} x1="0" y1="0" x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
+              {/* D-086: one clean vertical light on the brand green — no coloured glows. */}
+              {/* D-087: deep emerald, lit from the top — the depth of a premium card, not a flat fill. */}
+              <Stop offset="0" stopColor={p.dark ? '#0F4B3B' : '#17694F'} />
+              <Stop offset="0.55" stopColor={p.dark ? '#093F31' : '#0F513F'} />
+              <Stop offset="1" stopColor={p.dark ? '#062A20' : '#0B4334'} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={size.w} height={size.h} fill={`url(#base${id})`} />
+        </Svg>
+      )}
+    </View>
+  );
+}
