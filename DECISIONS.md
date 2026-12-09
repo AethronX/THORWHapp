@@ -1909,3 +1909,11 @@ The English strings changed in the same places.
 **Why.** The permanent link contains `&`; with `shell: true` on Windows `cmd` treated it as a command separator, so the QR step failed with "'runtime-version' is not recognized". The upload itself had already succeeded.
 
 **Change.** `winQuote` now also quotes arguments that contain `&`.
+
+## D-142 — The Home headline is the remaining balance; the daily amount moves under it (owner report)
+
+**Problem (owner).** December showed «متاح لك اليوم 10.747» in large type while November ended with 95.938 left. The owner read the big number as the balance and concluded the carry-over was lost. It was not: the daily figure is (December income + carried leftover − reserved) ÷ days left. (Supersedes the headline choice of D-051/D-064; the carry-over of D-082 is unchanged.)
+
+**Decision.** The headline is `monthRemaining` (income + carry − spent), the same number as past months, labelled «المتبقي بعد دخلك ومصروفاتك · الشهر». The daily amount stays one line below: «متاح لك اليوم: X · لباقي الشهر (N يوماً)». The «ليش هذا الرقم؟» link and the test ids are unchanged.
+
+**Check.** `tsc` clean, 827 tests pass. Not seen on a device from here.

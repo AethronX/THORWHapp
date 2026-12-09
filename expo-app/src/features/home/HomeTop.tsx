@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTrack } from '../../ui/useTrack';
 import { Wallpaper } from '../../ui/heroBand';
 import { Pressable, View } from 'react-native';
-import { incomeTotal, isViewingCurrentMonth, netCashFlow, safeToSpend } from '../../state/selectors';
+import { incomeTotal, isViewingCurrentMonth, monthRemaining, netCashFlow, safeToSpend } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, ScreenHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -22,6 +22,7 @@ export function HomeTop() {
   const { s, p, money, say } = useUi();
   const net = netCashFlow(st);
   const safe = safeToSpend(st);
+  const remaining = monthRemaining(st);
   // No income yet this month: the day's figure cannot exist, so the one thing to do is say so and offer it.
   const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
@@ -59,20 +60,20 @@ export function HomeTop() {
       <View style={{ alignItems: 'center', gap: Space.sm }}>
         <Row gap={Space.sm}>
           <T variant="label" color={p.heroAccent}>
-            {safe ? s.todayAvailable : `${s.net} · ${month}`}
+            {`${s.net} · ${month}`}
           </T>
           {eye}
         </Row>
         {safe ? (
           <View
             accessible
-            accessibilityLabel={say(`${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
+            accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
             testID="summary.today"
             style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}
           >
-            <AnimatedAmount minor={safe.perDayMinor} variant="hero" color={p.onHero} fit style={[HEADLINE, heroGlowText(p)]} />
+            <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={[HEADLINE, heroGlowText(p)]} />
             <T variant="small" center color={p.onHeroMuted} testID="summary.todayNote">
-              {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
+              {safe.perDayMinor > 0 ? `${s.todayAvailable}: ${money(safe.perDayMinor)} · ${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}` : s.safeZero}
             </T>
           </View>
         ) : (
