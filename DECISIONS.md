@@ -1824,3 +1824,21 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 827 tests pass.
+
+## D-135 — Plain words for money terms
+
+**Why.** The brief asks for simpler terms and gives examples. Finance jargon was replaced on the screens where it shows; the lessons still teach the terms themselves.
+
+| Before | After |
+|---|---|
+| صافي التدفق | المتبقي بعد دخلك ومصروفاتك |
+| نسبة الادخار | كم تدّخر من دخلك |
+| الحد الشهري / عدّل الحد / ضمن الحد / حط حد شهري | المبلغ المخصص كل شهر / عدّل المبلغ المخصص / ضمن المبلغ المخصص / خصّص مبلغ شهري |
+| مستحق قريبًا / القادم | مدفوعات قادمة |
+| متوسط المصاريف الشهرية | متوسط مصروفاتك الشهرية |
+| تغيّر على الورق / محقّق من البيع | ربح أو خسارة قبل البيع / بعد البيع |
+| فائض شهري | يتبقى لك شي كل شهر |
+
+The English strings changed in the same places.
+
+**Tests.** The tests read the strings from `ar`, so nothing moved. 827 tests pass.
