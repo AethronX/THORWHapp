@@ -562,6 +562,7 @@ describe('invest calculators page (D-123)', () => {
     expect(screen.queryByTestId('wait.rate')).toBeNull();
     expect(screen.queryByTestId('invest.jump.calc')).toBeNull();
     expect(screen.getByTestId('invest.jump.learn')).toBeTruthy();
+    press('invest.jump.learn');
     press('invest.openCalc');
     await screen.findByTestId('investCalc');
     // A stack page like the rest: back button and its own title in the header.

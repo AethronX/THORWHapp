@@ -1799,3 +1799,28 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 827 tests pass.
+
+## D-134 — Investing: one part at a time
+
+**Why.** The brief asks to separate investing into education, planning, calculators, recording, details and performance. The page stacked all of it, with jump chips that scrolled within one long page.
+
+**Change.**
+- **Three chips switch the content** instead of scrolling. Each part is a different job, so the user sees one at a time:
+  - **«جاهزيتك»** (planning) is the default. It shows the five readiness checks.
+  - **«دفتري»** (recording and performance) holds the ledger and the holdings.
+  - **«تعلّم»** (education) holds the calculators card (D-123 page), the concepts, the lessons and the safety notes.
+- **The disclaimer stays above the chips**, so it is read first in every part (D-050).
+- **No duplicated title:**
+  - The hero no longer repeats the page title from the header.
+  - «أساسك المالي» appears once, on the hero.
+
+**Tests.** Checks were moved, and none were removed. The tests press `invest.jump.ledger` or `invest.jump.learn` before reading those parts:
+- two in the investing flow;
+- one in the ledger test;
+- one in the concepts test;
+- one in the D-123 calculators test.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 827 tests pass.

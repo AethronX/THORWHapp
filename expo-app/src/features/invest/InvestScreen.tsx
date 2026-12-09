@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { FREE_LIMITS, hasPlus } from '../../domain/plus';
-import { useRef, useState } from 'react';
-import { LayoutChangeEvent, Pressable, ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { allocation, ReadinessItem } from '../../domain/investing';
 import { position, totalsByCurrency } from '../../domain/ledger';
 import { isViewingCurrentMonth, readiness } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { ActionChip, Button, Card, CurrentMonthOnly, EmptyState, HeroPanel, Icon, LabeledProgress, Row, Screen, StatusChip, T } from '../../ui/components';
+import { Button, Card, CurrentMonthOnly, EmptyState, HeroPanel, Icon, LabeledProgress, Row, Screen, StatusChip, T } from '../../ui/components';
+import { Chips } from '../../ui/Chips';
 import { haptic } from '../../ui/feedback';
 import { formatPercent, formatQuantity } from '../../ui/format';
 import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
@@ -25,12 +26,7 @@ export default function Invest() {
   const { s, p } = useUi();
   const r = readiness(st);
   const good = r.items.filter((i) => i.status === 'good').length;
-  const scroller = useRef<ScrollView>(null);
-  const ys = useRef<Partial<Record<InvestSection, number>>>({});
-  const record = (k: InvestSection, e: LayoutChangeEvent) => {
-    ys.current[k] = e.nativeEvent.layout.y;
-  };
-  const jump = (k: InvestSection) => scroller.current?.scrollTo({ y: Math.max(0, (ys.current[k] ?? 0) - Space.md), animated: true });
+  const [sec, setSec] = useState<InvestSection>('ready');
   if (!isViewingCurrentMonth(st))
     return (
       <Screen testID="invest">
@@ -39,14 +35,12 @@ export default function Invest() {
     );
 
   return (
-    <Screen testID="invest" scrollRef={scroller}>
+    <Screen testID="invest">
       <HeroPanel>
-        <Row gap={Space.xs}>
-          <Icon name="chartUp" size={IconSize.lg} color={p.heroAccent} />
-          <T variant="label" color={p.heroAccent}>
-            {s.investTitle}
-          </T>
-        </Row>
+        {/* The header already names the page; the hero carries only the answer. */}
+        <T variant="label" color={p.heroAccent}>
+          {s.readinessTitle}
+        </T>
         <T variant="title" color={p.onHero} testID="invest.ready">
           {r.ready ? s.readyYes : s.readyNo(good, r.items.length)}
         </T>
@@ -63,53 +57,53 @@ export default function Invest() {
         </Row>
       </Card>
 
-      {/* D-121: an index at the top jumps to each part instead of scrolling past it. */}
-      <View accessibilityRole="toolbar" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
-        {INVEST_SECTIONS.map((k) => (
-          <ActionChip key={k} testID={`invest.jump.${k}`} label={s.investSection[k]} onPress={() => jump(k)} />
-        ))}
-      </View>
+      {/* D-134: one part at a time — plan, record, learn — instead of one long scroll. */}
+      <Chips testID="invest.jump" value={sec} onChange={setSec} options={INVEST_SECTIONS.map((k) => [k, s.investSection[k]] as const)} />
 
-      <View onLayout={(e) => record('ready', e)} style={{ gap: Space.lg }}>
-        <Card title={s.readinessTitle} testID="invest.readiness">
+      {sec === 'ready' && (
+        <Card testID="invest.readiness">
           {r.items.map((i) => (
             <ReadinessRow key={i.key} item={i} />
           ))}
         </Card>
-      </View>
+      )}
 
-      <View onLayout={(e) => record('ledger', e)} style={{ gap: Space.lg }}>
-        <Ledger />
-        <Holdings />
-      </View>
-      <View onLayout={(e) => record('learn', e)} style={{ gap: Space.lg }}>
-        <Concepts />
-        <Learn />
-      </View>
-      {/* D-123: the calculators live on their own page; this card is the way in. */}
-      <Card testID="invest.calcLink">
-        <Row gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-          <Icon name="plan" size={IconSize.md} color={p.primary} />
-          <View style={{ flex: 1, gap: Space.xs }}>
-            <T variant="label">{s.investCalcTitle}</T>
-            <T variant="small" muted>
-              {s.investCalcSub}
-            </T>
-          </View>
-        </Row>
-        <Button kind="tonal" label={s.investCalcOpen} onPress={() => router.push('/invest-calc')} testID="invest.openCalc" style={{ alignSelf: 'flex-start' }} />
-      </Card>
+      {sec === 'ledger' && (
+        <>
+          <Ledger />
+          <Holdings />
+        </>
+      )}
 
-      <Card title={s.safetyTitle} testID="invest.safety">
-        {s.safety.map((t, i) => (
-          <Row key={i} gap={Space.sm} style={{ alignItems: 'flex-start' }}>
-            <Icon name="shield" size={IconSize.md} color={p.primary} />
-            <View style={{ flex: 1 }}>
-              <T variant="small">{t}</T>
-            </View>
-          </Row>
-        ))}
-      </Card>
+      {sec === 'learn' && (
+        <>
+          {/* D-123: the calculators live on their own page; this card is the way in. */}
+          <Card testID="invest.calcLink">
+            <Row gap={Space.sm} style={{ alignItems: 'flex-start' }}>
+              <Icon name="plan" size={IconSize.md} color={p.primary} />
+              <View style={{ flex: 1, gap: Space.xs }}>
+                <T variant="label">{s.investCalcTitle}</T>
+                <T variant="small" muted>
+                  {s.investCalcSub}
+                </T>
+              </View>
+            </Row>
+            <Button kind="tonal" label={s.investCalcOpen} onPress={() => router.push('/invest-calc')} testID="invest.openCalc" style={{ alignSelf: 'flex-start' }} />
+          </Card>
+          <Concepts />
+          <Learn />
+          <Card title={s.safetyTitle} testID="invest.safety">
+            {s.safety.map((t, i) => (
+              <Row key={i} gap={Space.sm} style={{ alignItems: 'flex-start' }}>
+                <Icon name="shield" size={IconSize.md} color={p.primary} />
+                <View style={{ flex: 1 }}>
+                  <T variant="small">{t}</T>
+                </View>
+              </Row>
+            ))}
+          </Card>
+        </>
+      )}
     </Screen>
   );
 }

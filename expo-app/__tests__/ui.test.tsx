@@ -818,12 +818,14 @@ test('investing: readiness from own data, holdings, cost of waiting on the user�
   expect((await screen.findByTestId('invest.ready')).props.children).toBe(ar.readyNo(1));
   expect(screen.getByTestId('invest.r.emergency.status').props.children).toBe(ar.principleStatus.needsData);
   expect(screen.getByTestId('invest.r.interestDebt.text').props.children).toBe(ar.rDebt('بطاقة', '18'));
+  press('invest.jump.ledger');
   expect(screen.getByTestId('invest.holdings.total').props.children).toBe(omr('3,000.000'));
   expect(screen.getByTestId('invest.slice.bank')).toBeTruthy();
   // Legal guardrails (D-050): the disclaimer is read before anything else, and
   // the app never fills in a return rate — that number is the user's assumption.
   expect(screen.getByTestId('invest.notice')).toBeTruthy();
   // Learn: expands in place.
+  press('invest.jump.learn');
   expect(screen.queryByTestId('learn.sukuk.body')).toBeNull();
   press('learn.sukuk');
   expect(screen.getByTestId('learn.sukuk.body')).toBeTruthy();
@@ -944,6 +946,8 @@ test('investments ledger: add a holding, buy, an over-sale is refused, sell, pri
   app();
   await screen.findByTestId('dashboard');
   await nav((router) => router.push('/invest'));
+  await screen.findByTestId('invest');
+  press('invest.jump.ledger');
   expect(await screen.findByTestId('invest.ledger.empty')).toBeTruthy();
 
   press('invest.ledger.add');
@@ -998,6 +1002,7 @@ test('learning calculators: empty until the user types, results phrased as arith
   // Concepts open in place on the Invest page.
   await nav((router) => router.push('/invest'));
   await screen.findByTestId('invest');
+  press('invest.jump.learn');
   press('concept.realized');
   expect(screen.getByTestId('concept.realized.body')).toBeTruthy();
   // The calculators are on their own page (D-123).
