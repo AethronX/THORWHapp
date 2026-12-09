@@ -8,7 +8,6 @@ import { Attention, NetWorth } from './HomeSections';
 import { HomeTop } from './HomeTop';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
-import { SpendDonut } from './SpendDonut';
 
 /*
  * Home (D-129, replaces D-125's opt-in sections). One fixed order that answers
@@ -22,7 +21,6 @@ import { SpendDonut } from './SpendDonut';
 export default function Dashboard() {
   const st = useAppState();
   const current = isViewingCurrentMonth(st);
-  const hasSpending = st.expenses.length > 0;
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
@@ -35,11 +33,6 @@ export default function Dashboard() {
         <Reveal index={2}>
           <NetWorth />
         </Reveal>
-        {current && hasSpending && (
-          <Reveal index={3}>
-            <SpendDonut />
-          </Reveal>
-        )}
         <Reveal index={3}>
           <Attention />
         </Reveal>

@@ -626,12 +626,12 @@ describe('home answers four questions (D-129)', () => {
     await seed({ income: null });
     open('/');
     await screen.findByTestId('dashboard');
-    for (const id of ['home.s.netWorth', 'home.spend', 'home.attention']) expect(screen.queryByTestId(id)).toBeNull();
+    for (const id of ['home.s.netWorth', 'home.attention']) expect(screen.queryByTestId(id)).toBeNull();
     // No way to switch sections on and off any more: the order is fixed.
     expect(screen.queryByTestId('home.customize')).toBeNull();
   });
 
-  test('net worth, the week chart and ONE alert, in that order; each opens its page', async () => {
+  test('net worth and ONE alert, in that order; each opens its page', async () => {
     const cat = await seed({ expenses: [['food', 85, 12, 8], ['transport', 10, 12, 7]] });
     const db = await mockDriver.current.open();
     const repo = new FinanceRepository(db, NOW);
@@ -643,11 +643,11 @@ describe('home answers four questions (D-129)', () => {
     await screen.findByTestId('dashboard');
     expect(within(screen.getByTestId('home.s.netWorth.value')).getByText(/2,000\.000/)).toBeTruthy();
     expect(screen.queryByTestId('summary.breakdown')).toBeNull(); // one number in the header, the sum lives behind «ليش هذا الرقم؟»
-    expect(screen.getByTestId('home.spend')).toBeTruthy();
+    expect(screen.queryByTestId('home.spend')).toBeNull(); // no chart on Home (D-150)
     // One alert only, the budget at 85 %; the transport budget is not mentioned anywhere on Home.
     expect(screen.getByTestId(`home.attention.near:${cat.get('food' as never)}`).props.children).toBe(ar.homeAttnNear(ar.cat.food, '\u200E85%\u200E'));
     expect(screen.queryByTestId(`home.attention.near:${cat.get('transport' as never)}`)).toBeNull();
-    const order = ['home.s.netWorth', 'home.spend', 'home.attention', 'home.recent'].map((id) => JSON.stringify(screen.toJSON()).indexOf(`"testID":"${id}"`));
+    const order = ['home.s.netWorth', 'home.attention', 'home.recent'].map((id) => JSON.stringify(screen.toJSON()).indexOf(`"testID":"${id}"`));
     expect(order.every((x) => x >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     press('home.attention');

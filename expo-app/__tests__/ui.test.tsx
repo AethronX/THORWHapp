@@ -931,11 +931,8 @@ test('week chart: last 7 days, tap a day to read its total and entries', async (
   await db.close();
   app();
   await screen.findByTestId('dashboard');
-  // D-150: Home's one chart is the category donut; tapping a row reads that category.
-  expect(await screen.findByTestId('spend.donut')).toBeTruthy();
-  expect(screen.getByTestId('spend.row.0')).toBeTruthy();
-  press('spend.row.0');
-  expect(screen.getByTestId('spend.row.0').props.accessibilityState.selected).toBe(true);
+  // D-150: no chart on Home; the breakdown lives in Analytics.
+  expect(screen.queryByTestId('spend.donut')).toBeNull();
 });
 
 test('investments ledger: add a holding, buy, an over-sale is refused, sell, price it — figures and the decision journal on screen', async () => {
