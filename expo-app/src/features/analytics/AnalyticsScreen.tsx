@@ -58,7 +58,8 @@ export default function Analytics() {
   const [showHow, setShowHow] = useState(false);
   const income = incomeTotal(st);
   const spent = expenseTotal(st);
-  const hasAny = income > 0 || spent > 0 || st.trend.some((m) => m.incomeMinor > 0 || m.expensesMinor > 0);
+  const activeMonths = st.trend.filter((m) => m.incomeMinor > 0 || m.expensesMinor > 0);
+  const hasAny = income > 0 || spent > 0 || activeMonths.length > 0;
 
   if (!hasAny) {
     return (
@@ -347,42 +348,39 @@ export default function Analytics() {
         </Reveal>
       )}
 
-      {/* Six-month trend. */}
-      <SectionHeader title={s.trendTitle} />
-      <Card testID="analytics.trend">
-        <PairedBars
-          testID="analytics.bars"
-          data={st.trend.map((m, i) => ({
-            label: SHORT_MONTHS[st.locale][m.month.month - 1],
-            a: m.incomeMinor,
-            b: m.expensesMinor,
-            highlight: i === st.trend.length - 1,
-          }))}
-          colorA={p.income}
-          colorB={p.borderStrong}
-          label={st.trend.map((m) => `${SHORT_MONTHS[st.locale][m.month.month - 1]}: ${s.income} ${money(m.incomeMinor)}${s.listSep}${s.expenses} ${money(m.expensesMinor)}`).join('؛ ')}
-        />
-        <Row style={{ justifyContent: 'center' }} gap={Space.lg}>
-          <Row gap={Space.xs}>
-            <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.income }} />
-            <T variant="small">{s.income}</T>
+      {/* Six-month trend: shown once two months have numbers, so a new user sees no row of empty bars (D-122). */}
+      {activeMonths.length >= 2 && (
+        <>
+        <SectionHeader title={s.trendTitle} />
+        <Card testID="analytics.trend">
+          <PairedBars
+            testID="analytics.bars"
+            data={st.trend.map((m, i) => ({
+              label: SHORT_MONTHS[st.locale][m.month.month - 1],
+              a: m.incomeMinor,
+              b: m.expensesMinor,
+              highlight: i === st.trend.length - 1,
+            }))}
+            colorA={p.income}
+            colorB={p.borderStrong}
+            label={st.trend.map((m) => `${SHORT_MONTHS[st.locale][m.month.month - 1]}: ${s.income} ${money(m.incomeMinor)}${s.listSep}${s.expenses} ${money(m.expensesMinor)}`).join('؛ ')}
+          />
+          <Row style={{ justifyContent: 'center' }} gap={Space.lg}>
+            <Row gap={Space.xs}>
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.income }} />
+              <T variant="small">{s.income}</T>
+            </Row>
+            <Row gap={Space.xs}>
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.borderStrong }} />
+              <T variant="small">{s.expenses}</T>
+            </Row>
           </Row>
-          <Row gap={Space.xs}>
-            <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.borderStrong }} />
-            <T variant="small">{s.expenses}</T>
-          </Row>
-        </Row>
-        {(() => {
-          const months = st.trend.filter((m) => m.expensesMinor > 0 || m.incomeMinor > 0);
-          if (months.length < 2) return null;
-          const avg = Math.round(months.reduce((a, m) => a + m.expensesMinor, 0) / months.length);
-          return (
-            <T variant="small" muted>
-              {s.avgSpending(money(avg))}
-            </T>
-          );
-        })()}
-      </Card>
+          <T variant="small" muted>
+            {s.avgSpending(money(Math.round(activeMonths.reduce((a, m) => a + m.expensesMinor, 0) / activeMonths.length)))}
+          </T>
+        </Card>
+        </>
+      )}
     </Screen>
   );
 }

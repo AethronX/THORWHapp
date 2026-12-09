@@ -1556,3 +1556,13 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 819 tests pass, including a new D-121 test.
+
+## D-122 — Analytics: no empty six-month chart for a new user
+**Problem.** A new user with only one month of numbers saw six bars, five of them empty. It looked broken and added nothing.
+
+**Decision.** The trend section (heading, chart and average) appears once two months have income or expenses. The average uses the same months.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 821 tests pass, including 2 new D-122 tests.

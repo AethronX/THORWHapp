@@ -509,3 +509,19 @@ describe('financial integrity (D-121)', () => {
     await waitFor(() => expect(allText()).toContain('2,000.000'));
   });
 });
+
+describe('analytics trend (D-122)', () => {
+  test('a new user with one month of numbers sees no empty six-month chart', async () => {
+    await seed();
+    open('/analytics');
+    await screen.findByTestId('analytics');
+    expect(screen.queryByTestId('analytics.trend')).toBeNull();
+  });
+
+  test('two months with numbers bring the chart and the average back', async () => {
+    await seed({ prevIncome: 900, expenses: [['food', 50, 11, 10], ['food', 30, 12, 2]] });
+    open('/analytics');
+    await screen.findByTestId('analytics.trend');
+    expect(allText()).toContain(ar.trendTitle);
+  });
+});
