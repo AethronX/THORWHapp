@@ -279,6 +279,8 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
   await nav((router) => router.push('/goals'));
   expect(await screen.findByText(ar.emergencyGoalName)).toBeTruthy();
   await nav((router) => router.push('/analytics'));
+  await screen.findByTestId('analytics.more');
+  press('analytics.more');
   await screen.findByTestId('analytics.health');
   // (800 − 0 − 160) / 16 days = 40.000 per day.
   expect(screen.getByTestId('analytics.safe.amount').props.children).toBe('\u200E40.000\u200E\u00A0ر.ع.');
@@ -296,6 +298,8 @@ test('analytics: donut, comparison and pace warning from real data', async () =>
   press('expense.save');
   await waitFor(() => expect(screen.queryByTestId('expenseForm')).toBeNull());
   await nav((router) => router.push('/analytics'));
+  await screen.findByTestId('analytics.more');
+  press('analytics.more');
   await screen.findByTestId('analytics.health');
   expect(screen.getByTestId('analytics.donut')).toBeTruthy();
   expect(screen.getByTestId('analytics.paceWarning')).toBeTruthy();
@@ -465,6 +469,8 @@ test('smart analytics: recurring payments, unusual expense, calendar and the for
   app();
   await screen.findByTestId('dashboard');
   await nav((router) => router.push('/analytics'));
+  await screen.findByTestId('analytics.more');
+  press('analytics.more');
   await screen.findByTestId('analytics.health');
 
   // Recurring: rent (no note, same amount) + Omantel + Netflix = 319.500 a month.

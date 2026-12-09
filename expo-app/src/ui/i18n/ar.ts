@@ -604,6 +604,8 @@ export const ar: Strings = {
   changeSame: 'تقريبًا نفسه',
   changeNew: 'جديد هذا الشهر',
   byCategory: 'وين راحت فلوسك',
+  analyticsMore: 'كل التحليلات',
+  analyticsLess: 'إخفاء التحليلات',
   trendTitle: 'آخر 6 أشهر',
   avgSpending: (amount) => `متوسط المصاريف الشهرية: ${amount}`,
   dailyAverage: (amount) => `المتوسط اليومي: ${amount}`,

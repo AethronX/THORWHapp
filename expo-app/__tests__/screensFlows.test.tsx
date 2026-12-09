@@ -539,12 +539,15 @@ describe('analytics trend (D-122)', () => {
     await seed();
     open('/analytics');
     await screen.findByTestId('analytics');
+    fireEvent.press(screen.getByTestId('analytics.more'));
+    await screen.findByTestId('analytics.health');
     expect(screen.queryByTestId('analytics.trend')).toBeNull();
   });
 
   test('two months with numbers bring the chart and the average back', async () => {
     await seed({ prevIncome: 900, expenses: [['food', 50, 11, 10], ['food', 30, 12, 2]] });
     open('/analytics');
+    fireEvent.press(await screen.findByTestId('analytics.more'));
     await screen.findByTestId('analytics.trend');
     expect(allText()).toContain(ar.trendTitle);
   });

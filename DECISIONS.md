@@ -1782,3 +1782,20 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 827 tests pass.
+
+## D-133 — Analytics: summary first, the rest behind «كل التحليلات»
+
+**Why.** The brief asks for analytics with «الملخص أولاً، التفاصيل قابلة للتوسيع». The page stacked five sections into one long scroll.
+
+**Change.**
+- **Always shown:** the month card (comparison, safe-to-spend, forecast) and where the money went (donut and list).
+- **Behind «كل التحليلات»:** the health score, patterns (unusual spend, recurring payments, calendar) and the six-month trend. Nothing was removed.
+
+**Tests.** Checks were moved, and none were removed:
+- Three `ui.test` analytics tests press `analytics.more` before waiting for the health card.
+- The two D-122 trend tests open it first, so "no chart for a new user" is still checked with the section open.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 827 tests pass.

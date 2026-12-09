@@ -19,7 +19,7 @@ import {
   weekdayHabit,
 } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, MonthSwitcher, Row, Screen, SectionHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, MonthSwitcher, Row, Screen, SectionHeader, T } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
@@ -56,6 +56,7 @@ export default function Analytics() {
   const st = useAppState();
   const { s, p, money, say } = useUi();
   const [showHow, setShowHow] = useState(false);
+  const [all, setAll] = useState(false);
   const income = incomeTotal(st);
   const spent = expenseTotal(st);
   const activeMonths = st.trend.filter((m) => m.incomeMinor > 0 || m.expensesMinor > 0);
@@ -238,6 +239,10 @@ export default function Analytics() {
         </>
       )}
 
+      {/* Summary first; the score, patterns and trend wait one tap away (D-133). */}
+      <Button kind="text" label={all ? s.analyticsLess : s.analyticsMore} onPress={() => setAll((v) => !v)} testID="analytics.more" style={{ alignSelf: 'center' }} />
+      {all && (
+        <>
       <SectionHeader title={s.secHealth} testID="analytics.sec.health" />
 
       {/* The score explains itself and ends in one step. */}
@@ -379,6 +384,8 @@ export default function Analytics() {
             {s.avgSpending(money(Math.round(activeMonths.reduce((a, m) => a + m.expensesMinor, 0) / activeMonths.length)))}
           </T>
         </Card>
+        </>
+      )}
         </>
       )}
     </Screen>

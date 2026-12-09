@@ -577,6 +577,8 @@ export const en = {
   changeSame: 'About the same',
   changeNew: 'New this month',
   byCategory: 'Where your money went',
+  analyticsMore: 'All insights',
+  analyticsLess: 'Hide insights',
   trendTitle: 'Last 6 months',
   avgSpending: (amount: string) => `Average monthly spending: ${amount}`,
   dailyAverage: (amount: string) => `Daily average: ${amount}`,
