@@ -1745,3 +1745,20 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - 827 tests pass.
+
+## D-131 — Principle card reads: title, idea, your numbers, action
+
+**Why.** The brief asks for each principle as «العنوان، الفكرة، المثال، التطبيق». The old card opened with the book's name and mixed the title into the idea line.
+
+**Change.**
+- **Header:** a short title (`principleName`), the idea in one muted line, and the status chip.
+- **«على أرقامك»:** a box with the user's own figures. It is plain when the status is good.
+- **Action:** the button shows only when the status is not good.
+- **Book:** the attribution is small and last.
+
+**Tests.** No checks moved. The `ui.test` principle checks still find the book line and the status, text and action IDs.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 827 tests pass.

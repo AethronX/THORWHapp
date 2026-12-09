@@ -84,35 +84,32 @@ function PrincipleCard({ r }: { r: PrincipleResult }) {
   const actLabel = { openGoals: s.pActGoals, openWealth: s.pActWealth, addIncome: s.pActIncome, reviewBudgets: s.pActBudgets, setBudget: s.pActLimit }[r.action.type];
 
   return (
+    // D-131: title, one idea, the user's own numbers (the example), one action; the book last, in small print.
     <Card testID={`principle.${r.key}`}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <View style={{ flex: 1, gap: Space.xs }}>
-          <T variant="subtitle">{s.principleIdea[r.key]}</T>
-          <Row gap={Space.xs}>
-            <Icon name="book" size={IconSize.xs} color={p.textSubtle} />
-            <View style={{ flex: 1 }}>
-              <T variant="small" muted>
-                {s.principleBook[r.key]}
-              </T>
-            </View>
-          </Row>
+        <View style={{ flex: 1, gap: Space.xxs }}>
+          <T variant="subtitle">{s.principleName[r.key]}</T>
+          <T muted>{s.principleIdea[r.key]}</T>
         </View>
         <StatusChip status={r.status} testID={`principle.${r.key}.status`} />
       </Row>
-      {r.status === 'good' ? (
-        <T variant="small" muted testID={`principle.${r.key}.text`}>
+      <View style={r.status === 'good' ? { gap: Space.xxs } : { backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md, gap: Space.xxs }}>
+        <T variant="label" muted>
+          {s.principleYours}
+        </T>
+        <T variant="small" testID={`principle.${r.key}.text`}>
           {text}
         </T>
-      ) : (
-        <>
-          <View style={{ backgroundColor: p.surfaceMuted, borderRadius: Radii.md, padding: Space.md }}>
-            <T variant="small" testID={`principle.${r.key}.text`}>
-              {text}
-            </T>
-          </View>
-          <Button kind={r.status === 'opportunity' ? 'tonal' : 'text'} label={actLabel} onPress={act} testID={`principle.${r.key}.act`} style={{ alignSelf: 'flex-start' }} />
-        </>
-      )}
+      </View>
+      {r.status !== 'good' && <Button kind={r.status === 'opportunity' ? 'tonal' : 'text'} label={actLabel} onPress={act} testID={`principle.${r.key}.act`} style={{ alignSelf: 'flex-start' }} />}
+      <Row gap={Space.xs}>
+        <Icon name="book" size={IconSize.xs} color={p.textSubtle} />
+        <View style={{ flex: 1 }}>
+          <T variant="small" muted>
+            {s.principleBook[r.key]}
+          </T>
+        </View>
+      </Row>
     </Card>
   );
 }
