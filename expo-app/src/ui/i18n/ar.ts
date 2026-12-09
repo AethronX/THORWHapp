@@ -969,7 +969,7 @@ export const ar: Strings = {
   personaProvisionalNote: (days, need) =>
     `مقروءة من ${arPlural(days, { zero: '٠ يوم', one: 'يوم واحد', two: 'يومين', few: `${days} أيام`, many: `${days} يومًا`, other: `${days} يوم` })}. تستقر بعد ثلاثة أسابيع، وقد تتغيّر قبلها.`,
   traitTitle: { paydayRush: 'بعد الراتب مباشرة', weekend: 'نهاية الأسبوع', focus: 'أكبر تصنيف' },
-  traitText: (share, baseline) => `${share} من مصروفك اليومي، مقابل ${baseline} لو كان موزّعًا بالتساوي.`,
+  traitText: (baseline) => `المعتاد لو توزّع بالتساوي: ${baseline}`,
   traitStrong: 'واضح',
   traitNormal: 'متوازن',
   gPayFirstTitle: (amount, goal) => `ادفع لنفسك أولًا: انقل ${amount} إلى «${goal}»`,

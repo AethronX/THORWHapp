@@ -65,6 +65,12 @@ Status key:
 | [THARWATI_TEST_REPORT](THARWATI_TEST_REPORT.md) | Actual check results | Current |
 | [THARWATI_RELEASE_CHECKLIST](THARWATI_RELEASE_CHECKLIST.md) | v1 scope, blockers, owner items | Current |
 | [THARWATI_CHANGELOG](THARWATI_CHANGELOG.md) | Changes in the audit batch | Current |
+| [THARWATI_COMPETITOR_RESEARCH](THARWATI_COMPETITOR_RESEARCH.md) | Six competitors: praise, complaints, principles taken | Current |
+| [THARWATI_DESIGN_SYSTEM](THARWATI_DESIGN_SYSTEM.md) | Tokens, type, components, rules (light + dark) | Current |
+| [THARWATI_UX_BENCHMARK](THARWATI_UX_BENCHMARK.md) | Core tasks vs competitor patterns | Current |
+| [THARWATI_SCREEN_AUDIT](THARWATI_SCREEN_AUDIT.md) | Screen scores on 10 criteria, before/after | Current |
+| [THARWATI_VISUAL_TEST_REPORT](THARWATI_VISUAL_TEST_REPORT.md) | 256-shot sweep: widths, RTL/LTR, light/dark | Current |
+| [THARWATI_DESIGN_CHANGELOG](THARWATI_DESIGN_CHANGELOG.md) | Design-revolution batch changes | Current |
 | [`SECURITY.md`](../SECURITY.md) | Initial v0.1 threat model | Historical |
 | [`PRIVACY.md`](../PRIVACY.md), [PRIVACY_POLICY_AR](PRIVACY_POLICY_AR.md) | What data exists and where; public policy draft | Reference |
 | [TESTING_STRATEGY](TESTING_STRATEGY.md) | Test layers, gaps, rules | **Canonical** |

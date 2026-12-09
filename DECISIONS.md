@@ -1639,3 +1639,15 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - The type check passes.
 - Lint shows 0 warnings.
 - The `ui` and `principles` tests pass.
+
+## D-127 — Money personality: a trait line without the repeated percentage
+**Why.** Each trait showed its share twice. The bar's trailing number said "18%", and the line below repeated "18% of your everyday spending, against 28% if spread evenly".
+
+**What changed.**
+- The line now gives only what the bar does not: «المعتاد لو توزّع بالتساوي: 28%».
+- The English line reads "Even spread would be 28%".
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 830 tests pass, including the voice test.

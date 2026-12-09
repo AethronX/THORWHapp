@@ -980,7 +980,7 @@ export const en = {
   personaProvisional: 'Early reading',
   personaProvisionalNote: (days: number, need: number) => `Read from ${days} days. It settles after three weeks, and can change until then.`,
   traitTitle: { paydayRush: 'Right after the salary', weekend: 'The weekend', focus: 'Largest category' } as Record<string, string>,
-  traitText: (share: string, baseline: string) => `${share} of your everyday spending, against ${baseline} if it were spread evenly.`,
+  traitText: (baseline: string) => `Even spread would be ${baseline}`,
   traitStrong: 'Clear',
   traitNormal: 'Balanced',
   gPayFirstTitle: (amount: string, goal: string) => `Pay yourself first: move ${amount} to "${goal}"`,

@@ -119,7 +119,7 @@ function TraitRow({ t }: { t: Trait }) {
         <Icon name={t.strong ? 'trendUp' : 'scales'} size={IconSize.xs} color={t.strong ? p.primary : p.textSubtle} />
         <View style={{ flex: 1 }}>
           <T variant="small" muted testID={`persona.t.${t.key}.text`}>
-            {`${t.strong ? s.traitStrong : s.traitNormal} · ${s.traitText(formatPercent(t.share), formatPercent(t.baseline))}`}
+            {`${t.strong ? s.traitStrong : s.traitNormal} · ${s.traitText(formatPercent(t.baseline))}`}
           </T>
         </View>
       </Row>
