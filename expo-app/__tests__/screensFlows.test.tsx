@@ -162,6 +162,20 @@ describe('month carry-over (D-082) on the home screen', () => {
     await screen.findByTestId('why.carried');
     expect(within(screen.getByTestId('why.carried')).getByText(/400\.000/)).toBeTruthy();
   });
+  test('the carried amount can be set by hand and put back to automatic (D-153)', async () => {
+    await seed({ income: null, prevIncome: 1000, expenses: [['food', 600, 11, 10]] });
+    open('/');
+    await screen.findByTestId('dashboard');
+    press('summary.why');
+    await screen.findByTestId('why.carried');
+    press('carry.edit');
+    typeIn('carry.editor.amount', '95.938');
+    press('carry.editor.save');
+    await waitFor(() => expect(within(screen.getByTestId('why.carried')).getByText(/95\.938/)).toBeTruthy());
+    press('carry.auto');
+    await waitFor(() => expect(within(screen.getByTestId('why.carried')).getByText(/400\.000/)).toBeTruthy());
+    expect(screen.queryByTestId('carry.auto')).toBeNull();
+  });
   test('an overspent November carries nothing into December', async () => {
     await seed({ income: null, prevIncome: 500, expenses: [['food', 800, 11, 10]] });
     open('/');

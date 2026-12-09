@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useTrack } from '../../ui/useTrack';
 import { safeToSpend } from '../../state/selectors';
-import { useAppState, useUi } from '../../ui/AppContext';
-import { Card, EmptyState, Row, Screen, T } from '../../ui/components';
+import { useAppState, useController, useUi } from '../../ui/AppContext';
+import { Button, Card, EmptyState, Row, runGuarded, Screen, T } from '../../ui/components';
+import { AmountEditor } from '../../ui/InlineEditor';
 import { formatDateNear } from '../../ui/format';
 import { Radii, Space } from '../../ui/theme';
 
@@ -19,8 +21,10 @@ const THIN_DATA = 5;
  */
 export default function Why() {
   const st = useAppState();
+  const c = useController();
   const { s, p, money, say } = useUi();
   useTrack('financial_insight_viewed');
+  const [editing, setEditing] = useState(false);
   const safe = safeToSpend(st);
   if (!safe)
     return (
@@ -57,7 +61,7 @@ export default function Why() {
     <Screen testID="why">
       <Card testID="why.lines">
         {line('why.income', s.whyIncome, `+ ${money(safe.incomeMinor)}`, s.whyTagEntered, p.positive)}
-        {safe.carriedMinor > 0 && line('why.carried', s.carriedOver, `+ ${money(safe.carriedMinor)}`, s.whyTagCarried, p.positive)}
+        {(safe.carriedMinor > 0 || st.carryManual) && line('why.carried', s.carriedOver, `+ ${money(safe.carriedMinor)}`, st.carryManual ? s.carryManualTag : s.whyTagCarried, p.positive)}
         {line('why.spent', s.whySpent, `− ${money(safe.spentMinor)}`, s.whyTagRecorded(safe.expenseCount), p.primary)}
         {safe.reserved.map((r, i) => line(`why.reserved.${i}`, s.whyReserved(r.name, formatDateNear(r.day, st.locale, st.today)), `− ${money(r.amountMinor)}`, s.whyTagOwed, p.negative))}
         {safe.plannedSavingMinor > 0 && line('why.saving', s.whySaving, `− ${money(safe.plannedSavingMinor)}`, s.whyTagPlan, p.primary)}
@@ -75,6 +79,25 @@ export default function Why() {
           </T>
         </View>
       </Card>
+      {/* D-153: the carried-over amount is the one input the user may overrule. */}
+      {editing ? (
+        <AmountEditor
+          testID="carry.editor"
+          title={s.carryEditTitle}
+          initialMinor={st.carryOverMinor}
+          allowEmpty
+          onSave={async (minor) => {
+            await runGuarded(() => c.setCarryOver(st.month, minor), s.errGeneric);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      ) : (
+        <Row gap={Space.sm} style={{ flexWrap: 'wrap' }}>
+          <Button kind="tonal" label={s.carryEdit} onPress={() => setEditing(true)} testID="carry.edit" />
+          {st.carryManual && <Button kind="text" label={s.carryAuto} onPress={() => runGuarded(() => c.setCarryOver(st.month, null), s.errGeneric)} testID="carry.auto" />}
+        </Row>
+      )}
       <Row gap={Space.sm}>
         <Card style={{ flex: 1 }} testID="why.data">
           <T variant="small" muted>

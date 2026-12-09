@@ -73,6 +73,9 @@ export interface AppState {
   readonly previousMonthHasIncome: boolean;
   /** Left over from earlier months and rolled into the viewed one (D-082). */
   readonly carryOverMinor: number;
+  /** The automatic carry for the viewed month, and whether the user replaced it by hand (D-153). */
+  readonly carryAutoMinor: number;
+  readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
   /** 6 months of totals ending at the viewed month (oldest first). */
@@ -91,6 +94,18 @@ export interface AppState {
  * and call methods; all money logic lives in the domain engine. Every
  * mutation: repository write -> reload the viewed month -> new snapshot.
  */
+/** Tolerant reader: anything malformed is ignored, never thrown. */
+export function parseCarryOverrides(raw: string | undefined): Record<string, number> {
+  try {
+    const o = raw ? JSON.parse(raw) : {};
+    const out: Record<string, number> = {};
+    if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (/^\d{4}-\d{2}$/.test(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0) out[k] = v;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 export class AppController {
   private repo: FinanceRepository | null = null;
   private listeners = new Set<() => void>();
@@ -137,6 +152,8 @@ export class AppController {
       holdingTxs: [],
       previousMonthHasIncome: false,
       carryOverMinor: 0,
+      carryAutoMinor: 0,
+      carryManual: false,
       profile: null,
       trend: [],
       previousSamePeriodExpensesMinor: null,
@@ -215,6 +232,9 @@ export class AppController {
       r.holdingTxs(),
       r.totalsBefore(month),
     ]);
+    const mk = `${month.year}-${String(month.month).padStart(2, '0')}`;
+    const overrides = parseCarryOverrides((await this.r.loadSettings())[SettingKeys.carryOverrides]);
+    const carryManual = typeof overrides[mk] === 'number';
     return {
       month,
       categories: all.filter((c) => !c.archived),
@@ -227,7 +247,9 @@ export class AppController {
       debts,
       assets,
       previousMonthHasIncome: incomes.length === 0 && prevIncomes.length > 0,
-      carryOverMinor: carriedIn(before),
+      carryOverMinor: carryManual ? (overrides[mk] as number) : carriedIn(before),
+      carryAutoMinor: carriedIn(before),
+      carryManual,
       trend,
       previousSamePeriodExpensesMinor: prevSamePeriod,
       holdings,
@@ -416,6 +438,16 @@ export class AppController {
   async setProfile(profile: Profile) {
     await this.r.setSetting(SettingKeys.profile, JSON.stringify(profile));
     this.set({ profile });
+  }
+
+  /** Set (minor) or clear (null → automatic) the carry-over that flows into `month` (D-153). */
+  async setCarryOver(month: YearMonth, minor: number | null) {
+    const mk = `${month.year}-${String(month.month).padStart(2, '0')}`;
+    const cur = parseCarryOverrides((await this.r.loadSettings())[SettingKeys.carryOverrides]);
+    if (minor == null) delete cur[mk];
+    else cur[mk] = Math.max(0, Math.round(minor));
+    await this.r.setSetting(SettingKeys.carryOverrides, JSON.stringify(cur));
+    await this.loadLatest(this.state.month);
   }
 
   async setLocale(locale: Locale) {

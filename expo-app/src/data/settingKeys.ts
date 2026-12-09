@@ -30,5 +30,7 @@ export const SettingKeys = {
   notify: 'notify_prefs',
   /** JSON ["YYYY-MM-DD", …]: days the user said nothing was spent; they keep the logging streak (D-118). */
   restDays: 'rest_days',
+  /** JSON { "YYYY-MM": minor } — carry-over the user typed in by hand for a month (D-153). */
+  carryOverrides: 'carry_overrides',
   /** JSON ["month", …]: which optional sections Home shows (D-125). */
 } as const;
