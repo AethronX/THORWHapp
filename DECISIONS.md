@@ -1683,3 +1683,34 @@ Tests: `__tests__/carryOver.test.ts` (domain rules plus a real month rollover in
 - Lint shows 0 warnings.
 - 831 tests pass.
 - The tab bar was screenshotted at 360 (Arabic) and 375 (English) with no clipped label.
+
+## D-129 — Home answers four questions in one fixed order (supersedes D-125's opt-in sections)
+**Why.** The brief asks Home to answer four questions: how much do I own, how much did I spend, how much is left, and what needs my attention. It also asks for one useful chart and the latest records, in that order. The owner chose this over D-125's switches (9 Dec 2026). A fixed order means no setup screen and no decisions before the app is useful.
+
+**What changed.**
+- **Order:**
+  1. The day's number and «سجّل بلمسة». These are unchanged; the number is what is left for today.
+  2. **«صافي الثروة»** (كم أملك؟): one figure, plus what you own and what you owe. It opens net worth.
+  3. **«هذا الشهر»** (كم أنفقت / كم تبقى؟): income, spent and left. It opens «ملخصك».
+  4. **One chart:** the last 7 days. It moved here from «ملخصك», so it is not shown twice.
+  5. **«يحتاج انتباهك»:** **one** item, chosen in this order:
+     - a payment due within 3 days;
+     - a budget over its limit;
+     - a budget at 80 % or more;
+     - a payment within 10 days.
+     Similar items are not listed one by one: the page behind the row holds the rest.
+  6. The latest records.
+- **Empty parts are not drawn.** A new user sees the number, logging and the first step: no zero, no empty chart, no alert.
+- **Removed:**
+  - «خصّص الرئيسية», its page and its setting;
+  - the goals section (goals is a tab now, D-128);
+  - the budgets section and the three-item upcoming list (both are replaced by the one alert).
+- **Data:** the stored `home_sections` row is no longer read. It is left in place: there is no migration and no data deleted.
+
+**Check.**
+- The type check passes.
+- Lint shows 0 warnings.
+- 827 tests pass.
+  - The 6 D-125 tests (its unit-test file and two flow tests) are replaced by two D-129 flow tests: a new user sees no section, and a full month shows the order and a single alert.
+  - The week-chart check in `ui.test` now reads Home instead of «ملخصك».
+- Screenshotted at 360 in light and dark.

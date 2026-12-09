@@ -13,7 +13,6 @@ import { MonthCard } from './MonthCard';
 import { AskBar } from './AskBar';
 import { WeeklyReviewCard } from './WeeklyReviewCard';
 import { ForYou } from './ForYou';
-import { WeekCard } from './WeekCard';
 import { Overview } from './Overview';
 
 /*
@@ -114,8 +113,6 @@ export default function SummaryScreen() {
             </T>
           </Section>
         )}
-
-        {current && <WeekCard />}
 
         <Overview noBudgets={budgeted.length === 0} />
       </Screen>

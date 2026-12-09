@@ -583,32 +583,36 @@ describe('appearance (D-124)', () => {
   });
 });
 
-describe('customizable home (D-125)', () => {
-  test('a brand-new month with no numbers shows no section at all: no zeros, no empty cards', async () => {
+describe('home answers four questions (D-129)', () => {
+  test('a brand-new month with no numbers shows no section at all: no zeros, no empty chart, no alert', async () => {
     await seed({ income: null });
     open('/');
     await screen.findByTestId('dashboard');
-    expect(screen.queryByTestId('home.s.month')).toBeNull();
-    expect(screen.queryByTestId('home.s.upcoming')).toBeNull();
-    expect(screen.getByTestId('home.customize')).toBeTruthy();
+    for (const id of ['home.s.month', 'home.s.netWorth', 'home.week', 'home.attention']) expect(screen.queryByTestId(id)).toBeNull();
+    // No way to switch sections on and off any more: the order is fixed.
+    expect(screen.queryByTestId('home.customize')).toBeNull();
   });
 
-  test('the month line shows by default; net worth appears only once turned on and once there is something to show', async () => {
-    await seed({ expenses: [['food', 40, 12, 2]] });
+  test('net worth, the month, the week chart and ONE alert, in that order; each opens its page', async () => {
+    const cat = await seed({ expenses: [['food', 85, 12, 8], ['transport', 10, 12, 7]] });
+    const db = await mockDriver.current.open();
+    const repo = new FinanceRepository(db, NOW);
+    await repo.setBudget(cat.get('food' as never)!, 100000); // 85 of 100 → 85 %
+    await repo.setBudget(cat.get('transport' as never)!, 50000); // 20 % → not worth a word
+    await repo.addAsset({ name: 'حساب التوفير', kind: 'bank', valueMinor: 2000000, isEstimate: false, today: { year: 2026, month: 12, day: 9 } });
+    await db.close();
     open('/');
     await screen.findByTestId('dashboard');
-    expect(screen.getByTestId('home.s.month.income')).toBeTruthy();
-    expect(within(screen.getByTestId('home.s.month.spent')).getByText(/40\.000/)).toBeTruthy();
-    expect(screen.queryByTestId('home.s.netWorth')).toBeNull();
-    press('home.customize');
-    await screen.findByTestId('homeSections');
-    fireEvent(screen.getByTestId('homeSections.netWorth'), 'valueChange', true);
-    fireEvent(screen.getByTestId('homeSections.month'), 'valueChange', false);
-    await waitFor(() => expect(screen.getByTestId('homeSections.netWorth').props.value).toBe(true));
-    act(() => router.back());
-    await screen.findByTestId('dashboard');
-    // Turned on, but no asset or debt recorded yet: still nothing on Home.
-    expect(screen.queryByTestId('home.s.netWorth')).toBeNull();
-    expect(screen.queryByTestId('home.s.month')).toBeNull();
+    expect(within(screen.getByTestId('home.s.netWorth.value')).getByText(/2,000\.000/)).toBeTruthy();
+    expect(within(screen.getByTestId('home.s.month.spent')).getByText(/95\.000/)).toBeTruthy();
+    expect(screen.getByTestId('home.week')).toBeTruthy();
+    // One alert only, the budget at 85 %; the transport budget is not mentioned anywhere on Home.
+    expect(screen.getByTestId(`home.attention.near:${cat.get('food' as never)}`).props.children).toBe(ar.homeAttnNear(ar.cat.food, '\u200E85%\u200E'));
+    expect(screen.queryByTestId(`home.attention.near:${cat.get('transport' as never)}`)).toBeNull();
+    const order = ['home.s.netWorth', 'home.s.month', 'home.week', 'home.attention', 'home.recent'].map((id) => JSON.stringify(screen.toJSON()).indexOf(`"testID":"${id}"`));
+    expect(order.every((x) => x >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    press('home.attention');
+    await screen.findByTestId('budgets');
   });
 });
