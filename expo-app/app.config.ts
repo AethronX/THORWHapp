@@ -28,6 +28,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const projectId: string | undefined = base.extra?.eas?.projectId;
   const withUpdates: ExpoConfig = projectId ? { ...base, updates: { ...base.updates, url: `https://u.expo.dev/${projectId}` } } : base;
 
+  // 3. Expo Go preview (D-137): Expo Go loads an EAS update only when its
+  //    runtime version is the SDK version ("exposdk:57.0.0"). Only the
+  //    `npm run expo-go:update` script sets THARWATI_EXPO_GO, so installed
+  //    builds keep the fingerprint policy from app.json.
+  if (process.env.THARWATI_EXPO_GO === '1') {
+    const sdkMajor = String(require('expo/package.json').version).split('.')[0];
+    return { ...withUpdates, runtimeVersion: `exposdk:${sdkMajor}.0.0` };
+  }
+
   if (process.env.APP_VARIANT !== 'preview') return withUpdates;
   // QA builds check for an EAS update on every launch; production keeps
   // `checkAutomatically: NEVER` so the shipped app makes no network calls.

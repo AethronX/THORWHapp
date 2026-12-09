@@ -1,8 +1,48 @@
 # تحديثات EAS: كيف تصل إلى الهاتف فعلًا
 
-> **القاعدة التي كلّفتنا أسابيع:** `eas update` **لا يصل إلى Expo Go**. التحديث المنشور بـ`runtimeVersion`
-> لا يُحمَّل في Expo Go؛ يلزم **بناء خاص بك** مثبَّت على الجهاز (development build أو preview build).
-> المصدر: <https://docs.expo.dev/build/updates/> — وانظر D-046.
+> **تصحيح D-137 (٩ ديسمبر ٢٠٢٦):** Expo Go **يفتح** تحديث EAS بشرط واحد: أن يكون `runtimeVersion` هو إصدار SDK
+> (`exposdk:57.0.0`). أما `fingerprint`، الموجود في `app.json` للبناءات المثبّتة، فلا يفتحه Expo Go. لذلك:
+> سكربت `npm run expo-go:update` يرفع نسخة بـ`exposdk`، وتبقى البناءات المثبّتة على `fingerprint`.
+
+## Expo Go، رابط دائم، بلا كمبيوتر شغّال (الطريقة الحالية)
+
+**مرة واحدة على اللابتوب:**
+
+```bash
+git clone https://github.com/AethronX/THORWHapp.git   # أو: git pull إذا موجود
+cd THORWHapp
+git checkout claude/great-brown-kz81yw
+cd expo-app
+npm install
+npx eas-cli@latest login          # حسابك أنت
+npx eas-cli@latest init           # يكتب projectId في app.json
+git add app.json && git commit -m "EAS project id"
+```
+
+**كل تحديث:**
+
+```bash
+git pull
+npm install
+npm run expo-go:update -- "وصف التحديث"
+```
+
+- **الرابط:** يطبع الأمر رابطًا ورمز QR. الرابط **نفسه كل مرة**، وكل رفع يستبدل ما يشير إليه بأحدث نسخة:
+
+  ```
+  exp://u.expo.dev/<projectId>?channel-name=expo-go&runtime-version=exposdk:57.0.0
+  ```
+
+- **على الهاتف:** امسح الرمز بالكاميرا، أو افتح الرابط من الهاتف، فيفتح في Expo Go.
+- **iPhone:** سجّل الدخول في Expo Go بنفس حساب Expo.
+- **بعد الإغلاق:** التحديث على خوادم Expo، فيبقى يعمل بعد إغلاق اللابتوب وعلى أي شبكة.
+- **التحديث القادم:** أغلق Expo Go تمامًا وافتحه، أو افتح الرابط مرة ثانية.
+
+**حدود:**
+- Expo Go يدعم آخر SDK فقط. إذا حدّث Expo Go إلى SDK أحدث من التطبيق، يتوقف الرابط حتى نرقّي SDK.
+- ما يحتاج بناءً خاصًا (الأيقونة، شاشة البداية، الإشعارات الفعلية) لا يظهر في Expo Go.
+
+## البناءات المثبّتة (development / preview)
 
 ## الصورة الكاملة
 
@@ -48,7 +88,7 @@ npx eas-cli@latest update --branch development --message "وصف التغيير"
 **التطبيق لا يتصل بالإنترنت ولا يرسل بياناتك**. سياسة الخصوصية مبنية على هذا، فلا تغيّره دون تحديثها.
 
 ## أخطاء شائعة
-- **«لم يتحدث» مع Expo Go** ← السبب الوحيد غالبًا: Expo Go لا يقرأ تحديثات EAS. استخدم `npx expo start`.
+- **«لم يتحدث» مع Expo Go** ← تأكد أنك رفعت بـ`npm run expo-go:update` (لا `eas update` مباشرة)، وأغلق Expo Go تمامًا ثم افتحه.
 - **التحديث لا يصل إلى البناء المثبّت** ← تأكد أن `--branch` مرتبط بالقناة `channel` نفسها في `eas.json`،
   وأن `app.json` ما زال يحمل `extra.eas.projectId`.
 - **غيّرت مكتبة أصلية أو إصدار SDK** ← التحديث لا يكفي، أعد البناء.

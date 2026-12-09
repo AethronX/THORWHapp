@@ -1860,3 +1860,20 @@ The English strings changed in the same places.
 - The type check passes.
 - Lint shows 0 warnings.
 - 827 tests pass.
+
+## D-137 — Expo Go opens EAS updates through a permanent link (corrects D-046)
+
+**Why.** The owner wants to open the app in Expo Go from a link that keeps working with the laptop off and on any network.
+- D-046 said Expo Go cannot load EAS updates. That holds only for our `fingerprint` runtime version.
+- Expo Go loads an update whose runtime version is the SDK version (`exposdk:57.0.0`).
+
+**Change.**
+- **`app.config.ts`:** when `THARWATI_EXPO_GO=1`, the runtime version becomes `exposdk:<SDK>.0.0`. Without that variable nothing changes: installed builds keep `fingerprint`, and production keeps `checkAutomatically: NEVER`.
+- **`npm run expo-go:update -- "message"`** (`scripts/expo-go-update.mjs`):
+  - It publishes to the `expo-go` channel with that variable set.
+  - It prints the permanent link `exp://u.expo.dev/<projectId>?channel-name=expo-go&runtime-version=exposdk:57.0.0` and a QR code.
+- **The owner runs it from their own laptop and their own Expo account.** No token is stored, and nothing was published from this session.
+
+**Docs.** `docs/EAS_UPDATE.md` was rewritten at the top.
+
+**Not verified here.** No device or Expo account is available in this session, so loading the link in Expo Go has not been tried. If it fails, the first thing to check is that Expo Go supports SDK 57.

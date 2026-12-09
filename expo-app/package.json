@@ -55,7 +55,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "check": "tsc --noEmit && jest",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "expo-go:update": "node scripts/expo-go-update.mjs"
   },
   "private": true,
   "jest": {
