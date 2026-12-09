@@ -1877,3 +1877,11 @@ The English strings changed in the same places.
 **Docs.** `docs/EAS_UPDATE.md` was rewritten at the top.
 
 **Not verified here.** No device or Expo account is available in this session, so loading the link in Expo Go has not been tried. If it fails, the first thing to check is that Expo Go supports SDK 57.
+
+## D-138 — Fix: Windows quoting bug in `expo-go:update` broke multi-word messages
+
+**Why.** On Windows, `child_process.spawnSync(..., { shell: true })` builds the `cmd.exe` command line by joining the argv array with plain spaces — it does not quote an argument that itself contains spaces (that only happens when `shell` is false). A message like `"آخر التحديثات"` therefore split into two separate cmd.exe arguments, and `eas-cli` rejected the second one as `Unexpected argument: التحديثات`. Found live: the owner hit it on their first real run (PowerShell, Windows 10).
+
+**Fix.** `scripts/expo-go-update.mjs` now wraps any argument containing whitespace in double quotes itself before building the Windows command line (`shell: false`, i.e. macOS/Linux, needs no change — Node already quotes correctly there).
+
+**Check.** `node --check`, `tsc --noEmit`, 827 tests — all pass. Not re-run on a real Windows machine from this session; the owner is re-running it.

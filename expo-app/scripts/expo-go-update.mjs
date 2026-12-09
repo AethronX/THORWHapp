@@ -28,12 +28,23 @@ if (!projectId) {
 const sdkMajor = String(require('expo/package.json').version).split('.')[0];
 const runtime = `exposdk:${sdkMajor}.0.0`;
 
+/**
+ * Node's child_process, when `shell: true` on Windows, builds the cmd.exe
+ * command line by joining the argv array with plain spaces — it does NOT
+ * quote arguments that contain spaces themselves (that quoting only happens
+ * automatically when `shell` is false). Without this, a multi-word message
+ * like "آخر التحديثات" gets split into two separate arguments by cmd.exe,
+ * and eas-cli rejects the second half as "Unexpected argument". So on
+ * Windows we quote any arg containing whitespace ourselves; elsewhere
+ * (shell: false) spawnSync already escapes args correctly, so this is a
+ * no-op.
+ */
+const onWindows = process.platform === 'win32';
+const winQuote = (a) => (onWindows && /\s/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
+const run = (cmd, args) => spawnSync(cmd, args.map(winQuote), { stdio: 'inherit', shell: onWindows, env: { ...process.env, THARWATI_EXPO_GO: '1' } });
+
 console.log(`\n→ رفع التحديث إلى القناة «${CHANNEL}» (runtime ${runtime})…\n`);
-const r = spawnSync('npx', ['--yes', 'eas-cli@latest', 'update', '--channel', CHANNEL, '--message', message, '--platform', 'all', '--non-interactive'], {
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-  env: { ...process.env, THARWATI_EXPO_GO: '1' },
-});
+const r = run('npx', ['--yes', 'eas-cli@latest', 'update', '--channel', CHANNEL, '--message', message, '--platform', 'all', '--non-interactive']);
 if (r.status !== 0) {
   console.error('\n✗ الرفع فشل. اقرأ الرسالة فوق. (هل سجّلت الدخول؟  npx eas-cli@latest login)\n');
   process.exit(r.status ?? 1);
@@ -43,4 +54,4 @@ const link = `exp://u.expo.dev/${projectId}?channel-name=${CHANNEL}&runtime-vers
 console.log('\n✓ تم الرفع. الرابط الدائم (نفسه كل مرة):\n');
 console.log(`  ${link}\n`);
 console.log('امسح هذا الرمز بكاميرا الهاتف، أو افتح الرابط من الهاتف، فيفتح في Expo Go:\n');
-spawnSync('npx', ['--yes', 'qrcode-terminal', link, '--small'], { stdio: 'inherit', shell: process.platform === 'win32' });
+run('npx', ['--yes', 'qrcode-terminal', link, '--small']);
