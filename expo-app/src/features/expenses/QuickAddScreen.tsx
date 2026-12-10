@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Keyboard, ScrollView, TextInput, View } from 'react-native';
 
 import { parseAmount , minorToEditable } from '../../core/amountParser';
-import { compareDays, Day, dayFromDate, dayToDate } from '../../core/dates';
+import { compareDays, Day, dayKey, dayFromDate, dayToDate } from '../../core/dates';
 import { keypadInput, KeypadKey } from '../../core/keypad';
 import { usualAmount } from '../../domain/habit';
 import { suggestCategory } from '../../domain/smart';
@@ -120,7 +120,7 @@ export default function QuickAdd() {
   }
 
   function moreDetails() {
-    router.replace({ pathname: '/expense/[id]', params: { id: 'new', amount, note, cat: categoryId != null ? String(categoryId) : '' } });
+    router.replace({ pathname: '/expense/[id]', params: { id: 'new', amount, note, cat: categoryId != null ? String(categoryId) : '', date: dayKey(day) } });
   }
 
   return (

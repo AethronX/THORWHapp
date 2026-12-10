@@ -1240,3 +1240,15 @@ test('quick add: a clear date chip opens the calendar, one tap picks a past day,
   press('quick.save');
   await waitFor(() => expect(screen.queryByTestId('quickAdd')).toBeNull());
 });
+
+test('the day chosen in quick add travels to «تفاصيل أكثر» instead of resetting to today', async () => {
+  app();
+  await onboard();
+  await addExpenseFromPanel();
+  await screen.findByTestId('quickAdd');
+  press('quick.yesterday');
+  press('quick.more');
+  await screen.findByTestId('expense.date');
+  // Fake clock is 2026-10-09: yesterday is the 8th.
+  expect(label('expense.date')).toMatch(/8/);
+});

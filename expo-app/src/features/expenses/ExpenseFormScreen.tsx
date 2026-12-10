@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { minorToEditable, parseAmount } from '../../core/amountParser';
-import { addDays, Day, dayKey } from '../../core/dates';
+import { addDays, Day, dayKey, parseDayKey } from '../../core/dates';
 import { categoriesByUse, isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Chip, DangerZone, Field, runGuarded, Screen, T } from '../../ui/components';
@@ -15,7 +15,7 @@ import { Space } from '../../ui/theme';
 
 /** Add (`/expense/new`) or edit (`/expense/<id>`) an expense. */
 export default function ExpenseForm() {
-  const { id, amount: amountParam, note: noteParam, cat: catParam } = useLocalSearchParams<{ id: string; amount?: string; note?: string; cat?: string }>();
+  const { id, amount: amountParam, note: noteParam, cat: catParam, date: dateParam } = useLocalSearchParams<{ id: string; amount?: string; note?: string; cat?: string; date?: string }>();
   const st = useAppState();
   const c = useController();
   const { s, p } = useUi();
@@ -25,7 +25,7 @@ export default function ExpenseForm() {
   const [categoryId, setCategoryId] = useState<number | null>(existing?.categoryId ?? (catParam ? Number(catParam) : null));
   // Default: today in the current month, else the 1st of the viewed month.
   const [date, setDate] = useState<Day>(
-    existing?.date ?? (isViewingCurrentMonth(st) ? st.today : { ...st.month, day: 1 }),
+    existing?.date ?? (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? parseDayKey(dateParam) : isViewingCurrentMonth(st) ? st.today : { ...st.month, day: 1 }),
   );
   const [note, setNote] = useState(existing?.note ?? noteParam ?? '');
   const [submitted, setSubmitted] = useState(false);

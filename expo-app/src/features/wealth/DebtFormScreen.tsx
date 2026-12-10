@@ -63,7 +63,7 @@ export default function DebtForm() {
     <>
       <Stack.Screen options={{ title: existing ? s.editDebt : s.addDebt }} />
       <Screen testID="debtForm" title={existing ? s.editDebt : s.addDebt}>
-        <Field testID="debt.name" label={s.debtName} value={name} onChangeText={setName} maxLength={40} error={errors.name} />
+        <Field testID="debt.name" autoFocus={!existing} label={s.debtName} value={name} onChangeText={setName} maxLength={40} error={errors.name} />
         <Field testID="debt.remaining" label={s.debtRemainingLabel} keyboardType="decimal-pad" value={remaining} onChangeText={setRemaining} suffix={sym} error={errors.remaining} ltr />
         <Field testID="debt.payment" label={s.debtPaymentLabel} keyboardType="decimal-pad" value={payment} onChangeText={setPayment} suffix={sym} error={errors.payment} ltr />
         <Field testID="debt.rate" label={s.debtRateLabel} keyboardType="decimal-pad" value={rate} onChangeText={setRate} suffix="%" error={errors.rate} ltr />

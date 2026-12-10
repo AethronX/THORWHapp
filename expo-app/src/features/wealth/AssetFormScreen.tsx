@@ -45,7 +45,7 @@ export default function AssetForm() {
     <>
       <Stack.Screen options={{ title: existing ? s.editAsset : s.addAsset }} />
       <Screen testID="assetForm" title={existing ? s.editAsset : s.addAsset}>
-        <Field testID="asset.name" label={s.assetName} value={name} onChangeText={setName} maxLength={40} error={submitted && name.trim() === '' ? s.errNameEmpty : null} />
+        <Field testID="asset.name" autoFocus={!existing} label={s.assetName} value={name} onChangeText={setName} maxLength={40} error={submitted && name.trim() === '' ? s.errNameEmpty : null} />
         <View style={{ gap: Space.sm }}>
           <T variant="label">{s.assetType}</T>
           <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>

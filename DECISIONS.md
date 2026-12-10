@@ -2056,3 +2056,12 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 - `rankShortcuts` now weights each expense by its amount (still fading with age, still boosted near the same time of day), so the categories with the most spending lead; ties keep a stable order. Test in `__tests__/habit.test.ts`.
 - `KeyboardAware` (`ui/components/Screen.tsx`, a `KeyboardAvoidingView`, `behavior="padding"`) wraps every page `Screen`, the expenses list (search field) and quick add. Android 15+ draws edge to edge, where the system no longer resizes the window for the keyboard, which is the likely cause. In quick add the keypad hides while the keyboard is up.
 **Checked.** Tests, tsc, eslint only. The keyboard behaviour cannot be seen in jest or on web; it needs a phone.
+
+## D-165 — مراجعة بقية الشاشات بقاعدة «أقل نقرات، لا شي مخفي»
+
+**Found and fixed.**
+- Bug from D-161: quick add → «تفاصيل أكثر» dropped the chosen date back to today. It now carries it (`date=YYYY-MM-DD`). Test added.
+- New goal: the target date offers «بعد 6 شهور · سنة · سنتين · 5 سنين» inside the calendar (clamped to short months).
+- New goal, debt and asset forms open with the keyboard on the first field (`autoFocus`, new records only), saving one tap.
+**Reviewed and left as is.** Budget (tap row → amount → save), income (per month, no daily date), goal deposit and debt payment (one amount, one button), expense form (date field already shows shortcuts today/yesterday/2 days).
+**Not reviewed in depth.** Holding form (263 lines), onboarding setup, settings pages.
