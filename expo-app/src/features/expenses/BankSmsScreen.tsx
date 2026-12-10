@@ -5,7 +5,7 @@ import { TextInput, View } from 'react-native';
 import { minorToEditable } from '../../core/amountParser';
 import { CURRENCIES } from '../../core/currency';
 import { dayFromDate, dayKey, dayToDate } from '../../core/dates';
-import { parseBankSms, type SmsCandidate } from '../../domain/smsParse';
+import { looseAmount, parseBankSms, type SmsCandidate } from '../../domain/smsParse';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Button, Card, Icon, Row, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -36,6 +36,7 @@ export default function BankSms() {
   const { text: linked } = useLocalSearchParams<{ text?: string }>();
   const [text, setText] = useState(() => (typeof linked === 'string' ? linked.slice(0, BANK_SMS_MAX) : ''));
   const sms = useMemo(() => parseBankSms(text, st.currency), [text, st.currency]);
+  const loose = useMemo(() => (sms == null ? looseAmount(text) : null), [sms, text]);
 
   // The same amount today or yesterday is probably this expense, already recorded.
   const duplicate = useMemo(() => {
@@ -104,6 +105,14 @@ export default function BankSms() {
       {text.trim() !== '' && sms == null && (
         <Card testID="bankSms.unknown">
           <Note icon="info" color={p.onSurfaceMuted} text={s.bankSmsUnknown} />
+          {loose != null && (
+            <Button
+              kind="tonal"
+              label={s.bankSmsLoose(loose)}
+              onPress={() => router.replace({ pathname: '/quick-add', params: { amount: loose } })}
+              testID="bankSms.loose"
+            />
+          )}
           <Button kind="outlined" label={s.bankSmsManual} onPress={() => router.replace('/quick-add')} testID="bankSms.manual" />
         </Card>
       )}

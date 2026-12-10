@@ -38,9 +38,9 @@ export interface SmsCandidate {
 
 /** Words that mark money leaving the account, per kind. */
 const DEBIT: [SmsKind, RegExp][] = [
-  ['withdrawal', /سحب\s*نقدي|سحب\s*من\s*الصراف|atm\s*(cash\s*)?withdrawal|cash\s*withdrawal/iu],
+  ['withdrawal', /سحب|مسحوب|atm\s*(cash\s*)?withdrawal|cash\s*withdrawal|withdrawn|withdrawal/iu],
   ['transfer', /تحويل|حوالة|transfer(red)?\s*(of|to)?/iu],
-  ['purchase', /شراء|عملية\s*شراء|خصم|نقاط\s*البيع|purchase|debited|pos\b|payment\s*of/iu],
+  ['purchase', /شراء|عملية|خصم|مدين|استخدام|دفع|نقاط\s*البيع|purchase|debit(?:ed)?|spent|paid|payment|txn|transaction|used\s*(?:at|for)|\bpos\b/iu],
 ];
 /** Words that mark money arriving. */
 const CREDIT = /إيداع|ايداع|راتب|استرداد|أضيف|اضيف|credited|deposit|salary|refund/iu;
@@ -48,18 +48,24 @@ const CREDIT = /إيداع|ايداع|راتب|استرداد|أضيف|اضيف|
 const NOT_A_TRANSACTION = /رمز\s*التحقق|كلمة\s*المرور|otp\b|verification\s*code|one[-\s]?time|لا\s*تشارك|do\s*not\s*share/iu;
 
 /** Currency written as a code (OMR) or in Arabic (ر.ع.). */
+/** A currency code, not letters inside another word, but fine when glued to digits ("RO12.500"). */
+const code = (c: string) => String.raw`(?<![A-Za-z])${c}(?![A-Za-z])`;
 const CURRENCY_WORDS: [string, RegExp][] = [
-  ['OMR', /\bOMR\b|ر\.?\s?ع\.?|ريال\s*عماني/iu],
-  ['SAR', /\bSAR\b|\bSR\b|ر\.?\s?س\.?|ريال\s*سعودي/iu],
-  ['AED', /\bAED\b|\bDHS?\b|د\.?\s?إ\.?|درهم/iu],
-  ['QAR', /\bQAR\b|ر\.?\s?ق\.?|ريال\s*قطري/iu],
-  ['KWD', /\bKWD\b|د\.?\s?ك\.?|دينار\s*كويتي/iu],
-  ['BHD', /\bBHD\b|د\.?\s?ب\.?|دينار\s*بحريني/iu],
-  ['JOD', /\bJOD\b|دينار\s*أردني/iu],
-  ['EGP', /\bEGP\b|جنيه/iu],
-  ['USD', /\bUSD\b|دولار/iu],
-  ['EUR', /\bEUR\b|يورو/iu],
+  // Omani banks often write «RO» / «R.O.» as well as «OMR».
+  ['OMR', new RegExp(`${code('OMR')}|${code('R\\.?\\s?O\\.?')}|ر\\.?\\s?ع\\.?|ريال\\s*عماني`, 'iu')],
+  ['SAR', new RegExp(`${code('SAR')}|${code('SR')}|ر\\.?\\s?س\\.?|ريال\\s*سعودي`, 'iu')],
+  ['AED', new RegExp(`${code('AED')}|${code('DHS?')}|د\\.?\\s?إ\\.?|درهم`, 'iu')],
+  ['QAR', new RegExp(`${code('QAR')}|ر\\.?\\s?ق\\.?|ريال\\s*قطري`, 'iu')],
+  ['KWD', new RegExp(`${code('KWD')}|د\\.?\\s?ك\\.?|دينار\\s*كويتي`, 'iu')],
+  ['BHD', new RegExp(`${code('BHD')}|د\\.?\\s?ب\\.?|دينار\\s*بحريني`, 'iu')],
+  ['JOD', new RegExp(`${code('JOD')}|دينار\\s*أردني`, 'iu')],
+  ['EGP', new RegExp(`${code('EGP')}|جنيه`, 'iu')],
+  ['USD', new RegExp(`${code('USD')}|دولار`, 'iu')],
+  ['EUR', new RegExp(`${code('EUR')}|يورو`, 'iu')],
 ];
+/** «ريال» alone is ambiguous (OMR, SAR, QAR…): it is read as the app's currency when that is a riyal. */
+const BARE_RIYAL = /ريال/u;
+const RIYAL_CURRENCIES = new Set(['OMR', 'SAR', 'QAR', 'YER']);
 
 const NUM = String.raw`\d{1,3}(?:[,٬]\d{3})*(?:[.٫]\d{1,3})?|\d+(?:[.٫]\d{1,3})?`;
 
@@ -85,12 +91,23 @@ function detectCurrency(text: string): string | null {
 }
 
 /** The number nearest the currency word, so "رصيد 300" is not taken for the amount. */
-function detectAmount(text: string, code: string): string | null {
-  const word = CURRENCY_WORDS.find(([c]) => c === code)![1].source;
+function detectAmount(text: string, code: string, bareWord?: string): string | null {
+  const word = bareWord ?? CURRENCY_WORDS.find(([c]) => c === code)![1].source;
   const after = new RegExp(String.raw`(?:${word})\s*(${NUM})`, 'iu').exec(text);
   if (after) return after[1];
   const before = new RegExp(String.raw`(${NUM})\s*(?:${word})`, 'iu').exec(text);
   return before ? before[1] : null;
+}
+
+/**
+ * Last resort for a message we did not understand (D-158): the first number that looks like
+ * money (has decimals), so the user can confirm it in the add screen instead of retyping.
+ * Never saved on its own; null when nothing in the text looks like an amount.
+ */
+export function looseAmount(text: string): string | null {
+  if (!text || NOT_A_TRANSACTION.test(text)) return null;
+  const m = new RegExp(String.raw`(?<![\d.,])(\d{1,3}(?:,\d{3})*[.٫]\d{2,3}|\d+[.٫]\d{2,3})(?![\d])`, 'u').exec(toAsciiDigits(text));
+  return m ? m[1].replace(/,/g, '').replace('٫', '.') : null;
 }
 
 /**
@@ -101,12 +118,17 @@ export function parseBankSms(text: string, currency: Currency): SmsCandidate | n
   if (!text || NOT_A_TRANSACTION.test(text)) return null;
   const t = text.replace(/‏|‎/g, '');
 
-  const code = detectCurrency(t);
+  let code = detectCurrency(t);
+  let bareWord: string | undefined;
+  if (!code && BARE_RIYAL.test(t) && RIYAL_CURRENCIES.has(currency.code)) {
+    code = currency.code;
+    bareWord = BARE_RIYAL.source;
+  }
   if (!code) return null;
   const spec = CURRENCIES.find((c) => c.code === code);
   if (!spec) return null;
 
-  const raw = detectAmount(toAsciiDigits(t), code);
+  const raw = detectAmount(toAsciiDigits(t), code, bareWord);
   if (raw == null) return null;
   const amount = parseAmount(raw, spec);
   if (!amount.ok) return null;
@@ -116,8 +138,10 @@ export function parseBankSms(text: string, currency: Currency): SmsCandidate | n
   if (isCredit) kind = 'credit';
   else {
     const hit = DEBIT.find(([, re]) => re.test(t));
-    if (!hit) return null; // Not clearly a transaction — a balance notice, an advert.
-    kind = hit[0];
+    // A card number or the word «card» beside an amount is a card transaction even when the
+    // verb is unfamiliar; a bare balance notice or advert has neither and stays null.
+    if (!hit && !CARD.test(t) && !/بطاقة|card/iu.test(t)) return null;
+    kind = hit ? hit[0] : 'purchase';
   }
 
   const merchant = (MERCHANT_STRONG.exec(t)?.[1] ?? MERCHANT_WEAK.exec(t)?.[1])?.trim() ?? null;

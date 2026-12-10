@@ -259,6 +259,7 @@ export const en = {
   milestoneBody: 'A small habit builds money awareness. Share it and encourage a friend to start.',
   milestoneShare: 'Share my progress',
   milestoneShareText: (n: number) => `I've logged ${n} days in a row in Tharwati, the app that understands your money situation, works offline and keeps your data on your phone. Try it!`,
+  bankSmsLoose: (amount: string) => `I could not read the whole message. Is the amount ${amount}? Open it to confirm`,
   qGoal: 'What matters most to you right now?',
   goalEmergency: 'Build an emergency fund',
   goalControl: 'Get my spending under control',
