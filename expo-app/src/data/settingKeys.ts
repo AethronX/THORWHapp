@@ -40,6 +40,8 @@ export const SettingKeys = {
   lastBackup: 'last_backup',
   /** JSON RecurringPlan[] (domain/recurringPlans.ts): fixed monthly payments the app records by itself (D-173). */
   recurringPlans: 'recurring_plans',
+  /** 1..28: the day the financial month starts (salary day); default 1 = calendar month (D-176). */
+  cycleStart: 'cycle_start',
   /** "YYYY-MM" of the month the automatic salary was last recorded for. */
   salaryApplied: 'salary_applied',
   /** JSON ["month", …]: which optional sections Home shows (D-125). */

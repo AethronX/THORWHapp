@@ -27,3 +27,15 @@ export function parseSalaryPlan(raw: string | undefined): SalaryPlan | null {
     return null;
   }
 }
+
+/** Defensive parse of the dismissed-guidance setting (string → string map only). */
+export function parseDismissed(json: string | undefined): Record<string, string> {
+  if (!json) return {};
+  try {
+    const v = JSON.parse(json) as unknown;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  } catch {
+    return {};
+  }
+}

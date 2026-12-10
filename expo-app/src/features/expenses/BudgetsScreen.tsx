@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { HeroHeader } from '../../ui/heroBand';
 
-import { budgetOutlooks, spends, totalBudget } from '../../state/selectors';
+import { budgetOutlooks, cycleDate, spends, totalBudget } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { CategoryBadge, Row, runGuarded, Screen, T, TotalRow } from '../../ui/components';
 import { categoryLabel, formatDayShort } from '../../ui/format';
@@ -81,7 +81,7 @@ export default function Budgets() {
                 )}
                 {o?.status === 'willExceed' && (
                   <T variant="small" color={p.warning} testID={`budget.outlook.${cat.id}`}>
-                    {s.budgetRunout(formatDayShort({ year: st.today.year, month: st.today.month, day: o.day }, st.locale))}
+                    {s.budgetRunout(formatDayShort(cycleDate(st, o.day), st.locale))}
                   </T>
                 )}
                 {o?.status === 'within' && (

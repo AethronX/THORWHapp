@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { minorToEditable } from '../../core/amountParser';
-import { dayKey } from '../../core/dates';
+import { cycleOf } from '../../core/cycle';
+import { dayKey, sameMonth } from '../../core/dates';
 import { guidanceBasis, type Guidance } from '../../domain/guidance';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, Icon, Row, runGuarded, T } from '../../ui/components';
@@ -134,7 +135,7 @@ function Step({ g, text, onAct, onDismiss, prominent = false }: { g: Guidance; t
   const st = useAppState();
   const { s, p } = useUi();
   const [why, setWhy] = useState(false);
-  const monthsOfData = st.trend.filter((t) => t.expensesMinor > 0 && !(t.month.year === st.today.year && t.month.month === st.today.month)).length;
+  const monthsOfData = st.trend.filter((t) => t.expensesMinor > 0 && !sameMonth(t.month, cycleOf(st.today, st.cycleStart))).length;
   const basis = guidanceBasis(g.kind, monthsOfData, st.today);
   return (
     <View style={{ gap: Space.sm }} testID={`guidance.${g.id}`}>

@@ -1,10 +1,10 @@
 import { focusOptions } from '../domain/quizFlow';
 import { backupDue } from '../domain/backupReminder';
+import { cycleDaysLeft, cycleOf, cycleStartDay, paceDay } from '../core/cycle';
 import { addDays, Day, dayKey, dayToDate, daysInMonth, monthOf, sameMonth } from '../core/dates';
 import * as fe from '../domain/financeEngine';
 import {
   averageSpending,
-  daysLeftInMonth,
   daysUntilPayday,
   daysToNextPayday,
   healthScore,
@@ -27,10 +27,20 @@ import { moneyMachine as findMoney, MoneyMachine } from '../domain/moneyMachine'
 import { dailyTotals, detectRecurring, RecurringPayment, unusualExpense, UnusualExpense, weekdayPattern, WeekdayPattern } from '../domain/smart';
 import { suggestPlan } from '../domain/profile';
 import { budgetOutlook, BudgetOutlook, goalEta, GoalEta } from '../domain/forecast';
-import { EMERGENCY_GOAL_NAMES, type Category, type CategorySpend } from '../domain/models';
+import { EMERGENCY_GOAL_NAMES, type Category, type CategorySpend, type Expense } from '../domain/models';
 import { DUE_NOTICE_DAYS, HORIZON_DAYS, type NotifyFacts } from '../domain/notifyPlan';
 import { rankShortcuts, usualLogMinute } from '../domain/habit';
 import type { AppState } from './appController';
+
+/**
+ * «Today» and the loaded history moved back by `cycleStart - 1` days (D-176), so month-based domain code
+ * (guidance, principles, readiness) sees the financial month as a calendar month. Used only for amounts and
+ * ids, never for a date that is shown. Identical to the real values when the cycle starts on the 1st.
+ */
+function cycleView(s: AppState): { today: Day; history: readonly Expense[] } {
+  if (s.cycleStart === 1) return { today: s.today, history: s.history };
+  return { today: paceDay(s.today, s.cycleStart), history: s.history.map((e) => ({ ...e, date: paceDay(e.date, s.cycleStart) })) };
+}
 
 export const incomeTotal = (s: AppState) => fe.sumMinor(s.incomes.map((i) => i.amountMinor));
 export const expenseTotal = (s: AppState) => fe.sumMinor(s.expenses.map((e) => e.amountMinor));
@@ -41,7 +51,7 @@ export const availableTotal = (s: AppState) => incomeTotal(s) + s.carryOverMinor
 /** What is left of that after this month's spending (may be negative). */
 export const monthRemaining = (s: AppState) => availableTotal(s) - expenseTotal(s);
 export const totalBudget = (s: AppState) => fe.sumMinor(s.budgets.values());
-export const isViewingCurrentMonth = (s: AppState) => sameMonth(s.month, monthOf(s.today));
+export const isViewingCurrentMonth = (s: AppState) => sameMonth(s.month, cycleOf(s.today, s.cycleStart));
 
 /** Per-category spend incl. budgeted-but-unspent categories, largest first. */
 export function spends(s: AppState): CategorySpend[] {
@@ -116,7 +126,7 @@ export function safeToSpend(s: AppState): SafeToSpend | null {
   if (!isViewingCurrentMonth(s) || available <= 0) return null;
   const payday = s.profile?.payday ?? null;
   // On payday itself the salary must last until the NEXT payday.
-  const daysLeft = payday != null ? daysUntilPayday(s.today, payday) || daysToNextPayday(s.today, payday) : daysLeftInMonth(s.today);
+  const daysLeft = payday != null ? daysUntilPayday(s.today, payday) || daysToNextPayday(s.today, payday) : cycleDaysLeft(s.today, s.cycleStart);
   const plannedSavingMinor = s.profile ? suggestPlan(s.profile, income, s.currency).monthlySavingMinor : 0;
   const reserved = dueBeforePayday(s, daysLeft);
   const reservedMinor = reserved.reduce((a, r) => a + r.amountMinor, 0);
@@ -142,7 +152,7 @@ export function monthEndForecast(s: AppState): number | null {
   const fixed = spends(s)
     .filter((x) => x.category.key != null && (FIXED_CATEGORY_KEYS as readonly string[]).includes(x.category.key))
     .reduce((a, x) => a + x.spentMinor, 0);
-  return projectMonthEndSpending(spent - fixed, s.today, fixed);
+  return projectMonthEndSpending(spent - fixed, paceDay(s.today, s.cycleStart), fixed);
 }
 
 // -- smart (src/domain/smart.ts) -----------------------------------------------
@@ -154,36 +164,41 @@ export function fixedCategoryIds(s: AppState): Set<number> {
 }
 
 /** Recurring payments seen in the 3 months before the viewed month. */
-export const recurring = (s: AppState): RecurringPayment[] => detectRecurring(s.history, s.month, fixedCategoryIds(s));
+export const recurring = (s: AppState): RecurringPayment[] => detectRecurring(cycleView(s).history, s.month, fixedCategoryIds(s));
 
 /** Everyday-spending weekday habit over the loaded history (fixed bills excluded). */
 export const weekdayHabit = (s: AppState): WeekdayPattern | null => weekdayPattern(s.history, fixedCategoryIds(s));
 
 /** Latest unusually large everyday expense of the viewed month. */
-export const unusual = (s: AppState): UnusualExpense | null => unusualExpense(s.history, s.month, fixedCategoryIds(s));
+export const unusual = (s: AppState): UnusualExpense | null => unusualExpense(cycleView(s).history, s.month, fixedCategoryIds(s));
 
 /** Everyday spending per day of the viewed month (rent and bills excluded, so habits show). */
 export function calendar(s: AppState): number[] {
   const fixed = fixedCategoryIds(s);
+  const shift = (e: Expense) => (s.cycleStart === 1 ? e : { ...e, date: paceDay(e.date, s.cycleStart) });
   return dailyTotals(
-    s.expenses.filter((e) => !fixed.has(e.categoryId)),
+    s.expenses.filter((e) => !fixed.has(e.categoryId)).map(shift),
     s.month,
   );
 }
 
 // -- guidance (src/domain/guidance.ts) -------------------------------------------
 
+/** The real date of day number `dayInCycle` of the viewed financial month (a run-out day from the forecast is one). */
+export const cycleDate = (s: AppState, dayInCycle: number): Day => addDays(cycleStartDay(s.month, s.cycleStart), dayInCycle - 1);
+
 /** Ranked next steps for the CURRENT month, minus those dismissed this month. */
 export function guidance(s: AppState, names: { emergency: string; season: (key: SeasonKey, year: number) => string }): Guidance[] {
   if (!isViewingCurrentMonth(s)) return [];
   const income = incomeTotal(s);
   const next = nextSeason(s.today);
+  const v = cycleView(s);
   const items = buildGuidance({
-    today: s.today,
+    today: v.today,
     incomeMinor: income,
     expensesMinor: expenseTotal(s),
     spends: spends(s),
-    history: s.history,
+    history: v.history,
     categories: [...s.categoriesById.values()],
     goals: s.goals,
     assets: s.assets,
@@ -200,11 +215,12 @@ export function guidance(s: AppState, names: { emergency: string; season: (key: 
 
 /** Book principles checked against the CURRENT month's data. */
 export function principles(s: AppState): PrincipleResult[] {
+  const v = cycleView(s);
   return evaluatePrinciples({
-    today: s.today,
+    today: v.today,
     incomeMinor: incomeTotal(s),
     expensesMinor: monthEndForecast(s) ?? expenseTotal(s),
-    history: s.history,
+    history: v.history,
     categories: [...s.categoriesById.values()],
     spends: spends(s),
     goals: s.goals,
@@ -222,7 +238,7 @@ export function persona(s: AppState): Persona {
 
 /** Investment readiness from the CURRENT month's data. */
 export function readiness(s: AppState) {
-  const totals = essentialMonthTotals(s.history, [...s.categoriesById.values()], monthOf(s.today));
+  const totals = essentialMonthTotals(cycleView(s).history, [...s.categoriesById.values()], monthOf(cycleView(s).today));
   return investReadiness({
     monthlyEssentialMinor: totals.length >= 2 ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : null,
     liquidMinor: liquidSavings(s.goals, s.assets),
@@ -230,7 +246,7 @@ export function readiness(s: AppState) {
     incomeMinor: incomeTotal(s),
     expensesMinor: monthEndForecast(s) ?? expenseTotal(s),
     // Complete months only: the open month would always look "unsteady".
-    pastMonthTotals: s.trend.filter((t) => !sameMonth(t.month, monthOf(s.today))).map((t) => t.expensesMinor),
+    pastMonthTotals: s.trend.filter((t) => !sameMonth(t.month, cycleOf(s.today, s.cycleStart))).map((t) => t.expensesMinor),
     goals: s.goals,
     emergencyNames: Object.values(EMERGENCY_GOAL_NAMES),
   });
@@ -444,7 +460,7 @@ export function budgetOutlooks(s: AppState): Map<number, BudgetOutlook> {
   const fixed = fixedCategoryIds(s);
   for (const x of spends(s)) {
     if (x.limitMinor == null || x.limitMinor === 0 || fixed.has(x.category.id)) continue;
-    out.set(x.category.id, budgetOutlook({ spentMinor: x.spentMinor, limitMinor: x.limitMinor, today: s.today }));
+    out.set(x.category.id, budgetOutlook({ spentMinor: x.spentMinor, limitMinor: x.limitMinor, today: paceDay(s.today, s.cycleStart) }));
   }
   return out;
 }

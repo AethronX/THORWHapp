@@ -1,9 +1,10 @@
 /** States and feedback: empty, loading, month switcher, confirm and guarded actions. */
 import { ReactNode } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { cycleEndDay, cycleOf, cycleStartDay } from '../../core/cycle';
 import { addMonths } from '../../core/dates';
 import { useAppState, useController, useUi } from '../AppContext';
-import { formatMonth, hijriMonthLabel } from '../format';
+import { formatDayShort, formatMonth, hijriMonthLabel } from '../format';
 import { IconName } from '../icons';
 import { Radii, Space } from '../theme';
 import { Icon, T } from './Text';
@@ -49,8 +50,12 @@ export function MonthSwitcher({ compact = false }: { compact?: boolean } = {}) {
   const st = useAppState();
   const c = useController();
   const { s, p } = useUi();
-  const isCurrent = st.month.year === st.today.year && st.month.month === st.today.month;
-  const hijri = hijriMonthLabel(st.month, st.locale);
+  const cs = st.cycleStart;
+  const nowMonth = cycleOf(st.today, cs);
+  const isCurrent = st.month.year === nowMonth.year && st.month.month === nowMonth.month;
+  // A financial month that starts on payday is named by its dates («25 ديسمبر – 24 يناير»), not by one month (D-176).
+  const label = cs === 1 ? formatMonth(st.month, st.locale) : `${formatDayShort(cycleStartDay(st.month, cs), st.locale)} – ${formatDayShort(cycleEndDay(st.month, cs), st.locale)}`;
+  const hijri = cs === 1 ? hijriMonthLabel(st.month, st.locale) : null;
   if (compact) {
     // A pill for a screen header: the month and its arrows, nothing else (the Hijri month goes under the title).
     return (
@@ -58,7 +63,7 @@ export function MonthSwitcher({ compact = false }: { compact?: boolean } = {}) {
       <Row gap={0} style={{ flexShrink: 0, backgroundColor: p.surface, borderRadius: Radii.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
         <IconButton compact testID="month.prev" icon="back" label={s.prevMonth} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
         <T variant="label" testID="month.label">
-          {formatMonth(st.month, st.locale)}
+          {label}
         </T>
         <IconButton compact testID="month.next" icon="forward" label={s.nextMonth} disabled={isCurrent} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, 1)), s.errLoad)} />
       </Row>
@@ -69,7 +74,7 @@ export function MonthSwitcher({ compact = false }: { compact?: boolean } = {}) {
       <IconButton testID="month.prev" icon="back" label={s.prevMonth} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
       <View style={{ flexShrink: 1 }}>
         <T variant="subtitle" center testID="month.label">
-          {formatMonth(st.month, st.locale)}
+          {label}
         </T>
         {/* The Hijri month underneath, when the device can produce it (D-055):
             many users live by it, and nothing here depends on it being there. */}
@@ -122,7 +127,7 @@ export function CurrentMonthOnly() {
   return (
     <Card testID="currentMonthOnly">
       <T>{s.currentMonthOnly(formatMonth(st.month, st.locale))}</T>
-      <Button label={s.goToCurrentMonth} onPress={() => runGuarded(() => c.setMonth({ year: st.today.year, month: st.today.month }), s.errLoad)} testID="currentMonthOnly.go" />
+      <Button label={s.goToCurrentMonth} onPress={() => runGuarded(() => c.setMonth(cycleOf(st.today, st.cycleStart)), s.errLoad)} testID="currentMonthOnly.go" />
     </Card>
   );
 }

@@ -9,7 +9,7 @@ import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
 import { SCHEMA_VERSION , migrate } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
-import { addMonths, Day, dayFromDate, dayKey, monthOf, sameMonth, YearMonth } from '../core/dates';
+import { addMonths, Day, dayFromDate, dayKey, monthKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
@@ -18,7 +18,8 @@ import { carriedIn, type MonthTotals } from '../domain/analytics';
 import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
 import { parseProfile, Profile } from '../domain/profile';
 import type { Day as DayT } from '../core/dates';
-import { parseCarryOverrides, parseSalaryPlan, type SalaryPlan } from './settingsParse';
+import { parseCarryOverrides, parseDismissed, parseSalaryPlan, type SalaryPlan } from './settingsParse';
+import { clampCycleStart, cycleOf, paceDay } from '../core/cycle';
 import { canAddPlan, firstApplied, parseRecurringPlans, type RecurringPlan } from '../domain/recurringPlans';
 import { runRecurring, runSalary } from './autoPlans';
 export type { SalaryPlan };
@@ -49,6 +50,8 @@ export interface AppState {
   readonly textScale: number;
   /** Last full backup shared (epoch ms), D-174. */
   readonly lastBackupAt: number | null;
+  /** Day of the month the financial month starts on (1 = calendar month, D-176). */
+  readonly cycleStart: number;
   /** Guidance the user dismissed: id → month key "YYYY-MM". */
   readonly dismissedGuidance: Readonly<Record<string, string>>;
   /** What the «For you» card learned from this user's taps (domain/feed.ts). Device only. */
@@ -132,6 +135,7 @@ export class AppController {
       arabicDigits: false,
       textScale: 1,
       lastBackupAt: null,
+      cycleStart: 1,
       dismissedGuidance: {},
       feedPrefs: EMPTY_PREFS,
       reviewLog: EMPTY_LOG,
@@ -197,7 +201,8 @@ export class AppController {
       }
       this.repo = new FinanceRepository(db, this.clock);
       const patch = await this.readSettings();
-      this.set({ ...patch, ...(await this.load(this.state.month)), status: 'ready' });
+      this.useCycle(patch.cycleStart ?? 1);
+      this.set({ ...patch, ...(await this.load(this.nowMonth)), status: 'ready' });
       await this.applyAutoSalary();
       await this.applyRecurring();
       void this.track('app_opened');
@@ -219,7 +224,8 @@ export class AppController {
   private async load(month: YearMonth): Promise<Partial<AppState>> {
     const r = this.r;
     const today = dayFromDate(this.clock());
-    const isCurrentMonth = sameMonth(month, monthOf(today));
+    const cs = r.cycleStart;
+    const isCurrentMonth = sameMonth(month, cycleOf(today, cs));
     // Independent reads run together: SQLite still serialises them, but the
     // awaits no longer queue one after another (performance review #16).
     const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs, before] = await Promise.all([
@@ -232,19 +238,19 @@ export class AppController {
       r.assets(),
       r.incomesFor(addMonths(month, -1)),
       r.monthlyTotals(month, 6),
-      isCurrentMonth ? r.expensesUntil(addMonths(month, -1), today.day) : Promise.resolve(null),
+      isCurrentMonth ? r.expensesUntil(addMonths(month, -1), paceDay(today, cs).day) : Promise.resolve(null),
       r.holdings(),
       r.holdingTxs(),
       r.totalsBefore(month),
     ]);
-    const mk = `${month.year}-${String(month.month).padStart(2, '0')}`;
+    const mk = monthKey(month);
     const overrides = parseCarryOverrides((await this.r.loadSettings())[SettingKeys.carryOverrides]);
     const carryManual = typeof overrides[mk] === 'number';
     return {
       month,
       categories: all.filter((c) => !c.archived),
       categoriesById: new Map(all.map((c) => [c.id, c])),
-      expenses: history.filter((e) => sameMonth(monthOf(e.date), month)),
+      expenses: history.filter((e) => sameMonth(cycleOf(e.date, cs), month)),
       history,
       incomes,
       budgets: new Map(budgets.map((b) => [b.categoryId, b.limitMinor])),
@@ -279,6 +285,7 @@ export class AppController {
       country: countryFromCode(s[SettingKeys.country])?.code ?? null,
       haptics: s[SettingKeys.haptics] !== '0',
       arabicDigits: s[SettingKeys.digits] === 'arab',
+      cycleStart: clampCycleStart(Number(s[SettingKeys.cycleStart])),
       lastBackupAt: Number(s[SettingKeys.lastBackup]) > 0 ? Number(s[SettingKeys.lastBackup]) : null,
       textScale: s[SettingKeys.textScale] === '1.3' ? 1.3 : s[SettingKeys.textScale] === '1.15' ? 1.15 : 1,
       dismissedGuidance: parseDismissed(s[SettingKeys.dismissedGuidance]),
@@ -303,6 +310,7 @@ export class AppController {
     if (!parsed.ok) return parsed;
     await this.r.restoreTables(parsed.tables);
     const patch = await this.readSettings();
+    this.useCycle(patch.cycleStart ?? 1);
     this.pendingMonth = null;
     this.set({ ...patch, ...(await this.load(this.state.month)), status: 'ready' });
     return parsed;
@@ -349,8 +357,28 @@ export class AppController {
     this.repo = null;
   }
 
+  /** The current financial month (D-176): the calendar month unless the user starts it on payday. */
+  private get nowMonth(): YearMonth {
+    return cycleOf(dayFromDate(this.clock()), this.state.cycleStart);
+  }
+
+  /** Tell the repository (SQL grouping) and the rollover tracker which day the financial month starts on. */
+  private useCycle(cs: number) {
+    this.r.cycleStart = cs;
+    this.state = { ...this.state, cycleStart: cs };
+    this.lastSeenCurrentMonth = this.nowMonth;
+  }
+
+  /** Move the start of the financial month (D-176). Nothing stored changes; only how it is grouped. */
+  async setCycleStart(n: number) {
+    const cs = clampCycleStart(n);
+    await this.r.setSetting(SettingKeys.cycleStart, String(cs));
+    this.useCycle(cs);
+    await this.setMonth(this.nowMonth);
+  }
+
   get isCurrentMonth(): boolean {
-    return sameMonth(this.state.month, monthOf(dayFromDate(this.clock())));
+    return sameMonth(this.state.month, this.nowMonth);
   }
 
   private backgroundedAt: number | null = null;
@@ -362,7 +390,7 @@ export class AppController {
 
   /** On return to foreground: follow a month rollover if viewing "now". */
   async onResumed() {
-    const now = monthOf(dayFromDate(this.clock()));
+    const now = this.nowMonth;
     const prev = this.lastSeenCurrentMonth;
     // Only mark the rollover as seen once the app is in a state that can act on
     // it; otherwise a resume during loading swallowed it and the app sat on
@@ -441,8 +469,7 @@ export class AppController {
     );
     if (args.salaryPlan) {
       // This month's salary was just recorded by onboarding; the plan takes over from next month.
-      const m = monthOf(dayFromDate(this.clock()));
-      await this.r.setSetting(SettingKeys.salaryApplied, `${m.year}-${String(m.month).padStart(2, '0')}`);
+      await this.r.setSetting(SettingKeys.salaryApplied, monthKey(this.nowMonth));
       await this.setSalaryPlan(args.salaryPlan);
     }
     void this.track('onboarding_completed');
@@ -469,7 +496,7 @@ export class AppController {
   /** On or after payday this month gets the salary once, never twice (autoPlans.ts, D-156). */
   async applyAutoSalary() {
     const plan = this.state.salaryPlan;
-    if (plan && (await runSalary(this.r, plan, dayFromDate(this.clock())))) await this.loadLatest(this.state.month);
+    if (plan && (await runSalary(this.r, plan, dayFromDate(this.clock()), this.state.cycleStart))) await this.loadLatest(this.state.month);
   }
 
   /** Record the fixed monthly payments that have come due (D-173); safe to call any time. */
@@ -499,7 +526,7 @@ export class AppController {
 
   /** Set (minor) or clear (null → automatic) the carry-over that flows into `month` (D-153). */
   async setCarryOver(month: YearMonth, minor: number | null) {
-    const mk = `${month.year}-${String(month.month).padStart(2, '0')}`;
+    const mk = monthKey(month);
     const cur = parseCarryOverrides((await this.r.loadSettings())[SettingKeys.carryOverrides]);
     if (minor == null) delete cur[mk];
     else cur[mk] = Math.max(0, Math.round(minor));
@@ -532,8 +559,7 @@ export class AppController {
 
   /** "Not now" on a guidance step: hidden for the rest of the current month. */
   async dismissGuidance(id: string) {
-    const now = monthOf(dayFromDate(this.clock()));
-    const key = `${now.year}-${String(now.month).padStart(2, '0')}`;
+    const key = monthKey(this.nowMonth);
     // Keep only this month's entries so the setting never grows.
     const kept = Object.fromEntries(Object.entries(this.state.dismissedGuidance).filter(([, v]) => v === key));
     const dismissedGuidance = { ...kept, [id]: key };
@@ -547,8 +573,7 @@ export class AppController {
    * the month). Stored in the settings table only.
    */
   async feedLearn(topic: FeedTopic, signal: FeedSignal, itemId?: string) {
-    const now = monthOf(dayFromDate(this.clock()));
-    const key = `${now.year}-${String(now.month).padStart(2, '0')}`;
+    const key = monthKey(this.nowMonth);
     const feedPrefs = learn(this.state.feedPrefs, key, topic, signal, itemId);
     await this.r.setSetting(SettingKeys.feedPrefs, JSON.stringify(feedPrefs));
     this.set({ feedPrefs });
@@ -631,33 +656,26 @@ export class AppController {
   deleteHoldingTx = (id: number) => this.mutate((r) => r.deleteHoldingTx(id));
   updateExpense = (e: Expense) => this.mutate((r) => r.updateExpense(e));
   deleteExpense = (id: number) => this.mutate((r) => r.deleteExpense(id));
-
   addIncome = (amountMinor: number, label = '') => this.mutate((r) => r.addIncome(this.state.month, amountMinor, label)).then(this.after('salary_setup_completed'));
   updateIncome = (e: IncomeEntry) => this.mutate((r) => r.updateIncome(e));
   deleteIncome = (id: number) => this.mutate((r) => r.deleteIncome(id));
   copyIncomeFromPreviousMonth = () => this.mutate((r) => r.copyIncome(addMonths(this.state.month, -1), this.state.month)).then(this.after('salary_setup_completed'));
-
   setBudget = (categoryId: number, limitMinor: number | null) => {
     const isNew = limitMinor !== null && !this.state.budgets.has(categoryId);
     return this.mutate((r) => r.setBudget(categoryId, limitMinor)).then(isNew ? this.after('budget_created') : (x) => x);
   };
-
   addCategory = (name: string) => this.mutate((r) => r.addCategory(name));
   renameCategory = (id: number, name: string) => this.mutate((r) => r.renameCategory(id, name));
   removeCategory = (id: number) => this.mutate((r) => r.removeCategory(id));
-
   addGoal = (args: { name: string; targetMinor: number; targetDate: Day; initialSavedMinor?: number }) => this.mutate((r) => r.addGoal({ ...args, today: dayFromDate(this.clock()) })).then(this.after('goal_created'));
   updateGoal = (args: { id: number; name: string; targetMinor: number; targetDate: Day }) => this.mutate((r) => r.updateGoal(args));
   deleteGoal = (id: number) => this.mutate((r) => r.deleteGoal(id));
   addContribution = (goalId: number, amountMinor: number) => this.mutate((r) => r.addContribution(goalId, amountMinor, dayFromDate(this.clock()))).then(this.after('goal_progress_updated'));
-
   setGoalPaused = (id: number, paused: boolean) => this.mutate((r) => r.setGoalPaused(id, paused));
-
   addDebt = (d: { name: string; remainingMinor: number; annualRatePercent: number; monthlyPaymentMinor: number; dueDay: number | null }) => this.mutate((r) => r.addDebt(d));
   updateDebt = (d: { id: number; name: string; remainingMinor: number; annualRatePercent: number; monthlyPaymentMinor: number; dueDay: number | null }) => this.mutate((r) => r.updateDebt(d));
   deleteDebt = (id: number) => this.mutate((r) => r.deleteDebt(id));
   addDebtPayment = (args: { debtId: number; amountMinor: number; alsoExpense: boolean; note: string }) => this.mutate((r) => r.addDebtPayment({ ...args, date: dayFromDate(this.clock()) }));
-
   addAsset = (a: { name: string; kind: AssetKind; valueMinor: number; isEstimate: boolean }) => this.mutate((r) => r.addAsset({ ...a, today: dayFromDate(this.clock()) }));
   updateAsset = (a: { id: number; name: string; kind: AssetKind; valueMinor: number; isEstimate: boolean }) => this.mutate((r) => r.updateAsset({ ...a, today: dayFromDate(this.clock()) }));
   deleteAsset = (id: number) => this.mutate((r) => r.deleteAsset(id));
@@ -672,23 +690,10 @@ export class AppController {
       await this.repo?.close();
       this.repo = null;
       await this.driver.destroy();
-      const today = dayFromDate(this.clock());
-      this.set({ currency: DEFAULT_CURRENCY, onboarded: false, locale: 'ar', month: monthOf(today), profile: null });
+      this.set({ currency: DEFAULT_CURRENCY, onboarded: false, locale: 'ar', month: cycleOf(dayFromDate(this.clock()), 1), profile: null });
     } finally {
       // Always reopen, so a failure never leaves a half-closed app.
       await this.init();
     }
-  }
-}
-
-/** Defensive parse of the dismissed-guidance setting (string → string map only). */
-function parseDismissed(json: string | undefined): Record<string, string> {
-  if (!json) return {};
-  try {
-    const v = JSON.parse(json) as unknown;
-    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
-    return Object.fromEntries(Object.entries(v as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'));
-  } catch {
-    return {};
   }
 }

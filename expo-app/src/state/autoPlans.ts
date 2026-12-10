@@ -1,5 +1,6 @@
 /** Things the app records by itself (salary D-156, fixed monthly payments D-173), kept out of the controller. */
-import { Day, daysInMonth, monthOf } from '../core/dates';
+import { cycleOf } from '../core/cycle';
+import { addMonths, compareDays, Day, daysInMonth, monthKey } from '../core/dates';
 import type { FinanceRepository } from '../data/repository';
 import { SettingKeys } from '../data/settingKeys';
 import { appliedAfter, dueOccurrences, type RecurringPlan } from '../domain/recurringPlans';
@@ -9,11 +10,14 @@ import type { SalaryPlan } from './settingsParse';
  * On or after payday, this month gets the salary once. A month that already has income is left alone —
  * never a duplicate of what the user typed. Returns true when something was recorded.
  */
-export async function runSalary(r: FinanceRepository, plan: SalaryPlan, today: Day): Promise<boolean> {
-  const m = monthOf(today);
-  const key = `${m.year}-${String(m.month).padStart(2, '0')}`;
+export async function runSalary(r: FinanceRepository, plan: SalaryPlan, today: Day, cs = 1): Promise<boolean> {
+  const m = cycleOf(today, cs);
+  const key = monthKey(m);
   if ((await r.loadSettings())[SettingKeys.salaryApplied] === key) return false;
-  if (today.day < Math.min(plan.day, daysInMonth(m.year, m.month))) return false;
+  // Payday inside this cycle: in the start month when the plan day is on/after the start day, else in the next month.
+  const pm = plan.day >= cs ? m : addMonths(m, 1);
+  const payday: Day = { year: pm.year, month: pm.month, day: Math.min(plan.day, daysInMonth(pm.year, pm.month)) };
+  if (compareDays(today, payday) < 0) return false;
   if ((await r.incomesFor(m)).length === 0) await r.addIncome(m, plan.amountMinor, plan.label);
   await r.setSetting(SettingKeys.salaryApplied, key);
   return true;

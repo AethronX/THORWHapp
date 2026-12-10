@@ -9,6 +9,7 @@ import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, formatDate, hasNewSign , categoryLabel } from '../../ui/format';
 import { dayFromDate } from '../../core/dates';
 import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
+import { CYCLE_MAX } from '../../core/cycle';
 import { runCsvImport } from './importFlow';
 import { clearExportCache, pickBackupText, runJsonBackup, shareExpensesCsv } from './exportData';
 import { parseBackup } from '../../domain/backup';
@@ -128,6 +129,17 @@ export default function Settings() {
           ]}
           onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
         />
+      </Card>
+      <Card title={s.cycleTitle}>
+        <Segmented<string>
+          testID="settings.cycle"
+          value={String(st.cycleStart)}
+          options={cycleOptions(st.cycleStart, st.profile?.payday ?? null).map((n): [string, string] => [String(n), n === 1 ? s.cycleFirst : String(n)])}
+          onChange={(v) => runGuarded(() => c.setCycleStart(Number(v)), s.errGeneric)}
+        />
+        <T variant="small" muted>
+          {s.cycleHint}
+        </T>
       </Card>
       <Card title={s.textSizeTitle}>
         <Segmented<string>
@@ -271,4 +283,10 @@ function CountryRow() {
       </Row>
     </Pressable>
   );
+}
+
+/** The start days offered: the 1st, the common paydays, the profile's payday, and whatever is set now (sorted, max 28). */
+function cycleOptions(current: number, payday: number | null): number[] {
+  const set = new Set([1, 20, 25, 26, 27, 28, current, ...(payday != null && payday <= CYCLE_MAX ? [payday] : [])]);
+  return [...set].sort((a, b) => a - b);
 }

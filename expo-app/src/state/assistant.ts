@@ -7,9 +7,9 @@
  * other "today" features: the loaded history is the viewed month and the
  * three before it.
  */
-import { addDays, addMonths, compareDays, Day, daysInMonth, monthOf, monthsUntil } from '../core/dates';
+import { cycleDaysLeft, cycleEndDay, cycleLength, cycleOf, cycleStartDay, paceDay } from '../core/cycle';
+import { addDays, addMonths, compareDays, Day, monthsUntil } from '../core/dates';
 import { type AskContext, type AskPeriod, type AskTarget, askWords, hasAskKeyword, type Intent, parseQuestion } from '../domain/ask';
-import { daysLeftInMonth } from '../domain/analytics';
 import { goalPace, requiredMonthlySaving } from '../domain/financeEngine';
 import { type Category, type Expense, isGoalReached, type SavingsGoal } from '../domain/models';
 import type { Leak } from '../domain/moneyMachine';
@@ -88,7 +88,7 @@ export function askAnswer(s: AppState, question: string, label: (c: Category) =>
 
 // -----------------------------------------------------------------------------
 
-function range(period: AskPeriod, today: Day): [Day, Day] {
+function range(period: AskPeriod, today: Day, cs = 1): [Day, Day] {
   switch (period) {
     case 'today':
       return [today, today];
@@ -99,13 +99,10 @@ function range(period: AskPeriod, today: Day): [Day, Day] {
     case 'week':
       return [addDays(today, -6), today];
     case 'month':
-      return [{ ...monthOf(today), day: 1 }, today];
+      return [cycleStartDay(cycleOf(today, cs), cs), today];
     case 'lastMonth': {
-      const m = addMonths(monthOf(today), -1);
-      return [
-        { ...m, day: 1 },
-        { ...m, day: daysInMonth(m.year, m.month) },
-      ];
+      const m = addMonths(cycleOf(today, cs), -1);
+      return [cycleStartDay(m, cs), cycleEndDay(m, cs)];
     }
   }
 }
@@ -138,7 +135,7 @@ function answer(s: AppState, intent: Intent): Answer {
   const today = s.today;
   switch (intent.kind) {
     case 'spent': {
-      const r = range(intent.period, today);
+      const r = range(intent.period, today, s.cycleStart);
       const subject = subjectOf(intent.target);
       const hits = s.history.filter((e) => within(e.date, r) && matches(e, subject));
       const biggest = hits.reduce<Expense | null>((m, e) => (!m || e.amountMinor > m.amountMinor ? e : m), null);
@@ -191,22 +188,20 @@ function answer(s: AppState, intent: Intent): Answer {
 
     case 'compare': {
       // Same days on both sides (1..today), so a half month is never compared with a whole one.
-      const prev = addMonths(monthOf(today), -1);
-      const day = Math.min(today.day, daysInMonth(prev.year, prev.month));
-      const cur: [Day, Day] = [{ ...monthOf(today), day: 1 }, today];
-      const old: [Day, Day] = [
-        { ...prev, day: 1 },
-        { ...prev, day },
-      ];
+      const cs = s.cycleStart;
+      const dayIn = paceDay(today, cs).day;
+      const prev = addMonths(cycleOf(today, cs), -1);
+      const old: [Day, Day] = [cycleStartDay(prev, cs), addDays(cycleStartDay(prev, cs), Math.min(dayIn, cycleLength(prev, cs)) - 1)];
+      const cur: [Day, Day] = [cycleStartDay(cycleOf(today, cs), cs), today];
       const subject = subjectOf(intent.target);
       const sum = (r: [Day, Day]) => s.history.filter((e) => within(e.date, r) && matches(e, subject)).reduce((t, e) => t + e.amountMinor, 0);
-      return { kind: 'compare', subject, currentMinor: sum(cur), previousMinor: sum(old), day: today.day };
+      return { kind: 'compare', subject, currentMinor: sum(cur), previousMinor: sum(old), day: dayIn };
     }
 
     case 'forecast': {
       const f = monthEndForecast(s);
       if (f == null) return { kind: 'noSpending' };
-      return { kind: 'forecast', forecastMinor: f, spentMinor: expenseTotal(s), incomeMinor: availableTotal(s), daysLeft: daysLeftInMonth(today), daysElapsed: today.day };
+      return { kind: 'forecast', forecastMinor: f, spentMinor: expenseTotal(s), incomeMinor: availableTotal(s), daysLeft: cycleDaysLeft(today, s.cycleStart), daysElapsed: paceDay(today, s.cycleStart).day };
     }
 
     case 'budget': {
@@ -302,11 +297,10 @@ export function askSuggestions(s: AppState): Suggestion[] {
   if (safe) out.push({ kind: 'today' });
   if (upcoming(s, UPCOMING_DAYS).length) out.push({ kind: 'upcoming' });
 
-  const month = monthOf(s.today);
   const counts = new Map<string, { label: string; n: number }>();
   for (const e of [...s.expenses].sort((a, b) => compareDays(b.date, a.date) || b.id - a.id)) {
     const words = askWords(e.note);
-    if (e.date.month !== month.month || !words.length || hasAskKeyword(e.note)) continue;
+    if (!words.length || hasAskKeyword(e.note)) continue;
     const key = words.join(' ');
     const c = counts.get(key);
     if (c) c.n++;

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { FEED_TOPICS, type FeedTopic, interest } from '../../domain/feed';
 import { type FeedItem, personalFeed } from '../../state/feed';
+import { cycleDate } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Icon, IconChip, IconName, READABLE_WIDTH, Row, runGuarded, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -41,7 +42,7 @@ export function ForYou() {
         return it.pay.kind === 'expected' ? s.glanceExpected(line) : line;
       }
       case 'runout':
-        return s.feedRunout(cat(it.categoryId), formatDayShort({ year: st.today.year, month: st.today.month, day: it.day }, st.locale));
+        return s.feedRunout(cat(it.categoryId), formatDayShort(cycleDate(st, it.day), st.locale));
       case 'eta':
         return it.onTime ? s.feedEta(it.name, formatMonth(it.month, st.locale)) : s.feedEtaLate(it.name, formatMonth(it.month, st.locale));
       case 'forecast':

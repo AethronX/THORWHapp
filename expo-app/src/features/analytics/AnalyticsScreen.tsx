@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { cycleStartDay, paceDay } from '../../core/cycle';
 import { dayToDate } from '../../core/dates';
 
 import { categoryBreakdown, change, Change, HealthComponentKey } from '../../domain/analytics';
@@ -9,6 +10,7 @@ import {
   expenseTotal,
   health,
   incomeTotal,
+  cycleDate,
   isViewingCurrentMonth,
   monthEndForecast,
   previousMonthTotals,
@@ -95,7 +97,8 @@ export default function Analytics() {
   const habit = weekdayHabit(st);
   const days = calendar(st);
   const current = isViewingCurrentMonth(st);
-  const lastDay = current ? st.today.day : days.length;
+  const dayIn = paceDay(st.today, st.cycleStart).day;
+  const lastDay = current ? dayIn : days.length;
   const noSpendDays = days.slice(0, lastDay).filter((v) => v === 0).length;
   const catName = (id: number) => {
     const c = st.categoriesById.get(id);
@@ -150,7 +153,7 @@ export default function Analytics() {
               })}
             </View>
             <T variant="small" muted>
-              {st.previousSamePeriodExpensesMinor != null ? s.samePeriodNote(st.today.day) : s.vsLastShort}
+              {st.previousSamePeriodExpensesMinor != null ? s.samePeriodNote(dayIn) : s.vsLastShort}
             </T>
           </View>
         )}
@@ -232,7 +235,7 @@ export default function Analytics() {
             ))}
             {current && (
               <T variant="small" muted>
-                {s.dailyAverage(money(Math.round(spent / Math.max(1, st.today.day))))}
+                {s.dailyAverage(money(Math.round(spent / Math.max(1, dayIn))))}
               </T>
             )}
           </Card>
@@ -326,12 +329,12 @@ export default function Analytics() {
             <SpendCalendar
               testID="analytics.heatmap"
               totals={days}
-              firstWeekday={dayToDate({ ...st.month, day: 1 }).getDay()}
-              todayDay={current ? st.today.day : null}
+              firstWeekday={dayToDate(cycleStartDay(st.month, st.cycleStart)).getDay()}
+              todayDay={current ? dayIn : null}
               weekdayLabels={s.weekdaysShort}
               label={days
                 .slice(0, lastDay)
-                .map((v, i) => (v > 0 ? s.calendarDay(i + 1, money(v)) : null))
+                .map((v, i) => (v > 0 ? s.calendarDay(cycleDate(st, i + 1).day, money(v)) : null))
                 .filter(Boolean)
                 .join(s.listSep)}
             />

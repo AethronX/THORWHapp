@@ -1136,6 +1136,9 @@ export const en = {
   importConfirmBody: (n: number, total: string, dup: number, bad: number, credits: number) =>
     `${n} expenses will be added, totalling ${total}.\nSkipped, already here: ${dup}\nUnreadable: ${bad}\nCredits ignored: ${credits}\nCategories come from the file or the note; you can change them afterwards.`,
   importConfirmAction: 'Import',
+  cycleTitle: 'Month starts on',
+  cycleHint: 'Pick your payday and your month starts then. Nothing you entered changes, only how it is grouped.',
+  cycleFirst: '1st',
   backupDueTitle: 'Save a copy of your data',
   backupDueBody: 'Your data lives only on this phone. If you change phones or the app is deleted, it is gone. One copy, saved to your files or sent to yourself, is enough.',
   backupNow: 'Save a copy now',

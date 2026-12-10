@@ -1122,6 +1122,9 @@ export const ar: Strings = {
   importConfirmBody: (n: number, total: string, dup: number, bad: number, credits: number) =>
     `سيُضاف ${n} مصروفًا بمجموع ${total}.\nمتخطّى لأنه موجود: ${dup}\nغير مقروء: ${bad}\nإيداعات متجاهَلة: ${credits}\nالتصنيف يُحدَّد من الملف أو من الملاحظة، وتقدر تعدّله بعدها.`,
   importConfirmAction: 'استورد',
+  cycleTitle: 'بداية الشهر المالي',
+  cycleHint: 'اختر يوم نزول الراتب فيبدأ شهرك منه. ما أدخلته لا يتغير، يتغير فقط تجميعه.',
+  cycleFirst: 'أول الشهر',
   backupDueTitle: 'احفظ نسخة من بياناتك',
   backupDueBody: 'بياناتك على هذا الجوال فقط. لو تغيّر جوالك أو انحذف التطبيق تضيع. نسخة واحدة تحفظها في ملفاتك أو ترسلها لنفسك تكفي.',
   backupNow: 'احفظ نسخة الآن',

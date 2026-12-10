@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import type { Category } from '../../domain/models';
 import { type Answer, askAnswer, askSuggestions, type Subject, type Suggestion } from '../../state/assistant';
-import { isViewingCurrentMonth } from '../../state/selectors';
+import { cycleDate, isViewingCurrentMonth } from '../../state/selectors';
 import { answerTopic } from '../../state/feed';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, CurrentMonthOnly, Field, Row, runGuarded, Screen, T } from '../../ui/components';
@@ -150,7 +150,7 @@ export default function Ask() {
           lines: [
             s.askBudgetLine(money(a.limitMinor), money(a.spentMinor)),
             ...(a.outlook?.status === 'willExceed'
-              ? [s.budgetRunout(formatDayShort({ year: st.today.year, month: st.today.month, day: a.outlook.day }, st.locale))]
+              ? [s.budgetRunout(formatDayShort(cycleDate(st, a.outlook.day), st.locale))]
               : a.outlook?.status === 'within'
                 ? [s.budgetWithin(money(a.outlook.projectedMinor))]
                 : []),
