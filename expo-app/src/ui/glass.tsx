@@ -1,5 +1,5 @@
 import { useId, useState, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useUi } from './AppContext';
@@ -115,16 +115,32 @@ export function HeroSheen() {
   );
 }
 
-/** The glow around the hero's big number, where the theme has one. */
-export function heroGlowText(p: Palette): TextStyle | undefined {
+/**
+ * The soft light behind the hero's big number, where the theme has one (D-162).
+ * A radial gradient that fades to nothing at its edge, drawn behind the text.
+ * It replaces a `textShadow`: Android clips a text shadow to the text's box, so a
+ * wide blur showed as a lighter rectangle around the figure in the dark theme.
+ */
+export function HeroGlow() {
+  const { p } = useUi();
+  const reduce = useReduceTransparency();
   const glow = glassOf(p).heroTextGlow;
-  return glow
-    ? {
-        textShadowColor: glow,
-        textShadowRadius: 18,
-        textShadowOffset: { width: 0, height: 0 },
-      }
-    : undefined;
+  const id = `hglow${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  if (!glow || reduce) return null;
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: -20, right: -20, top: -26, bottom: -26 }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <RadialGradient id={id} cx="50%" cy="50%" rx="50%" ry="50%">
+            <Stop offset="0" stopColor={glow} stopOpacity={0.55} />
+            <Stop offset="0.6" stopColor={glow} stopOpacity={0.14} />
+            <Stop offset="1" stopColor={glow} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
 }
 
 /**

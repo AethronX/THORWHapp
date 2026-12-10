@@ -2037,3 +2037,9 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Why.** A new user adding an expense from last week had to know to press «تفاصيل أكثر». Rule from the owner: every action with the fewest taps and nothing hidden behind an unclear button.
 **What.** Quick add's date row is now `اليوم · أمس · تاريخ آخر`. The third chip opens the calendar sheet (shortcuts «قبل يومين», «قبل أسبوع»; no future days) and then shows the chosen date, selected. `CalendarSheet` is exported from `ui/DateField`. Test in `__tests__/ui.test.tsx`.
 **Next (not done).** Same pass over the other add flows: income, goal deposit, debt payment, budget.
+
+## D-162 — إضاءة الرقم الرئيسي بدون مستطيل
+
+**Why.** In the dark theme the owner saw a lighter rectangle around the hero number on a real phone. Cause: the glow was a `textShadow` with a wide blur; Android clips a text shadow to the text's box, so the blur ends in a hard edge.
+**What.** `heroGlowText` is replaced by `HeroGlow` (`src/ui/glass.tsx`): an SVG radial gradient behind the number that fades to fully transparent at its edge, so it has no box. Off when the theme has no glow or transparency is reduced. Hidden from screen readers.
+**Checked.** Web render (dark): soft halo, no edge. Not yet seen on the owner's Android phone.
