@@ -34,6 +34,8 @@ export const SettingKeys = {
   carryOverrides: 'carry_overrides',
   /** JSON { amountMinor, day, label } — the salary the app records by itself on payday (D-156). */
   salaryPlan: 'salary_plan',
+  /** JSON { "MERCHANT": categoryId } — which category each shop was filed under, learned from the bank-message flow (D-159). */
+  merchantCats: 'merchant_cats',
   /** "YYYY-MM" of the month the automatic salary was last recorded for. */
   salaryApplied: 'salary_applied',
   /** JSON ["month", …]: which optional sections Home shows (D-125). */

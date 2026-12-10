@@ -212,3 +212,48 @@ test('quick add keeps only a plain number from a link', async () => {
   await nav((r) => r.replace('/quick-add?amount=1e9&note=x'));
   await waitFor(() => expect(text('quick.amount')).toBe('‎0‎ ر.ع.'));
 });
+
+const CAFE = 'Card of a/c 0429XXXXXXXX0017 used for OMR 3.000 at ZXQ TRADING on 09/10/2026 15:52:38. Avl Bal OMR 63.103.';
+
+test('one tap: with no known category, tap one chip → saved with the shop as its note; next time the shop is one button', async () => {
+  app();
+  await onboard();
+  await openBankSms();
+  type('bankSms.input', CAFE);
+  // Nothing is known about this shop yet: category chips, no extra form.
+  expect(screen.queryByTestId('bankSms.save')).toBeNull();
+  const chips = screen.queryAllByTestId(/^bankSms\.pick\.\d+$/);
+  expect(chips.length).toBeGreaterThan(0);
+  fireEvent.press(chips[0]);
+  await waitFor(() => expect(screen.queryByTestId('bankSms')).toBeNull());
+  await waitFor(() => expect(recentRows()).toBe(1));
+
+  // The same shop again: the category is remembered, so a single "save now" button.
+  await openBankSms();
+  type('bankSms.input', CAFE.replace('3.000', '4.500'));
+  expect(screen.getByTestId('bankSms.save')).toBeTruthy();
+  expect(screen.queryAllByTestId(/^bankSms\.pick\.\d+$/)).toHaveLength(0);
+  press('bankSms.save');
+  await waitFor(() => expect(screen.queryByTestId('bankSms')).toBeNull());
+  await waitFor(() => expect(recentRows()).toBe(2));
+});
+
+test('one tap is never offered for a foreign amount or money coming in', async () => {
+  app();
+  await onboard();
+  await openBankSms();
+  type('bankSms.input', 'تم خصم SAR 300.00 من حسابك لدى AMAZON بالبطاقة المنتهية 1234');
+  expect(screen.queryByTestId('bankSms.save')).toBeNull();
+  expect(screen.queryAllByTestId(/^bankSms\.pick\.\d+$/)).toHaveLength(0);
+  expect(screen.getByTestId('bankSms.continue')).toBeTruthy();
+});
+
+test('a shop whose name tells the category needs no choice at all: one button', async () => {
+  app();
+  await onboard();
+  await openBankSms();
+  type('bankSms.input', CAFE.replace('ZXQ TRADING', 'AL MAHA UNIVERSITY FS'));
+  expect(screen.getByTestId('bankSms.save')).toBeTruthy();
+  press('bankSms.save');
+  await waitFor(() => expect(recentRows()).toBe(1));
+});

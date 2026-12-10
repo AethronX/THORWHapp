@@ -5,11 +5,14 @@ import { TextInput, View } from 'react-native';
 import { minorToEditable } from '../../core/amountParser';
 import { CURRENCIES } from '../../core/currency';
 import { dayFromDate, dayKey, dayToDate } from '../../core/dates';
+import { smsCategoryGuess, topCategories } from '../../domain/smsCategory';
 import { looseAmount, parseBankSms, type SmsCandidate } from '../../domain/smsParse';
-import { useAppState, useUi } from '../../ui/AppContext';
-import { Button, Card, Icon, Row, Screen, T } from '../../ui/components';
+import { useAppState, useController, useUi } from '../../ui/AppContext';
+import { ActionChip, Button, Card, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
-import { bidiIsolate } from '../../ui/format';
+import { bidiIsolate, categoryLabel } from '../../ui/format';
+import { showToast } from '../../ui/toast';
+import { merchantKey } from '../../state/settingsParse';
 import type { IconName } from '../../ui/icons';
 import { Fonts, IconSize, Radii, Space } from '../../ui/theme';
 
@@ -32,6 +35,7 @@ function foreignAmount(sms: SmsCandidate): string {
  */
 export default function BankSms() {
   const st = useAppState();
+  const c = useController();
   const { s, p, money, rtl } = useUi();
   const { text: linked } = useLocalSearchParams<{ text?: string }>();
   const [text, setText] = useState(() => (typeof linked === 'string' ? linked.slice(0, BANK_SMS_MAX) : ''));
@@ -53,6 +57,36 @@ export default function BankSms() {
       params: { amount: sms.foreignCurrency ? '' : minorToEditable(sms.amountMinor, st.currency), note: sms.merchant ?? '' },
     });
   }
+
+  const mKey = sms?.merchant ? merchantKey(sms.merchant) : '';
+  const guessId = useMemo(
+    () => (sms ? smsCategoryGuess(mKey, sms.merchant, st.merchantCats, st.history, st.categories) : null),
+    [sms, mKey, st.merchantCats, st.history, st.categories],
+  );
+  const oneTap = !!sms && !sms.isCredit && !sms.foreignCurrency;
+  const picks = useMemo(() => topCategories(st.history, st.categories, 4), [st.history, st.categories]);
+
+  /** One tap: save the expense with this category and the shop as its note, remember the choice, offer undo. */
+  async function saveWith(categoryId: number) {
+    if (!sms || !oneTap) return;
+    let id: number | null = null;
+    const ok = await runGuarded(async () => {
+      id = await c.addExpense({ amountMinor: sms.amountMinor, categoryId, date: st.today, note: sms.merchant ?? '' });
+      if (sms.merchant) await c.rememberMerchant(sms.merchant, categoryId);
+    }, s.errGeneric);
+    if (!ok) return;
+    haptic.success();
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+    const cat = st.categoriesById.get(categoryId);
+    const newId = id;
+    showToast({
+      message: s.toastExpenseAdded(money(sms.amountMinor), cat ? categoryLabel(cat, s) : ''),
+      actionLabel: s.undo,
+      onAction: newId == null ? undefined : () => runGuarded(() => c.deleteExpense(newId), s.errGeneric),
+    });
+  }
+  const guessCat = guessId != null ? st.categoriesById.get(guessId) : undefined;
 
   const amount = sms == null ? '' : sms.foreignCurrency ? foreignAmount(sms) : money(sms.amountMinor);
 
@@ -141,7 +175,27 @@ export default function BankSms() {
           {sms.kind === 'transfer' && <Note icon="info" color={p.onSurfaceMuted} text={s.bankSmsTransferHint} testID="bankSms.hint" />}
           {sms.foreignCurrency && <Note icon="warning" color={p.warning} text={s.bankSmsForeign(bidiIsolate(amount))} testID="bankSms.foreign" />}
           {duplicate && <Note icon="warning" color={p.warning} text={s.bankSmsDuplicate} testID="bankSms.duplicate" />}
-          <Button label={s.bankSmsContinue} onPress={proceed} testID="bankSms.continue" />
+          {oneTap && guessCat && (
+            <Button label={s.bankSmsSaveNow(categoryLabel(guessCat, s))} onPress={() => saveWith(guessCat.id)} testID="bankSms.save" />
+          )}
+          {oneTap && !guessCat && (
+            <View style={{ gap: Space.xs }}>
+              <T variant="small" muted>
+                {s.bankSmsPickCategory}
+              </T>
+              <Row gap={Space.xs} style={{ flexWrap: 'wrap' }}>
+                {picks.map((k) => (
+                  <ActionChip key={k.id} label={categoryLabel(k, s)} onPress={() => saveWith(k.id)} testID={`bankSms.pick.${k.id}`} />
+                ))}
+              </Row>
+            </View>
+          )}
+          <Button
+            kind={oneTap ? 'text' : 'filled'}
+            label={oneTap ? s.bankSmsChange : s.bankSmsContinue}
+            onPress={proceed}
+            testID="bankSms.continue"
+          />
         </Card>
       )}
     </Screen>

@@ -2011,3 +2011,17 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 ## D-158 — قراءة رسائل البنك أوسع وبلا طريق مسدود
 - المالك جرّب لصق رسالة بنك ولم يتعرف التطبيق. فُحص المحلل بـ12 صيغة محتملة (إنجليزية وعربية) فسقط 9: «RO» وهو اختصار شائع للريال العُماني، «RO12.500» ملتصقاً، وأفعال مثل spent/paid/withdrawn/txn/تم استخدام/عملية. وُسّع القاموس، و«ريال» وحدها تُقرأ بعملة التطبيق إن كانت ريالاً، وكلمة «بطاقة/card» بجوار مبلغ تكفي لاعتبارها عملية. بقيت قواعد الصدق: رمز التحقق والرصيد والإعلان تبقى null.
 - ما لا يُفهم لا يُترك: يُعرض أول رقم يشبه المبلغ (له كسور) كزر «هل المبلغ X؟» يفتح شاشة الإضافة للتأكيد، ولا يُحفظ شيء تلقائياً. الصيغ المختبَرة أعادت بناءها من الأنماط الشائعة وليست قوالب بنوك مؤكدة، لذا الخطوة التالية: نص رسالة حقيقية من المالك (بعد إخفاء الأرقام الحساسة).
+
+## D-159 — رسالة البنك: نقرة واحدة بدل ثلاث
+
+**Why.** The owner: after pasting a bank message, picking a category and a note meant more taps; the target is the fewest taps possible.
+
+**What.**
+- The result card now saves straight from the SMS screen. The shop name becomes the note automatically.
+- Category guess (`src/domain/smsCategory.ts`): (1) the shop the user already filed (`SettingKeys.merchantCats`, learned each time), (2) the user's history and keyword list on the shop name.
+- Known category → one button «سجّله الحين في «X»». Unknown → the 4 categories the user logs most as chips; one tap saves. Both give the usual toast with undo, and remember shop → category for next time.
+- «غيّر الصنف أو أضف ملاحظة» still opens quick add for the rare case.
+- Not offered (still goes through quick add): foreign-currency amounts, money coming in. The duplicate warning stays visible above the button.
+- Tests: `__tests__/smsCategory.test.ts`, three new cases in `__tests__/bankSms.test.tsx`.
+
+**Not verified on a device** — tests only.
