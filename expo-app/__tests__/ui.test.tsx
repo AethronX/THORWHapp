@@ -1233,7 +1233,7 @@ test('text size: the setting scales every text (D-167)', async () => {
   await nav((router) => router.push('/settings'));
   await screen.findByTestId('settings.textScale.1.3');
   const size = () => (StyleSheet.flatten(screen.getByText(ar.textSizeHint).props.style) as { fontSize: number }).fontSize;
-  expect(size()).toBe(13);
+  expect(size()).toBe(15);
   press('settings.textScale.1.3');
-  await waitFor(() => expect(size()).toBeCloseTo(13 * 1.3));
+  await waitFor(() => expect(size()).toBeCloseTo(15 * 1.3));
 });

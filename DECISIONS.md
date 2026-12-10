@@ -2083,3 +2083,12 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 
 **Why.** The owner: quick add never needs «تفاصيل أكثر»; keep the note as an optional field. Fewer choices, faster and more uniform.
 **What.** Removed the button and its string. Quick add is now: amount → (optional) date chip, note, category → Save. The note placeholder says «ملاحظة (اختياري)». The full expense form still exists for editing a recorded expense from the list. Removed the two tests that went through the button; the full-form tests open the route directly.
+
+## D-169 — تبسيط للجميع، لا كخيار
+
+**Why.** The owner: simplify tasks and operations to the maximum for new users, young and old — in every part of the app, for everyone, not as an option. (A first attempt with a «simple mode» switch was dropped for that reason.)
+**What.**
+- «المزيد» now shows five doors: ملخصك، صافي الثروة والالتزامات، اسأل ثروتي، طريقة الاستخدام، الإعدادات. The other eight pages (investing, freedom days, analytics, weekly review, money leaks, persona, principles, plan) sit behind one quiet row «أدوات أكثر». Nothing was removed; every testID is kept.
+- Reading text is larger for everyone: body 15 → 16 pt, notes and labels 13 → 15 pt (Apple's Callout and Subheadline sizes; the type-scale rules still pass). Quick add already has no «more details» (D-168).
+- Home already draws only what is real (D-129), so it was left as is.
+**Not done.** Budgets still lists every category at once; forms still show all fields; onboarding questionnaire length is unchanged. Next candidates, in that order.

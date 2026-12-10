@@ -351,11 +351,11 @@ export const Type = {
   /** Card titles, buttons, emphasised rows (Callout, 16). */
   subtitle: { fontFamily: Fonts.medium, fontSize: 16, lineHeight: 24 },
   /** Default reading text (Subheadline, 15). */
-  body: { fontFamily: Fonts.regular, fontSize: 15, lineHeight: 24 },
+  body: { fontFamily: Fonts.regular, fontSize: 16, lineHeight: 26 },
   /** Metadata, helper and error text (Footnote, 13). */
-  small: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 20 },
+  small: { fontFamily: Fonts.regular, fontSize: 15, lineHeight: 23 },
   /** Field labels, chips (Footnote, 13, Medium). */
-  label: { fontFamily: Fonts.medium, fontSize: 13, lineHeight: 20 },
+  label: { fontFamily: Fonts.medium, fontSize: 15, lineHeight: 23 },
   /** Amount in a list row (Callout, 16, Medium, tabular figures). */
   amount: { fontFamily: Fonts.medium, fontSize: 16, lineHeight: 24, ...tabular },
 } satisfies Record<string, TextStyle>;

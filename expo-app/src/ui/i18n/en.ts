@@ -29,6 +29,8 @@ export const en = {
   navTransactions: 'Activity',
   navBudget: 'Budget',
   navMore: 'More',
+  moreAdvanced: 'More tools',
+  moreAdvancedHide: 'Hide tools',
   moreMoney: 'Your money',
   moreInsights: 'Insights & reviews',
   moreLearn: 'Learn',

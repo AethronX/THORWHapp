@@ -57,6 +57,8 @@ export const ar: Strings = {
   navTransactions: 'العمليات',
   navBudget: 'الميزانية',
   navMore: 'المزيد',
+  moreAdvanced: 'أدوات أكثر',
+  moreAdvancedHide: 'إخفاء الأدوات',
   moreMoney: 'أموالك',
   moreInsights: 'التحليلات والمراجعة',
   moreLearn: 'تعلّم',

@@ -336,6 +336,7 @@ describe('settings', () => {
       ['more.guide', 'guide'],
       ['more.settings', 'settings'],
     ] as const) {
+      if (row === 'more.invest') press('more.advanced'); // D-169: the less common pages sit behind one row
       press(row);
       await screen.findByTestId(target);
       act(() => router.back());
