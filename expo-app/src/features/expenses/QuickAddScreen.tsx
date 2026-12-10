@@ -41,15 +41,14 @@ export default function QuickAdd() {
   const [date, setDate] = useState<Day | null>(null); // null = today
   const [calendar, setCalendar] = useState(false);
   const [busy, setBusy] = useState(false);
-  // While the keyboard is up the note is being typed: the keypad steps aside instead of being squeezed.
+  // While the note is being typed the keypad steps aside. It is decided by FOCUS, not by the keyboard's «did show»
+  // event: that one fires only after the keyboard finished rising, and until then the page is squeezed upward and
+  // the keypad visibly climbed and vanished (D-183).
   const [typing, setTyping] = useState(false);
   useEffect(() => {
-    const a = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
-    const b = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
-    return () => {
-      a.remove();
-      b.remove();
-    };
+    // A keyboard closed by the system back gesture does not always blur the field, so closing also ends typing.
+    const hide = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => hide.remove();
   }, []);
 
   // Free text ("قهوة 1.5", "قهوة 500 بيسة", dictated or typed) → amount + clean note, when the keypad is empty.
@@ -163,6 +162,8 @@ export default function QuickAdd() {
           keyboardAppearance={p.dark ? 'dark' : 'light'}
           selectionColor={p.primary}
           testID="quick.note"
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           value={note}
           onChangeText={setNote}
           placeholder={s.quickNoteHint}

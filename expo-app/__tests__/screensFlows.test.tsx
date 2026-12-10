@@ -626,6 +626,20 @@ describe('the logging habit (D-118)', () => {
   });
 });
 
+describe('quick add keyboard (D-183)', () => {
+  test('the keypad steps aside the moment the note is focused, before the keyboard rises, and returns on blur', async () => {
+    await seed();
+    open('/quick-add');
+    await screen.findByTestId('quickAdd');
+    expect(screen.queryByTestId('key.1')).toBeTruthy();
+    fireEvent(screen.getByTestId('quick.note'), 'focus');
+    // Hidden (display: none) elements are not found by default.
+    await waitFor(() => expect(screen.queryByTestId('key.1')).toBeNull());
+    fireEvent(screen.getByTestId('quick.note'), 'blur');
+    await waitFor(() => expect(screen.queryByTestId('key.1')).toBeTruthy());
+  });
+});
+
 describe('weak screens lifted (D-120)', () => {
   test('categories: delete is not on every row, only inside the editor', async () => {
     const cat = await seed();
