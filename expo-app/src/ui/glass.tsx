@@ -116,34 +116,6 @@ export function HeroSheen() {
 }
 
 /**
- * The soft light behind the hero's big number, where the theme has one (D-162).
- * A radial gradient that fades to nothing at its edge, drawn behind the text.
- * It replaces a `textShadow`: Android clips a text shadow to the text's box, so a
- * wide blur showed as a lighter rectangle around the figure in the dark theme.
- */
-export function HeroGlow() {
-  const { p } = useUi();
-  const reduce = useReduceTransparency();
-  const glow = glassOf(p).heroTextGlow;
-  const id = `hglow${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  if (!glow || reduce) return null;
-  return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: -20, right: -20, top: -26, bottom: -26 }}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <RadialGradient id={id} cx="50%" cy="50%" rx="50%" ry="50%">
-            <Stop offset="0" stopColor={glow} stopOpacity={0.55} />
-            <Stop offset="0.6" stopColor={glow} stopOpacity={0.14} />
-            <Stop offset="1" stopColor={glow} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
-}
-
-/**
  * D-088: the gloss of clear glass — white light across the top of a card,
  * fading out by its middle. Decoration only: hidden from screen readers and
  * from touches, and not drawn when transparency is reduced.

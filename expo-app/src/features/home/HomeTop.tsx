@@ -7,7 +7,6 @@ import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, ScreenHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { formatMonth } from '../../ui/format';
-import { HeroGlow } from '../../ui/glass';
 import { IconSize, Radii, Space, withAlpha } from '../../ui/theme';
 
 /**
@@ -69,20 +68,14 @@ export function HomeTop() {
             testID="summary.today"
             style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}
           >
-            <View style={{ alignSelf: 'stretch', alignItems: 'center' }}>
-              <HeroGlow />
-              <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={HEADLINE} />
-            </View>
+            <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={HEADLINE} />
             <T variant="small" center color={p.onHeroMuted} testID="summary.todayNote">
               {safe.perDayMinor > 0 ? `${s.todayAvailable}: ${money(safe.perDayMinor)} · ${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}` : s.safeZero}
             </T>
           </View>
         ) : (
           <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${s.heroSumDef}`)} testID="summary.net" style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}>
-            <View style={{ alignSelf: 'stretch', alignItems: 'center' }}>
-              <HeroGlow />
-              <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={HEADLINE} />
-            </View>
+            <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={HEADLINE} />
             <T variant="small" center color={p.onHeroMuted} testID={needsIncome ? 'home.incomeHint' : 'summary.definition'}>
               {needsIncome ? s.homeIncomeHint : s.heroSumDef}
             </T>

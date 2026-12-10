@@ -2043,3 +2043,8 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Why.** In the dark theme the owner saw a lighter rectangle around the hero number on a real phone. Cause: the glow was a `textShadow` with a wide blur; Android clips a text shadow to the text's box, so the blur ends in a hard edge.
 **What.** `heroGlowText` is replaced by `HeroGlow` (`src/ui/glass.tsx`): an SVG radial gradient behind the number that fades to fully transparent at its edge, so it has no box. Off when the theme has no glow or transparency is reduced. Hidden from screen readers.
 **Checked.** Web render (dark): soft halo, no edge. Not yet seen on the owner's Android phone.
+
+## D-163 — لا إشعاع حول الأرقام
+
+**Why.** The owner: the most premium look has no luminous halo around numbers.
+**What.** Removed `HeroGlow` (D-162), the `heroTextGlow` token and every use. No text shadow remains in `src`. The hero number is plain white on the green panel. The card/hero panel glows (box shadows) are unchanged.

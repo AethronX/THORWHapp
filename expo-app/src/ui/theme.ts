@@ -418,8 +418,6 @@ export interface GlassTheme {
   heroRim: string;
   /** Peak opacity of the white sheen in the hero's top end corner, behind the eye button only. */
   heroSheen: number;
-  /** A soft glow around the hero's big number (dark only; on light it would blur the edge). */
-  heroTextGlow: string | null;
   /** D-088: peak opacity of the white gloss across a card's top (clear glass catching the light). */
   cardSheen: number;
 }
@@ -437,7 +435,6 @@ export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
     heroRimTop: 'rgba(255,255,255,0.30)',
     heroRim: 'rgba(255,255,255,0.12)',
     heroSheen: 0.12,
-    heroTextGlow: null,
     cardSheen: 0.85,
   },
   dark: {
@@ -450,7 +447,6 @@ export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
     heroRimTop: 'rgba(138,211,183,0.45)',
     heroRim: 'rgba(138,211,183,0.16)',
     heroSheen: 0.1,
-    heroTextGlow: 'rgba(138,211,183,0.55)',
     cardSheen: 0.07,
   },
 };
