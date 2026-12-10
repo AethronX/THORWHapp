@@ -44,3 +44,6 @@ Trial start rate among users who see a prompt; trial → paid; annual share of p
 
 ## 7. Decisions needed from the owner
 1. Launch free-only first (recommended) and set the date for Premium. 2. Accept a third-party billing provider (RevenueCat) — it receives an anonymous app-user id and purchase receipts; this changes the «nothing leaves your phone» promise only for purchases and must be disclosed. 3. Approve the changed free limits (accounts 5, recurring 15, holdings 3, goals 3, 3 months of deep history). 4. Choose the price test arms.
+
+## Owner decision (D-181): working price
+Monthly **$3.99**, annual **$14.99** (≈ $1.25/month, ≈ 69% saving vs paying monthly). Note the gap between plans is wide: the annual plan will dominate, and monthly mostly serves as the anchor. Verify the nearest OMR/GCC store tiers before launch.

@@ -2128,3 +2128,6 @@ Six documents (THARWATI_FEATURE_INVENTORY, _FREE_VS_PREMIUM, _MONETIZATION_STRAT
 
 ## D-181 — Entitlement state model (build step 1; switch still off)
 Added `domain/entitlementState.ts`: the `Entitlement` record, `entitlementTier(e, now)` (access by `trialEndsAt`/`paidThrough`, never by state name), trial helpers, and `LIMITED_MODE` (every limited capability must declare read-only or manage-existing; a test enforces it). Additive: `tierOf(boolean)` and the controller are unchanged, the master switch stays off, users see no difference. Price test arm A ($1.99 / $14.99) recorded as the first arm to test; the other strategy questions (free-first launch, RevenueCat, changed free limits) are still open.
+
+### D-181 update — owner's price choice
+Owner chose: monthly $3.99, annual $14.99 (monthly equivalent ≈ $1.25; annual saves ≈ 69% vs 12 months). This replaces test arm A as the working price; still a hypothesis to verify against store price tiers (OMR/GCC) and to revisit with real conversion data. Prices live in the stores/provider, not in code, so changing them later needs no release.
