@@ -665,6 +665,8 @@ export const en = {
   today: 'Today',
   yesterday: 'Yesterday',
   twoDaysAgo: '2 days ago',
+  weekAgo: 'A week ago',
+  otherDate: 'Other date',
   datePrevMonth: 'Previous month',
   dateNextMonth: 'Next month',
   moreDetails: 'More details',

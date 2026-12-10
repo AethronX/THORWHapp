@@ -85,7 +85,7 @@ export function DateField({
   );
 }
 
-function CalendarSheet({
+export function CalendarSheet({
   title,
   value,
   min,

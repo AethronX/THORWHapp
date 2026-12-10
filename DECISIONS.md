@@ -2031,3 +2031,9 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Why.** The owner: drop pasting bank messages; it is either a bank link or fast manual entry.
 **What.** Removed the screen, route, long-press menu entry, quick-add link, SMS parser, learned shop→category setting and their tests/strings (supersedes D-071, D-158, D-159). Manual entry stays the path: quick add is amount keypad → category (suggested or most-used first) → Save, with undo.
 **Bank link not built.** It needs a licensed Open Banking provider and a server, which breaks the on-device privacy promise; revisit only with a funded licence.
+
+## D-161 — التاريخ ظاهر في الإضافة السريعة
+
+**Why.** A new user adding an expense from last week had to know to press «تفاصيل أكثر». Rule from the owner: every action with the fewest taps and nothing hidden behind an unclear button.
+**What.** Quick add's date row is now `اليوم · أمس · تاريخ آخر`. The third chip opens the calendar sheet (shortcuts «قبل يومين», «قبل أسبوع»; no future days) and then shows the chosen date, selected. `CalendarSheet` is exported from `ui/DateField`. Test in `__tests__/ui.test.tsx`.
+**Next (not done).** Same pass over the other add flows: income, goal deposit, debt payment, budget.

@@ -690,6 +690,8 @@ export const ar: Strings = {
   today: 'اليوم',
   yesterday: 'أمس',
   twoDaysAgo: 'قبل يومين',
+  weekAgo: 'قبل أسبوع',
+  otherDate: 'تاريخ آخر',
   datePrevMonth: 'الشهر السابق',
   dateNextMonth: 'الشهر التالي',
   moreDetails: 'تفاصيل أكثر',

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Keyboard, ScrollView, TextInput, View } from 'react-native';
 
 import { parseAmount , minorToEditable } from '../../core/amountParser';
-import { Day, dayFromDate, dayToDate } from '../../core/dates';
+import { compareDays, Day, dayFromDate, dayToDate } from '../../core/dates';
 import { keypadInput, KeypadKey } from '../../core/keypad';
 import { usualAmount } from '../../domain/habit';
 import { suggestCategory } from '../../domain/smart';
@@ -13,7 +13,8 @@ import { ActionChip, Button, Chip, Icon, Row, runGuarded, StackHero, T } from '.
 import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { PhIcon } from '../../ui/icons';
-import { categoryIcon, categoryLabel, currencySymbol } from '../../ui/format';
+import { CalendarSheet } from '../../ui/DateField';
+import { categoryIcon, categoryLabel, currencySymbol, formatDate } from '../../ui/format';
 import { PressScale } from '../../ui/motion';
 import { Fonts, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
@@ -37,7 +38,8 @@ export default function QuickAdd() {
   const [amount, setAmount] = useState(() => (amount0 && /^\d{1,12}(\.\d{1,3})?$/.test(amount0) && parseAmount(amount0, st.currency).ok ? amount0 : ''));
   const [note, setNote] = useState(() => (typeof note0 === 'string' ? note0.slice(0, 120) : ''));
   const [picked, setPicked] = useState<number | null>(cat && /^\d+$/.test(cat) ? Number(cat) : null);
-  const [yesterday, setYesterday] = useState(false);
+  const [date, setDate] = useState<Day | null>(null); // null = today
+  const [calendar, setCalendar] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // Free text ("قهوة 1.5", "قهوة 500 بيسة", dictated or typed) → amount + clean note, when the keypad is empty.
@@ -64,7 +66,10 @@ export default function QuickAdd() {
   const parsed = amount === '' ? null : parseAmount(amount, st.currency);
   const amountMinor = usingText ? fromText.amountMinor! : parsed?.ok ? parsed.minor : 0;
   const canSave = amountMinor > 0 && categoryId != null && !busy;
-  const date: Day = yesterday ? dayFromDate(new Date(dayToDate(st.today).getTime() - 86400000)) : st.today;
+  const yesterdayDay: Day = dayFromDate(new Date(dayToDate(st.today).getTime() - 86400000));
+  const day: Day = date ?? st.today;
+  const isToday = compareDays(day, st.today) === 0;
+  const isYesterday = compareDays(day, yesterdayDay) === 0;
 
   const [whole, frac] = ((usingText ? minorToEditable(amountMinor, st.currency) : amount) || '0').split('.');
   const typed = group(whole) + (frac !== undefined ? `.${frac}` : '');
@@ -82,7 +87,7 @@ export default function QuickAdd() {
     setBusy(true);
     let newId: number | null = null;
     const ok = await runGuarded(async () => {
-      newId = await c.addExpense({ amountMinor, categoryId, date, note: cleanNote });
+      newId = await c.addExpense({ amountMinor, categoryId, date: day, note: cleanNote });
     }, s.errGeneric);
     setBusy(false);
     if (ok) {
@@ -127,9 +132,15 @@ export default function QuickAdd() {
           </T>
         )}
         <Row gap={Space.xs}>
-          {[false, true].map((y) => (
-            <Chip key={String(y)} testID={y ? 'quick.yesterday' : 'quick.today'} label={y ? s.yesterday : s.today} selected={yesterday === y} onPress={() => setYesterday(y)} />
-          ))}
+          <Chip testID="quick.today" label={s.today} selected={isToday} onPress={() => setDate(null)} />
+          <Chip testID="quick.yesterday" label={s.yesterday} selected={isYesterday} onPress={() => setDate(yesterdayDay)} />
+          <Chip
+            testID="quick.date"
+            label={!isToday && !isYesterday ? formatDate(day, st.locale) : s.otherDate}
+            icon="calendar"
+            selected={!isToday && !isYesterday}
+            onPress={() => setCalendar(true)}
+          />
         </Row>
       </View>
 
@@ -209,6 +220,17 @@ export default function QuickAdd() {
         </View>
       </View>
 
+      {calendar && (
+        <CalendarSheet
+          title={s.date}
+          value={day}
+          max={st.today}
+          shortcuts={[{ label: s.twoDaysAgo, day: dayFromDate(new Date(dayToDate(st.today).getTime() - 2 * 86400000)) }, { label: s.weekAgo, day: dayFromDate(new Date(dayToDate(st.today).getTime() - 7 * 86400000)) }]}
+          testID="quick.cal"
+          onPick={(d) => setDate(d)}
+          onClose={() => setCalendar(false)}
+        />
+      )}
       <Row gap={Space.sm}>
         <Button kind="text" label={s.moreDetails} onPress={moreDetails} testID="quick.more" />
         <Button label={s.save} icon="check" onPress={save} disabled={!canSave} testID="quick.save" style={{ flex: 1 }} />

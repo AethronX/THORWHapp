@@ -1223,3 +1223,20 @@ test('Tharwati+ switched on: money machine shows the total and one line; the pay
     PlusConfig.enabled = false;
   }
 });
+
+test('quick add: a clear date chip opens the calendar, one tap picks a past day, and the chip shows it is chosen', async () => {
+  app();
+  await onboard();
+  await addExpenseFromPanel();
+  await screen.findByTestId('quickAdd');
+  press('key.5');
+  press('quick.date');
+  await screen.findByTestId('quick.cal.sheet');
+  press('quick.cal.short.1');
+  await waitFor(() => expect(screen.queryByTestId('quick.cal.sheet')).toBeNull());
+  expect(screen.getByTestId('quick.date').props.accessibilityState?.selected).toBe(true);
+  const first = screen.getAllByTestId(/^quick\.cat\.\d+$/)[0];
+  fireEvent.press(first);
+  press('quick.save');
+  await waitFor(() => expect(screen.queryByTestId('quickAdd')).toBeNull());
+});
