@@ -649,7 +649,7 @@ export const en = {
   } as Record<string, string>,
   // Quick add
   quickAdd: 'Quick add',
-  quickNoteHint: 'e.g. coffee 1.5',
+  quickNoteHint: 'Note (optional) · e.g. coffee 1.5',
   amountFromText: 'Amount read from your text',
   // Bank message → expense (bank-sms.tsx, D-071).
   quickBarTitle: 'Log in one tap',
@@ -678,7 +678,6 @@ export const en = {
   otherDate: 'Other date',
   datePrevMonth: 'Previous month',
   dateNextMonth: 'Next month',
-  moreDetails: 'More details',
   keyBack: 'Delete last digit',
   keyDecimal: 'Decimal point',
   // App lock

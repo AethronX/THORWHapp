@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Keyboard, ScrollView, TextInput, View } from 'react-native';
 
 import { parseAmount , minorToEditable } from '../../core/amountParser';
-import { compareDays, Day, dayKey, dayFromDate, dayToDate } from '../../core/dates';
+import { compareDays, Day, dayFromDate, dayToDate } from '../../core/dates';
 import { keypadInput, KeypadKey } from '../../core/keypad';
 import { usualAmount } from '../../domain/habit';
 import { suggestCategory } from '../../domain/smart';
@@ -117,10 +117,6 @@ export default function QuickAdd() {
         onAction: id == null ? undefined : () => runGuarded(() => c.deleteExpense(id), s.errGeneric),
       });
     }
-  }
-
-  function moreDetails() {
-    router.replace({ pathname: '/expense/[id]', params: { id: 'new', amount, note, cat: categoryId != null ? String(categoryId) : '', date: dayKey(day) } });
   }
 
   return (
@@ -242,10 +238,7 @@ export default function QuickAdd() {
           onClose={() => setCalendar(false)}
         />
       )}
-      <Row gap={Space.sm}>
-        <Button kind="text" label={s.moreDetails} onPress={moreDetails} testID="quick.more" />
-        <Button label={s.save} icon="check" onPress={save} disabled={!canSave} testID="quick.save" style={{ flex: 1 }} />
-      </Row>
+      <Button label={s.save} icon="check" onPress={save} disabled={!canSave} testID="quick.save" />
     </View>
     </KeyboardAware>
   );

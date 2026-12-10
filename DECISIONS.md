@@ -2078,3 +2078,8 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Audit (comfort and access, by reading code and renders).** Already in place: contrast ≥ 4.5:1 tested on glass in both themes, 44 pt minimum tap targets, system text size respected (up to 2×), reduce transparency and reduce motion honoured, RTL, labels on controls, no colour-only meaning in budgets. **Gap found:** body text is 15 pt and notes 13 pt, with no way to enlarge them inside the app for people who never opened the phone's accessibility settings (older users, low vision).
 **Added.** Settings → «حجم الخط»: عادي / كبير (×1.15) / أكبر (×1.3). Scales every `T` text and the input fields; stored in settings (`text_scale`), applied at once. The hero figure still fits to its width. Checked in a web render at ×1.3: home, quick add, budgets and settings keep their layout. Test in `__tests__/ui.test.tsx`.
 **Not done.** Tab-bar labels (12 pt) and a few fixed-size texts do not scale with the setting; a high-contrast theme; a real-device check with TalkBack/VoiceOver.
+
+## D-168 — الإضافة السريعة بدون «تفاصيل أكثر»
+
+**Why.** The owner: quick add never needs «تفاصيل أكثر»; keep the note as an optional field. Fewer choices, faster and more uniform.
+**What.** Removed the button and its string. Quick add is now: amount → (optional) date chip, note, category → Save. The note placeholder says «ملاحظة (اختياري)». The full expense form still exists for editing a recorded expense from the list. Removed the two tests that went through the button; the full-form tests open the route directly.

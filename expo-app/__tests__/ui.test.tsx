@@ -118,11 +118,9 @@ const toSummary = async () => {
   press('summary.more'); // D-130: the tiles and the feed sit behind «كل التفاصيل».
 };
 
-/** FAB → Quick add → "More details" → the full expense form. */
+/** The full expense form (quick add has no «more details» any more, D-168): reached by its route, as the list's edit rows do. */
 async function openFullExpenseForm() {
-  await addExpenseFromPanel();
-  await screen.findByTestId('quickAdd');
-  press('quick.more');
+  await nav((router) => router.push({ pathname: '/expense/[id]', params: { id: 'new' } }));
   await screen.findByTestId('expenseForm');
 }
 
@@ -376,19 +374,6 @@ test('Quick add: keypad, smart category from the note, three taps to save', asyn
   await onSummary(() => waitFor(() => expect(label('summary.expenses')).toContain('15.500')));
 });
 
-test('Quick add → More details carries the amount, note and category', async () => {
-  app();
-  await onboard('800');
-  await addExpenseFromPanel();
-  await screen.findByTestId('quickAdd');
-  press('key.7');
-  type('quick.note', 'Omantel');
-  press('quick.more');
-  await screen.findByTestId('expenseForm');
-  expect(screen.getByTestId('expense.amount').props.value).toBe('7');
-  expect(screen.getByTestId('expense.note').props.value).toBe('Omantel');
-  expect(screen.getByTestId('expense.cat.5').props.accessibilityState.selected).toBe(true); // telecom
-});
 
 test('hide amounts: one tap masks every amount, and it is remembered', async () => {
   app();
@@ -1241,17 +1226,6 @@ test('quick add: a clear date chip opens the calendar, one tap picks a past day,
   await waitFor(() => expect(screen.queryByTestId('quickAdd')).toBeNull());
 });
 
-test('the day chosen in quick add travels to «تفاصيل أكثر» instead of resetting to today', async () => {
-  app();
-  await onboard();
-  await addExpenseFromPanel();
-  await screen.findByTestId('quickAdd');
-  press('quick.yesterday');
-  press('quick.more');
-  await screen.findByTestId('expense.date');
-  // Fake clock is 2026-10-09: yesterday is the 8th.
-  expect(label('expense.date')).toMatch(/8/);
-});
 
 test('text size: the setting scales every text (D-167)', async () => {
   app();
