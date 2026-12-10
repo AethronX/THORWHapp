@@ -2065,3 +2065,10 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 - New goal, debt and asset forms open with the keyboard on the first field (`autoFocus`, new records only), saving one tap.
 **Reviewed and left as is.** Budget (tap row → amount → save), income (per month, no daily date), goal deposit and debt payment (one amount, one button), expense form (date field already shows shortcuts today/yesterday/2 days).
 **Not reviewed in depth.** Holding form (263 lines), onboarding setup, settings pages.
+
+## D-166 — مراجعة الزجاج: عمق أكثر بدون تدرجات خلفية
+
+**Reviewed.** Home, transactions, budgets, goals, more, summary, income, settings, light and dark (web render at 390 px).
+**Tried and reverted.** Soft green/teal light pools behind the glass (so it has something to catch). It worked visually but contradicts D-073, where the owner rejected colour washes in the background. Reverted; D-073 stands.
+**Changed (dark theme, `GLASS.dark`).** Fill 5.5% → 7% white, brighter top rim (0.28 → 0.34), a real soft shadow (black 38%, radius 22), stronger top gloss (0.07 → 0.10). Cards now lift off the canvas instead of sitting flat. Light theme unchanged. All text-on-glass contrast rules (≥ 4.5:1) still pass; Reduce Transparency still gives opaque cards.
+**Not verified.** Real-device rendering of shadows and blur (iOS Liquid Glass, Android) — only the web render was seen.

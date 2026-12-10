@@ -438,16 +438,17 @@ export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
     cardSheen: 0.85,
   },
   dark: {
-    fill: { color: '#FFFFFF', alpha: 0.055 },
+    // D-166: more body, a brighter edge and a real shadow, so the glass lifts off the dark canvas instead of sitting flat on it.
+    fill: { color: '#FFFFFF', alpha: 0.07 },
     tintAlpha: 0.72,
-    rimTop: 'rgba(255,255,255,0.28)',
-    rim: 'rgba(255,255,255,0.09)',
-    shadow: null,
+    rimTop: 'rgba(255,255,255,0.34)',
+    rim: 'rgba(255,255,255,0.10)',
+    shadow: { shadowColor: '#000000', shadowOpacity: 0.38, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
     heroGlow: { shadowColor: '#1FA67A', shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
     heroRimTop: 'rgba(138,211,183,0.45)',
     heroRim: 'rgba(138,211,183,0.16)',
     heroSheen: 0.1,
-    cardSheen: 0.07,
+    cardSheen: 0.1,
   },
 };
 
