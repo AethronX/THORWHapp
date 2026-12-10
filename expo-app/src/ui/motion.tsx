@@ -36,26 +36,26 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 export function useCountUp(value: number, duration = 650): number {
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(value);
-  const from = useRef(value);
+  // What is on screen right now: an interrupted count continues from here, not from its old target (no jump).
+  const current = useRef(value);
   useEffect(() => {
     if (reduced || IN_TEST) {
-      from.current = value;
+      current.current = value;
       return;
     }
-    const start = from.current;
+    const start = current.current;
     const t0 = Date.now();
     let raf = 0;
     const step = () => {
       const k = Math.min(1, (Date.now() - t0) / duration);
       const v = Math.round(start + (value - start) * easeOut(k));
+      current.current = v;
       setShown(v);
       if (k < 1) raf = requestAnimationFrame(step);
-      else from.current = value;
     };
     raf = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(raf);
-      from.current = value;
     };
   }, [value, duration, reduced]);
   // Without motion the value is shown as is; no extra render to sync it.

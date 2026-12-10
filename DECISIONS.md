@@ -2095,3 +2095,6 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 
 ## D-170 — Quick add: save button never hidden by the keyboard
 The keyboard still covered «حفظ» on a real iPhone (sheet offset made the padding too small). Instead of relying on keyboard-height maths, while the keyboard is up the save button now sits directly under the category chips; otherwise it stays at the bottom. Not verified on a real device.
+
+## D-171 — Motion audit
+Every animation was read (count-up, reveal, press, chart draw-in, FAB, calendar sheet, tab menu, onboarding). All honour «Reduce Motion», use the native driver where possible, and stop on unmount. One real defect fixed: a number whose count-up was interrupted (value changed mid-animation) restarted from its old *target*, so it jumped; it now continues from what is on screen. Not verified: frame rate on a real phone.
