@@ -2092,3 +2092,6 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 - Reading text is larger for everyone: body 15 → 16 pt, notes and labels 13 → 15 pt (Apple's Callout and Subheadline sizes; the type-scale rules still pass). Quick add already has no «more details» (D-168).
 - Home already draws only what is real (D-129), so it was left as is.
 **Not done.** Budgets still lists every category at once; forms still show all fields; onboarding questionnaire length is unchanged. Next candidates, in that order.
+
+## D-170 — Quick add: save button never hidden by the keyboard
+The keyboard still covered «حفظ» on a real iPhone (sheet offset made the padding too small). Instead of relying on keyboard-height maths, while the keyboard is up the save button now sits directly under the category chips; otherwise it stays at the bottom. Not verified on a real device.

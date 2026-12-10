@@ -119,6 +119,8 @@ export default function QuickAdd() {
     }
   }
 
+  const saveButton = <Button label={s.save} icon="check" onPress={save} disabled={!canSave} testID="quick.save" />;
+
   return (
     <KeyboardAware>
     <View testID="quickAdd" style={{ flex: 1, backgroundColor: p.background, paddingHorizontal: Space.gutter, paddingBottom: Space.lg, gap: Space.md }}>
@@ -193,6 +195,9 @@ export default function QuickAdd() {
         })}
       </ScrollView>
 
+      {/* While the keyboard is up, save sits right under the categories: always above the keyboard, whatever the phone's keyboard height or sheet offset (D-170). */}
+      {typing && saveButton}
+
       {/* Keypad — digits keep phone order (1 2 3) in both languages. */}
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <View style={{ direction: 'ltr', gap: Space.sm, display: typing ? 'none' : 'flex' }}>
@@ -238,7 +243,7 @@ export default function QuickAdd() {
           onClose={() => setCalendar(false)}
         />
       )}
-      <Button label={s.save} icon="check" onPress={save} disabled={!canSave} testID="quick.save" />
+      {!typing && saveButton}
     </View>
     </KeyboardAware>
   );
