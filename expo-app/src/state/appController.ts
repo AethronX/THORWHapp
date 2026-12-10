@@ -47,6 +47,8 @@ export interface AppState {
   readonly arabicDigits: boolean;
   /** In-app text size multiplier: 1, 1.15 or 1.3 (D-167). */
   readonly textScale: number;
+  /** Last full backup shared (epoch ms), D-174. */
+  readonly lastBackupAt: number | null;
   /** Guidance the user dismissed: id → month key "YYYY-MM". */
   readonly dismissedGuidance: Readonly<Record<string, string>>;
   /** What the «For you» card learned from this user's taps (domain/feed.ts). Device only. */
@@ -83,7 +85,6 @@ export interface AppState {
   readonly carryAutoMinor: number;
   /** Salary the app records by itself on payday (D-156); null = off. */
   readonly salaryPlan: SalaryPlan | null;
-  /** Fixed monthly payments the app records by itself (D-173). */
   readonly recurringPlans: RecurringPlan[];
   readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
@@ -130,6 +131,7 @@ export class AppController {
       plus: false,
       arabicDigits: false,
       textScale: 1,
+      lastBackupAt: null,
       dismissedGuidance: {},
       feedPrefs: EMPTY_PREFS,
       reviewLog: EMPTY_LOG,
@@ -277,6 +279,7 @@ export class AppController {
       country: countryFromCode(s[SettingKeys.country])?.code ?? null,
       haptics: s[SettingKeys.haptics] !== '0',
       arabicDigits: s[SettingKeys.digits] === 'arab',
+      lastBackupAt: Number(s[SettingKeys.lastBackup]) > 0 ? Number(s[SettingKeys.lastBackup]) : null,
       textScale: s[SettingKeys.textScale] === '1.3' ? 1.3 : s[SettingKeys.textScale] === '1.15' ? 1.15 : 1,
       dismissedGuidance: parseDismissed(s[SettingKeys.dismissedGuidance]),
       feedPrefs: parseFeedPrefs(s[SettingKeys.feedPrefs]),
@@ -578,17 +581,12 @@ export class AppController {
     this.set({ restDays });
   }
 
-  async setNotifyPrefs(notifyPrefs: NotifyPrefs) {
-    await this.r.setSetting(SettingKeys.notify, JSON.stringify(notifyPrefs));
-    this.set({ notifyPrefs });
-  }
+  setNotifyPrefs = (notifyPrefs: NotifyPrefs) => this.pref(SettingKeys.notify, JSON.stringify(notifyPrefs), { notifyPrefs });
 
+  markBackedUp = () => this.pref(SettingKeys.lastBackup, String(this.clock().getTime()), { lastBackupAt: this.clock().getTime() });
   setTextScale = (textScale: number) => this.pref(SettingKeys.textScale, String(textScale), { textScale });
 
-  async setArabicDigits(arabicDigits: boolean) {
-    await this.r.setSetting(SettingKeys.digits, arabicDigits ? 'arab' : 'latn');
-    this.set({ arabicDigits });
-  }
+  setArabicDigits = (arabicDigits: boolean) => this.pref(SettingKeys.digits, arabicDigits ? 'arab' : 'latn', { arabicDigits });
 
   /** Buy Tharwati+ through the store adapter. Returns true when the store confirms it. */
   async buyPlus(productId: PlusProductId): Promise<boolean> {
@@ -604,10 +602,7 @@ export class AppController {
     return ok;
   }
 
-  async setHaptics(haptics: boolean) {
-    await this.r.setSetting(SettingKeys.haptics, haptics ? '1' : '0');
-    this.set({ haptics });
-  }
+  setHaptics = (haptics: boolean) => this.pref(SettingKeys.haptics, haptics ? '1' : '0', { haptics });
 
   async setMonth(month: YearMonth) {
     this.pendingMonth = month;

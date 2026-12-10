@@ -1124,6 +1124,11 @@ export const en = {
   assetIsEstimate: 'This value is an estimate',
   deleteAssetConfirm: 'Delete this asset?',
   // Export
+  backupDueTitle: 'Save a copy of your data',
+  backupDueBody: 'Your data lives only on this phone. If you change phones or the app is deleted, it is gone. One copy, saved to your files or sent to yourself, is enough.',
+  backupNow: 'Save a copy now',
+  backupLast: (date: string) => `Last copy: ${date}`,
+  backupNever: 'No copy saved yet',
   exportTitle: 'Export your data',
   exportBody: 'The file is created on this phone and you choose where to send it (Files, email, Drive…). Nothing is uploaded by Tharwati.',
   exportJson: 'Full backup (JSON)',

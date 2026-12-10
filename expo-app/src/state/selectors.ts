@@ -1,4 +1,5 @@
 import { focusOptions } from '../domain/quizFlow';
+import { backupDue } from '../domain/backupReminder';
 import { addDays, Day, dayKey, dayToDate, daysInMonth, monthOf, sameMonth } from '../core/dates';
 import * as fe from '../domain/financeEngine';
 import {
@@ -452,6 +453,12 @@ export function budgetOutlooks(s: AppState): Map<number, BudgetOutlook> {
 export function goalEtaOf(s: AppState, goal: AppState['goals'][number]): GoalEta | null {
   if (goal.paused || goal.savedMinor >= goal.targetMinor || goal.ageDays == null) return null;
   return goalEta({ targetMinor: goal.targetMinor, savedMinor: goal.savedMinor, recent90Minor: goal.recent90Minor ?? 0, ageDays: goal.ageDays, today: s.today, targetDate: goal.targetDate });
+}
+
+/** D-174: time to remind the user to save a copy? (rules in domain/backupReminder.ts) */
+export function backupIsDue(s: AppState, now: number): boolean {
+  const first = s.events.first.app_opened ? Date.parse(s.events.first.app_opened) : NaN;
+  return backupDue({ entries: s.history.length, lastBackupAt: s.lastBackupAt, firstUseAt: Number.isFinite(first) ? first : null, now });
 }
 
 // -- local reminders (src/domain/notifyPlan.ts, D-081) ----------------------------

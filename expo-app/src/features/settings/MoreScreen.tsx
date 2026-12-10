@@ -3,10 +3,13 @@ import { useState } from 'react';
 
 import { Pressable } from 'react-native';
 
-import { useUi } from '../../ui/AppContext';
-import { Card, Row, Screen, T } from '../../ui/components';
+import { dayToDate } from '../../core/dates';
+import { backupIsDue } from '../../state/selectors';
+import { useAppState, useController, useUi } from '../../ui/AppContext';
+import { Button, Card, Row, runGuarded, Screen, T } from '../../ui/components';
 import { HeroHeader } from '../../ui/heroBand';
 import { MIN_TAP, Space } from '../../ui/theme';
+import { runJsonBackup } from './exportData';
 import { NavRow } from './settingsRows';
 
 /**
@@ -16,12 +19,23 @@ import { NavRow } from './settingsRows';
  */
 export default function More() {
   const { s, p } = useUi();
+  const st = useAppState();
+  const c = useController();
+  const backupDue = backupIsDue(st, dayToDate(st.today).getTime());
   // D-169: five doors everyone needs; the rest sit behind one quiet row, so nobody meets a wall of options.
   const [more, setMore] = useState(false);
   const go = (to: Parameters<typeof router.push>[0]) => () => router.push(to);
   return (
     <Screen testID="more">
       <HeroHeader title={s.navMore} month={false} overlap={false} />
+      {backupDue && (
+        <Card title={s.backupDueTitle} testID="more.backup">
+          <T variant="small" muted>
+            {s.backupDueBody}
+          </T>
+          <Button label={s.backupNow} icon="check" onPress={() => runGuarded(async () => void (await runJsonBackup(c, s.exportTitle)), s.errGeneric)} testID="more.backup.now" />
+        </Card>
+      )}
       <Card>
         <NavRow icon="summary" label={s.summaryTitle} onPress={go('/summary')} testID="more.summary" />
         <NavRow icon="coins" label={s.wealthOpen} onPress={go('/wealth')} testID="more.wealth" />

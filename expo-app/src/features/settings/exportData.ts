@@ -48,6 +48,13 @@ export function shareJsonBackup(tables: Record<string, Record<string, unknown>[]
   return shareFile(`tharwati-backup-${stamp(now)}.json`, json, 'application/json', 'public.json', title);
 }
 
+/** Share a full backup, and remember that the user did (D-174). False when sharing is unavailable. */
+export async function runJsonBackup(c: { exportTables(): Promise<Record<string, Record<string, unknown>[]>>; markBackedUp(): Promise<unknown> }, title: string): Promise<boolean> {
+  const ok = await shareJsonBackup(await c.exportTables(), new Date(), title);
+  if (ok) await c.markBackedUp();
+  return ok;
+}
+
 export function shareExpensesCsv(args: { tables: Record<string, Record<string, unknown>[]>; currency: Currency; header: string[]; categoryName: (id: number) => string; now: Date; title: string }) {
   const rows = (args.tables.expenses ?? [])
     .map((e) => [String(e.day), args.categoryName(Number(e.category_id)), minorToDecimal(Number(e.amount_minor), args.currency.exponent), args.currency.code, String(e.note ?? '')])

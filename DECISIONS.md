@@ -2104,3 +2104,6 @@ Wrote docs/MASTER_PROMPT_GAP.md: what exists, what is missing, what needs a back
 
 ## D-173 — Fixed monthly payments record themselves
 Rent, instalments and subscriptions are added once (More → «المصاريف الثابتة») and the app records each month's payment on its day. Rules (domain/recurringPlans.ts, tested): a plan starts at its next occurrence — never back-dated, never doubling what the user typed; a day past the month's end uses its last day; after the phone was off, missed months are recorded on their own dates (newest three; older ones are settled, not invented); payments and «settled through» are written in ONE transaction, so a crash cannot record twice. Stored as a setting (no schema change), so backups carry it. The controller was at its line limit: auto-salary moved to state/autoPlans.ts and the simple setters share one helper. Not verified on a real phone.
+
+## D-174 — Backup reminder
+Data lives only on the phone, so losing the phone loses everything. A card on «المزيد» asks for a saved copy once there are ≥10 entries and the user has used the app a week; then every 30 days (domain/backupReminder.ts, tested). One tap shares the full JSON backup. Settings shows «آخر نسخة» — it records that the share sheet was opened, not that the user kept the file (the app cannot know). Controller line budget: simple setters now share `pref()`.

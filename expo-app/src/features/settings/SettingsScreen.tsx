@@ -6,9 +6,10 @@ import { Alert, Pressable, View } from 'react-native';
 import type { Locale, ThemeMode } from '../../state/appController';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { COUNTRIES, countryForCurrency } from '../../core/countries';
-import { countryName, currencySymbol, hasNewSign , categoryLabel } from '../../ui/format';
+import { countryName, currencySymbol, formatDate, hasNewSign , categoryLabel } from '../../ui/format';
+import { dayFromDate } from '../../core/dates';
 import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
-import { clearExportCache, pickBackupText, shareExpensesCsv, shareJsonBackup } from './exportData';
+import { clearExportCache, pickBackupText, runJsonBackup, shareExpensesCsv } from './exportData';
 import { parseBackup } from '../../domain/backup';
 import { SCHEMA_VERSION } from '../../data/schema';
 import { showToast } from '../../ui/toast';
@@ -65,12 +66,11 @@ export default function Settings() {
 
   async function doExport(kind: 'json' | 'csv') {
     await runGuarded(async () => {
-      const tables = await c.exportTables();
       const ok =
         kind === 'json'
-          ? await shareJsonBackup(tables, new Date(), s.exportTitle)
+          ? await runJsonBackup(c, s.exportTitle)
           : await shareExpensesCsv({
-              tables,
+              tables: await c.exportTables(),
               currency: st.currency,
               header: s.csvHeader,
               categoryName: (id) => {
@@ -212,6 +212,9 @@ export default function Settings() {
           <T variant="subtitle">{s.exportTitle}</T>
           <T variant="small" muted>
             {s.exportBody}
+          </T>
+          <T variant="small" testID="settings.backupStatus">
+            {st.lastBackupAt ? s.backupLast(formatDate(dayFromDate(new Date(st.lastBackupAt)), st.locale)) : s.backupNever}
           </T>
           <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
             <Button kind="tonal" label={s.exportJson} onPress={() => doExport('json')} testID="settings.exportJson" />
