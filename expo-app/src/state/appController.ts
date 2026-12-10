@@ -9,7 +9,7 @@ import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
 import { SCHEMA_VERSION , migrate } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
-import { addMonths, Day, dayFromDate, daysInMonth, dayKey, monthOf, sameMonth, YearMonth } from '../core/dates';
+import { addMonths, Day, dayFromDate, dayKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
@@ -19,6 +19,8 @@ import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoa
 import { parseProfile, Profile } from '../domain/profile';
 import type { Day as DayT } from '../core/dates';
 import { parseCarryOverrides, parseSalaryPlan, type SalaryPlan } from './settingsParse';
+import { canAddPlan, firstApplied, parseRecurringPlans, type RecurringPlan } from '../domain/recurringPlans';
+import { runRecurring, runSalary } from './autoPlans';
 export type { SalaryPlan };
 
 /** Away at least this long before a return counts as a new visit. */
@@ -81,6 +83,8 @@ export interface AppState {
   readonly carryAutoMinor: number;
   /** Salary the app records by itself on payday (D-156); null = off. */
   readonly salaryPlan: SalaryPlan | null;
+  /** Fixed monthly payments the app records by itself (D-173). */
+  readonly recurringPlans: RecurringPlan[];
   readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
@@ -149,6 +153,7 @@ export class AppController {
       carryOverMinor: 0,
       carryAutoMinor: 0,
       salaryPlan: null,
+      recurringPlans: [],
       carryManual: false,
       profile: null,
       trend: [],
@@ -192,6 +197,7 @@ export class AppController {
       const patch = await this.readSettings();
       this.set({ ...patch, ...(await this.load(this.state.month)), status: 'ready' });
       await this.applyAutoSalary();
+      await this.applyRecurring();
       void this.track('app_opened');
     } catch {
       // Never log the error: it may contain user amounts.
@@ -279,6 +285,7 @@ export class AppController {
       notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
       restDays: parseRestDays(s[SettingKeys.restDays]),
       salaryPlan: parseSalaryPlan(s[SettingKeys.salaryPlan]),
+      recurringPlans: parseRecurringPlans(s[SettingKeys.recurringPlans]),
     };
     return patch;
   }
@@ -365,6 +372,7 @@ export class AppController {
     // A return from a system sheet (Face ID, share, a permission prompt) is not a visit.
     if (this.backgroundedAt != null && this.clock().getTime() - this.backgroundedAt >= MIN_AWAY_MS) void this.track('app_opened');
     this.backgroundedAt = null;
+    await this.applyRecurring();
     if (!sameMonth(now, prev) && sameMonth(this.state.month, prev)) await this.setMonth(now);
     else this.set({});
   }
@@ -455,23 +463,35 @@ export class AppController {
     await this.applyAutoSalary();
   }
 
-  /**
-   * On or after payday, this month gets the salary once, by itself. Incomes are kept
-   * per month, so «the same date» means: it appears when the day arrives, not before
-   * (the remaining balance then rises on payday, as in real life). A month that already
-   * has income is left alone — never a duplicate of what the user typed.
-   */
+  /** On or after payday this month gets the salary once, never twice (autoPlans.ts, D-156). */
   async applyAutoSalary() {
     const plan = this.state.salaryPlan;
-    if (!plan) return;
-    const today = dayFromDate(this.clock());
-    const m = monthOf(today);
-    const key = `${m.year}-${String(m.month).padStart(2, '0')}`;
-    if ((await this.r.loadSettings())[SettingKeys.salaryApplied] === key) return;
-    if (today.day < Math.min(plan.day, daysInMonth(m.year, m.month))) return;
-    if ((await this.r.incomesFor(m)).length === 0) await this.r.addIncome(m, plan.amountMinor, plan.label);
-    await this.r.setSetting(SettingKeys.salaryApplied, key);
-    await this.loadLatest(this.state.month);
+    if (plan && (await runSalary(this.r, plan, dayFromDate(this.clock())))) await this.loadLatest(this.state.month);
+  }
+
+  /** Record the fixed monthly payments that have come due (D-173); safe to call any time. */
+  async applyRecurring() {
+    const { plans, recorded } = await runRecurring(this.r, this.state.recurringPlans, dayFromDate(this.clock()), new Set(this.state.categoriesById.keys()));
+    if (plans !== this.state.recurringPlans) this.set({ recurringPlans: plans });
+    if (recorded > 0) await this.loadLatest(this.state.month);
+  }
+
+  /** A new fixed monthly payment; it starts at its next occurrence (never back-dated). */
+  async addRecurringPlan(p: { amountMinor: number; categoryId: number; day: number; note: string }) {
+    if (!canAddPlan(this.state.recurringPlans) || !(p.amountMinor > 0)) return;
+    const id = `${this.clock().getTime()}-${this.state.recurringPlans.length}`;
+    await this.saveRecurring([...this.state.recurringPlans, { ...p, id, appliedThrough: firstApplied(dayFromDate(this.clock()), p.day) }]);
+    await this.applyRecurring();
+  }
+
+  /** Stop a fixed payment; what it already recorded stays. */
+  removeRecurringPlan(id: string) {
+    return this.saveRecurring(this.state.recurringPlans.filter((p) => p.id !== id));
+  }
+
+  private async saveRecurring(recurringPlans: RecurringPlan[]) {
+    await this.r.setSetting(SettingKeys.recurringPlans, JSON.stringify(recurringPlans));
+    this.set({ recurringPlans });
   }
 
   /** Set (minor) or clear (null → automatic) the carry-over that flows into `month` (D-153). */
@@ -484,20 +504,17 @@ export class AppController {
     await this.loadLatest(this.state.month);
   }
 
-  async setLocale(locale: Locale) {
-    await this.r.setSetting(SettingKeys.locale, locale);
-    this.set({ locale });
+  /** Save one setting and show it (the simple on/off and choice settings below). */
+  private async pref(key: string, value: string, patch: Partial<AppState>) {
+    await this.r.setSetting(key, value);
+    this.set(patch);
   }
 
-  async setThemeMode(themeMode: ThemeMode) {
-    await this.r.setSetting(SettingKeys.themeMode, themeMode);
-    this.set({ themeMode });
-  }
+  setLocale = (locale: Locale) => this.pref(SettingKeys.locale, locale, { locale });
 
-  async setAppLock(appLock: boolean) {
-    await this.r.setSetting(SettingKeys.appLock, appLock ? '1' : '0');
-    this.set({ appLock });
-  }
+  setThemeMode = (themeMode: ThemeMode) => this.pref(SettingKeys.themeMode, themeMode, { themeMode });
+
+  setAppLock = (appLock: boolean) => this.pref(SettingKeys.appLock, appLock ? '1' : '0', { appLock });
 
   async setCountry(country: string) {
     const c = countryFromCode(country);
@@ -506,15 +523,9 @@ export class AppController {
     this.set({ country: c.code });
   }
 
-  async setClassicSign(classicSign: boolean) {
-    await this.r.setSetting(SettingKeys.currencySign, classicSign ? 'classic' : 'new');
-    this.set({ classicSign });
-  }
+  setClassicSign = (classicSign: boolean) => this.pref(SettingKeys.currencySign, classicSign ? 'classic' : 'new', { classicSign });
 
-  async setHideAmounts(hideAmounts: boolean) {
-    await this.r.setSetting(SettingKeys.hideAmounts, hideAmounts ? '1' : '0');
-    this.set({ hideAmounts });
-  }
+  setHideAmounts = (hideAmounts: boolean) => this.pref(SettingKeys.hideAmounts, hideAmounts ? '1' : '0', { hideAmounts });
 
   /** "Not now" on a guidance step: hidden for the rest of the current month. */
   async dismissGuidance(id: string) {
@@ -572,10 +583,7 @@ export class AppController {
     this.set({ notifyPrefs });
   }
 
-  async setTextScale(textScale: number) {
-    await this.r.setSetting(SettingKeys.textScale, String(textScale));
-    this.set({ textScale });
-  }
+  setTextScale = (textScale: number) => this.pref(SettingKeys.textScale, String(textScale), { textScale });
 
   async setArabicDigits(arabicDigits: boolean) {
     await this.r.setSetting(SettingKeys.digits, arabicDigits ? 'arab' : 'latn');

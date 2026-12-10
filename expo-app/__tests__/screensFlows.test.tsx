@@ -133,6 +133,28 @@ describe('income', () => {
   });
 });
 
+describe('fixed monthly payments (D-173)', () => {
+  test('add one from More → Fixed payments, see it listed, stop it', async () => {
+    await seed();
+    open('/more');
+    await screen.findByTestId('more');
+    press('more.recurring');
+    await screen.findByTestId('recurring');
+    expect(allText()).toContain(ar.fixedEmpty);
+    press('recurring.add');
+    typeIn('recurring.amount', '150');
+    typeIn('recurring.note', 'إيجار');
+    press('recurring.day.25');
+    press('recurring.save');
+    await waitFor(() => expect(screen.getAllByTestId(/^recurring\.item\./)).toHaveLength(1));
+    expect(allText()).toContain('150.000');
+    expect(allText()).toContain(ar.fixedEveryMonth('', 25).trim().replace(/^·\s*/, ''));
+    acceptAlerts();
+    fireEvent.press(screen.getAllByTestId(/^recurring\.stop\./)[0]);
+    await waitFor(() => expect(screen.queryAllByTestId(/^recurring\.item\./)).toHaveLength(0));
+  });
+});
+
 describe('month carry-over (D-082) on the home screen', () => {
   test('November’s leftover keeps the day figure alive before December’s salary', async () => {
     await seed({ income: null, prevIncome: 1000, expenses: [['food', 600, 11, 10]] });

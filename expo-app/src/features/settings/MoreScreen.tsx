@@ -25,6 +25,7 @@ export default function More() {
       <Card>
         <NavRow icon="summary" label={s.summaryTitle} onPress={go('/summary')} testID="more.summary" />
         <NavRow icon="coins" label={s.wealthOpen} onPress={go('/wealth')} testID="more.wealth" />
+        <NavRow icon="calendar" label={s.fixedTitle} onPress={go('/recurring')} testID="more.recurring" />
         <NavRow icon="message" label={s.askTitle} onPress={go('/ask')} testID="more.ask" />
         <NavRow icon="guide" label={s.guideTitle} onPress={go('/guide')} testID="more.guide" />
         <NavRow icon="settings" label={s.navSettings} hint={s.moreSettingsHint} onPress={go('/settings')} testID="more.settings" />

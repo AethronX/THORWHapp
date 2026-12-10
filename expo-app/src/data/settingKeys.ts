@@ -36,6 +36,8 @@ export const SettingKeys = {
   carryOverrides: 'carry_overrides',
   /** JSON { amountMinor, day, label } — the salary the app records by itself on payday (D-156). */
   salaryPlan: 'salary_plan',
+  /** JSON RecurringPlan[] (domain/recurringPlans.ts): fixed monthly payments the app records by itself (D-173). */
+  recurringPlans: 'recurring_plans',
   /** "YYYY-MM" of the month the automatic salary was last recorded for. */
   salaryApplied: 'salary_applied',
   /** JSON ["month", …]: which optional sections Home shows (D-125). */

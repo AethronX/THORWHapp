@@ -39,6 +39,11 @@ export class FinanceRepository {
     return Object.fromEntries(rows.map((r) => [r.key, r.value]));
   }
 
+  /** Several writes that succeed or fail together. */
+  atomically<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T> {
+    return this.db.transaction(fn);
+  }
+
   async setSetting(key: string, value: string, tx: DbExecutor = this.db) {
     await tx.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [key, value]);
   }
@@ -214,10 +219,10 @@ export class FinanceRepository {
     }));
   }
 
-  async addExpense(e: Omit<Expense, 'id'>): Promise<number> {
+  async addExpense(e: Omit<Expense, 'id'>, tx: DbExecutor = this.db): Promise<number> {
     positive(e.amountMinor);
     const now = this.nowUtc;
-    const r = await this.db.run(
+    const r = await tx.run(
       `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), now, now],
