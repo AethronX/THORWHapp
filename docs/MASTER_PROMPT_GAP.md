@@ -14,7 +14,7 @@ Tharwati is **offline-first with no backend and no account**: data lives in on-d
 | A. Categories | Done | custom categories; **no subcategories** |
 | A. Internal transfers, accounts/wallets (B) | **Missing** | No `accounts` table; every expense/income is account-less. Largest structural gap; needs schema v4 (additive) + migration. Adds taps — conflicts with the owner's "fewest taps" rule unless one default account is invisible |
 | A. Tags, attachments, split across categories | Missing | needs schema + UI |
-| A. Recurring transactions | Partial | recurring payments are *detected* (`smart.ts`), not scheduled/auto-created |
+| A. Recurring transactions | **Done (D-173)** | fixed monthly payments are recorded automatically; detection of unknown repeats stays as suggestions |
 | C. Budgets (monthly, per category) | Done | weekly/custom periods, rollover: Missing |
 | C. Salary-date cycle | Partial | month-based incomes; no custom period start |
 | D. Daily available balance with explanation | Done | "why" page + `financeEngine` |
@@ -33,6 +33,12 @@ Tharwati is **offline-first with no backend and no account**: data lives in on-d
 | 12. Design system | Done | brand kept |
 | 13. Security | Partial | see `THARWATI_SECURITY_AUDIT.md`: DB not encrypted (F-05), Android FLAG_SECURE pending — both await owner approval |
 | 14. Tests | Done | 828 tests incl. money edge cases; no integration/sync tests (no sync exists) |
+
+## Update after D-173…D-175
+Done since this analysis: fixed monthly payments (D-173), backup reminder (D-174), CSV import with duplicate detection (D-175). Still open for launch: accounts + transfers, salary-date cycle. Both change what a number means across the app, so they need a design decision first (see below), not a rushed patch.
+
+- **Salary cycle:** today the month is the calendar month; the daily figure already counts days until payday and leftover carries over (D-153). A true 25th→24th period touches ~25 month-keyed places (budgets, forecast, guidance, assistant, reports). Safest path: one `cycle` module + every bucket going through it, behind tests with payday=1 proving nothing changes.
+- **Accounts:** balances need a defined starting point (opening balance as of a date; incomes have only a month), otherwise a shown balance would be an estimate presented as a bank balance — which the product rules forbid.
 
 ## Suggested order (safe, additive, no backend)
 1. Accounts + transfers (hidden default account; one-tap "transfer") — P1.
