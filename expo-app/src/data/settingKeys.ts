@@ -42,6 +42,8 @@ export const SettingKeys = {
   recurringPlans: 'recurring_plans',
   /** 1..28: the day the financial month starts (salary day); default 1 = calendar month (D-176). */
   cycleStart: 'cycle_start',
+  /** JSON NetWorthPoint[]: one net-worth figure per month, latest wins (D-179). */
+  netWorthHistory: 'net_worth_history',
   /** "YYYY-MM" of the month the automatic salary was last recorded for. */
   salaryApplied: 'salary_applied',
   /** JSON ["month", …]: which optional sections Home shows (D-125). */

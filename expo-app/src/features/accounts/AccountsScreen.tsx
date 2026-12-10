@@ -1,8 +1,10 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { parseAmount } from '../../core/amountParser';
 import { ACCOUNT_KINDS, type AccountKind, canAddAccount, netBalance } from '../../domain/accounts';
+import { limitReached } from '../../domain/entitlements';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, Chip, confirm, EmptyState, Field, Row, runGuarded, Screen, T } from '../../ui/components';
 import { amountErrorText, currencySymbol, formatDayShort } from '../../ui/format';
@@ -142,7 +144,7 @@ export default function Accounts() {
       )}
       {mode === 'none' && (
         <Row style={{ flexWrap: 'wrap' }}>
-          {canAddAccount(st.accounts.length) && <Button label={s.accAdd} icon="add" onPress={() => setMode('add')} testID="accounts.add" />}
+          {canAddAccount(st.accounts.length) && <Button label={s.accAdd} icon="add" onPress={() => (limitReached('accounts', st.accounts.length, st.plus) ? router.push('/plus') : setMode('add'))} testID="accounts.add" />}
           {st.accounts.length > 1 && <Button kind="tonal" label={s.accTransfer} onPress={() => setMode('move')} testID="accounts.move" />}
         </Row>
       )}

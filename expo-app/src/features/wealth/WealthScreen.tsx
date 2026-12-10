@@ -1,8 +1,10 @@
+import { cycleOf } from '../../core/cycle';
+import { netWorthChange } from '../../domain/netWorthHistory';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { addMonths, monthOf } from '../../core/dates';
+import { addMonths, monthKey, monthOf, parseMonthKey } from '../../core/dates';
 import { minorPerMajor } from '../../core/currency';
 import type { Debt } from '../../domain/models';
 import { payoffPlan, suggestedExtra } from '../../domain/wealth';
@@ -22,6 +24,8 @@ export default function Wealth() {
   const st = useAppState();
   const { s, p, money, say } = useUi();
   const w = wealth(st);
+  const change = netWorthChange(st.netWorthHistory, monthKey(cycleOf(st.today, st.cycleStart)), w.netMinor);
+  const sinceLabel = change ? formatMonth(parseMonthKey(change.fromMonth), st.locale) : '';
 
   return (
     <Screen testID="wealth">
@@ -54,6 +58,11 @@ export default function Wealth() {
             </T>
           </View>
         </Row>
+        {change && (
+          <T variant="small" color={p.onHeroMuted} testID="wealth.change">
+            {change.deltaMinor === 0 ? s.nwSame(sinceLabel) : change.deltaMinor > 0 ? s.nwUp(money(change.deltaMinor), sinceLabel) : s.nwDown(money(-change.deltaMinor), sinceLabel)}
+          </T>
+        )}
         {w.estimatedMinor > 0 && (
           <T variant="small" color={p.onHeroMuted} testID="wealth.estimated">
             {s.estimatedPart(money(w.estimatedMinor))}

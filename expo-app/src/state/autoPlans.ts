@@ -3,6 +3,7 @@ import { cycleOf } from '../core/cycle';
 import { addMonths, compareDays, Day, daysInMonth, monthKey } from '../core/dates';
 import type { FinanceRepository } from '../data/repository';
 import { SettingKeys } from '../data/settingKeys';
+import { type NetWorthPoint, recordNetWorth } from '../domain/netWorthHistory';
 import { appliedAfter, dueOccurrences, type RecurringPlan } from '../domain/recurringPlans';
 import type { SalaryPlan } from './settingsParse';
 
@@ -37,4 +38,11 @@ export async function runRecurring(r: FinanceRepository, plans: RecurringPlan[],
     await r.setSetting(SettingKeys.recurringPlans, JSON.stringify(next), tx);
   });
   return { plans: next, recorded: todo.length };
+}
+
+/** Keeps this month's net-worth figure up to date in the history (written only when it changed). */
+export async function logNetWorth(r: FinanceRepository, history: readonly NetWorthPoint[], m: string, minor: number): Promise<readonly NetWorthPoint[]> {
+  const next = recordNetWorth(history, m, minor);
+  if (next !== history) await r.setSetting(SettingKeys.netWorthHistory, JSON.stringify(next));
+  return next;
 }

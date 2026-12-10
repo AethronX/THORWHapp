@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { parseAmount } from '../../core/amountParser';
+import { limitReached } from '../../domain/entitlements';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, Chip, confirm, EmptyState, Field, Row, runGuarded, Screen, T } from '../../ui/components';
 import { amountErrorText, categoryIcon, categoryLabel, currencySymbol } from '../../ui/format';
@@ -85,7 +87,7 @@ export default function Recurring() {
           </Row>
         </Card>
       ) : (
-        <Button label={s.fixedAdd} icon="add" onPress={() => setAdding(true)} testID="recurring.add" />
+        <Button label={s.fixedAdd} icon="add" onPress={() => (limitReached('fixedPayments', st.recurringPlans.length, st.plus) ? router.push('/plus') : setAdding(true))} testID="recurring.add" />
       )}
     </Screen>
   );

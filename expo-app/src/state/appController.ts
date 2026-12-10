@@ -6,6 +6,8 @@ import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/no
 import { markRestDay, parseRestDays } from '../domain/habit';
 import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents } from '../domain/events';
 import { UsageLog } from './usageLog';
+import { netWorth } from '../domain/wealth';
+import { type NetWorthPoint, parseNetWorthHistory } from '../domain/netWorthHistory';
 import type { AccountBalance, AccountKind, Transfer } from '../domain/accounts';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
@@ -13,6 +15,7 @@ import { SCHEMA_VERSION , migrate } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
 import { addMonths, Day, dayFromDate, monthKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
+import { limitReached, TierRequiredError } from '../domain/entitlements';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
 import { FinanceRepository, SettingKeys } from '../data/repository';
@@ -23,7 +26,7 @@ import type { Day as DayT } from '../core/dates';
 import { parseCarryOverrides, parseDismissed, parseSalaryPlan, type SalaryPlan } from './settingsParse';
 import { clampCycleStart, cycleOf, paceDay } from '../core/cycle';
 import { canAddPlan, firstApplied, parseRecurringPlans, type RecurringPlan } from '../domain/recurringPlans';
-import { runRecurring, runSalary } from './autoPlans';
+import { logNetWorth, runRecurring, runSalary } from './autoPlans';
 export type { SalaryPlan };
 
 /** Away at least this long before a return counts as a new visit. */
@@ -83,6 +86,7 @@ export interface AppState {
   /** Investments ledger (D-059). */
   readonly holdings: readonly Holding[];
   readonly holdingTxs: readonly LedgerTx[];
+  readonly netWorthHistory: readonly NetWorthPoint[];
   readonly accounts: readonly AccountBalance[];
   readonly transfers: readonly Transfer[];
   readonly previousMonthHasIncome: boolean;
@@ -160,6 +164,7 @@ export class AppController {
       holdings: [],
       holdingTxs: [],
       accounts: [],
+      netWorthHistory: [],
       transfers: [],
       previousMonthHasIncome: false,
       carryOverMinor: 0,
@@ -213,15 +218,8 @@ export class AppController {
       await this.applyRecurring();
       void this.track('app_opened');
     } catch {
-      // Never log the error: it may contain user amounts.
-      // Close the handle and drop the repository: a failure after the database
-      // opened used to leave it open and `repo` pointing at it, so a retry from
-      // the error screen opened a second handle and leaked the first (D-054).
-      try {
-        await this.repo?.close();
-      } catch {
-        // The close itself can fail on a dead handle; the error state is what matters.
-      }
+      // Never log the error (it may contain amounts). Drop the handle so a retry never leaks a second one (D-054).
+      await this.repo?.close().catch(() => undefined);
       this.repo = null;
       this.set({ status: 'error' });
     }
@@ -252,7 +250,9 @@ export class AppController {
       r.totalsBefore(month),
     ]);
     const mk = monthKey(month);
-    const overrides = parseCarryOverrides((await this.r.loadSettings())[SettingKeys.carryOverrides]);
+    const settings = await r.loadSettings();
+    const overrides = parseCarryOverrides(settings[SettingKeys.carryOverrides]);
+    const nwHistory = await logNetWorth(r, parseNetWorthHistory(settings[SettingKeys.netWorthHistory]), monthKey(cycleOf(today, cs)), netWorth(assets, debts).netMinor);
     const carryManual = typeof overrides[mk] === 'number';
     return {
       month,
@@ -273,6 +273,7 @@ export class AppController {
       previousSamePeriodExpensesMinor: prevSamePeriod,
       holdings,
       holdingTxs,
+      netWorthHistory: nwHistory,
       accounts,
       transfers,
     };
@@ -498,6 +499,7 @@ export class AppController {
   /** A new fixed monthly payment; it starts at its next occurrence (never back-dated). */
   async addRecurringPlan(p: { amountMinor: number; categoryId: number; day: number; note: string }) {
     if (!canAddPlan(this.state.recurringPlans) || !(p.amountMinor > 0)) return;
+    if (limitReached('fixedPayments', this.state.recurringPlans.length, this.state.plus)) throw new TierRequiredError('fixedPayments');
     const id = `${this.clock().getTime()}-${this.state.recurringPlans.length}`;
     await this.saveRecurring([...this.state.recurringPlans, { ...p, id, appliedThrough: firstApplied(dayFromDate(this.clock()), p.day) }]);
     await this.applyRecurring();
@@ -669,7 +671,7 @@ export class AppController {
   updateAsset = (a: { id: number; name: string; kind: AssetKind; valueMinor: number; isEstimate: boolean }) => this.mutate((r) => r.updateAsset({ ...a, today: dayFromDate(this.clock()) }));
   deleteAsset = (id: number) => this.mutate((r) => r.deleteAsset(id));
 
-  addAccount = (a: { name: string; kind: AccountKind; openingMinor: number }) => this.mutate((r) => r.accounts.add({ ...a, today: dayFromDate(this.clock()) }));
+  addAccount = (a: { name: string; kind: AccountKind; openingMinor: number }) => limitReached('accounts', this.state.accounts.length, this.state.plus) ? Promise.reject(new TierRequiredError('accounts')) : this.mutate((r) => r.accounts.add({ ...a, today: dayFromDate(this.clock()) }));
   renameAccount = (id: number, name: string) => this.mutate((r) => r.accounts.rename(id, name));
   archiveAccount = (id: number) => this.mutate((r) => r.accounts.archive(id));
   addTransfer = (t: { fromId: number; toId: number; amountMinor: number; note?: string }) => this.mutate((r) => r.accounts.addTransfer({ ...t, day: dayFromDate(this.clock()) }));
