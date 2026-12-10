@@ -45,6 +45,12 @@ jest.mock('../src/ui/notifier', () => ({
   ROUTE: {},
 }));
 
+const mockPick = { text: null as string | null };
+jest.mock('../src/features/settings/exportData', () => ({
+  ...jest.requireActual('../src/features/settings/exportData'),
+  pickBackupText: async () => mockPick.text,
+}));
+
 const ar = STRINGS.ar;
 // Wednesday 9 December 2026.
 const NOW = () => new Date(2026, 11, 9, 10);
@@ -152,6 +158,31 @@ describe('fixed monthly payments (D-173)', () => {
     acceptAlerts();
     fireEvent.press(screen.getAllByTestId(/^recurring\.stop\./)[0]);
     await waitFor(() => expect(screen.queryAllByTestId(/^recurring\.item\./)).toHaveLength(0));
+  });
+});
+
+describe('CSV import (D-175)', () => {
+  test('Settings → import: confirm shows what is added, expenses appear, importing the same file again adds nothing', async () => {
+    await seed();
+    mockPick.text = 'التاريخ,التصنيف,المبلغ,العملة,ملاحظة\n2026-12-01,طعام,2.500,OMR,قهوة\n2026-12-02,,10.000,OMR,بنزين\n2027-05-01,,1,OMR,مستقبل';
+    open('/settings');
+    await screen.findByTestId('settings.importCsv');
+    acceptAlerts();
+    press('settings.importCsv');
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    expect(JSON.stringify(alertSpy.mock.calls)).toContain('12.500'); // preview total of the two readable rows
+    // The confirm was accepted: the rows show up in the list (this also waits for the write).
+    act(() => router.push('/expenses'));
+    expect(await screen.findByText(/قهوة/)).toBeTruthy();
+    expect(screen.getByText(/بنزين/)).toBeTruthy();
+    expect(screen.queryByText(/مستقبل/)).toBeNull(); // a future date is unreadable, never added
+    // The same file again: both rows are already here, nothing is added.
+    act(() => router.push('/settings'));
+    await screen.findByTestId('settings.importCsv');
+    alertSpy.mockClear();
+    press('settings.importCsv');
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    expect(JSON.stringify(alertSpy.mock.calls)).toContain(JSON.stringify(ar.importNothingNew(2, 1, 0)).slice(1, -1));
   });
 });
 

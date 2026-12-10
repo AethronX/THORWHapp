@@ -1124,6 +1124,18 @@ export const en = {
   assetIsEstimate: 'This value is an estimate',
   deleteAssetConfirm: 'Delete this asset?',
   // Export
+  importTitle: 'Import expenses',
+  importButton: 'Import from a CSV file',
+  importFailed: {
+    noColumns: 'No date column and amount column found in the first row. Open the file and make sure the first row has column names (Date, Amount).',
+    tooMany: 'The file is large (over 5,000 rows). Split it and import each part.',
+    empty: 'The file is empty or has only the header row.',
+  },
+  importNothingNew: (dup: number, bad: number, credits: number) => `Nothing new to add. Already here: ${dup} · unreadable: ${bad} · credits ignored: ${credits}.`,
+  importConfirmTitle: 'Confirm import',
+  importConfirmBody: (n: number, total: string, dup: number, bad: number, credits: number) =>
+    `${n} expenses will be added, totalling ${total}.\nSkipped, already here: ${dup}\nUnreadable: ${bad}\nCredits ignored: ${credits}\nCategories come from the file or the note; you can change them afterwards.`,
+  importConfirmAction: 'Import',
   backupDueTitle: 'Save a copy of your data',
   backupDueBody: 'Your data lives only on this phone. If you change phones or the app is deleted, it is gone. One copy, saved to your files or sent to yourself, is enough.',
   backupNow: 'Save a copy now',

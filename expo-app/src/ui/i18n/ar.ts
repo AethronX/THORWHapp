@@ -1110,6 +1110,18 @@ export const ar: Strings = {
   assetIsEstimate: 'هذه القيمة تقديرية',
   deleteAssetConfirm: 'تحذف هذا الأصل؟',
   exportTitle: 'تصدير بياناتك',
+  importTitle: 'استيراد مصروفات',
+  importButton: 'استيراد من ملف CSV',
+  importFailed: {
+    noColumns: 'ما لقيت عمود للتاريخ وعمود للمبلغ في أول سطر. افتح الملف وتأكد أن أول سطر فيه أسماء الأعمدة (التاريخ، المبلغ).',
+    tooMany: 'الملف كبير (أكثر من 5000 سطر). قسّمه على أجزاء واستورد كل جزء لوحده.',
+    empty: 'الملف فاضي أو فيه سطر العناوين فقط.',
+  },
+  importNothingNew: (dup: number, bad: number, credits: number) => `ما فيه شي جديد يُضاف. مكرر: ${dup} · غير مقروء: ${bad} · إيداعات متجاهَلة: ${credits}.`,
+  importConfirmTitle: 'تأكيد الاستيراد',
+  importConfirmBody: (n: number, total: string, dup: number, bad: number, credits: number) =>
+    `سيُضاف ${n} مصروفًا بمجموع ${total}.\nمتخطّى لأنه موجود: ${dup}\nغير مقروء: ${bad}\nإيداعات متجاهَلة: ${credits}\nالتصنيف يُحدَّد من الملف أو من الملاحظة، وتقدر تعدّله بعدها.`,
+  importConfirmAction: 'استورد',
   backupDueTitle: 'احفظ نسخة من بياناتك',
   backupDueBody: 'بياناتك على هذا الجوال فقط. لو تغيّر جوالك أو انحذف التطبيق تضيع. نسخة واحدة تحفظها في ملفاتك أو ترسلها لنفسك تكفي.',
   backupNow: 'احفظ نسخة الآن',

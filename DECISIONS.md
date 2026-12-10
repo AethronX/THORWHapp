@@ -2107,3 +2107,6 @@ Rent, instalments and subscriptions are added once (More → «المصاريف 
 
 ## D-174 — Backup reminder
 Data lives only on the phone, so losing the phone loses everything. A card on «المزيد» asks for a saved copy once there are ≥10 entries and the user has used the app a week; then every 30 days (domain/backupReminder.ts, tested). One tap shares the full JSON backup. Settings shows «آخر نسخة» — it records that the share sheet was opened, not that the user kept the file (the app cannot know). Controller line budget: simple setters now share `pref()`.
+
+## D-175 — CSV import
+Settings → «استيراد من ملف CSV» reads Tharwati's own export or a bank/spreadsheet CSV (domain/csvImport.ts, 8 tests). Needs a header row with a date and an amount column; dates are ISO or DAY/MONTH/YEAR (never guessed month-first) and never in the future; if the file has negatives they are the spending and credits are skipped; unreadable rows are counted, not invented; rows already in the app (same day, amount, note — counted as a multiset) are skipped so a re-import never doubles; max 5,000 rows. The user sees what will be added and confirms; the write is all-or-nothing. Categories: by name from the file, else the quick-add guess from the note, else «other». Not tested with real bank files (formats differ by bank) — send a sample and the column names can be added.

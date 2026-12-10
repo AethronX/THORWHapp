@@ -583,6 +583,8 @@ export class AppController {
 
   setNotifyPrefs = (notifyPrefs: NotifyPrefs) => this.pref(SettingKeys.notify, JSON.stringify(notifyPrefs), { notifyPrefs });
 
+  /** Add many expenses together or none (CSV import, D-175). */
+  importExpenses = (rows: Omit<Expense, 'id'>[]) => this.mutate((r) => r.atomically(async (tx) => { for (const e of rows) await r.addExpense(e, tx); }));
   markBackedUp = () => this.pref(SettingKeys.lastBackup, String(this.clock().getTime()), { lastBackupAt: this.clock().getTime() });
   setTextScale = (textScale: number) => this.pref(SettingKeys.textScale, String(textScale), { textScale });
 

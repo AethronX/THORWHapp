@@ -9,6 +9,7 @@ import { COUNTRIES, countryForCurrency } from '../../core/countries';
 import { countryName, currencySymbol, formatDate, hasNewSign , categoryLabel } from '../../ui/format';
 import { dayFromDate } from '../../core/dates';
 import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
+import { runCsvImport } from './importFlow';
 import { clearExportCache, pickBackupText, runJsonBackup, shareExpensesCsv } from './exportData';
 import { parseBackup } from '../../domain/backup';
 import { SCHEMA_VERSION } from '../../data/schema';
@@ -21,7 +22,7 @@ import { NavRow, Segmented, ToggleRow } from './settingsRows';
 export default function Settings() {
   const st = useAppState();
   const c = useController();
-  const { s, p } = useUi();
+  const { s, p, money } = useUi();
 
   async function toggleLock(on: boolean) {
     if (!(await canUseLock())) {
@@ -219,6 +220,7 @@ export default function Settings() {
           <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
             <Button kind="tonal" label={s.exportJson} onPress={() => doExport('json')} testID="settings.exportJson" />
             <Button kind="tonal" label={s.exportCsv} onPress={() => doExport('csv')} testID="settings.exportCsv" />
+            <Button kind="tonal" label={s.importButton} onPress={() => runGuarded(() => runCsvImport(c, st, s, money), s.errGeneric)} testID="settings.importCsv" />
           </Row>
           <Button kind="outlined" icon="repeat" label={s.restoreBackup} onPress={doRestore} testID="settings.restore" style={{ alignSelf: 'flex-start' }} />
           <T variant="small" muted>
