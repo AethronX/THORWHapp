@@ -48,7 +48,12 @@ export default function QuickAdd() {
   useEffect(() => {
     // A keyboard closed by the system back gesture does not always blur the field, so closing also ends typing.
     const hide = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
-    return () => hide.remove();
+    // iOS announces the keyboard BEFORE it moves; never let the keypad be squeezed under it (it overlapped the note and categories).
+    const will = Keyboard.addListener('keyboardWillShow', () => setTyping(true));
+    return () => {
+      hide.remove();
+      will.remove();
+    };
   }, []);
 
   // Free text ("قهوة 1.5", "قهوة 500 بيسة", dictated or typed) → amount + clean note, when the keypad is empty.
