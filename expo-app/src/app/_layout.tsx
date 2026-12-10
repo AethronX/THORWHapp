@@ -123,6 +123,7 @@ function Root() {
           <Stack.Screen name="guide" options={{ title: s.guideTitle }} />
           <Stack.Screen name="income" options={{ title: s.incomeTitle }} />
           <Stack.Screen name="recurring" options={{ title: s.fixedTitle }} />
+          <Stack.Screen name="accounts" options={{ title: s.accTitle }} />
           <Stack.Screen name="settings" options={{ title: s.navSettings }} />
           <Stack.Screen name="categories" options={{ title: s.categories }} />
           <Stack.Screen name="profile" options={{ title: s.yourPlan, headerShown: false }} />

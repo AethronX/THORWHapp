@@ -4,12 +4,14 @@ import { completeReview, EMPTY_LOG, parseReviewLog, type ReviewLog, serializeRev
 import { countryFromCode } from '../core/countries';
 import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/notifyPlan';
 import { markRestDay, parseRestDays } from '../domain/habit';
-import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents, record, serializeEvents } from '../domain/events';
+import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents } from '../domain/events';
+import { UsageLog } from './usageLog';
+import type { AccountBalance, AccountKind, Transfer } from '../domain/accounts';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
 import { SCHEMA_VERSION , migrate } from '../data/schema';
 import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
-import { addMonths, Day, dayFromDate, dayKey, monthKey, monthOf, sameMonth, YearMonth } from '../core/dates';
+import { addMonths, Day, dayFromDate, monthKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
@@ -81,6 +83,8 @@ export interface AppState {
   /** Investments ledger (D-059). */
   readonly holdings: readonly Holding[];
   readonly holdingTxs: readonly LedgerTx[];
+  readonly accounts: readonly AccountBalance[];
+  readonly transfers: readonly Transfer[];
   readonly previousMonthHasIncome: boolean;
   /** Left over from earlier months and rolled into the viewed one (D-082). */
   readonly carryOverMinor: number;
@@ -155,6 +159,8 @@ export class AppController {
       assets: [],
       holdings: [],
       holdingTxs: [],
+      accounts: [],
+      transfers: [],
       previousMonthHasIncome: false,
       carryOverMinor: 0,
       carryAutoMinor: 0,
@@ -228,7 +234,7 @@ export class AppController {
     const isCurrentMonth = sameMonth(month, cycleOf(today, cs));
     // Independent reads run together: SQLite still serialises them, but the
     // awaits no longer queue one after another (performance review #16).
-    const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs, before] = await Promise.all([
+    const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs, accounts, transfers, before] = await Promise.all([
       r.categories(true),
       r.incomesFor(month),
       r.expensesBetween(addMonths(month, -3), month),
@@ -241,6 +247,8 @@ export class AppController {
       isCurrentMonth ? r.expensesUntil(addMonths(month, -1), paceDay(today, cs).day) : Promise.resolve(null),
       r.holdings(),
       r.holdingTxs(),
+      r.accounts.balances(),
+      r.accounts.transfers(),
       r.totalsBefore(month),
     ]);
     const mk = monthKey(month);
@@ -265,6 +273,8 @@ export class AppController {
       previousSamePeriodExpensesMinor: prevSamePeriod,
       holdings,
       holdingTxs,
+      accounts,
+      transfers,
     };
   }
 
@@ -408,39 +418,18 @@ export class AppController {
     else this.set({});
   }
 
-  // -- on-device usage log (D-081) --------------------------------------------
+  // -- on-device usage log (D-081, usageLog.ts) ---------------------------------
 
-  /** "Viewed" events count once per day: a re-render is not a visit. */
-  private viewedToday = new Set<string>();
-  private trackQueue: Promise<void> = Promise.resolve();
-
-  /**
-   * Counts `name` for today in the on-device log. Never throws and never
-   * blocks the caller: usage counts must not break or slow a money action.
-   */
-  track(name: EventName): Promise<void> {
-    if (name.endsWith('_viewed')) {
-      const key = `${dayKey(dayFromDate(this.clock()))}:${name}`;
-      if (this.viewedToday.has(key)) return Promise.resolve();
-      this.viewedToday.add(key);
-    }
-    this.trackQueue = this.trackQueue.then(async () => {
-      if (!this.repo || this.state.status !== 'ready') return;
-      try {
-        const events = record(this.state.events, name, this.clock());
-        await this.r.setSetting(SettingKeys.events, serializeEvents(events));
-        this.set({ events });
-      } catch {
-        // A lost count is acceptable; a failed money action is not.
-      }
-    });
-    return this.trackQueue;
-  }
-
-  /** Resolves once every count asked for so far is stored (tests, and before a backup). */
-  whenTracked(): Promise<void> {
-    return this.trackQueue;
-  }
+  private usage = new UsageLog(() => this.clock(), {
+    ready: () => !!this.repo && this.state.status === 'ready',
+    current: () => this.state.events,
+    save: async (serialized, events) => {
+      await this.r.setSetting(SettingKeys.events, serialized);
+      this.set({ events });
+    },
+  });
+  track = (name: EventName) => this.usage.track(name);
+  whenTracked = () => this.usage.whenTracked();
 
   // -- settings & onboarding -------------------------------------------------
 
@@ -680,12 +669,18 @@ export class AppController {
   updateAsset = (a: { id: number; name: string; kind: AssetKind; valueMinor: number; isEstimate: boolean }) => this.mutate((r) => r.updateAsset({ ...a, today: dayFromDate(this.clock()) }));
   deleteAsset = (id: number) => this.mutate((r) => r.deleteAsset(id));
 
+  addAccount = (a: { name: string; kind: AccountKind; openingMinor: number }) => this.mutate((r) => r.accounts.add({ ...a, today: dayFromDate(this.clock()) }));
+  renameAccount = (id: number, name: string) => this.mutate((r) => r.accounts.rename(id, name));
+  archiveAccount = (id: number) => this.mutate((r) => r.accounts.archive(id));
+  addTransfer = (t: { fromId: number; toId: number; amountMinor: number; note?: string }) => this.mutate((r) => r.accounts.addTransfer({ ...t, day: dayFromDate(this.clock()) }));
+  deleteTransfer = (id: number) => this.mutate((r) => r.accounts.deleteTransfer(id));
+
   /** Raw tables for a manual export (read-only). */
   exportTables = () => this.r.exportTables();
 
   /** Permanently deletes the database and returns to first run. */
   async deleteAllData() {
-    this.viewedToday.clear();
+    this.usage.reset();
     try {
       await this.repo?.close();
       this.repo = null;

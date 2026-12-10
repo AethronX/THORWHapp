@@ -68,6 +68,7 @@ export const STACK_PAGES: Record<string, StackPage> = {
   guide: { title: (s) => s.guideTitle },
   income: { title: (s) => s.incomeTitle },
   recurring: { title: (s) => s.fixedTitle },
+  accounts: { title: (s) => s.accTitle },
   settings: { title: (s) => s.navSettings },
   categories: { title: (s) => s.categories },
   wealth: { title: (s) => s.wealthOpen, guide: 'wealth' },

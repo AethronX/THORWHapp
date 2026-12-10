@@ -161,6 +161,34 @@ describe('fixed monthly payments (D-173)', () => {
   });
 });
 
+describe('accounts (D-177)', () => {
+  test('More → accounts: add two, move money between them, the net stays the same', async () => {
+    await seed();
+    open('/more');
+    await screen.findByTestId('more');
+    press('more.accounts');
+    await screen.findByTestId('accounts');
+    expect(allText()).toContain(ar.accEmpty);
+    press('accounts.add');
+    typeIn('accounts.name', 'بنك مسقط');
+    typeIn('accounts.amount', '500');
+    press('accounts.save');
+    await waitFor(() => expect(screen.getAllByTestId(/^accounts\.item\./)).toHaveLength(1));
+    press('accounts.add');
+    typeIn('accounts.name', 'ادخار');
+    press('accounts.kind.savings');
+    press('accounts.save');
+    await waitFor(() => expect(screen.getAllByTestId(/^accounts\.item\./)).toHaveLength(2));
+    expect(allText()).toContain('500.000');
+    press('accounts.move');
+    typeIn('accounts.amount', '120');
+    press('accounts.moveSave');
+    await waitFor(() => expect(screen.getByTestId('accounts.transfers')).toBeTruthy());
+    expect(allText()).toContain('380.000');
+    expect(allText()).toContain('120.000');
+  });
+});
+
 describe('CSV import (D-175)', () => {
   test('Settings → import: confirm shows what is added, expenses appear, importing the same file again adds nothing', async () => {
     await seed();

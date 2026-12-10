@@ -24,6 +24,8 @@ export interface Expense {
   note: string;
   /** When it was recorded (epoch ms), read-only; learns the user's logging time (D-118). */
   loggedAt?: number;
+  /** Account it was paid from; absent/null = the default account (D-177). */
+  accountId?: number | null;
 }
 
 export interface IncomeEntry {

@@ -58,6 +58,10 @@ export default function QuickAdd() {
   const cleanNote = usingText ? fromText.note : note.trim();
   const suggestion = useMemo(() => suggestCategory(cleanNote, st.history, st.categories), [cleanNote, st.history, st.categories]);
   const categoryId = picked ?? suggestion?.categoryId ?? null;
+  // Only with two or more accounts. Defaults to the account of the latest expense, so a card user taps nothing (D-177).
+  const [pickedAccount, setPickedAccount] = useState<number | null>(null);
+  const lastAccount = st.history[0]?.accountId;
+  const accountId = st.accounts.length < 2 ? undefined : (pickedAccount ?? (st.accounts.some((a) => a.id === lastAccount) ? lastAccount : st.accounts.find((a) => a.isDefault)?.id));
   // D-118: a note the user repeats with the same amount offers that amount — one tap, never filled in by itself.
   const usual = useMemo(() => (amount === '' && !usingText ? usualAmount(cleanNote, st.history) : null), [amount, usingText, cleanNote, st.history]);
 
@@ -97,7 +101,7 @@ export default function QuickAdd() {
     setBusy(true);
     let newId: number | null = null;
     const ok = await runGuarded(async () => {
-      newId = await c.addExpense({ amountMinor, categoryId, date: day, note: cleanNote });
+      newId = await c.addExpense({ amountMinor, categoryId, date: day, note: cleanNote, accountId });
     }, s.errGeneric);
     setBusy(false);
     if (ok) {
@@ -194,6 +198,13 @@ export default function QuickAdd() {
           );
         })}
       </ScrollView>
+      {st.accounts.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: Space.sm, paddingVertical: Space.xxs }} accessibilityRole="radiogroup" accessibilityLabel={s.accPaidFrom}>
+          {st.accounts.map((a) => (
+            <Chip key={a.id} testID={`quick.account.${a.id}`} label={a.name} icon="wallet" selected={a.id === accountId} onPress={() => setPickedAccount(a.id)} />
+          ))}
+        </ScrollView>
+      )}
 
       {/* While the keyboard is up, save sits right under the categories: always above the keyboard, whatever the phone's keyboard height or sheet offset (D-170). */}
       {typing && saveButton}

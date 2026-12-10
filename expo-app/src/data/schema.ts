@@ -4,7 +4,7 @@ import type { Db, DbExecutor } from './db';
  * Schema versioning via `PRAGMA user_version`. Bump SCHEMA_VERSION and append
  * a step to MIGRATIONS for every change; never edit a shipped step.
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** [key, iconCode, isEssential] — key is localised in the UI. */
 export const DEFAULT_CATEGORIES: readonly [string, number, boolean][] = [
@@ -163,7 +163,41 @@ async function v3(db: DbExecutor) {
   `);
 }
 
-const MIGRATIONS: Record<number, (db: DbExecutor) => Promise<void>> = { 1: v1, 2: v2, 3: v3 };
+/**
+ * v4 (D-177): accounts and transfers. Additive only.
+ * - accounts: where money sits (cash, bank, savings, card). The balance is the opening balance the user typed
+ *   plus what was recorded after the opening day, never a bank figure.
+ * - transfers: money moved between two accounts. Not income and not spending.
+ * - expenses.account_id / incomes.account_id: NULL means "the default account" (the first one), so every
+ *   existing row keeps working with no rewrite.
+ */
+async function v4(db: DbExecutor) {
+  await db.exec(`
+    CREATE TABLE accounts (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      name          TEXT NOT NULL CHECK (length(trim(name)) > 0),
+      kind          TEXT NOT NULL CHECK (kind IN ('cash', 'bank', 'savings', 'card', 'other')),
+      opening_minor INTEGER NOT NULL DEFAULT 0,
+      opening_day   TEXT NOT NULL CHECK (length(opening_day) = 10),
+      archived      INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+      created_at    INTEGER NOT NULL
+    );
+    CREATE TABLE transfers (
+      id           INTEGER PRIMARY KEY AUTOINCREMENT,
+      from_id      INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      to_id        INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+      day          TEXT NOT NULL CHECK (length(day) = 10),
+      note         TEXT NOT NULL DEFAULT '',
+      created_at   INTEGER NOT NULL,
+      CHECK (from_id != to_id)
+    );
+    ALTER TABLE expenses ADD COLUMN account_id INTEGER REFERENCES accounts(id) ON DELETE SET NULL;
+    ALTER TABLE incomes ADD COLUMN account_id INTEGER REFERENCES accounts(id) ON DELETE SET NULL;
+  `);
+}
+
+const MIGRATIONS: Record<number, (db: DbExecutor) => Promise<void>> = { 1: v1, 2: v2, 3: v3, 4: v4 };
 
 export class NewerSchemaError extends Error {
   constructor(readonly found: number) {

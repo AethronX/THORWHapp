@@ -2,6 +2,7 @@ import { cycleEndDay, cycleLength, cycleStartDay } from '../core/cycle';
 import { addDays, addMonths, Day, dayFromDate, dayKey, monthKey, parseDayKey, parseMonthKey, YearMonth } from '../core/dates';
 import type { BackupRow, BackupTable } from '../domain/backup';
 import type { LedgerTx } from '../domain/ledger';
+import { AccountsRepository } from './accountsRepository';
 import { LedgerRepository } from './ledgerRepository';
 import type { MonthTotals } from '../domain/analytics';
 import { ASSET_KINDS } from '../domain/models';
@@ -215,8 +216,9 @@ export class FinanceRepository {
       day: string;
       note: string;
       created_at: number;
+      account_id: number | null;
     }>(
-      `SELECT id, amount_minor, category_id, day, note, created_at FROM expenses
+      `SELECT id, amount_minor, category_id, day, note, created_at, account_id FROM expenses
        WHERE day BETWEEN ? AND ? ORDER BY day DESC, id DESC`,
       [dayKey(cycleStartDay(from, this.cycleStart)), dayKey(cycleEndDay(to, this.cycleStart))],
     );
@@ -227,6 +229,7 @@ export class FinanceRepository {
       date: parseDayKey(r.day),
       note: r.note,
       loggedAt: r.created_at,
+      accountId: r.account_id,
     }));
   }
 
@@ -234,9 +237,9 @@ export class FinanceRepository {
     positive(e.amountMinor);
     const now = this.nowUtc;
     const r = await tx.run(
-      `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), now, now],
+      `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at, account_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), now, now, e.accountId ?? null],
     );
     return r.lastInsertRowId;
   }
@@ -244,9 +247,10 @@ export class FinanceRepository {
   async updateExpense(e: Expense) {
     positive(e.amountMinor);
     await this.db.run(
-      `UPDATE expenses SET amount_minor = ?, category_id = ?, day = ?, note = ?, updated_at = ?
+      // An edit that does not mention an account keeps the one it has (D-177).
+      `UPDATE expenses SET amount_minor = ?, category_id = ?, day = ?, note = ?, updated_at = ?${e.accountId === undefined ? '' : ', account_id = ?'}
        WHERE id = ?`,
-      [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), this.nowUtc, e.id],
+      [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), this.nowUtc, ...(e.accountId === undefined ? [] : [e.accountId]), e.id],
     );
   }
 
@@ -477,6 +481,13 @@ export class FinanceRepository {
   deleteHolding = (id: number) => this.ledger.deleteHolding(id);
   addHoldingTx = (t: Omit<LedgerTx, 'id'>) => this.ledger.addHoldingTx(t);
   deleteHoldingTx = (id: number) => this.ledger.deleteHoldingTx(id);
+
+  // -- accounts and transfers (v4, D-177): see accountsRepository.ts ------------------
+
+  private accountsRepo?: AccountsRepository;
+  get accounts() {
+    return (this.accountsRepo ??= new AccountsRepository(this.db, () => this.nowUtc));
+  }
 
   // -- assets (v2) ---------------------------------------------------------------
 
