@@ -43,6 +43,8 @@ export interface AppState {
   /** Tharwati+ entitlement confirmed by the store (this session). See domain/plus.ts. */
   readonly plus: boolean;
   readonly arabicDigits: boolean;
+  /** In-app text size multiplier: 1, 1.15 or 1.3 (D-167). */
+  readonly textScale: number;
   /** Guidance the user dismissed: id → month key "YYYY-MM". */
   readonly dismissedGuidance: Readonly<Record<string, string>>;
   /** What the «For you» card learned from this user's taps (domain/feed.ts). Device only. */
@@ -123,6 +125,7 @@ export class AppController {
       haptics: true,
       plus: false,
       arabicDigits: false,
+      textScale: 1,
       dismissedGuidance: {},
       feedPrefs: EMPTY_PREFS,
       reviewLog: EMPTY_LOG,
@@ -268,6 +271,7 @@ export class AppController {
       country: countryFromCode(s[SettingKeys.country])?.code ?? null,
       haptics: s[SettingKeys.haptics] !== '0',
       arabicDigits: s[SettingKeys.digits] === 'arab',
+      textScale: s[SettingKeys.textScale] === '1.3' ? 1.3 : s[SettingKeys.textScale] === '1.15' ? 1.15 : 1,
       dismissedGuidance: parseDismissed(s[SettingKeys.dismissedGuidance]),
       feedPrefs: parseFeedPrefs(s[SettingKeys.feedPrefs]),
       reviewLog: parseReviewLog(s[SettingKeys.weeklyReview]),
@@ -566,6 +570,11 @@ export class AppController {
   async setNotifyPrefs(notifyPrefs: NotifyPrefs) {
     await this.r.setSetting(SettingKeys.notify, JSON.stringify(notifyPrefs));
     this.set({ notifyPrefs });
+  }
+
+  async setTextScale(textScale: number) {
+    await this.r.setSetting(SettingKeys.textScale, String(textScale));
+    this.set({ textScale });
   }
 
   async setArabicDigits(arabicDigits: boolean) {

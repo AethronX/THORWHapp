@@ -5,7 +5,7 @@
  * native confirm dialog (auto-answered).
  */
 import { SCHEMA_VERSION } from '../src/data/schema';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, StyleSheet } from 'react-native';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { FinanceRepository } from '../src/data/repository';
@@ -1251,4 +1251,15 @@ test('the day chosen in quick add travels to «تفاصيل أكثر» instead o
   await screen.findByTestId('expense.date');
   // Fake clock is 2026-10-09: yesterday is the 8th.
   expect(label('expense.date')).toMatch(/8/);
+});
+
+test('text size: the setting scales every text (D-167)', async () => {
+  app();
+  await onboard();
+  await nav((router) => router.push('/settings'));
+  await screen.findByTestId('settings.textScale.1.3');
+  const size = () => (StyleSheet.flatten(screen.getByText(ar.textSizeHint).props.style) as { fontSize: number }).fontSize;
+  expect(size()).toBe(13);
+  press('settings.textScale.1.3');
+  await waitFor(() => expect(size()).toBeCloseTo(13 * 1.3));
 });

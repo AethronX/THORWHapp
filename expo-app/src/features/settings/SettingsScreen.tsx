@@ -128,6 +128,21 @@ export default function Settings() {
           onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
         />
       </Card>
+      <Card title={s.textSizeTitle}>
+        <Segmented<string>
+          testID="settings.textScale"
+          value={String(st.textScale)}
+          options={[
+            ['1', s.textSizeNormal],
+            ['1.15', s.textSizeLarge],
+            ['1.3', s.textSizeXLarge],
+          ]}
+          onChange={(v) => runGuarded(() => c.setTextScale(Number(v)), s.errGeneric)}
+        />
+        <T variant="small" muted>
+          {s.textSizeHint}
+        </T>
+      </Card>
       {st.locale === 'ar' && (
         <Card title={s.digitsLabel}>
           <Segmented<'latn' | 'arab'>

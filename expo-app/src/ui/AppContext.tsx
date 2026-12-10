@@ -58,6 +58,7 @@ const uiSlice = (st: AppState) => ({
   currency: st.currency,
   hideAmounts: st.hideAmounts,
   arabicDigits: st.arabicDigits,
+  textScale: st.textScale,
   classicSign: st.classicSign,
   themeMode: st.themeMode,
 });
@@ -74,6 +75,8 @@ export interface UiKit {
   hidden: boolean;
   /** Draw digits as ١٢٣ (Arabic only). */
   arabicDigits: boolean;
+  /** The in-app text size multiplier (D-167). */
+  textScale: number;
   /** Text for screen readers: new currency signs spoken by name («ريال عماني»). */
   say: (text: string) => string;
 }
@@ -101,8 +104,9 @@ export function useUi(): UiKit {
       },
       hidden: st.hideAmounts,
       arabicDigits: st.locale === 'ar' && st.arabicDigits,
+      textScale: st.textScale,
       say: (text: string) => speakSigns(text, st.locale),
     }),
-    [st.locale, st.currency, st.hideAmounts, st.arabicDigits, st.classicSign, isDark],
+    [st.locale, st.currency, st.hideAmounts, st.arabicDigits, st.textScale, st.classicSign, isDark],
   );
 }

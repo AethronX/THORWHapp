@@ -7,7 +7,7 @@ import { T } from './Text';
 import { Row } from './Layout';
 
 export function Field({ label, error, hint, suffix, ltr, ...props }: TextInputProps & { label: string; error?: string | null; hint?: string; suffix?: string; ltr?: boolean }) {
-  const { p, rtl } = useUi();
+  const { p, rtl, textScale } = useUi();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: Space.xs }}>
@@ -45,7 +45,7 @@ export function Field({ label, error, hint, suffix, ltr, ...props }: TextInputPr
             minWidth: 0,
             color: p.onSurface,
             fontFamily: Fonts.regular,
-            fontSize: 16,
+            fontSize: 16 * (textScale ?? 1),
             paddingVertical: Space.sm,
             textAlign: rtl ? 'right' : 'left',
             // Numbers are typed left-to-right even in Arabic.

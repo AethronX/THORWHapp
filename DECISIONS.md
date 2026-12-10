@@ -2072,3 +2072,9 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 **Tried and reverted.** Soft green/teal light pools behind the glass (so it has something to catch). It worked visually but contradicts D-073, where the owner rejected colour washes in the background. Reverted; D-073 stands.
 **Changed (dark theme, `GLASS.dark`).** Fill 5.5% → 7% white, brighter top rim (0.28 → 0.34), a real soft shadow (black 38%, radius 22), stronger top gloss (0.07 → 0.10). Cards now lift off the canvas instead of sitting flat. Light theme unchanged. All text-on-glass contrast rules (≥ 4.5:1) still pass; Reduce Transparency still gives opaque cards.
 **Not verified.** Real-device rendering of shadows and blur (iOS Liquid Glass, Android) — only the web render was seen.
+
+## D-167 — حجم الخط داخل التطبيق (راحة لكل الفئات)
+
+**Audit (comfort and access, by reading code and renders).** Already in place: contrast ≥ 4.5:1 tested on glass in both themes, 44 pt minimum tap targets, system text size respected (up to 2×), reduce transparency and reduce motion honoured, RTL, labels on controls, no colour-only meaning in budgets. **Gap found:** body text is 15 pt and notes 13 pt, with no way to enlarge them inside the app for people who never opened the phone's accessibility settings (older users, low vision).
+**Added.** Settings → «حجم الخط»: عادي / كبير (×1.15) / أكبر (×1.3). Scales every `T` text and the input fields; stored in settings (`text_scale`), applied at once. The hero figure still fits to its width. Checked in a web render at ×1.3: home, quick add, budgets and settings keep their layout. Test in `__tests__/ui.test.tsx`.
+**Not done.** Tab-bar labels (12 pt) and a few fixed-size texts do not scale with the setting; a high-contrast theme; a real-device check with TalkBack/VoiceOver.

@@ -37,7 +37,9 @@ export function T({
   /** One line that shrinks to fit (native). The web cannot shrink text, so there it wraps instead of cutting a figure off. */
   fit?: boolean;
 }) {
-  const { p, rtl, arabicDigits, say } = useUi();
+  const { p, rtl, arabicDigits, say, textScale } = useUi();
+  const k = textScale ?? 1;
+  const base = Type[variant];
   // Screen readers don't know the new currency characters yet: speak their names.
   const spoken = typeof children === 'string' && SIGN_RE.test(children) ? say(children) : undefined;
   return (
@@ -49,7 +51,7 @@ export function T({
       minimumFontScale={fit ? 0.5 : undefined}
       maxFontSizeMultiplier={2}
       style={[
-        Type[variant],
+        k === 1 ? base : { ...base, fontSize: base.fontSize * k, lineHeight: base.lineHeight * k },
         {
           color: color ?? (muted ? p.onSurfaceMuted : p.onSurface),
           textAlign: center ? 'center' : rtl ? 'right' : 'left',
