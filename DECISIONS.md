@@ -2098,3 +2098,6 @@ The keyboard still covered «حفظ» on a real iPhone (sheet offset made the pa
 
 ## D-171 — Motion audit
 Every animation was read (count-up, reveal, press, chart draw-in, FAB, calendar sheet, tab menu, onboarding). All honour «Reduce Motion», use the native driver where possible, and stop on unmount. One real defect fixed: a number whose count-up was interrupted (value changed mid-animation) restarted from its old *target*, so it jumped; it now continues from what is on screen. Not verified: frame rate on a real phone.
+
+## D-172 — Master prompt mapped to the code
+Wrote docs/MASTER_PROMPT_GAP.md: what exists, what is missing, what needs a backend or an owner decision. No code changed; the prompt largely repeats work already done (audit docs exist) and its backend items conflict with the on-device privacy promise until the owner decides.
