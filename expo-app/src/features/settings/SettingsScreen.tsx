@@ -1,24 +1,46 @@
-import Constants from 'expo-constants';
-import { router } from 'expo-router';
-import { PlusConfig } from '../../domain/plus';
-import { Alert, Pressable, View } from 'react-native';
+import Constants from "expo-constants";
+import type { ReactNode } from "react";
+import { router } from "expo-router";
+import { PlusConfig } from "../../domain/plus";
+import { Alert, Pressable, View } from "react-native";
 
-import type { Locale, ThemeMode } from '../../state/appController';
-import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { COUNTRIES, countryForCurrency } from '../../core/countries';
-import { countryName, currencySymbol, formatDate, hasNewSign , categoryLabel } from '../../ui/format';
-import { dayFromDate } from '../../core/dates';
-import { Button, Card, confirm, DangerZone, Icon, Row, runGuarded, Screen, T } from '../../ui/components';
-import { CYCLE_MAX } from '../../core/cycle';
-import { runCsvImport } from './importFlow';
-import { clearExportCache, pickBackupText, runJsonBackup, shareExpensesCsv } from './exportData';
-import { parseBackup } from '../../domain/backup';
-import { SCHEMA_VERSION } from '../../data/schema';
-import { showToast } from '../../ui/toast';
-import { haptic } from '../../ui/feedback';
-import { authenticate, canUseLock } from '../../ui/lock';
-import { IconSize, MIN_TAP, Space } from '../../ui/theme';
-import { NavRow, Segmented, ToggleRow } from './settingsRows';
+import type { Locale, ThemeMode } from "../../state/appController";
+import { useAppState, useController, useUi } from "../../ui/AppContext";
+import { COUNTRIES, countryForCurrency } from "../../core/countries";
+import {
+  countryName,
+  currencySymbol,
+  formatDate,
+  hasNewSign,
+  categoryLabel,
+} from "../../ui/format";
+import { dayFromDate } from "../../core/dates";
+import {
+  Button,
+  Card,
+  confirm,
+  DangerZone,
+  Icon,
+  Row,
+  runGuarded,
+  Screen,
+  T,
+} from "../../ui/components";
+import { CYCLE_MAX } from "../../core/cycle";
+import { runCsvImport } from "./importFlow";
+import {
+  clearExportCache,
+  pickBackupText,
+  runJsonBackup,
+  shareExpensesCsv,
+} from "./exportData";
+import { parseBackup } from "../../domain/backup";
+import { SCHEMA_VERSION } from "../../data/schema";
+import { showToast } from "../../ui/toast";
+import { haptic } from "../../ui/feedback";
+import { authenticate, canUseLock } from "../../ui/lock";
+import { IconSize, MIN_TAP, Space } from "../../ui/theme";
+import { NavRow, Segmented, ToggleRow } from "./settingsRows";
 
 export default function Settings() {
   const st = useAppState();
@@ -51,7 +73,12 @@ export default function Settings() {
     }
     const yes = await confirm({
       title: s.restoreConfirmTitle,
-      body: s.restoreConfirmBody(parsed.counts.expenses, parsed.counts.incomes, parsed.counts.goals, parsed.exportedAt.slice(0, 10)),
+      body: s.restoreConfirmBody(
+        parsed.counts.expenses,
+        parsed.counts.incomes,
+        parsed.counts.goals,
+        parsed.exportedAt.slice(0, 10),
+      ),
       confirmLabel: s.restoreConfirmAction,
       cancelLabel: s.cancel,
       destructive: true,
@@ -66,10 +93,10 @@ export default function Settings() {
     }
   }
 
-  async function doExport(kind: 'json' | 'csv') {
+  async function doExport(kind: "json" | "csv") {
     await runGuarded(async () => {
       const ok =
-        kind === 'json'
+        kind === "json"
           ? await runJsonBackup(c, s.exportTitle)
           : await shareExpensesCsv({
               tables: await c.exportTables(),
@@ -77,7 +104,7 @@ export default function Settings() {
               header: s.csvHeader,
               categoryName: (id) => {
                 const cat = st.categoriesById.get(id);
-                return cat ? categoryLabel(cat, s) : '';
+                return cat ? categoryLabel(cat, s) : "";
               },
               now: new Date(),
               title: s.exportTitle,
@@ -104,84 +131,113 @@ export default function Settings() {
     <Screen testID="settings">
       {/* D-128: the settings live on their own page under «المزيد», so the tab shows pages, not switches. */}
       <Card>
-        <NavRow icon="catOther" label={s.categories} onPress={() => router.push('/categories')} testID="settings.categories" />
-      </Card>
-      <Card title={s.language}>
-        <Segmented<Locale>
-          testID="settings.lang"
-          value={st.locale}
-          options={[
-            ['ar', 'العربية'],
-            ['en', 'English'],
-          ]}
-          onChange={(l) => runGuarded(() => c.setLocale(l), s.errGeneric)}
+        <NavRow
+          icon="catOther"
+          label={s.categories}
+          onPress={() => router.push("/categories")}
+          testID="settings.categories"
         />
       </Card>
-      {/* D-124: dark is optional again; light stays the default. */}
-      <Card title={s.theme}>
-        <Segmented<ThemeMode>
-          testID="settings.theme"
-          value={st.themeMode}
-          options={[
-            ['light', s.themeLight],
-            ['dark', s.themeDark],
-            ['system', s.themeSystem],
-          ]}
-          onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
-        />
+      {/* One card for how the app looks and reads (D-178); each option keeps its own label. */}
+      <Card>
+        <Opt title={s.language}>
+          <Segmented<Locale>
+            testID="settings.lang"
+            value={st.locale}
+            options={[
+              ["ar", "العربية"],
+              ["en", "English"],
+            ]}
+            onChange={(l) => runGuarded(() => c.setLocale(l), s.errGeneric)}
+          />
+        </Opt>
+        <Opt title={s.theme}>
+          <Segmented<ThemeMode>
+            testID="settings.theme"
+            value={st.themeMode}
+            options={[
+              ["light", s.themeLight],
+              ["dark", s.themeDark],
+              ["system", s.themeSystem],
+            ]}
+            onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
+          />
+        </Opt>
+        <Opt title={s.textSizeTitle}>
+          <Segmented<string>
+            testID="settings.textScale"
+            value={String(st.textScale)}
+            options={[
+              ["1", s.textSizeNormal],
+              ["1.15", s.textSizeLarge],
+              ["1.3", s.textSizeXLarge],
+            ]}
+            onChange={(v) =>
+              runGuarded(() => c.setTextScale(Number(v)), s.errGeneric)
+            }
+          />
+          <T variant="small" muted>
+            {s.textSizeHint}
+          </T>
+        </Opt>
+        {st.locale === "ar" && (
+          <Opt title={s.digitsLabel}>
+            <Segmented<"latn" | "arab">
+              testID="settings.digits"
+              value={st.arabicDigits ? "arab" : "latn"}
+              options={[
+                ["latn", "123"],
+                ["arab", "١٢٣"],
+              ]}
+              onChange={(v) =>
+                runGuarded(() => c.setArabicDigits(v === "arab"), s.errGeneric)
+              }
+            />
+          </Opt>
+        )}
+        {hasNewSign(st.currency.code) && (
+          <Opt title={s.currencySignTitle}>
+            <Segmented<"new" | "classic">
+              testID="settings.sign"
+              value={st.classicSign ? "classic" : "new"}
+              options={[
+                [
+                  "new",
+                  `${s.currencySignNew} ${currencySymbol(st.currency, st.locale)}`,
+                ],
+                [
+                  "classic",
+                  `${s.currencySignClassic} ${currencySymbol(st.currency, st.locale, true)}`,
+                ],
+              ]}
+              onChange={(v) =>
+                runGuarded(
+                  () => c.setClassicSign(v === "classic"),
+                  s.errGeneric,
+                )
+              }
+            />
+          </Opt>
+        )}
       </Card>
       <Card title={s.cycleTitle}>
         <Segmented<string>
           testID="settings.cycle"
           value={String(st.cycleStart)}
-          options={cycleOptions(st.cycleStart, st.profile?.payday ?? null).map((n): [string, string] => [String(n), n === 1 ? s.cycleFirst : String(n)])}
-          onChange={(v) => runGuarded(() => c.setCycleStart(Number(v)), s.errGeneric)}
+          options={cycleOptions(st.cycleStart, st.profile?.payday ?? null).map(
+            (n): [string, string] => [
+              String(n),
+              n === 1 ? s.cycleFirst : String(n),
+            ],
+          )}
+          onChange={(v) =>
+            runGuarded(() => c.setCycleStart(Number(v)), s.errGeneric)
+          }
         />
         <T variant="small" muted>
           {s.cycleHint}
         </T>
       </Card>
-      <Card title={s.textSizeTitle}>
-        <Segmented<string>
-          testID="settings.textScale"
-          value={String(st.textScale)}
-          options={[
-            ['1', s.textSizeNormal],
-            ['1.15', s.textSizeLarge],
-            ['1.3', s.textSizeXLarge],
-          ]}
-          onChange={(v) => runGuarded(() => c.setTextScale(Number(v)), s.errGeneric)}
-        />
-        <T variant="small" muted>
-          {s.textSizeHint}
-        </T>
-      </Card>
-      {st.locale === 'ar' && (
-        <Card title={s.digitsLabel}>
-          <Segmented<'latn' | 'arab'>
-            testID="settings.digits"
-            value={st.arabicDigits ? 'arab' : 'latn'}
-            options={[
-              ['latn', '123'],
-              ['arab', '١٢٣'],
-            ]}
-            onChange={(v) => runGuarded(() => c.setArabicDigits(v === 'arab'), s.errGeneric)}
-          />
-        </Card>
-      )}
-      {hasNewSign(st.currency.code) && (
-        <Card title={s.currencySignTitle}>
-          <Segmented<'new' | 'classic'>
-            testID="settings.sign"
-            value={st.classicSign ? 'classic' : 'new'}
-            options={[
-              ['new', `${s.currencySignNew} ${currencySymbol(st.currency, st.locale)}`],
-              ['classic', `${s.currencySignClassic} ${currencySymbol(st.currency, st.locale, true)}`],
-            ]}
-            onChange={(v) => runGuarded(() => c.setClassicSign(v === 'classic'), s.errGeneric)}
-          />
-        </Card>
-      )}
       {/*
        * Where the user lives, chosen explicitly (D-055). The weekend differs
        * across the Arab world — Friday-Saturday in Oman and Saudi Arabia,
@@ -194,13 +250,37 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <ToggleRow icon="sparkle" label={s.haptics} hint={s.hapticsHint} value={st.haptics} onChange={(v) => runGuarded(() => c.setHaptics(v), s.errGeneric)} testID="settings.haptics" />
-        <NavRow icon="message" label={s.notifyTitle} onPress={() => router.push('/notifications')} testID="settings.notifications" />
+        <ToggleRow
+          icon="sparkle"
+          label={s.haptics}
+          hint={s.hapticsHint}
+          value={st.haptics}
+          onChange={(v) => runGuarded(() => c.setHaptics(v), s.errGeneric)}
+          testID="settings.haptics"
+        />
+        <NavRow
+          icon="message"
+          label={s.notifyTitle}
+          onPress={() => router.push("/notifications")}
+          testID="settings.notifications"
+        />
       </Card>
       <Card>
-        {PlusConfig.enabled && <NavRow icon="sparkle" label={s.plusTitle} onPress={() => router.push('/plus')} testID="settings.plus" />}
-        <NavRow icon="smart" label={s.yourPlan} onPress={() => router.push('/profile')} testID="settings.profile" />
-        <Row style={{ alignItems: 'flex-start' }}>
+        {PlusConfig.enabled && (
+          <NavRow
+            icon="sparkle"
+            label={s.plusTitle}
+            onPress={() => router.push("/plus")}
+            testID="settings.plus"
+          />
+        )}
+        <NavRow
+          icon="smart"
+          label={s.yourPlan}
+          onPress={() => router.push("/profile")}
+          testID="settings.profile"
+        />
+        <Row style={{ alignItems: "flex-start" }}>
           <Icon name="currency" color={p.onSurfaceMuted} />
           <View style={{ flex: 1 }}>
             <T>{`${s.currency}: ${st.currency.code}`}</T>
@@ -211,7 +291,14 @@ export default function Settings() {
         </Row>
       </Card>
       <Card title={s.privacy}>
-        <ToggleRow icon="fingerprint" label={s.appLock} hint={s.appLockHint} value={st.appLock} onChange={toggleLock} testID="settings.appLock" />
+        <ToggleRow
+          icon="fingerprint"
+          label={s.appLock}
+          hint={s.appLockHint}
+          value={st.appLock}
+          onChange={toggleLock}
+          testID="settings.appLock"
+        />
         <ToggleRow
           icon="eyeOff"
           label={s.hideAmounts}
@@ -227,26 +314,60 @@ export default function Settings() {
             {s.exportBody}
           </T>
           <T variant="small" testID="settings.backupStatus">
-            {st.lastBackupAt ? s.backupLast(formatDate(dayFromDate(new Date(st.lastBackupAt)), st.locale)) : s.backupNever}
+            {st.lastBackupAt
+              ? s.backupLast(
+                  formatDate(dayFromDate(new Date(st.lastBackupAt)), st.locale),
+                )
+              : s.backupNever}
           </T>
-          <Row style={{ flexWrap: 'wrap' }} gap={Space.sm}>
-            <Button kind="tonal" label={s.exportJson} onPress={() => doExport('json')} testID="settings.exportJson" />
-            <Button kind="tonal" label={s.exportCsv} onPress={() => doExport('csv')} testID="settings.exportCsv" />
-            <Button kind="tonal" label={s.importButton} onPress={() => runGuarded(() => runCsvImport(c, st, s, money), s.errGeneric)} testID="settings.importCsv" />
+          <Row style={{ flexWrap: "wrap" }} gap={Space.sm}>
+            <Button
+              kind="tonal"
+              label={s.exportJson}
+              onPress={() => doExport("json")}
+              testID="settings.exportJson"
+            />
+            <Button
+              kind="tonal"
+              label={s.exportCsv}
+              onPress={() => doExport("csv")}
+              testID="settings.exportCsv"
+            />
+            <Button
+              kind="tonal"
+              label={s.importButton}
+              onPress={() =>
+                runGuarded(() => runCsvImport(c, st, s, money), s.errGeneric)
+              }
+              testID="settings.importCsv"
+            />
           </Row>
-          <Button kind="outlined" icon="repeat" label={s.restoreBackup} onPress={doRestore} testID="settings.restore" style={{ alignSelf: 'flex-start' }} />
+          <Button
+            kind="outlined"
+            icon="repeat"
+            label={s.restoreBackup}
+            onPress={doRestore}
+            testID="settings.restore"
+            style={{ alignSelf: "flex-start" }}
+          />
           <T variant="small" muted>
             {s.exportRestoreNote}
           </T>
         </View>
         <DangerZone>
-          <Button kind="danger" icon="delete" label={s.deleteAllData} onPress={deleteAll} testID="settings.deleteAll" />
+          <Button
+            kind="danger"
+            icon="delete"
+            label={s.deleteAllData}
+            onPress={deleteAll}
+            testID="settings.deleteAll"
+          />
         </DangerZone>
       </Card>
       <Card title={s.about}>
         <T>{s.aboutBody}</T>
         <T variant="small" muted>
-          {`${s.version(Constants.expoConfig?.version ?? '0.1.0')} · build 12`}
+          {`${s.version(Constants.expoConfig?.version ?? "0.1.0")} · build 12`}
         </T>
       </Card>
     </Screen>
@@ -259,27 +380,42 @@ function CountryRow() {
   const { s, p } = useUi();
   const code = st.country ?? countryForCurrency(st.currency.code)?.code;
   const x = COUNTRIES.find((k) => k.code === code);
-  const name = x ? countryName(x.code, st.locale) : '';
-  const weekend = x ? (x.weekend[0] === 5 ? s.weekendFriSat : s.weekendSatSun) : '';
+  const name = x ? countryName(x.code, st.locale) : "";
+  const weekend = x
+    ? x.weekend[0] === 5
+      ? s.weekendFriSat
+      : s.weekendSatSun
+    : "";
   return (
     <Pressable
       testID="settings.country"
       accessibilityRole="button"
-      accessibilityLabel={[s.countryTitle, name, weekend].filter(Boolean).join(s.listSep)}
-      onPress={() => router.push('/country')}
-      style={({ pressed }) => ({ minHeight: MIN_TAP, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+      accessibilityLabel={[s.countryTitle, name, weekend]
+        .filter(Boolean)
+        .join(s.listSep)}
+      onPress={() => router.push("/country")}
+      style={({ pressed }) => ({
+        minHeight: MIN_TAP,
+        justifyContent: "center",
+        opacity: pressed ? 0.7 : 1,
+      })}
     >
       <Row>
         <Icon name="flag" color={p.primary} />
         <View style={{ flex: 1 }}>
           <T>{name}</T>
-          {weekend !== '' && (
+          {weekend !== "" && (
             <T variant="small" muted>
               {weekend}
             </T>
           )}
         </View>
-        <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
+        <Icon
+          name="forward"
+          weight="regular"
+          size={IconSize.md}
+          color={p.onSurfaceMuted}
+        />
       </Row>
     </Pressable>
   );
@@ -287,6 +423,25 @@ function CountryRow() {
 
 /** The start days offered: the 1st, the common paydays, the profile's payday, and whatever is set now (sorted, max 28). */
 function cycleOptions(current: number, payday: number | null): number[] {
-  const set = new Set([1, 20, 25, 26, 27, 28, current, ...(payday != null && payday <= CYCLE_MAX ? [payday] : [])]);
+  const set = new Set([
+    1,
+    20,
+    25,
+    26,
+    27,
+    28,
+    current,
+    ...(payday != null && payday <= CYCLE_MAX ? [payday] : []),
+  ]);
   return [...set].sort((a, b) => a - b);
+}
+
+/** A labelled option inside the single display card. */
+function Opt({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: Space.xs }}>
+      <T variant="label">{title}</T>
+      {children}
+    </View>
+  );
 }

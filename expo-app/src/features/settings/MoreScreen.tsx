@@ -42,7 +42,6 @@ export default function More() {
         <NavRow icon="wallet" label={s.accTitle} onPress={go('/accounts')} testID="more.accounts" />
         <NavRow icon="calendar" label={s.fixedTitle} onPress={go('/recurring')} testID="more.recurring" />
         <NavRow icon="message" label={s.askTitle} onPress={go('/ask')} testID="more.ask" />
-        <NavRow icon="guide" label={s.guideTitle} onPress={go('/guide')} testID="more.guide" />
         <NavRow icon="settings" label={s.navSettings} hint={s.moreSettingsHint} onPress={go('/settings')} testID="more.settings" />
       </Card>
       <Pressable testID="more.advanced" accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore((v) => !v)} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
@@ -66,6 +65,7 @@ export default function More() {
           </Card>
           <Card title={s.moreLearn}>
             <NavRow icon="book" label={s.principlesTitle} onPress={go('/principles')} testID="more.principles" />
+            <NavRow icon="guide" label={s.guideTitle} onPress={go('/guide')} testID="more.guide" />
             <NavRow icon="plan" label={s.openPlan} onPress={go('/plan')} testID="more.plan" />
           </Card>
         </>

@@ -88,7 +88,6 @@ export default function Accounts() {
               <T variant="subtitle">{a.name}</T>
               <T variant="small" muted>
                 {kindLabel(a.kind)}
-                {a.isDefault && st.accounts.length > 1 ? ` · ${s.accDefault}` : ''}
               </T>
             </View>
             <T variant="subtitle">{money(a.balanceMinor)}</T>
