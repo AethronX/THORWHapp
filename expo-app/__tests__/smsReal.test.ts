@@ -26,3 +26,8 @@ test('an unreadable message still offers its first money-like number for confirm
   expect(looseAmount('لا يوجد مبلغ هنا 2026')).toBeNull();
   expect(parseBankSms('عميلنا العزيز تمت حركة 12.500 على حسابك', OMR)).toBeNull();
 });
+
+test('real bank message: Card of a/c ... used for OMR 3.000 at ...', () => {
+  const r = parseBankSms('Card of a/c 0429XXXXXXXX0017 used for OMR 3.000 at AL MAHA UNIVERSITY FS  on 09/12/2026 15:52:38. Avl Bal OMR 63.103.', OMR);
+  expect(r).toMatchObject({ kind: 'purchase', amountMinor: 3000, currencyCode: 'OMR', merchant: 'AL MAHA UNIVERSITY FS', isCredit: false });
+});
