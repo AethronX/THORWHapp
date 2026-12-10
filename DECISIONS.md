@@ -2048,3 +2048,11 @@ Goal and holding forms get the same sheet without shortcuts. The D-143 chips are
 
 **Why.** The owner: the most premium look has no luminous halo around numbers.
 **What.** Removed `HeroGlow` (D-162), the `heroTextGlow` token and every use. No text shadow remains in `src`. The hero number is plain white on the green panel. The card/hero panel glows (box shadows) are unchanged.
+
+## D-164 — اختصارات حسب الصرف + الكيبورد لا يغطي الخانة
+
+**Why.** (1) The owner: the quick-log icons should follow where the user spends most (transport and fuel, etc.). (2) Typing fields were hidden behind the keyboard.
+**What.**
+- `rankShortcuts` now weights each expense by its amount (still fading with age, still boosted near the same time of day), so the categories with the most spending lead; ties keep a stable order. Test in `__tests__/habit.test.ts`.
+- `KeyboardAware` (`ui/components/Screen.tsx`, a `KeyboardAvoidingView`, `behavior="padding"`) wraps every page `Screen`, the expenses list (search field) and quick add. Android 15+ draws edge to edge, where the system no longer resizes the window for the keyboard, which is the likely cause. In quick add the keypad hides while the keyboard is up.
+**Checked.** Tests, tsc, eslint only. The keyboard behaviour cannot be seen in jest or on web; it needs a phone.

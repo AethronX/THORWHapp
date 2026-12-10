@@ -7,7 +7,7 @@ import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal, incomeTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, CategoryBadge, Chip, EmptyState, Icon, READABLE_WIDTH, Row, T } from '../../ui/components';
+import { AnimatedAmount, Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
 import { GlassSheen, useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
 import { Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
@@ -86,7 +86,7 @@ export default function Expenses() {
    * list header.
    */
   return (
-    <View style={{ flex: 1 }}>
+    <KeyboardAware>
       <SectionList<Expense, DaySection>
         testID="expenses"
         style={{ backgroundColor: p.background }}
@@ -287,6 +287,6 @@ export default function Expenses() {
           );
         }}
       />
-    </View>
+    </KeyboardAware>
   );
 }

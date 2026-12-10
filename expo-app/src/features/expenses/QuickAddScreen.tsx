@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Keyboard, ScrollView, TextInput, View } from 'react-native';
 
 import { parseAmount , minorToEditable } from '../../core/amountParser';
@@ -9,7 +9,7 @@ import { usualAmount } from '../../domain/habit';
 import { suggestCategory } from '../../domain/smart';
 import { parseTextEntry } from '../../domain/textEntry';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { ActionChip, Button, Chip, Icon, Row, runGuarded, StackHero, T } from '../../ui/components';
+import { ActionChip, Button, Chip, Icon, KeyboardAware, Row, runGuarded, StackHero, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { PhIcon } from '../../ui/icons';
@@ -41,6 +41,16 @@ export default function QuickAdd() {
   const [date, setDate] = useState<Day | null>(null); // null = today
   const [calendar, setCalendar] = useState(false);
   const [busy, setBusy] = useState(false);
+  // While the keyboard is up the note is being typed: the keypad steps aside instead of being squeezed.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const b = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => {
+      a.remove();
+      b.remove();
+    };
+  }, []);
 
   // Free text ("قهوة 1.5", "قهوة 500 بيسة", dictated or typed) → amount + clean note, when the keypad is empty.
   const fromText = useMemo(() => parseTextEntry(note, st.currency), [note, st.currency]);
@@ -114,6 +124,7 @@ export default function QuickAdd() {
   }
 
   return (
+    <KeyboardAware>
     <View testID="quickAdd" style={{ flex: 1, backgroundColor: p.background, paddingHorizontal: Space.gutter, paddingBottom: Space.lg, gap: Space.md }}>
       {/* The same header as every sheet (D-105); the margin undoes its pull into a gutter this view does not have on top. */}
       <View style={{ marginTop: Space.gutter }}>
@@ -188,7 +199,7 @@ export default function QuickAdd() {
 
       {/* Keypad — digits keep phone order (1 2 3) in both languages. */}
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <View style={{ direction: 'ltr', gap: Space.sm }}>
+        <View style={{ direction: 'ltr', gap: Space.sm, display: typing ? 'none' : 'flex' }}>
           {[
             ['1', '2', '3'],
             ['4', '5', '6'],
@@ -236,5 +247,6 @@ export default function QuickAdd() {
         <Button label={s.save} icon="check" onPress={save} disabled={!canSave} testID="quick.save" style={{ flex: 1 }} />
       </Row>
     </View>
+    </KeyboardAware>
   );
 }

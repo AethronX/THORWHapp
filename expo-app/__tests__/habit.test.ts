@@ -99,3 +99,11 @@ describe('the logging reminder', () => {
     expect(plan(facts({ logMinute: 20 * 60 }), DEFAULT_NOTIFY)).toEqual([]);
   });
 });
+
+describe('shortcuts: where the money goes (D-164)', () => {
+  const cats = [cat(1), cat(2)];
+  test('the category with the most spending leads, even with fewer entries', () => {
+    const h = [ex(daysAgo(1), 12, 0, { categoryId: 1, amountMinor: 500 }), ex(daysAgo(1), 12, 0, { categoryId: 1, amountMinor: 500 }), ex(daysAgo(1), 12, 0, { categoryId: 2, amountMinor: 20000 })];
+    expect(rankShortcuts(h, cats, today, 12 * 60).map((c) => c.id)).toEqual([2, 1]);
+  });
+});

@@ -69,10 +69,10 @@ export const SAME_TIME_BOOST = 1.5;
 const NEAR_MINUTES = 120;
 
 /**
- * Categories for one-tap logging, most likely first: each past use counts,
- * fading with age (frecency), and more when it was logged near the current
- * time of day — coffee in the morning, dinner at night. Categories never
- * used are left out; the caller fills the row with defaults.
+ * Categories for one-tap logging, where this person spends most first (D-164):
+ * each past expense counts by its amount, fading with age (recency), and more
+ * when it was logged near the current time of day. Categories never used are
+ * left out; the caller fills the row with defaults.
  */
 export function rankShortcuts(history: readonly Expense[], candidates: readonly Category[], today: Day, nowMinutes: number): Category[] {
   const allowed = new Set(candidates.map((c) => c.id));
@@ -81,7 +81,7 @@ export function rankShortcuts(history: readonly Expense[], candidates: readonly 
   for (const e of history) {
     if (!allowed.has(e.categoryId)) continue;
     const age = Math.max(0, (t0 - Date.UTC(e.date.year, e.date.month - 1, e.date.day)) / 86400000);
-    let w = Math.pow(0.5, age / SHORTCUT_HALF_LIFE_DAYS);
+    let w = Math.pow(0.5, age / SHORTCUT_HALF_LIFE_DAYS) * Math.max(1, e.amountMinor);
     if (e.loggedAt != null) {
       const diff = Math.abs(localMinutes(e.loggedAt) - nowMinutes);
       if (Math.min(diff, 1440 - diff) <= NEAR_MINUTES) w *= SAME_TIME_BOOST;

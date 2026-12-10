@@ -2,7 +2,7 @@
 import { ComponentProps, ReactNode, useId, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import { GlassView } from 'expo-glass-effect';
-import { NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { router, useRoute } from 'expo-router';
@@ -36,6 +36,7 @@ export function Screen({ children, testID, onScroll, title, scrollRef }: { child
     onScroll?.(e);
   };
   return (
+    <KeyboardAware>
     <ScrollView
       ref={scrollRef}
       testID={testID}
@@ -49,6 +50,7 @@ export function Screen({ children, testID, onScroll, title, scrollRef }: { child
       {page && <StackHero title={title ?? page.title(s)} modal={page.modal} raised={raised} guide={page.guide} />}
       {children}
     </ScrollView>
+    </KeyboardAware>
   );
 }
 
@@ -214,5 +216,19 @@ export function Wallpaper() {
         </Svg>
       )}
     </View>
+  );
+}
+
+/**
+ * D-164: keeps what the user is typing in view. Android 15+ draws edge to edge,
+ * where the system no longer resizes the window for the keyboard, so a field in
+ * the lower half sat behind it. This shrinks its content by the keyboard's
+ * height on both platforms, and the page scrolls the focused field into view.
+ */
+export function KeyboardAware({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return (
+    <KeyboardAvoidingView behavior="padding" style={[{ flex: 1 }, style]}>
+      {children}
+    </KeyboardAvoidingView>
   );
 }
