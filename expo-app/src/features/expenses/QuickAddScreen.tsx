@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Keyboard, ScrollView, TextInput, View } from 'react-native';
 
 import { parseAmount , minorToEditable } from '../../core/amountParser';
 import { Day, dayFromDate, dayToDate } from '../../core/dates';
@@ -31,9 +31,8 @@ export default function QuickAdd() {
   const c = useController();
   const { s, p, money, rtl, say } = useUi();
   // `cat`: opened from a home shortcut with the category already chosen.
-  // `amount` and `note`: read from a bank message (bank-sms.tsx). Untrusted text
-  // (it can arrive in a link), so only a plain number is kept and nothing is saved
-  // until the user taps Save.
+  // `amount` and `note`: can arrive in a link, so only a plain number is kept and
+  // nothing is saved until the user taps Save.
   const { cat, amount: amount0, note: note0 } = useLocalSearchParams<{ cat?: string; amount?: string; note?: string }>();
   const [amount, setAmount] = useState(() => (amount0 && /^\d{1,12}(\.\d{1,3})?$/.test(amount0) && parseAmount(amount0, st.currency).ok ? amount0 : ''));
   const [note, setNote] = useState(() => (typeof note0 === 'string' ? note0.slice(0, 120) : ''));
@@ -163,23 +162,6 @@ export default function QuickAdd() {
           {usual != null && (
             <ActionChip testID="quick.usual" label={s.usualAmount(money(usual))} onPress={() => setAmount(minorToEditable(usual, st.currency))} />
           )}
-          <Pressable
-            testID="quick.fromBank"
-            accessibilityRole="button"
-            onPress={() => {
-              haptic.tick();
-              router.replace('/bank-sms');
-            }}
-            hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
-            style={{ minHeight: 28, justifyContent: 'center' }}
-          >
-            <Row gap={Space.xs}>
-              <Icon name="message" size={IconSize.sm} color={p.primary} />
-              <T variant="small" color={p.primary}>
-                {s.bankSmsEntry}
-              </T>
-            </Row>
-          </Pressable>
         </Row>
       </View>
 

@@ -146,7 +146,6 @@ const ROUTES: [string, string][] = [
   ['/principles', 'principles'],
   ['/persona', 'persona'],
   ['/plus', 'plus'],
-  ['/bank-sms', 'bankSms'],
   ['/goal/new', 'goalForm'],
   ['/debt/new', 'debtForm'],
   ['/asset/new', 'assetForm'],

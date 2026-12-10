@@ -86,7 +86,6 @@ export const STACK_PAGES: Record<string, StackPage> = {
   'debt/[id]': { title: (s) => s.addDebt, modal: true },
   'asset/[id]': { title: (s) => s.addAsset, modal: true },
   'quick-add': { title: (s) => s.quickAdd, modal: true },
-  'bank-sms': { title: (s) => s.bankSmsTitle, modal: true },
   'goal/[id]': { title: (s) => s.addGoal, modal: true },
 };
 

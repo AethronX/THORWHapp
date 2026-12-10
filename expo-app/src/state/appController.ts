@@ -18,7 +18,7 @@ import { carriedIn, type MonthTotals } from '../domain/analytics';
 import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
 import { parseProfile, Profile } from '../domain/profile';
 import type { Day as DayT } from '../core/dates';
-import { merchantKey, parseCarryOverrides, parseMerchantCats, parseSalaryPlan, type SalaryPlan } from './settingsParse';
+import { parseCarryOverrides, parseSalaryPlan, type SalaryPlan } from './settingsParse';
 export type { SalaryPlan };
 
 /** Away at least this long before a return counts as a new visit. */
@@ -79,8 +79,6 @@ export interface AppState {
   readonly carryAutoMinor: number;
   /** Salary the app records by itself on payday (D-156); null = off. */
   readonly salaryPlan: SalaryPlan | null;
-  /** Shop → category the user chose, learned from bank messages (D-159). */
-  readonly merchantCats: Readonly<Record<string, number>>;
   readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
@@ -148,7 +146,6 @@ export class AppController {
       carryOverMinor: 0,
       carryAutoMinor: 0,
       salaryPlan: null,
-      merchantCats: {},
       carryManual: false,
       profile: null,
       trend: [],
@@ -278,7 +275,6 @@ export class AppController {
       notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
       restDays: parseRestDays(s[SettingKeys.restDays]),
       salaryPlan: parseSalaryPlan(s[SettingKeys.salaryPlan]),
-      merchantCats: parseMerchantCats(s[SettingKeys.merchantCats]),
     };
     return patch;
   }
@@ -472,15 +468,6 @@ export class AppController {
     if ((await this.r.incomesFor(m)).length === 0) await this.r.addIncome(m, plan.amountMinor, plan.label);
     await this.r.setSetting(SettingKeys.salaryApplied, key);
     await this.loadLatest(this.state.month);
-  }
-
-  /** Remember that this shop goes in this category, so the next message from it is one tap (D-159). */
-  async rememberMerchant(merchant: string, categoryId: number) {
-    const key = merchantKey(merchant);
-    if (!key) return;
-    const merchantCats = { ...this.state.merchantCats, [key]: categoryId };
-    await this.r.setSetting(SettingKeys.merchantCats, JSON.stringify(merchantCats));
-    this.set({ merchantCats });
   }
 
   /** Set (minor) or clear (null → automatic) the carry-over that flows into `month` (D-153). */

@@ -46,7 +46,6 @@ export default function TabsLayout() {
   const menu: TabBarAddItem[] = [
     { key: "expense", icon: "expense", label: s.addExpense, onPress: () => router.push("/quick-add") },
     { key: "income", icon: "income", label: s.addIncome, onPress: () => router.push("/income") },
-    { key: "sms", icon: "message", label: s.bankSmsEntry, onPress: () => router.push("/bank-sms") },
     { key: "goal", icon: "target", label: s.addGoal, onPress: () => router.push("/goal/new") },
     { key: "budget", icon: "wallet", label: s.addBudget, onPress: () => router.push("/budgets") },
     { key: "debt", icon: "scales", label: s.addDebt, onPress: () => router.push("/debt/new") },
