@@ -7,6 +7,7 @@ import { dueToRecord, recentSpending, shortcutCategories } from '../../state/sel
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { ActionChip, Icon, Row, runGuarded, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
+import { useTourTarget } from '../../ui/tour';
 import { showToast } from '../../ui/toast';
 import { categoryIcon, categoryLabel } from '../../ui/format';
 import { PressScale } from '../../ui/motion';
@@ -18,6 +19,7 @@ export function QuickBar() {
   const c = useController();
   const { s, p, money, say } = useUi();
   const [busy, setBusy] = useState(false);
+  const quickRef = useTourTarget('quick');
   const r = recentSpending(st);
   const due = dueToRecord(st).slice(0, 2);
   const nameOf = (x: (typeof due)[number]) => {
@@ -51,7 +53,7 @@ export function QuickBar() {
   };
   const cats = shortcutCategories(st);
   return (
-    <View testID="quickBar" style={{ gap: Space.md }}>
+    <View ref={quickRef} collapsable={false} testID="quickBar" style={{ gap: Space.md }}>
       <SectionHeader
         title={s.quickBarTitle}
         sub={

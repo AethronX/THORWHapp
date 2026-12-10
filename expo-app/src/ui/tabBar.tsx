@@ -26,7 +26,16 @@ import { haptic } from "./feedback";
 import { Icon, liquidGlass } from "./components";
 import type { IconName } from "./icons";
 import { PressScale, useReducedMotion } from "./motion";
-import { Type, Elevation, Fonts, IconSize, Radii, Space, withAlpha } from "./theme";
+import { useTourTarget } from "./tour";
+import {
+  Type,
+  Elevation,
+  Fonts,
+  IconSize,
+  Radii,
+  Space,
+  withAlpha,
+} from "./theme";
 
 /**
  * The floating tab bar (D-079), after the owner's reference: a capsule that
@@ -110,6 +119,8 @@ export function FloatingTabBar({
   const { p, s } = useUi();
   const keyboard = useKeyboardOpen();
   const [menuOpen, setMenuOpen] = useState(false);
+  const tabsRef = useTourTarget("tabs");
+  const addRef = useTourTarget("add");
   if (keyboard) return null;
   const bottom = Math.max(insets.bottom - Space.sm, Space.md);
 
@@ -159,6 +170,8 @@ export function FloatingTabBar({
           style={[shell, { flex: 1, height: TAB_BAR_HEIGHT }]}
         >
           <View
+            ref={tabsRef}
+            collapsable={false}
             accessibilityRole="tablist"
             style={{ flex: 1, flexDirection: "row", padding: INSET }}
           >
@@ -174,8 +187,7 @@ export function FloatingTabBar({
                   target: route.key,
                   canPreventDefault: true,
                 });
-                if (!focused && !e.defaultPrevented)
-                  navigateToTab(route.key);
+                if (!focused && !e.defaultPrevented) navigateToTab(route.key);
               };
               return (
                 <PressScale
@@ -222,38 +234,40 @@ export function FloatingTabBar({
             })}
           </View>
         </Shape>
-        <PressScale
-          testID={add.testID}
-          accessibilityRole="button"
-          accessibilityLabel={add.menu ? s.addMenu : add.label}
-          accessibilityHint={add.menu ? s.addMenuHold(add.label) : undefined}
-          accessibilityActions={
-            add.menu ? [{ name: "longpress", label: add.label }] : undefined
-          }
-          onAccessibilityAction={(e) =>
-            e.nativeEvent.actionName === "longpress" && add.onPress()
-          }
-          /* A tap opens every way to add (D-091); a long press is the shortcut to the tab's own add. */
-          onPress={add.menu ? () => setMenuOpen(true) : add.onPress}
-          onLongPress={add.menu ? add.onPress : undefined}
-          scaleTo={0.92}
-          outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
-        >
-          <Shape
-            glass={glass}
-            style={[
-              shell,
-              {
-                width: TAB_BAR_HEIGHT,
-                height: TAB_BAR_HEIGHT,
-                alignItems: "center",
-                justifyContent: "center",
-              },
-            ]}
+        <View ref={addRef} collapsable={false}>
+          <PressScale
+            testID={add.testID}
+            accessibilityRole="button"
+            accessibilityLabel={add.menu ? s.addMenu : add.label}
+            accessibilityHint={add.menu ? s.addMenuHold(add.label) : undefined}
+            accessibilityActions={
+              add.menu ? [{ name: "longpress", label: add.label }] : undefined
+            }
+            onAccessibilityAction={(e) =>
+              e.nativeEvent.actionName === "longpress" && add.onPress()
+            }
+            /* A tap opens every way to add (D-091); a long press is the shortcut to the tab's own add. */
+            onPress={add.menu ? () => setMenuOpen(true) : add.onPress}
+            onLongPress={add.menu ? add.onPress : undefined}
+            scaleTo={0.92}
+            outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
           >
-            <Cross color={p.onSurface} open={false} />
-          </Shape>
-        </PressScale>
+            <Shape
+              glass={glass}
+              style={[
+                shell,
+                {
+                  width: TAB_BAR_HEIGHT,
+                  height: TAB_BAR_HEIGHT,
+                  alignItems: "center",
+                  justifyContent: "center",
+                },
+              ]}
+            >
+              <Cross color={p.onSurface} open={false} />
+            </Shape>
+          </PressScale>
+        </View>
       </View>
       {add.menu && (
         <AddMenu

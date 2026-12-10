@@ -34,7 +34,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   //    builds keep the fingerprint policy from app.json.
   if (process.env.THARWATI_EXPO_GO === '1') {
     const sdkMajor = String(require('expo/package.json').version).split('.')[0];
-    return { ...withUpdates, runtimeVersion: `exposdk:${sdkMajor}.0.0` };
+    // D-182: `npm run expo-go:fresh` stamps a unique id; the app then opens its own empty database (a new user).
+    const fresh = process.env.THARWATI_FRESH;
+    const extra = fresh ? { ...withUpdates.extra, fresh } : withUpdates.extra;
+    return { ...withUpdates, extra, runtimeVersion: `exposdk:${sdkMajor}.0.0` };
   }
 
   if (process.env.APP_VARIANT !== 'preview') return withUpdates;

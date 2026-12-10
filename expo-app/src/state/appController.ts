@@ -69,7 +69,7 @@ export interface AppState {
   readonly notifyPrefs: NotifyPrefs;
   /** Days the user said nothing was spent ("YYYY-MM-DD", sorted); they keep the logging streak (D-118). */
   readonly restDays: readonly string[];
-  /** D-125: optional Home sections the user turned on. */
+  readonly tourDone: boolean; // first-run tour finished or skipped (D-182)
   readonly onboarded: boolean;
   /** The month being viewed. */
   readonly month: YearMonth;
@@ -150,6 +150,7 @@ export class AppController {
       events: EMPTY_EVENTS,
       notifyPrefs: DEFAULT_NOTIFY,
       restDays: [],
+      tourDone: false,
       onboarded: false,
       month: monthOf(today),
       today,
@@ -289,6 +290,7 @@ export class AppController {
       // Light is the default (D-020); dark/system only when the user chose it.
       themeMode: theme === 'dark' || theme === 'system' ? theme : 'light',
       onboarded: s[SettingKeys.onboarded] === '1',
+      tourDone: s[SettingKeys.tourDone] === '1',
       profile: parseProfile(s[SettingKeys.profile]),
       appLock: s[SettingKeys.appLock] === '1',
       hideAmounts: s[SettingKeys.hideAmounts] === '1',
@@ -620,6 +622,7 @@ export class AppController {
     return ok;
   }
 
+  setTourDone = () => this.pref(SettingKeys.tourDone, '1', { tourDone: true });
   setHaptics = (haptics: boolean) => this.pref(SettingKeys.haptics, haptics ? '1' : '0', { haptics });
 
   async setMonth(month: YearMonth) {

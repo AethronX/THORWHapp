@@ -60,7 +60,8 @@
     "test": "jest",
     "check": "tsc --noEmit && jest",
     "lint": "expo lint",
-    "expo-go:update": "node scripts/expo-go-update.mjs"
+    "expo-go:update": "node scripts/expo-go-update.mjs",
+    "expo-go:fresh": "node scripts/expo-go-update.mjs --fresh"
   },
   "private": true,
   "jest": {

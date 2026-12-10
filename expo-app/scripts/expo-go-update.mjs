@@ -16,10 +16,12 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const CHANNEL = 'expo-go';
+// `--fresh` publishes a test build that behaves like a brand-new user: own channel, own empty database (D-182).
+const FRESH = process.argv.includes('--fresh');
+const CHANNEL = FRESH ? 'expo-go-fresh' : 'expo-go';
 // eas-cli requires --environment for SDK 55+ projects. It only picks which server-side
 // EAS environment variables apply; this project defines none, so "preview" is just a label.
-const message = process.argv.slice(2).join(' ').trim() || `تحديث ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
+const message = process.argv.slice(2).filter((a) => a !== '--fresh').join(' ').trim() || `تحديث ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
 
 const app = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8'));
 const projectId = app?.expo?.extra?.eas?.projectId;
@@ -43,7 +45,7 @@ const runtime = `exposdk:${sdkMajor}.0.0`;
  */
 const onWindows = process.platform === 'win32';
 const winQuote = (a) => (onWindows && /[\s&]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
-const run = (cmd, args) => spawnSync(cmd, args.map(winQuote), { stdio: 'inherit', shell: onWindows, env: { ...process.env, THARWATI_EXPO_GO: '1' } });
+const run = (cmd, args) => spawnSync(cmd, args.map(winQuote), { stdio: 'inherit', shell: onWindows, env: { ...process.env, THARWATI_EXPO_GO: '1', ...(FRESH ? { THARWATI_FRESH: String(Date.now()) } : {}) } });
 
 console.log(`\n→ رفع التحديث إلى القناة «${CHANNEL}» (runtime ${runtime})…\n`);
 const r = run('npx', ['--yes', 'eas-cli@latest', 'update', '--channel', CHANNEL, '--message', message, '--platform', 'all', '--environment', 'preview', '--non-interactive']);
@@ -53,7 +55,7 @@ if (r.status !== 0) {
 }
 
 const link = `exp://u.expo.dev/${projectId}?channel-name=${CHANNEL}&runtime-version=${encodeURIComponent(runtime)}`;
-console.log('\n✓ تم الرفع. الرابط الدائم (نفسه كل مرة):\n');
+console.log(FRESH ? '\n✓ تم الرفع (نسخة مستخدم جديد، بياناتها منفصلة عن بياناتك). الرابط الدائم:\n' : '\n✓ تم الرفع. الرابط الدائم (نفسه كل مرة):\n');
 console.log(`  ${link}\n`);
 console.log('امسح هذا الرمز بكاميرا الهاتف، أو افتح الرابط من الهاتف، فيفتح في Expo Go:\n');
 run('npx', ['--yes', 'qrcode-terminal', link, '--small']);

@@ -6,6 +6,7 @@ import { incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend } from 
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, ScreenHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
+import { useTourTarget } from '../../ui/tour';
 import { formatMonth } from '../../ui/format';
 import { IconSize, Radii, Space, withAlpha } from '../../ui/theme';
 
@@ -24,10 +25,13 @@ export function HomeTop() {
   const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const month = formatMonth(st.month, st.locale);
+  const headlineRef = useTourTarget('headline');
+  const eyeRef = useTourTarget('eye');
 
   // Privacy in public: mask every amount with one tap.
   const eye = (
     <Pressable
+      ref={eyeRef}
       testID="dashboard.hideAmounts"
       accessibilityRole="switch"
       accessibilityState={{ checked: st.hideAmounts }}
@@ -54,7 +58,7 @@ export function HomeTop() {
        * the screen (D-064). Past months and a month with no income keep the
        * month's net flow as the headline, since a daily figure means nothing there.
        */}
-      <View style={{ alignItems: 'center', gap: Space.sm }}>
+      <View ref={headlineRef} collapsable={false} style={{ alignItems: 'center', gap: Space.sm }}>
         <Row gap={Space.sm}>
           <T variant="label" color={p.heroAccent}>
             {s.heroLeft}

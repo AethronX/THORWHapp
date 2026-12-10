@@ -3,6 +3,8 @@ export const SettingKeys = {
   currency: 'currency',
   locale: 'locale',
   onboarded: 'onboarded',
+  /** '1' = the first-run tour was finished or skipped (D-182). */
+  tourDone: 'tour_done',
   themeMode: 'theme_mode',
   /** Questionnaire answers (JSON, validated by parseProfile on read). */
   profile: 'profile',

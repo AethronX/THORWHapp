@@ -2131,3 +2131,7 @@ Added `domain/entitlementState.ts`: the `Entitlement` record, `entitlementTier(e
 
 ### D-181 update — owner's price choice
 Owner chose: monthly $3.99, annual $14.99 (monthly equivalent ≈ $1.25; annual saves ≈ 69% vs 12 months). This replaces test arm A as the working price; still a hypothesis to verify against store price tiers (OMR/GCC) and to revisit with real conversion data. Prices live in the stores/provider, not in code, so changing them later needs no release.
+
+## D-182 — First-run guided tour + fresh-user test build
+After the questions and the plan, Home opens and a 6-step tour (`ui/tour.tsx`) points at the real controls (daily number, hide-amounts eye, category shortcuts, the + button, the tab bar), then offers «أضف مصروفي الأول». Strings come from the chosen language (ar/en). «التالي» advances, «تخطّي الجولة» leaves; it is shown once (setting `tour_done`, in backups) and never again. It only draws on top: no screen logic changed, every step can be skipped. Targets register by `useTourTarget(id)` and are measured live, so it follows any phone size or direction. Test seam: `tourTargetsForTest`.
+Test build: `npm run expo-go:fresh -- "msg"` publishes on channel `expo-go-fresh` with a unique id; the app then opens its own empty database (`tharwati-fresh-<id>.db`), i.e. a brand-new user, without touching the real data in the same Expo Go. Every publish is a new user. Tests: `tour.test.tsx`; full jest 891/891. Not verified on a real phone.

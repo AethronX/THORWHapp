@@ -13,6 +13,7 @@ import { CrashScreen } from '../ui/crash';
 import { setHapticsEnabled } from '../ui/feedback';
 import { LockScreen } from '../ui/lock';
 import { ToastHost } from '../ui/toast';
+import { Tour } from '../ui/tour';
 import { Fonts } from '../ui/theme';
 
 /** A screen that fails to draw shows a calm page with "try again", not a closed app (D-078). */
@@ -159,6 +160,7 @@ function Root() {
       {/* Light text over the green band every signed-in page now starts with (D-104). */}
       <StatusBar style={p.dark || (st.onboarded && st.status === 'ready' && !(st.appLock && needsUnlock)) ? 'light' : 'dark'} />
       {content}
+      <Tour />
       <ToastHost />
       {covered && <View testID="privacyCover" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: p.background }} />}
     </View>

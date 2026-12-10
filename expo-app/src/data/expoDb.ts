@@ -1,8 +1,14 @@
+import Constants from 'expo-constants';
 import * as SQLite from 'expo-sqlite';
 
 import type { Db, DbDriver, DbExecutor, SqlValue } from './db';
 
-export const DATABASE_NAME = 'tharwati.db';
+/**
+ * A test build published with `npm run expo-go:fresh` carries a unique id (D-182) and opens its own empty database,
+ * so it behaves like a brand-new user and never touches the real data in the same Expo Go. Normal builds: tharwati.db.
+ */
+const fresh = String(Constants.expoConfig?.extra?.fresh ?? '').replace(/[^0-9a-z]/gi, '');
+export const DATABASE_NAME = fresh ? `tharwati-fresh-${fresh}.db` : 'tharwati.db';
 
 function wrap(db: SQLite.SQLiteDatabase): DbExecutor {
   return {
