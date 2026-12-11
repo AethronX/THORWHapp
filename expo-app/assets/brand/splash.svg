@@ -22,7 +22,7 @@
       <stop offset="0" stop-color="#000000" stop-opacity="0.28"/><stop offset="1" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="shine" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
@@ -40,12 +40,9 @@
       <circle cx="519" cy="280" r="110" fill="#5E4310"/>
       <circle cx="512" cy="272" r="104" fill="url(#coin)" stroke="#6B4A0C" stroke-width="10"/>
       <circle cx="512" cy="272" r="68" fill="none" stroke="#E7A928" stroke-width="12"/>
-      <ellipse cx="474" cy="230" rx="30" ry="14" fill="#FFFFFF" opacity="0.8" transform="rotate(-32 474 230)"/>
+      <ellipse cx="474" cy="230" rx="28" ry="13" fill="#FFFFFF" opacity="0.6" transform="rotate(-32 474 230)"/>
     </g>
-    <path d="M622 168 L630 196 L658 204 L630 212 L622 240 L614 212 L586 204 L614 196 Z" fill="#FFFFFF" opacity="0.95"/>
     <path d="M384 338 C420 368 604 368 640 338 C650 352 654 364 650 376 C606 398 418 398 374 376 C370 364 374 352 384 338 Z" fill="url(#neck)"/>
-    <path d="M392 352 C440 378 584 378 632 352" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="8" stroke-linecap="round"/>
     <rect x="398" y="426" width="228" height="50" rx="25" fill="#0B3D2F"/>
-    <rect x="424" y="434" width="120" height="10" rx="5" fill="#FFFFFF" opacity="0.18"/>
   </g>
 </svg>
