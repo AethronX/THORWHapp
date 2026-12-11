@@ -73,6 +73,7 @@ export const STACK_PAGES: Record<string, StackPage> = {
   'invest-calc': { title: (s) => s.investCalcTitle, guide: 'invest' },
   review: { title: (s) => s.reviewTitle },
   notifications: { title: (s) => s.notifyTitle },
+  challenge: { title: (s) => s.challengeTitle },
   country: { title: (s) => s.countryTitle },
   'holding/[id]': { title: (s) => s.ledgerTitle },
   plan: { title: (s) => s.planTitle, guide: 'plan' },

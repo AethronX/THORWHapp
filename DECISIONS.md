@@ -2260,3 +2260,18 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 **Tests.** The existing celebration flows still pass. They now also check the big number and the next step. Full jest 905 passing; tsc and lint clean.
 
 **Checked visually** in a web render of the screen and the share card on their own (the full app's web build could not open its database here). Not seen on a phone. Check it in Expo Go by reaching a 3-day streak, or by tapping «لم أصرف شيئاً» on the third day.
+
+## D-200 — 7-day challenge with friends + personal record
+
+**Why (owner).** «لا يوجد إنجاز دون منافسة». A streak alone is a private game. A friendly race, and a record to beat, give two more reasons to come back.
+
+**What.**
+- **Challenge** (`domain/challenge.ts`, screen `/challenge`, row on the home streak card). A challenge is only a start date. Seven days from that date; each day the user counts (logged or «لم أصرف شيئاً», rest days included as before) scores one point. The score is «x من 7».
+- **Code instead of a link.** Starting a challenge shares a short text with a 4-digit code (the start date as DDMM). The friend types the code on the same screen to join the same 7 days. A tappable `tharwati://` link would not open from WhatsApp; a real link needs a website with universal/app links, which we do not have. Arabic or Latin digits both work; a code for a challenge that already ended is refused with a clear message.
+- **No server, no money.** Each phone counts its own days. Friends compare by sharing one line («أنا 5 من 7 في تحدي ثروتي…»). No amount, balance or category is ever shared, and nothing leaves the phone except what the user sends.
+- After day 7 the row shows the final score (with a special line for 7 of 7) and offers a new challenge. The user can leave at any time.
+- **Personal record.** The best past streak is computed from history. Once it is 3 or more, the home card shows either «أنت على رقمك القياسي» or how many days are left to beat it. No pressure wording (D-192).
+
+**Tests.** `__tests__/challenge.test.ts` (8: code round trip, Arabic digits, ended/invalid codes, scoring, rest days, best streak) and 2 new flows in `screensFlows.test.tsx` (start → share → leave → ended code → join with «٠٨١٢»; the record row on home). Full jest 915 passing; tsc and lint clean.
+
+**Not verified** on a phone; the share sheet text and the number pad need a check in Expo Go.

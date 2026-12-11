@@ -4,6 +4,7 @@ import { completeReview, EMPTY_LOG, parseReviewLog, type ReviewLog, serializeRev
 import { countryFromCode } from '../core/countries';
 import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/notifyPlan';
 import { markRestDay, parseRestDays } from '../domain/habit';
+import { type Challenge, parseChallenge } from '../domain/challenge';
 import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents } from '../domain/events';
 import { UsageLog } from './usageLog';
 import { netWorth } from '../domain/wealth';
@@ -96,16 +97,14 @@ export interface AppState {
   readonly carryAutoMinor: number;
   /** Salary the app records by itself on payday (D-156); null = off. */
   readonly salaryPlan: SalaryPlan | null;
+  readonly challenge: Challenge | null; // 7-day challenge with friends (D-200)
   readonly recurringPlans: RecurringPlan[];
   readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
   /** 6 months of totals ending at the viewed month (oldest first). */
   readonly trend: readonly MonthTotals[];
-  /**
-   * Spending in the previous month over the same days as today (1..today),
-   * when viewing the current month; null otherwise. Fair "vs last month".
-   */
+  /** Last month's spending over days 1..today (current month only, else null). */
   readonly previousSamePeriodExpensesMinor: number | null;
   /** Expenses of the viewed month and the 3 before it (smart features). */
   readonly history: readonly Expense[];
@@ -171,6 +170,7 @@ export class AppController {
       carryOverMinor: 0,
       carryAutoMinor: 0,
       salaryPlan: null,
+      challenge: null,
       recurringPlans: [],
       carryManual: false,
       profile: null,
@@ -308,6 +308,7 @@ export class AppController {
       notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
       restDays: parseRestDays(s[SettingKeys.restDays]),
       salaryPlan: parseSalaryPlan(s[SettingKeys.salaryPlan]),
+      challenge: parseChallenge(s[SettingKeys.challenge]),
       recurringPlans: parseRecurringPlans(s[SettingKeys.recurringPlans]),
     };
     return patch;
@@ -533,6 +534,8 @@ export class AppController {
     this.set(patch);
   }
 
+  /** Start or join a 7-day challenge (D-200); null leaves it. */
+  setChallenge = (challenge: Challenge | null) => this.pref(SettingKeys.challenge, challenge ? JSON.stringify(challenge) : '', { challenge });
   setLocale = (locale: Locale) => this.pref(SettingKeys.locale, locale, { locale });
 
   setThemeMode = (themeMode: ThemeMode) => this.pref(SettingKeys.themeMode, themeMode, { themeMode });
@@ -560,11 +563,7 @@ export class AppController {
     this.set({ dismissedGuidance });
   }
 
-  /**
-   * One signal for the «For you» card: the user opened a card of `topic`,
-   * asked about it, or said "less like this" (which also hides `itemId` for
-   * the month). Stored in the settings table only.
-   */
+  /** «For you» signal: opened/asked/"less like this" on `topic` (hides `itemId` this month). Settings only. */
   async feedLearn(topic: FeedTopic, signal: FeedSignal, itemId?: string) {
     const key = monthKey(this.nowMonth);
     const feedPrefs = learn(this.state.feedPrefs, key, topic, signal, itemId);

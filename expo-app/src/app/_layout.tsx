@@ -120,6 +120,7 @@ function Root() {
         <Stack.Protected guard={st.onboarded}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="guide" options={{ title: s.guideTitle }} />
+          <Stack.Screen name="challenge" options={{ title: s.challengeTitle }} />
           <Stack.Screen name="income" options={{ title: s.incomeTitle }} />
           <Stack.Screen name="recurring" options={{ title: s.fixedTitle }} />
           <Stack.Screen name="settings" options={{ title: s.navSettings }} />

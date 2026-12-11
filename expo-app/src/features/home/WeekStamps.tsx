@@ -1,6 +1,7 @@
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import * as Sharing from "expo-sharing";
-import { Animated, Platform, Share, View } from "react-native";
+import { router } from "expo-router";
+import { Animated, Platform, Pressable, Share, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
 import { Celebration } from "./Celebration";
 import { CARD_H, CARD_W } from "./ShareCard";
@@ -11,6 +12,7 @@ import {
   weekStamps,
 } from "../../domain/dailyLoop";
 import { recordingStreak } from "../../domain/persona";
+import { bestStreak, challengeProgress } from "../../domain/challenge";
 import { useAppState, useController, useUi } from "../../ui/AppContext";
 import { Icon, runGuarded, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
@@ -36,6 +38,24 @@ export function WeekStamps() {
   const next = nextStep(streak);
   const prev = [...STEPS].reverse().find((x) => x <= streak) ?? 0;
   const insight = dayInsight(st.history, st.restDays, st.today);
+  // D-200: compete with yourself (your record) and with friends (the 7-day challenge).
+  const best = bestStreak(st.history, st.restDays);
+  const record =
+    best >= 3 && streak > 0 && streak >= best
+      ? s.recordOn
+      : best >= 3 && best > streak
+        ? s.recordBeat(best, best + 1 - streak)
+        : null;
+  const ch = st.challenge
+    ? challengeProgress(st.challenge, st.history, st.restDays, st.today)
+    : null;
+  const challengeLine = ch
+    ? ch.finished
+      ? ch.perfect
+        ? s.challengeDonePerfect
+        : s.challengeDone(ch.score)
+      : s.challengeRow(ch.score, ch.dayNo)
+    : s.challengeInvite;
   const [pop] = useState(() => new Animated.Value(1));
   const was = useRef(today.counted);
   useEffect(() => {
@@ -252,6 +272,35 @@ export function WeekStamps() {
           {line}
         </T>
       </View>
+
+      {record ? (
+        <T variant="small" muted testID="home.stamps.record">
+          {record}
+        </T>
+      ) : null}
+
+      <Pressable
+        testID="home.challenge"
+        accessibilityRole="button"
+        onPress={() => router.push("/challenge")}
+        style={({ pressed }) => ({
+          flexDirection: "row",
+          alignItems: "center",
+          gap: Space.sm,
+          paddingVertical: Space.sm,
+          paddingHorizontal: Space.md,
+          borderRadius: Radii.md,
+          borderWidth: 1,
+          borderColor: p.outline,
+          opacity: pressed ? 0.7 : 1,
+        })}
+      >
+        <Icon name="trophy" size={IconSize.md} color={p.accentText} />
+        <T style={{ flex: 1 }} testID="home.challenge.line">
+          {challengeLine}
+        </T>
+        <Icon name="forward" weight="regular" size={IconSize.sm} color={p.onSurfaceMuted} />
+      </Pressable>
     </View>
   );
 }

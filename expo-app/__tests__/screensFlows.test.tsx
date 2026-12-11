@@ -4,7 +4,7 @@
  * month carry-over (D-082) on the real routes, controller and SQLite.
  * Every amount is synthetic.
  */
-import { Alert, Dimensions, StyleSheet } from 'react-native';
+import { Alert, Dimensions, Share, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { within } from '@testing-library/react-native';
@@ -849,5 +849,39 @@ describe('home answers four questions (D-129)', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     press('home.attention');
     await screen.findByTestId('budgets');
+  });
+});
+
+describe('7-day challenge with friends (D-200)', () => {
+  test('start one and send the code; leave; a code for an ended window is refused; join with a friend\'s code', async () => {
+    await seed({ expenses: [['food', 2, 12, 8], ['food', 3, 12, 9]] });
+    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
+    open('/challenge');
+    await screen.findByTestId('challenge');
+    press('challenge.start');
+    await waitFor(() => expect(shareSpy).toHaveBeenCalledWith({ message: expect.stringContaining('0912') }));
+    expect((await screen.findByTestId('challenge.myCode')).props.children).toBe('0912');
+    // The message carries no money figure.
+    expect(String(shareSpy.mock.calls[0][0] && (shareSpy.mock.calls[0][0] as { message: string }).message)).not.toMatch(/\d+\.\d{3}/);
+    press('challenge.leave');
+    await screen.findByTestId('challenge.code');
+    typeIn('challenge.code', '0112');
+    press('challenge.join');
+    await waitFor(() => expect(allText()).toContain('انتهى'));
+    typeIn('challenge.code', '٠٨١٢');
+    press('challenge.join');
+    expect((await screen.findByTestId('challenge.myCode')).props.children).toBe('0812');
+    // Days 8 and 9 counted: 2 of 7, today is day 2.
+    expect(screen.getByTestId('challenge.score').props.children).toContain('2');
+    shareSpy.mockRestore();
+  });
+
+  test('home shows the challenge row and your record to beat', async () => {
+    await seed({ expenses: [['food', 2, 12, 1], ['food', 2, 12, 2], ['food', 2, 12, 3], ['food', 2, 12, 4], ['food', 3, 12, 9]] });
+    open('/');
+    await screen.findByTestId('home.stamps');
+    expect(screen.getByTestId('home.challenge')).toBeTruthy();
+    // Best run was 4 days (1–4 Dec); today makes 1: 4 more to break it.
+    expect(String(screen.getByTestId('home.stamps.record').props.children)).toContain('4');
   });
 });
