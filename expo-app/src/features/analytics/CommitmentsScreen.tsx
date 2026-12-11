@@ -18,6 +18,20 @@ export default function CommitmentsScreen() {
   const total = items.reduce((a, x) => a + x.amountMinor, 0);
   const income = incomeTotal(st);
   const pct = income > 0 ? Math.round((total / income) * 100) : null;
+  // Instalments whose day has passed this month with no payment recorded, and those already paid this month.
+  const paidThisMonth = (d: (typeof st.debts)[number]) => !!d.lastPaidDay && d.lastPaidDay.year === st.today.year && d.lastPaidDay.month === st.today.month;
+  const active = st.debts.filter((d) => d.dueDay != null && d.remainingMinor > 0 && d.monthlyPaymentMinor > 0);
+  const overdue = active.filter((d) => d.dueDay! < st.today.day && !paidThisMonth(d));
+  const paid = active.filter(paidThisMonth);
+  const debtRow = (d: (typeof st.debts)[number], note: string, warn = false) => (
+    <View key={`d${d.id}`} testID={`commit.debt.${d.id}`} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.md, paddingVertical: Space.sm }}>
+      <View style={{ flex: 1, gap: Space.xxs }}>
+        <T variant="body">{d.name}</T>
+        <T variant="small" muted color={warn ? p.warning : undefined}>{note}</T>
+      </View>
+      <T variant="label">{money(Math.min(d.monthlyPaymentMinor, d.remainingMinor))}</T>
+    </View>
+  );
   const week = items.filter((x) => x.inDays <= 7);
   const later = items.filter((x) => x.inDays > 7);
 
@@ -54,7 +68,14 @@ export default function CommitmentsScreen() {
         ) : null}
       </Card>
 
-      {items.length === 0 ? (
+      {overdue.length > 0 ? (
+        <>
+          <SectionHeader title={s.commitOverdue} />
+          <Card testID="commit.overdue">{overdue.map((d) => debtRow(d, s.commitLate(st.today.day - d.dueDay!), true))}</Card>
+        </>
+      ) : null}
+
+      {items.length === 0 && overdue.length === 0 ? (
         <EmptyState icon="calendar" title={s.commitEmpty} testID="commit.empty" />
       ) : (
         <>
@@ -72,6 +93,13 @@ export default function CommitmentsScreen() {
           ) : null}
         </>
       )}
+
+      {paid.length > 0 ? (
+        <>
+          <SectionHeader title={s.commitPaid} />
+          <Card testID="commit.paid">{paid.map((d) => debtRow(d, s.commitDebt))}</Card>
+        </>
+      ) : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
         <Button size="sm" kind="outlined" testID="commit.manage" label={s.commitManage} onPress={() => router.push('/recurring')} />

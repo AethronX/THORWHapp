@@ -85,7 +85,20 @@ function toAsciiDigits(text: string): string {
   return text.replace(/[\u0660-\u0669\u06F0-\u06F9]/gu, (d) => String(((d.codePointAt(0)! - 0x660) % 16) % 10));
 }
 
+/**
+ * The currency of the amount, not just any currency word: «used for USD 12.00 … Avl Bal OMR XXXX» is a dollar
+ * purchase, so a code counts only when a number sits beside it, and the earliest such pair wins.
+ */
 function detectCurrency(text: string): string | null {
+  const ascii = toAsciiDigits(text);
+  let best: { code: string; at: number } | null = null;
+  for (const [code, re] of CURRENCY_WORDS) {
+    const m = re.exec(ascii);
+    if (!m) continue;
+    if (detectAmount(ascii, code) == null) continue;
+    if (!best || m.index < best.at) best = { code, at: m.index };
+  }
+  if (best) return best.code;
   for (const [code, re] of CURRENCY_WORDS) if (re.test(text)) return code;
   return null;
 }

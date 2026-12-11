@@ -786,6 +786,15 @@ describe('commitments page (D-208)', () => {
     await open('/commitments');
     expect(await screen.findByTestId('commit.empty')).toBeTruthy();
   });
+  test('an instalment whose day has passed unpaid is shown as overdue with the days late', async () => {
+    await seed();
+    const db = await mockDriver.current.open();
+    await new FinanceRepository(db, NOW).addDebt({ name: 'قرض متأخر', remainingMinor: 500000, annualRatePercent: 0, monthlyPaymentMinor: 50000, dueDay: 5 });
+    await db.close();
+    await open('/commitments');
+    expect(await screen.findByTestId('commit.overdue')).toBeTruthy();
+    expect(allText()).toContain(ar.commitLate(4));
+  });
   test('an instalment that falls due soon is listed with a total and its share of income', async () => {
     await seed();
     const db = await mockDriver.current.open();
