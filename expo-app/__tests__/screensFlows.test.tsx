@@ -162,11 +162,11 @@ describe('fixed monthly payments (D-173)', () => {
 });
 
 describe('accounts (D-177)', () => {
-  test('More → accounts: add two, move money between them, the net stays the same', async () => {
+  test('accounts tab: add two, move money between them, the net stays the same', async () => {
     await seed();
     open('/more');
     await screen.findByTestId('more');
-    press('more.accounts');
+    press('tab.accounts');
     await screen.findByTestId('accounts');
     expect(allText()).toContain(ar.accEmpty);
     press('accounts.add');
@@ -407,7 +407,8 @@ describe('settings', () => {
       ['more.goals', 'goals'],
       ['more.invest', 'invest'],
       ['more.freedom', 'freedom'],
-      ['more.analytics', 'analytics'],
+      ['more.summary', 'summary'],
+      ['more.wealth', 'wealth'],
       ['more.review', 'review'],
       ['more.money', 'money'],
       ['more.persona', 'persona'],
@@ -420,8 +421,8 @@ describe('settings', () => {
       if (row === 'more.invest') press('more.advanced'); // D-169: the less common pages sit behind one row
       press(row);
       await screen.findByTestId(target);
-      // budgets and goals are tabs (D-185): go back to «المزيد» by route rather than history.
-      if (target === 'budgets' || target === 'goals') await act(async () => router.navigate('/more'));
+      // budgets, goals, summary and wealth are tabs (D-185): go back to «المزيد» by route rather than history.
+      if (['budgets', 'goals', 'summary', 'wealth'].includes(target)) await act(async () => router.navigate('/more'));
       else act(() => router.back());
       await screen.findByTestId('more');
     }
@@ -526,11 +527,11 @@ describe('one look on every page (D-104)', () => {
     open('/');
     await screen.findByTestId('dashboard');
     expect(screen.queryByTestId('header.back')).toBeNull();
-    // D-128: budgets became a tab, so the pushed page here is analytics.
-    await act(() => router.push('/analytics'));
-    await screen.findByTestId('analytics');
+    // D-185: analytics became a tab, so the pushed page here is the freedom page.
+    await act(() => router.push('/freedom'));
+    await screen.findByTestId('freedom');
     expect(screen.getByLabelText(ar.back)).toBeTruthy();
-    expect(screen.getAllByText(ar.navAnalytics).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(ar.freedomTitle).length).toBeGreaterThan(0);
     press('header.back');
     await screen.findByTestId('dashboard');
   });

@@ -64,11 +64,9 @@ export function Screen({ children, testID, onScroll, title, scrollRef }: { child
 /** `guide`: the «طريقة الاستخدام» topic that explains this page; the header then carries a «?». */
 type StackPage = { title: (s: Strings) => string; modal?: boolean; guide?: GuideTopic };
 export const STACK_PAGES: Record<string, StackPage> = {
-  analytics: { title: (s) => s.navAnalytics, guide: 'analytics' },
   guide: { title: (s) => s.guideTitle },
   income: { title: (s) => s.incomeTitle },
   recurring: { title: (s) => s.fixedTitle },
-  accounts: { title: (s) => s.accTitle },
   settings: { title: (s) => s.navSettings },
   categories: { title: (s) => s.categories },
   principles: { title: (s) => s.principlesTitle, guide: 'principles' },

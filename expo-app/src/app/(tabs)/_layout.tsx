@@ -93,12 +93,14 @@ export default function TabsLayout() {
           name="expenses"
           options={{ ...tab(s.navTransactions, "expenses"), headerShown: false }}
         />
-        <Tabs.Screen name="summary" options={{ ...tab(s.summaryTitle, "analytics"), headerShown: false }} />
+        <Tabs.Screen name="analytics" options={{ ...tab(s.navAnalytics, "analytics"), headerShown: false }} />
+        <Tabs.Screen name="accounts" options={{ ...tab(s.accTitle, "savings"), headerShown: false }} />
+        <Tabs.Screen name="summary" options={{ ...tab(s.summaryTitle, "summary"), headerShown: false }} />
         <Tabs.Screen name="wealth" options={{ ...tab(s.navWealth, "coins"), headerShown: false }} />
-        {/* D-185: budgets and goals left the bar (see HIDDEN_TABS in tabBar.tsx) for the two pages people open more (summary, wealth); they stay real tabs, reachable from «المزيد» and every link. */}
+        {/* D-185: the bar shows only BAR_TABS (ui/tabBar.tsx). Every other tab here is a real page reached from «المزيد» and from links; swapping a page into the bar is a one-line change in BAR_TABS. */}
         <Tabs.Screen name="budgets" options={{ ...tab(s.navBudget, "wallet"), headerShown: false }} />
         <Tabs.Screen name="goals" options={{ ...tab(s.navGoals, "goals"), headerShown: false }} />
-        <Tabs.Screen name="more" options={{ ...tab(s.navMore, "summary"), headerShown: false }} />
+        <Tabs.Screen name="more" options={{ ...tab(s.navMore, "profile"), headerShown: false }} />
       </Tabs>
     </>
   );

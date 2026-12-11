@@ -21,8 +21,9 @@ import {
   weekdayHabit,
 } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, MonthSwitcher, Row, Screen, SectionHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, SectionHeader, T } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
+import { HeroHeader } from '../../ui/heroBand';
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
@@ -67,7 +68,7 @@ export default function Analytics() {
   if (!hasAny) {
     return (
       <Screen testID="analytics">
-        <MonthSwitcher />
+        <HeroHeader title={s.navAnalytics} overlap={false} />
         <EmptyState icon="analytics" title={s.analyticsEmpty} />
       </Screen>
     );
@@ -112,7 +113,7 @@ export default function Analytics() {
 
   return (
     <Screen testID="analytics">
-      <MonthSwitcher />
+      <HeroHeader title={s.navAnalytics} overlap={false} />
 
       {/*
         One question per band (D-053, D-064): how the month stands (one large

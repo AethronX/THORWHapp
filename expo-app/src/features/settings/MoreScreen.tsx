@@ -39,8 +39,9 @@ export default function More() {
       <Card>
         <NavRow icon="wallet" label={s.budgetsScreenTitle} onPress={go('/budgets')} testID="more.budgets" />
         <NavRow icon="goals" label={s.navGoals} onPress={go('/goals')} testID="more.goals" />
-        <NavRow icon="coins" label={s.accTitle} onPress={go('/accounts')} testID="more.accounts" />
-        <NavRow icon="calendar" label={s.fixedTitle} onPress={go('/recurring')} testID="more.recurring" />
+        <NavRow icon="summary" label={s.summaryTitle} onPress={go('/summary')} testID="more.summary" />
+        <NavRow icon="coins" label={s.wealthOpen} onPress={go('/wealth')} testID="more.wealth" />
+        <NavRow icon="repeat" label={s.fixedTitle} onPress={go('/recurring')} testID="more.recurring" />
         <NavRow icon="message" label={s.askTitle} onPress={go('/ask')} testID="more.ask" />
         <NavRow icon="settings" label={s.navSettings} hint={s.moreSettingsHint} onPress={go('/settings')} testID="more.settings" />
       </Card>
@@ -58,7 +59,6 @@ export default function More() {
             <NavRow icon="freedom" label={s.freedomTitle} onPress={go('/freedom')} testID="more.freedom" />
           </Card>
           <Card title={s.moreInsights}>
-            <NavRow icon="analytics" label={s.navAnalytics} onPress={go('/analytics')} testID="more.analytics" />
             <NavRow icon="calendar" label={s.reviewTitle} onPress={go('/review')} testID="more.review" />
             <NavRow icon="handCoins" label={s.moneyTitle} onPress={go('/money')} testID="more.money" />
             <NavRow icon="sparkle" label={s.personaTitle} onPress={go('/persona')} testID="more.persona" />

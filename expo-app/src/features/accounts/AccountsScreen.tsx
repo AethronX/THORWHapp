@@ -7,6 +7,7 @@ import { ACCOUNT_KINDS, type AccountKind, canAddAccount, netBalance } from '../.
 import { limitReached } from '../../domain/entitlements';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, Chip, confirm, EmptyState, Field, Row, runGuarded, Screen, T } from '../../ui/components';
+import { HeroHeader } from '../../ui/heroBand';
 import { amountErrorText, currencySymbol, formatDayShort } from '../../ui/format';
 import { Space } from '../../ui/theme';
 
@@ -71,6 +72,7 @@ export default function Accounts() {
 
   return (
     <Screen testID="accounts">
+      <HeroHeader title={s.accTitle} month={false} overlap={false} />
       <T variant="small" muted>
         {s.accHint}
       </T>
