@@ -3,8 +3,7 @@
 splash and favicon (D-195).
 
 Mark: a deep-green money bag, tied with gold, a gold coin going into its
-mouth (saving), with the Omani arch embossed on its face (the app's own
-signature). Warm ivory field. Reads as money, wealth and saving in any
+mouth (saving). Warm ivory field. Reads as money, wealth and saving in any
 language and at any size. No text, no currency symbol, no glow.
 
 Usage (from expo-app/):  python3 scripts/gen-brand.py [path-to-headless-chrome]
@@ -51,7 +50,6 @@ def defs(dark: bool) -> str:
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <path d="{ARCH}" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="512" cy="282" r="64" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>'''
@@ -60,17 +58,14 @@ def defs(dark: bool) -> str:
 BODY = 'M446 452 C352 492 214 608 214 748 C214 860 342 904 512 904 C682 904 810 860 810 748 C810 608 672 492 578 452 Z'
 NECK = 'M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z'
 LIP = 'M384 338 C420 368 604 368 640 338 C650 352 654 364 650 376 C606 398 418 398 374 376 C370 364 374 352 384 338 Z'
-ARCH = 'M432 812 V672 C432 616 470 580 512 560 C554 580 592 616 592 672 V812'
 PLACE = 'translate(512 512) scale({s}) translate(-512 -578)'
 
 
 def mark(scale: float, dark: bool = False) -> str:
-    emboss = '#6FD3AA' if dark else '#3FB488'
     return f'''<g transform="{PLACE.format(s=scale)}">
     <ellipse cx="512" cy="904" rx="290" ry="32" fill="url(#shadow)"/>
     <path d="{BODY}" fill="url(#body)"/>
     <ellipse cx="376" cy="650" rx="74" ry="140" transform="rotate(22 376 650)" fill="url(#shine)"/>
-    <path d="{ARCH}" fill="none" stroke="{emboss}" stroke-opacity="0.45" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="{NECK}" fill="url(#neck)"/>
     <ellipse cx="512" cy="338" rx="128" ry="26" fill="#072A1F"/>
     <g transform="rotate(-10 512 282)">

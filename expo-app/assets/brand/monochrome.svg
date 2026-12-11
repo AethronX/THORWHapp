@@ -27,7 +27,6 @@
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <path d="M432 812 V672 C432 616 470 580 512 560 C554 580 592 616 592 672 V812" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="512" cy="282" r="64" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>

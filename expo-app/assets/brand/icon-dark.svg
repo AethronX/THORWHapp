@@ -27,7 +27,6 @@
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <path d="M432 812 V672 C432 616 470 580 512 560 C554 580 592 616 592 672 V812" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="512" cy="282" r="64" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>
@@ -35,7 +34,6 @@
     <ellipse cx="512" cy="904" rx="290" ry="32" fill="url(#shadow)"/>
     <path d="M446 452 C352 492 214 608 214 748 C214 860 342 904 512 904 C682 904 810 860 810 748 C810 608 672 492 578 452 Z" fill="url(#body)"/>
     <ellipse cx="376" cy="650" rx="74" ry="140" transform="rotate(22 376 650)" fill="url(#shine)"/>
-    <path d="M432 812 V672 C432 616 470 580 512 560 C554 580 592 616 592 672 V812" fill="none" stroke="#6FD3AA" stroke-opacity="0.45" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z" fill="url(#neck)"/>
     <ellipse cx="512" cy="338" rx="128" ry="26" fill="#072A1F"/>
     <g transform="rotate(-10 512 282)">
