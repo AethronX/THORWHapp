@@ -323,6 +323,7 @@ export const ar: Strings = {
   currency: "العملة",
   categories: "التصنيفات",
   addCategory: "أضف تصنيف",
+  categoriesMoreHint: "اضف تصنيفًا أو غيّر أيقونة أي تصنيف",
   rename: "غيّر الاسم",
   categoryIcon: "الأيقونة",
   categoryIconAll: "كل الأيقونات",

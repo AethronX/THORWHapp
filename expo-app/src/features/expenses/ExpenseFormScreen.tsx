@@ -6,7 +6,7 @@ import { minorToEditable, parseAmount } from '../../core/amountParser';
 import { addDays, Day, dayKey, parseDayKey } from '../../core/dates';
 import { categoriesByUse, isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, Chip, DangerZone, Field, runGuarded, Screen, T } from '../../ui/components';
+import { ActionChip, Button, Chip, DangerZone, Field, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { showToast } from '../../ui/toast';
 import { DateField } from '../../ui/DateField';
@@ -86,6 +86,7 @@ export default function ExpenseForm() {
                 <Chip key={cat.id} testID={`expense.cat.${cat.id}`} label={categoryLabel(cat, s)} icon={categoryIcon(cat)} selected={selected} onPress={() => setCategoryId(cat.id)} />
               );
             })}
+            <ActionChip testID="expense.cat.new" icon="add" label={s.addCategory} onPress={() => router.push('/categories?add=1')} />
           </View>
           {submitted && categoryId == null && (
             <T variant="small" color={p.negative} testID="expense.cat.error">

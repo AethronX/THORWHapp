@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 
@@ -35,7 +36,8 @@ export default function Categories() {
   const st = useAppState();
   const c = useController();
   const { s, p } = useUi();
-  const [editing, setEditing] = useState<Category | "new" | null>(null);
+  const { add } = useLocalSearchParams<{ add?: string }>();
+  const [editing, setEditing] = useState<Category | "new" | null>(add ? "new" : null);
 
   async function remove(cat: Category) {
     setEditing(null);
@@ -75,9 +77,11 @@ export default function Categories() {
           deleteTestID={
             editing === "new" ? undefined : `category.delete.${editing.id}`
           }
-          // D-188: a custom category picks its icon from the library; a built-in keeps its own.
+          // D-188/D-211: every category, built-in or custom, can change its icon.
           initialIcon={editing === "new" ? 11 : editing.iconCode}
-          pickIcon={editing === "new" || editing.key === null}
+          pickIcon
+          // A built-in keeps its translated name unless the user types a new one.
+          nameOptional={editing !== "new" && editing.key !== null}
           onSave={async (name, icon) => {
             const ok = await runGuarded(
               () =>
@@ -85,8 +89,8 @@ export default function Categories() {
                   ? c.addCategory(name, icon)
                   : c.renameCategory(
                       editing.id,
-                      name,
-                      editing.key === null ? icon : undefined,
+                      name.trim() === "" && editing.key !== null ? null : name,
+                      icon,
                     ),
               s.errGeneric,
             );
@@ -128,6 +132,7 @@ function NameEditor({
   initial,
   initialIcon,
   pickIcon,
+  nameOptional,
   onSave,
   onCancel,
   onDelete,
@@ -137,6 +142,7 @@ function NameEditor({
   initial: string;
   initialIcon: number;
   pickIcon: boolean;
+  nameOptional: boolean;
   onSave: (name: string, icon: number) => Promise<void>;
   onCancel: () => void;
   onDelete?: () => Promise<void>;
@@ -152,7 +158,7 @@ function NameEditor({
   const isNew = initial === "" && initialIcon === 11;
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const error = submitted && name.trim() === "" ? s.errNameEmpty : null;
+  const error = submitted && !nameOptional && name.trim() === "" ? s.errNameEmpty : null;
   return (
     <Card title={title}>
       <Field
@@ -291,7 +297,7 @@ function NameEditor({
           disabled={busy}
           onPress={async () => {
             setSubmitted(true);
-            if (name.trim() === "" || busy) return;
+            if ((name.trim() === "" && !nameOptional) || busy) return;
             setBusy(true);
             await onSave(name, icon);
             setBusy(false);

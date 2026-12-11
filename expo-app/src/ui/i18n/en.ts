@@ -259,6 +259,7 @@ export const en = {
   currency: "Currency",
   categories: "Categories",
   addCategory: "Add category",
+  categoriesMoreHint: "Add a category or change any category's icon",
   rename: "Rename",
   categoryIcon: "Icon",
   categoryIconAll: "All icons",

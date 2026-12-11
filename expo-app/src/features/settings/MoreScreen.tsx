@@ -46,6 +46,7 @@ export default function More() {
         <NavRow icon="calendar" label={s.commitTitle} hint={s.commitMoreHint} onPress={go('/commitments')} testID="more.commitments" />
         <NavRow icon="sparkle" label={s.autoTitle} hint={s.autoMoreHint} onPress={go('/auto')} testID="more.auto" />
         <NavRow icon="message" label={s.askTitle} onPress={go('/ask')} testID="more.ask" />
+        <NavRow icon="catOther" label={s.categories} hint={s.categoriesMoreHint} onPress={go('/categories')} testID="more.categories" />
         <NavRow icon="settings" label={s.navSettings} hint={s.moreSettingsHint} onPress={go('/settings')} testID="more.settings" />
       </Card>
       <Pressable testID="more.advanced" accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore((v) => !v)} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>

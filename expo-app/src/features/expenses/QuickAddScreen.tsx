@@ -197,6 +197,7 @@ export default function QuickAdd() {
 
       {/* Categories */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: Space.sm, paddingVertical: Space.xxs }} accessibilityRole="radiogroup">
+        <ActionChip testID="quick.cat.new" icon="add" label={s.addCategory} onPress={() => router.push('/categories?add=1')} />
         {ordered.map((cat) => {
           const selected = cat.id === categoryId;
           return (

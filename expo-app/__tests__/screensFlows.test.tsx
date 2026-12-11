@@ -298,6 +298,26 @@ describe('categories', () => {
     await screen.findByText('حلاقة وصالون');
   });
 
+  test('a built-in category changes its icon and keeps its translated name (D-211)', async () => {
+    await seed();
+    open('/categories');
+    await screen.findByTestId('categories');
+    const first = screen.getAllByTestId(/^category\.rename\./)[0].props.testID as string;
+    press(first);
+    press('category.icons.toggle');
+    press('category.icon.' + ICON_CODE('ciScissors'));
+    press('category.save');
+    await screen.findByTestId('categories.add');
+    expect(screen.queryByText(ar.errNameEmpty)).toBeNull();
+    expect(screen.getAllByTestId(/^category\.rename\./).length).toBeGreaterThan(5);
+  });
+
+  test('the categories page opens straight on «add» from the chip link (D-211)', async () => {
+    await seed();
+    open('/categories?add=1');
+    await screen.findByTestId('category.name');
+  });
+
   test('add, rename, and delete a custom category; an empty name is refused', async () => {
     await seed();
     open('/categories');
