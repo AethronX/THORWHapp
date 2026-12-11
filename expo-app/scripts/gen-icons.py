@@ -26,6 +26,10 @@ NAMES = {
     'target': 'Target', 'hourglass': 'Hourglass', 'scales': 'Scales', 'sparkle': 'Sparkle', 'flag': 'Flag', 'book': 'BookOpenText', 'message': 'ChatCenteredText', 'freedom': 'Mountains', 'share': 'ShareNetwork', 'profile': 'UserCircle', 'guide': 'Question', 'summary': 'SquaresFour',
 }
 
+# Category picker icons (D-188): src/ui/categoryIcons.json is the one list; codes there are stored in the database, never renumber.
+for _c in json.load(open('src/ui/categoryIcons.json')):
+    NAMES[_c['key']] = _c['ph']
+
 
 def section(txt, weight):
     i = txt.index(f"'{weight}',")

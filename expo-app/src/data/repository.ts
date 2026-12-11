@@ -178,8 +178,11 @@ export class FinanceRepository {
     return r.lastInsertRowId;
   }
 
-  async renameCategory(id: number, name: string) {
-    await this.db.run('UPDATE categories SET name = ? WHERE id = ?', [nonBlank(name, 'Category name'), id]);
+  /** Renames a category; `iconCode` (custom categories only, D-188) also changes its icon. */
+  async renameCategory(id: number, name: string, iconCode?: number) {
+    const n = nonBlank(name, 'Category name');
+    if (iconCode === undefined) await this.db.run('UPDATE categories SET name = ? WHERE id = ?', [n, id]);
+    else await this.db.run('UPDATE categories SET name = ?, icon_code = ? WHERE id = ? AND key IS NULL', [n, iconCode, id]);
   }
 
   /** Deletes an unused category; archives one with expenses. True if archived. */

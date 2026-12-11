@@ -1,0 +1,714 @@
+[
+ {
+  "key": "ciCoffee",
+  "ph": "Coffee",
+  "group": "food",
+  "code": 100,
+  "ar": "قهوة",
+  "en": "Coffee"
+ },
+ {
+  "key": "ciHamburger",
+  "ph": "Hamburger",
+  "group": "food",
+  "code": 101,
+  "ar": "وجبات سريعة",
+  "en": "Fast food"
+ },
+ {
+  "key": "ciPizza",
+  "ph": "Pizza",
+  "group": "food",
+  "code": 102,
+  "ar": "بيتزا",
+  "en": "Pizza"
+ },
+ {
+  "key": "ciCookie",
+  "ph": "Cookie",
+  "group": "food",
+  "code": 103,
+  "ar": "مخبوزات وحلويات",
+  "en": "Bakery & sweets"
+ },
+ {
+  "key": "ciIceCream",
+  "ph": "IceCream",
+  "group": "food",
+  "code": 104,
+  "ar": "آيس كريم",
+  "en": "Ice cream"
+ },
+ {
+  "key": "ciCake",
+  "ph": "Cake",
+  "group": "food",
+  "code": 105,
+  "ar": "كيك ومناسبات",
+  "en": "Cakes"
+ },
+ {
+  "key": "ciBasket",
+  "ph": "Basket",
+  "group": "food",
+  "code": 106,
+  "ar": "البقالة",
+  "en": "Groceries"
+ },
+ {
+  "key": "ciFish",
+  "ph": "Fish",
+  "group": "food",
+  "code": 107,
+  "ar": "أسماك",
+  "en": "Seafood"
+ },
+ {
+  "key": "ciStorefront",
+  "ph": "Storefront",
+  "group": "food",
+  "code": 108,
+  "ar": "أسواق ومتاجر",
+  "en": "Stores"
+ },
+ {
+  "key": "ciKey",
+  "ph": "Key",
+  "group": "home",
+  "code": 109,
+  "ar": "إيجار",
+  "en": "Rent"
+ },
+ {
+  "key": "ciCouch",
+  "ph": "Couch",
+  "group": "home",
+  "code": 110,
+  "ar": "أثاث",
+  "en": "Furniture"
+ },
+ {
+  "key": "ciLamp",
+  "ph": "Lamp",
+  "group": "home",
+  "code": 111,
+  "ar": "ديكور وإضاءة",
+  "en": "Decor & lighting"
+ },
+ {
+  "key": "ciWrench",
+  "ph": "Wrench",
+  "group": "home",
+  "code": 112,
+  "ar": "صيانة",
+  "en": "Repairs"
+ },
+ {
+  "key": "ciBroom",
+  "ph": "Broom",
+  "group": "home",
+  "code": 113,
+  "ar": "تنظيف",
+  "en": "Cleaning"
+ },
+ {
+  "key": "ciWashingMachine",
+  "ph": "WashingMachine",
+  "group": "home",
+  "code": 114,
+  "ar": "مغسلة",
+  "en": "Laundry"
+ },
+ {
+  "key": "ciDrop",
+  "ph": "Drop",
+  "group": "home",
+  "code": 115,
+  "ar": "مياه",
+  "en": "Water"
+ },
+ {
+  "key": "ciFlame",
+  "ph": "Flame",
+  "group": "home",
+  "code": 116,
+  "ar": "غاز",
+  "en": "Gas"
+ },
+ {
+  "key": "ciWifiHigh",
+  "ph": "WifiHigh",
+  "group": "home",
+  "code": 117,
+  "ar": "إنترنت",
+  "en": "Internet"
+ },
+ {
+  "key": "ciBed",
+  "ph": "Bed",
+  "group": "home",
+  "code": 118,
+  "ar": "مفروشات",
+  "en": "Bedding"
+ },
+ {
+  "key": "ciPlant",
+  "ph": "Plant",
+  "group": "home",
+  "code": 119,
+  "ar": "حديقة ونباتات",
+  "en": "Garden & plants"
+ },
+ {
+  "key": "ciHammer",
+  "ph": "Hammer",
+  "group": "home",
+  "code": 120,
+  "ar": "أدوات",
+  "en": "Tools"
+ },
+ {
+  "key": "ciGasPump",
+  "ph": "GasPump",
+  "group": "transport",
+  "code": 121,
+  "ar": "وقود",
+  "en": "Fuel"
+ },
+ {
+  "key": "ciTaxi",
+  "ph": "Taxi",
+  "group": "transport",
+  "code": 122,
+  "ar": "سيارة أجرة",
+  "en": "Taxi"
+ },
+ {
+  "key": "ciBus",
+  "ph": "Bus",
+  "group": "transport",
+  "code": 123,
+  "ar": "حافلة",
+  "en": "Bus"
+ },
+ {
+  "key": "ciTrain",
+  "ph": "Train",
+  "group": "transport",
+  "code": 124,
+  "ar": "قطار",
+  "en": "Train"
+ },
+ {
+  "key": "ciBicycle",
+  "ph": "Bicycle",
+  "group": "transport",
+  "code": 125,
+  "ar": "دراجة",
+  "en": "Bicycle"
+ },
+ {
+  "key": "ciMotorcycle",
+  "ph": "Motorcycle",
+  "group": "transport",
+  "code": 126,
+  "ar": "دراجة نارية وتوصيل",
+  "en": "Motorbike & delivery"
+ },
+ {
+  "key": "ciCarProfile",
+  "ph": "CarProfile",
+  "group": "transport",
+  "code": 127,
+  "ar": "صيانة السيارة",
+  "en": "Car service"
+ },
+ {
+  "key": "ciScissors",
+  "ph": "Scissors",
+  "group": "care",
+  "code": 128,
+  "ar": "حلاقة وصالون",
+  "en": "Haircut & salon"
+ },
+ {
+  "key": "ciFlowerLotus",
+  "ph": "FlowerLotus",
+  "group": "care",
+  "code": 129,
+  "ar": "عناية وتجميل",
+  "en": "Beauty & care"
+ },
+ {
+  "key": "ciTShirt",
+  "ph": "TShirt",
+  "group": "care",
+  "code": 130,
+  "ar": "ملابس",
+  "en": "Clothes"
+ },
+ {
+  "key": "ciDress",
+  "ph": "Dress",
+  "group": "care",
+  "code": 131,
+  "ar": "أزياء",
+  "en": "Fashion"
+ },
+ {
+  "key": "ciSneaker",
+  "ph": "Sneaker",
+  "group": "care",
+  "code": 132,
+  "ar": "أحذية",
+  "en": "Shoes"
+ },
+ {
+  "key": "ciHandbag",
+  "ph": "Handbag",
+  "group": "care",
+  "code": 133,
+  "ar": "حقائب",
+  "en": "Bags"
+ },
+ {
+  "key": "ciEyeglasses",
+  "ph": "Eyeglasses",
+  "group": "care",
+  "code": 134,
+  "ar": "نظارات",
+  "en": "Glasses"
+ },
+ {
+  "key": "ciWatch",
+  "ph": "Watch",
+  "group": "care",
+  "code": 135,
+  "ar": "ساعات",
+  "en": "Watches"
+ },
+ {
+  "key": "ciDiamond",
+  "ph": "Diamond",
+  "group": "care",
+  "code": 136,
+  "ar": "مجوهرات",
+  "en": "Jewelry"
+ },
+ {
+  "key": "ciShower",
+  "ph": "Shower",
+  "group": "care",
+  "code": 137,
+  "ar": "نظافة شخصية",
+  "en": "Hygiene"
+ },
+ {
+  "key": "ciBarbell",
+  "ph": "Barbell",
+  "group": "health",
+  "code": 138,
+  "ar": "نادٍ رياضي",
+  "en": "Gym"
+ },
+ {
+  "key": "ciPersonSimpleRun",
+  "ph": "PersonSimpleRun",
+  "group": "health",
+  "code": 139,
+  "ar": "رياضة وجري",
+  "en": "Running"
+ },
+ {
+  "key": "ciPill",
+  "ph": "Pill",
+  "group": "health",
+  "code": 140,
+  "ar": "أدوية",
+  "en": "Medicine"
+ },
+ {
+  "key": "ciTooth",
+  "ph": "Tooth",
+  "group": "health",
+  "code": 141,
+  "ar": "أسنان",
+  "en": "Dental"
+ },
+ {
+  "key": "ciHospital",
+  "ph": "Hospital",
+  "group": "health",
+  "code": 142,
+  "ar": "مستشفى",
+  "en": "Hospital"
+ },
+ {
+  "key": "ciFirstAid",
+  "ph": "FirstAid",
+  "group": "health",
+  "code": 143,
+  "ar": "إسعافات",
+  "en": "First aid"
+ },
+ {
+  "key": "ciStethoscope",
+  "ph": "Stethoscope",
+  "group": "health",
+  "code": 144,
+  "ar": "طبيب",
+  "en": "Doctor"
+ },
+ {
+  "key": "ciSoccerBall",
+  "ph": "SoccerBall",
+  "group": "health",
+  "code": 145,
+  "ar": "كرة قدم",
+  "en": "Football"
+ },
+ {
+  "key": "ciBasketball",
+  "ph": "Basketball",
+  "group": "health",
+  "code": 146,
+  "ar": "كرة سلة",
+  "en": "Basketball"
+ },
+ {
+  "key": "ciGameController",
+  "ph": "GameController",
+  "group": "fun",
+  "code": 147,
+  "ar": "ألعاب",
+  "en": "Gaming"
+ },
+ {
+  "key": "ciFilmSlate",
+  "ph": "FilmSlate",
+  "group": "fun",
+  "code": 148,
+  "ar": "أفلام وسينما",
+  "en": "Movies"
+ },
+ {
+  "key": "ciTelevision",
+  "ph": "Television",
+  "group": "fun",
+  "code": 149,
+  "ar": "بث وتلفاز",
+  "en": "Streaming & TV"
+ },
+ {
+  "key": "ciMusicNote",
+  "ph": "MusicNote",
+  "group": "fun",
+  "code": 150,
+  "ar": "موسيقى",
+  "en": "Music"
+ },
+ {
+  "key": "ciHeadphones",
+  "ph": "Headphones",
+  "group": "fun",
+  "code": 151,
+  "ar": "سماعات",
+  "en": "Headphones"
+ },
+ {
+  "key": "ciConfetti",
+  "ph": "Confetti",
+  "group": "fun",
+  "code": 152,
+  "ar": "حفلات",
+  "en": "Parties"
+ },
+ {
+  "key": "ciBalloon",
+  "ph": "Balloon",
+  "group": "fun",
+  "code": 153,
+  "ar": "مناسبات الأطفال",
+  "en": "Kids events"
+ },
+ {
+  "key": "ciCamera",
+  "ph": "Camera",
+  "group": "fun",
+  "code": 154,
+  "ar": "تصوير",
+  "en": "Photography"
+ },
+ {
+  "key": "ciPalette",
+  "ph": "Palette",
+  "group": "fun",
+  "code": 155,
+  "ar": "هوايات وفنون",
+  "en": "Hobbies & art"
+ },
+ {
+  "key": "ciTicket",
+  "ph": "Ticket",
+  "group": "fun",
+  "code": 156,
+  "ar": "تذاكر وفعاليات",
+  "en": "Tickets & events"
+ },
+ {
+  "key": "ciLaptop",
+  "ph": "Laptop",
+  "group": "tech",
+  "code": 157,
+  "ar": "حاسوب",
+  "en": "Computer"
+ },
+ {
+  "key": "ciMonitor",
+  "ph": "Monitor",
+  "group": "tech",
+  "code": 158,
+  "ar": "شاشات",
+  "en": "Screens"
+ },
+ {
+  "key": "ciPrinter",
+  "ph": "Printer",
+  "group": "tech",
+  "code": 159,
+  "ar": "طباعة",
+  "en": "Printing"
+ },
+ {
+  "key": "ciPlayCircle",
+  "ph": "PlayCircle",
+  "group": "tech",
+  "code": 160,
+  "ar": "اشتراكات وتطبيقات",
+  "en": "Subscriptions & apps"
+ },
+ {
+  "key": "ciPhone",
+  "ph": "Phone",
+  "group": "tech",
+  "code": 161,
+  "ar": "مكالمات",
+  "en": "Calls"
+ },
+ {
+  "key": "ciCpu",
+  "ph": "Cpu",
+  "group": "tech",
+  "code": 162,
+  "ar": "إلكترونيات",
+  "en": "Electronics"
+ },
+ {
+  "key": "ciBaby",
+  "ph": "Baby",
+  "group": "family",
+  "code": 163,
+  "ar": "رضيع",
+  "en": "Baby"
+ },
+ {
+  "key": "ciSmiley",
+  "ph": "Smiley",
+  "group": "family",
+  "code": 164,
+  "ar": "الأطفال",
+  "en": "Kids"
+ },
+ {
+  "key": "ciDog",
+  "ph": "Dog",
+  "group": "family",
+  "code": 165,
+  "ar": "كلب",
+  "en": "Dog"
+ },
+ {
+  "key": "ciCat",
+  "ph": "Cat",
+  "group": "family",
+  "code": 166,
+  "ar": "قطة",
+  "en": "Cat"
+ },
+ {
+  "key": "ciPawPrint",
+  "ph": "PawPrint",
+  "group": "family",
+  "code": 167,
+  "ar": "حيوانات أليفة",
+  "en": "Pets"
+ },
+ {
+  "key": "ciBird",
+  "ph": "Bird",
+  "group": "family",
+  "code": 168,
+  "ar": "طيور",
+  "en": "Birds"
+ },
+ {
+  "key": "ciGift",
+  "ph": "Gift",
+  "group": "family",
+  "code": 169,
+  "ar": "هدايا",
+  "en": "Gifts"
+ },
+ {
+  "key": "ciHeart",
+  "ph": "Heart",
+  "group": "family",
+  "code": 170,
+  "ar": "زواج ومناسبات",
+  "en": "Wedding & occasions"
+ },
+ {
+  "key": "ciBriefcase",
+  "ph": "Briefcase",
+  "group": "work",
+  "code": 171,
+  "ar": "عمل",
+  "en": "Work"
+ },
+ {
+  "key": "ciStudent",
+  "ph": "Student",
+  "group": "work",
+  "code": 172,
+  "ar": "دراسة ودورات",
+  "en": "Study & courses"
+ },
+ {
+  "key": "ciBookOpen",
+  "ph": "BookOpen",
+  "group": "work",
+  "code": 173,
+  "ar": "كتب",
+  "en": "Books"
+ },
+ {
+  "key": "ciBackpack",
+  "ph": "Backpack",
+  "group": "work",
+  "code": 174,
+  "ar": "مستلزمات مدرسية",
+  "en": "School supplies"
+ },
+ {
+  "key": "ciToolbox",
+  "ph": "Toolbox",
+  "group": "work",
+  "code": 175,
+  "ar": "أدوات العمل",
+  "en": "Work tools"
+ },
+ {
+  "key": "ciHandHeart",
+  "ph": "HandHeart",
+  "group": "money",
+  "code": 176,
+  "ar": "صدقات وتبرعات",
+  "en": "Charity"
+ },
+ {
+  "key": "ciMosque",
+  "ph": "Mosque",
+  "group": "money",
+  "code": 177,
+  "ar": "زكاة وأوقاف",
+  "en": "Zakat & endowment"
+ },
+ {
+  "key": "ciPiggyBank",
+  "ph": "PiggyBank",
+  "group": "money",
+  "code": 178,
+  "ar": "ادخار",
+  "en": "Saving"
+ },
+ {
+  "key": "ciBank",
+  "ph": "Bank",
+  "group": "money",
+  "code": 179,
+  "ar": "بنك ورسوم",
+  "en": "Bank & fees"
+ },
+ {
+  "key": "ciHandshake",
+  "ph": "Handshake",
+  "group": "money",
+  "code": 180,
+  "ar": "سلف وأمانات",
+  "en": "Loans & trusts"
+ },
+ {
+  "key": "ciUmbrella",
+  "ph": "Umbrella",
+  "group": "money",
+  "code": 181,
+  "ar": "تأمين",
+  "en": "Insurance"
+ },
+ {
+  "key": "ciCardholder",
+  "ph": "Cardholder",
+  "group": "money",
+  "code": 182,
+  "ar": "بطاقات",
+  "en": "Cards"
+ },
+ {
+  "key": "ciAirplane",
+  "ph": "Airplane",
+  "group": "travel",
+  "code": 183,
+  "ar": "سفر وطيران",
+  "en": "Flights"
+ },
+ {
+  "key": "ciSuitcase",
+  "ph": "Suitcase",
+  "group": "travel",
+  "code": 184,
+  "ar": "حقائب سفر",
+  "en": "Luggage"
+ },
+ {
+  "key": "ciTent",
+  "ph": "Tent",
+  "group": "travel",
+  "code": 185,
+  "ar": "تخييم",
+  "en": "Camping"
+ },
+ {
+  "key": "ciIsland",
+  "ph": "Island",
+  "group": "travel",
+  "code": 186,
+  "ar": "عطلات",
+  "en": "Holidays"
+ },
+ {
+  "key": "ciBoat",
+  "ph": "Boat",
+  "group": "travel",
+  "code": 187,
+  "ar": "رحلات بحرية",
+  "en": "Boat trips"
+ },
+ {
+  "key": "ciSunglasses",
+  "ph": "Sunglasses",
+  "group": "travel",
+  "code": 188,
+  "ar": "ترفيه صيفي",
+  "en": "Summer fun"
+ }
+]

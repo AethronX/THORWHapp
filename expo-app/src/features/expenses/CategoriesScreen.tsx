@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
+import { CATEGORY_ICON_GROUPS, CATEGORY_ICON_LIBRARY, entryLabel, GROUP_LABELS, iconForCode, SUGGESTED_KEYS } from '../../ui/categoryIcons';
+import { PressScale } from '../../ui/motion';
+
 import type { Category } from '../../domain/models';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, Card, CategoryBadge, confirm, Field, IconButton, Row, runGuarded, Screen, T } from '../../ui/components';
+import { ActionChip, Button, Card, CategoryBadge, confirm, Field, Icon, IconButton, Row, runGuarded, Screen, T } from '../../ui/components';
 import { categoryLabel } from '../../ui/format';
-import { Space } from '../../ui/theme';
+import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 export default function Categories() {
   const st = useAppState();
@@ -44,8 +47,11 @@ export default function Categories() {
                 }
           }
           deleteTestID={editing === 'new' ? undefined : `category.delete.${editing.id}`}
-          onSave={async (name) => {
-            const ok = await runGuarded(() => (editing === 'new' ? c.addCategory(name) : c.renameCategory(editing.id, name)), s.errGeneric);
+          // D-188: a custom category picks its icon from the library; a built-in keeps its own.
+          initialIcon={editing === 'new' ? 11 : editing.iconCode}
+          pickIcon={editing === 'new' || editing.key === null}
+          onSave={async (name, icon) => {
+            const ok = await runGuarded(() => (editing === 'new' ? c.addCategory(name, icon) : c.renameCategory(editing.id, name, editing.key === null ? icon : undefined)), s.errGeneric);
             if (ok) setEditing(null);
           }}
         />
@@ -66,15 +72,78 @@ export default function Categories() {
   );
 }
 
-function NameEditor({ title, initial, onSave, onCancel, onDelete, deleteTestID }: { title: string; initial: string; onSave: (name: string) => Promise<void>; onCancel: () => void; onDelete?: () => Promise<void>; deleteTestID?: string }) {
-  const { s } = useUi();
+function NameEditor({ title, initial, initialIcon, pickIcon, onSave, onCancel, onDelete, deleteTestID }: { title: string; initial: string; initialIcon: number; pickIcon: boolean; onSave: (name: string, icon: number) => Promise<void>; onCancel: () => void; onDelete?: () => Promise<void>; deleteTestID?: string }) {
+  const { s, p } = useUi();
+  const { locale } = useAppState();
   const [name, setName] = useState(initial);
+  const [icon, setIcon] = useState(initialIcon);
+  const [all, setAll] = useState(false);
+  const isNew = initial === '' && initialIcon === 11;
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const error = submitted && name.trim() === '' ? s.errNameEmpty : null;
   return (
     <Card title={title}>
       <Field testID="category.name" label={s.categoryName} value={name} onChangeText={setName} maxLength={30} autoFocus error={error} />
+      {pickIcon && isNew && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm }}>
+          {SUGGESTED_KEYS.map((k) => {
+            const e = CATEGORY_ICON_LIBRARY.find((x) => x.key === k);
+            if (!e) return null;
+            return (
+              <ActionChip
+                key={k}
+                testID={`category.suggest.${k}`}
+                icon={e.key}
+                label={entryLabel(e, locale)}
+                onPress={() => {
+                  setName(entryLabel(e, locale));
+                  setIcon(e.code);
+                }}
+              />
+            );
+          })}
+        </View>
+      )}
+      {pickIcon && (
+        <View style={{ gap: Space.sm }}>
+          <Row>
+            <View style={{ width: 44, height: 44, borderRadius: Radii.sm, backgroundColor: p.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={iconForCode(icon)} size={IconSize.lg} color={p.onSurface} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <T variant="label">{s.categoryIcon}</T>
+            </View>
+            <Button kind="tonal" size="sm" label={all ? s.categoryIconHide : s.categoryIconAll} onPress={() => setAll((v) => !v)} testID="category.icons.toggle" />
+          </Row>
+          {all &&
+            CATEGORY_ICON_GROUPS.map((g) => (
+              <View key={g} style={{ gap: Space.xs }}>
+                <T variant="small" muted>
+                  {locale === 'ar' ? GROUP_LABELS[g].ar : GROUP_LABELS[g].en}
+                </T>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
+                  {CATEGORY_ICON_LIBRARY.filter((e) => e.group === g).map((e) => {
+                    const on = e.code === icon;
+                    return (
+                      <PressScale
+                        key={e.code}
+                        testID={`category.icon.${e.code}`}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: on }}
+                        accessibilityLabel={entryLabel(e, locale)}
+                        onPress={() => setIcon(e.code)}
+                        style={{ width: MIN_TAP, height: MIN_TAP, borderRadius: Radii.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? p.primaryContainer : p.surfaceMuted, borderWidth: on ? 2 : 0, borderColor: p.primary }}
+                      >
+                        <Icon name={e.key} size={IconSize.lg} color={on ? p.onPrimaryContainer : p.onSurface} />
+                      </PressScale>
+                    );
+                  })}
+                </View>
+              </View>
+            ))}
+        </View>
+      )}
       <Row>
         <Button
           label={s.save}
@@ -84,7 +153,7 @@ function NameEditor({ title, initial, onSave, onCancel, onDelete, deleteTestID }
             setSubmitted(true);
             if (name.trim() === '' || busy) return;
             setBusy(true);
-            await onSave(name);
+            await onSave(name, icon);
             setBusy(false);
           }}
         />

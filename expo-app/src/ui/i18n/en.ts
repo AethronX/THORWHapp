@@ -260,6 +260,9 @@ export const en = {
   categories: "Categories",
   addCategory: "Add category",
   rename: "Rename",
+  categoryIcon: "Icon",
+  categoryIconAll: "All icons",
+  categoryIconHide: "Hide",
   categoryName: "Category name",
   categoryArchivedNote:
     "Category has expenses, so it was hidden instead of deleted.",

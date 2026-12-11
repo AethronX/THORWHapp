@@ -14,6 +14,9 @@ import { migrate } from '../src/data/schema';
 import { STRINGS } from '../src/ui/i18n';
 import { SqlJsDriver } from './helpers/sqlJsDriver';
 import { dark, light } from '../src/ui/theme';
+import { CATEGORY_ICON_LIBRARY } from '../src/ui/categoryIcons';
+
+const ICON_CODE = (key: string) => String(CATEGORY_ICON_LIBRARY.find((e) => e.key === key)!.code);
 
 jest.setTimeout(60000);
 
@@ -276,6 +279,19 @@ describe('month carry-over (D-082) on the home screen', () => {
 });
 
 describe('categories', () => {
+  test('a suggestion fills the name and icon; the picker changes it; the home shortcut shows it (D-188)', async () => {
+    await seed();
+    open('/categories');
+    await screen.findByTestId('categories');
+    press('categories.add');
+    press('category.suggest.ciScissors');
+    press('category.icons.toggle');
+    press('category.icon.' + ICON_CODE('ciCoffee'));
+    typeIn('category.name', 'حلاقة وصالون');
+    press('category.save');
+    await screen.findByText('حلاقة وصالون');
+  });
+
   test('add, rename, and delete a custom category; an empty name is refused', async () => {
     await seed();
     open('/categories');

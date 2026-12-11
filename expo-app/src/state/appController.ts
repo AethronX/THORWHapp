@@ -658,8 +658,8 @@ export class AppController {
     const isNew = limitMinor !== null && !this.state.budgets.has(categoryId);
     return this.mutate((r) => r.setBudget(categoryId, limitMinor)).then(isNew ? this.after('budget_created') : (x) => x);
   };
-  addCategory = (name: string) => this.mutate((r) => r.addCategory(name));
-  renameCategory = (id: number, name: string) => this.mutate((r) => r.renameCategory(id, name));
+  addCategory = (name: string, iconCode?: number) => this.mutate((r) => r.addCategory(name, iconCode));
+  renameCategory = (id: number, name: string, iconCode?: number) => this.mutate((r) => r.renameCategory(id, name, iconCode));
   removeCategory = (id: number) => this.mutate((r) => r.removeCategory(id));
   addGoal = (args: { name: string; targetMinor: number; targetDate: Day; initialSavedMinor?: number }) => this.mutate((r) => r.addGoal({ ...args, today: dayFromDate(this.clock()) })).then(this.after('goal_created'));
   updateGoal = (args: { id: number; name: string; targetMinor: number; targetDate: Day }) => this.mutate((r) => r.updateGoal(args));
