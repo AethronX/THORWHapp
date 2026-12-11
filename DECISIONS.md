@@ -2317,3 +2317,5 @@ English mirrors them. Retaking the questionnaire changes the line.
 **Tests.** A new flow checks the debt line; the D-199 flow checks the default. Full jest 925 passing; tsc and lint clean. Not seen on a phone.
 
 **Update (owner: «لهجة خليجية 🤩🔥»).** The Arabic lines are now in Gulf dialect: «صرت أعرف وين تروح فلوسي!» · «أنا اللي أتحكّم بمصروفي، مو هو!» · «قاعد أبني صندوق طوارئي، يوم ورا يوم!» · «ديوني قاعدة تخلص، خطوة خطوة!» · «حلمي قاعد يقرب، كل يوم!».
+
+**Update 2 (owner: «بدون وهم، كلام واقعي، إيقاع هادئ واثق»).** No promises the app cannot keep («ديوني قاعدة تخلص»), no exclamation marks; each line states what the user actually does: «أعرف وين تروح فلوسي.» · «مصروفي قدّام عيني، وأقرّر بنفسي.» · «أبني صندوق طوارئ، شوي شوي.» · «ديني واضح قدّامي، وأسدّه بخطة.» · «هدفي واضح، وأجمع له كل شهر.» English matches.

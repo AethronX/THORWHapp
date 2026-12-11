@@ -966,11 +966,11 @@ export const en = {
   loopStreakLabel: (n: number): string =>
     n === 1 ? "day in a row" : "days in a row",
   shareCardTagline: {
-    track: "I know where my money goes!",
-    control: "I run my spending — it doesn’t run me!",
-    emergency: "Building my safety net, day by day!",
-    debt: "Clearing my debt, step by step!",
-    purchase: "Getting closer to my dream, every day!",
+    track: "I know where my money goes.",
+    control: "My spending, in plain sight. My call.",
+    emergency: "Building an emergency fund, little by little.",
+    debt: "My debt is clear, and I pay it to a plan.",
+    purchase: "My goal is clear; I save for it each month.",
   },
   shareCardFoot: "Tharwati · your money, on your phone, offline",
   loopCounted: "Day counted",
