@@ -1,4 +1,5 @@
 /** The screen scaffold: scroll body, stack-page header and the header wallpaper. */
+import { TONE } from '../brandTone';
 import { ComponentProps, ReactNode, useId, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import { GlassView } from 'expo-glass-effect';
@@ -209,9 +210,9 @@ export function Wallpaper() {
             <LinearGradient id={`base${id}`} x1="0" y1="0" x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
               {/* D-086: one clean vertical light on the brand green — no coloured glows. */}
               {/* D-087: deep emerald, lit from the top — the depth of a premium card, not a flat fill. */}
-              <Stop offset="0" stopColor={p.dark ? '#0F4B3B' : '#17694F'} />
-              <Stop offset="0.55" stopColor={p.dark ? '#093F31' : '#0F513F'} />
-              <Stop offset="1" stopColor={p.dark ? '#062A20' : '#0B4334'} />
+              <Stop offset="0" stopColor={p.dark ? '#0F4B3B' : TONE.top} />
+              <Stop offset="0.55" stopColor={p.dark ? '#093F31' : TONE.main} />
+              <Stop offset="1" stopColor={p.dark ? '#062A20' : TONE.bottom} />
             </LinearGradient>
           </Defs>
           <Rect width={size.w} height={size.h} fill={`url(#base${id})`} />

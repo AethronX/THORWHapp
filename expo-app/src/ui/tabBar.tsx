@@ -26,6 +26,7 @@ import { haptic } from "./feedback";
 import { Icon, liquidGlass } from "./components";
 import type { IconName } from "./icons";
 import { PressScale, useReducedMotion } from "./motion";
+import { TONE } from "./brandTone";
 import { useTourTarget } from "./tour";
 import {
   Type,
@@ -138,7 +139,7 @@ export function FloatingTabBar({
   const highlight = glass
     ? p.dark
       ? "rgba(255,255,255,0.14)"
-      : "rgba(15,81,63,0.08)"
+      : `rgba(${TONE.rgb},0.08)`
     : p.dark
       ? p.surfaceTonal
       : p.surfaceMuted;
@@ -388,7 +389,7 @@ function AddMenu({
       p.dark ? 0.92 : 0.95,
     ),
     borderWidth: 1,
-    borderColor: p.dark ? "rgba(255,255,255,0.10)" : "rgba(15,81,63,0.08)",
+    borderColor: p.dark ? "rgba(255,255,255,0.10)" : `rgba(${TONE.rgb},0.08)`,
     borderTopColor: p.dark ? "rgba(255,255,255,0.24)" : "#FFFFFF",
     ...(Platform.OS === "web"
       ? ({ backdropFilter: "blur(24px) saturate(1.3)" } as ViewStyle)

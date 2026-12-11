@@ -11,6 +11,7 @@
  *
  * LIGHT is the default theme (owner decision, D-020). Dark is optional.
  */
+import { TONE } from './brandTone';
 import type { TextStyle } from 'react-native';
 
 import { CATEGORY_KEYS, type CategoryKey } from '../domain/models';
@@ -154,12 +155,12 @@ export const light: Palette = {
   surface: '#FFFFFF',
   surfaceMuted: '#ECEEED',
   surfaceTonal: '#ECEEED',
-  hero: '#0F513F', // brand deep green
+  hero: TONE.main, // brand deep green
   onHero: '#FFFFFF',
-  onHeroMuted: S.emerald[100],
-  heroAccent: '#D6B35F', // brand gold, a hair lighter for 4.6:1 text on the hero
+  onHeroMuted: TONE.onHeroMuted,
+  heroAccent: TONE.gold, // brand gold, a hair lighter for 4.5:1 text on the hero
   brandGold: '#D4AF57',
-  progress: '#1B825F', // D-093: brand emerald, same hue as primary and the hero (was #2E7D68, H172 vs H165)
+  progress: TONE.progress, // D-093: brand emerald, same hue as primary and the hero (was #2E7D68, H172 vs H165)
   cautionBar: '#AC731A', // D-094: brand gold, one step deeper for 3.4:1 on the track
   dangerBar: '#C94F4F', // brand red (non-text use, 3.7:1)
 
@@ -174,11 +175,11 @@ export const light: Palette = {
   disabledContainer: '#DFE1E0',
   onDisabled: '#7C807D',
 
-  primary: '#0F513F', // brand deep green
+  primary: TONE.main, // brand deep green
   onPrimary: '#FFFFFF',
-  primaryPressed: '#0B3D2F',
-  primaryContainer: '#E4EFEA',
-  onPrimaryContainer: '#0B3D2F',
+  primaryPressed: TONE.deep,
+  primaryContainer: TONE.container,
+  onPrimaryContainer: TONE.deep,
   inverseSurface: S.ink[900],
   inverseOnSurface: S.ink[50],
   inversePrimary: S.emerald[300],
@@ -188,8 +189,8 @@ export const light: Palette = {
   accentContainer: S.gold[50],
 
   // v2: leaf green (H146), its own hue — 'good news' no longer reads as the brand's buttons (ΔE 0.12 from primary, was 0.03 in dark).
-  positive: '#0F513F', // D-094: good news is the brand green (three-colour identity)
-  positiveContainer: '#E4EFEA',
+  positive: TONE.main, // D-094: good news is the brand green (three-colour identity)
+  positiveContainer: TONE.container,
   // v2: terracotta (H46), half-way between achievement gold (H80) and error red (H23). Was amber #764503,
   // ΔE 0.026 from the gold of a reached goal — 'behind' and 'achieved' looked the same.
   warning: '#944E00', // D-094: bronze, the deep end of the brand gold
@@ -197,29 +198,29 @@ export const light: Palette = {
   negative: '#B14646', // brand red #C94F4F darkened for 4.5:1 text
   negativeContainer: S.ruby[50],
   onNegative: '#FFFFFF',
-  info: '#0F513F', // D-094: information speaks in the brand green
-  infoContainer: '#E4EFEA',
+  info: TONE.main, // D-094: information speaks in the brand green
+  infoContainer: TONE.container,
 
-  income: '#0F513F',
+  income: TONE.main,
   expense: S.ink[900],
 
-  data: ['#0F513F', '#BF8029', '#419977', '#814C24', '#7F8582'], // D-094: greens, golds and a grey only
+  data: [TONE.main, '#BF8029', TONE.mid, '#814C24', '#7F8582'], // D-094: greens, golds and a grey only
   dataOther: '#C0C6C3',
 
   // D-094: one brand tone for every category; the icon and the name tell them apart, not a rainbow.
   categories: {
-    housing: { fg: '#0F513F', bg: '#E4EFEA' },
-    food: { fg: '#0F513F', bg: '#E4EFEA' },
-    transport: { fg: '#0F513F', bg: '#E4EFEA' },
-    utilities: { fg: '#0F513F', bg: '#E4EFEA' },
-    telecom: { fg: '#0F513F', bg: '#E4EFEA' },
-    health: { fg: '#0F513F', bg: '#E4EFEA' },
-    education: { fg: '#0F513F', bg: '#E4EFEA' },
-    family: { fg: '#0F513F', bg: '#E4EFEA' },
-    shopping: { fg: '#0F513F', bg: '#E4EFEA' },
-    entertainment: { fg: '#0F513F', bg: '#E4EFEA' },
-    debt: { fg: '#0F513F', bg: '#E4EFEA' },
-    other: { fg: '#0F513F', bg: '#E4EFEA' },
+    housing: { fg: TONE.main, bg: TONE.container },
+    food: { fg: TONE.main, bg: TONE.container },
+    transport: { fg: TONE.main, bg: TONE.container },
+    utilities: { fg: TONE.main, bg: TONE.container },
+    telecom: { fg: TONE.main, bg: TONE.container },
+    health: { fg: TONE.main, bg: TONE.container },
+    education: { fg: TONE.main, bg: TONE.container },
+    family: { fg: TONE.main, bg: TONE.container },
+    shopping: { fg: TONE.main, bg: TONE.container },
+    entertainment: { fg: TONE.main, bg: TONE.container },
+    debt: { fg: TONE.main, bg: TONE.container },
+    other: { fg: TONE.main, bg: TONE.container },
   },
 };
 
@@ -429,9 +430,9 @@ export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
     fill: { color: '#FFFFFF', alpha: 0.9 },
     tintAlpha: 0.72,
     rimTop: 'rgba(255,255,255,1)',
-    rim: 'rgba(15,81,63,0.10)',
+    rim: `rgba(${TONE.rgb},0.10)`,
     shadow: { shadowColor: '#0B1F18', shadowOpacity: 0.08, shadowRadius: 32, shadowOffset: { width: 0, height: 14 }, elevation: 3 },
-    heroGlow: { shadowColor: '#0F513F', shadowOpacity: 0.32, shadowRadius: 26, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
+    heroGlow: { shadowColor: TONE.main, shadowOpacity: 0.32, shadowRadius: 26, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
     heroRimTop: 'rgba(255,255,255,0.30)',
     heroRim: 'rgba(255,255,255,0.12)',
     heroSheen: 0.12,

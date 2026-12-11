@@ -6,6 +6,7 @@ import { incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend } from 
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, ScreenHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
+import { TONE } from '../../ui/brandTone';
 import { useTourTarget } from '../../ui/tour';
 import { formatMonth } from '../../ui/format';
 import { IconSize, Radii, Space, withAlpha } from '../../ui/theme';
@@ -118,7 +119,7 @@ function HeroLink({ label, to, testID, strong = false }: { label: string; to: '/
 }
 
 /** Ink on the white pill: the deep green of the wallpaper, readable in light and dark. */
-const HERO_INK = '#0F4D3A';
+const HERO_INK = TONE.deep;
 
 /** D-087: the one number people open the app for, set larger than any other figure (shrinks to fit). */
 const HEADLINE = { textAlign: 'center', fontSize: 44, lineHeight: 58, letterSpacing: -0.8 } as const;
