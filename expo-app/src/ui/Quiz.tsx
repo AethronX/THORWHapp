@@ -16,17 +16,17 @@ import { categoryTone, IconSize, MIN_TAP, Radii, Space } from './theme';
  * changes with every answer.
  */
 
-export function Quiz({ onDone, initial, skipLabel }: { onDone: (p: Profile | null) => void; initial?: Profile | null; skipLabel?: string }) {
+export function Quiz({ onDone, initial, skipLabel, short = false }: { onDone: (p: Profile | null) => void; initial?: Profile | null; skipLabel?: string; /** First run: only the questions that change the first screen (D-204). */ short?: boolean }) {
   const { s, p } = useUi();
   const [answers, setAnswers] = useState<Profile>(initial ?? DEFAULT_PROFILE);
   const [step, setStep] = useState(0);
-  const steps = quizSteps(answers);
+  const steps = quizSteps(answers, short);
   const key = steps[Math.min(step, steps.length - 1)];
 
   function answer(patch: Partial<Profile>) {
     const next = applyAnswer(answers, patch);
     setAnswers(next);
-    if (step + 1 >= quizSteps(next).length) onDone(next);
+    if (step + 1 >= quizSteps(next, short).length) onDone(next);
     else setStep(step + 1);
   }
 

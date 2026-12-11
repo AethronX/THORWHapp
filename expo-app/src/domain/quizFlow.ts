@@ -50,8 +50,20 @@ export const focusOptions = (seg: Segment | undefined): readonly CategoryKey[] =
 export const incomeOptions = (seg: Segment | undefined): readonly IncomeType[] =>
   seg === 'student' ? ['allowance', 'irregular', 'none'] : seg === 'homemaker' ? ['allowance', 'irregular', 'salary', 'none'] : ['salary', 'irregular', 'allowance', 'none'];
 
-/** The ordered questions for these answers. Re-evaluated after every answer. */
-export function quizSteps(a: Profile): StepKey[] {
+/**
+ * D-204: the questions first-run onboarding asks. Only what changes the first screen: who you are, your goal,
+ * and when money comes in. The rest (debt, dependents, buffer, living, focus, habit) start from safe defaults and
+ * are asked later in «خطتي وإجاباتي», never before the user has seen the app.
+ */
+export const FIRST_RUN_STEPS: readonly StepKey[] = ['who', 'goal', 'income', 'payday'];
+
+/** The ordered questions for these answers. Re-evaluated after every answer. `short` = first run (D-204). */
+export function quizSteps(a: Profile, short = false): StepKey[] {
+  const all = fullSteps(a);
+  return short ? all.filter((k) => FIRST_RUN_STEPS.includes(k)) : all;
+}
+
+function fullSteps(a: Profile): StepKey[] {
   const seg = a.segment;
   const paid = a.incomeType === 'salary' || a.incomeType === 'allowance';
   const steps: StepKey[] = ['who', 'goal'];

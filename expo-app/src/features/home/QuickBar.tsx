@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { dayKey } from '../../core/dates';
-import { recordingStreak } from '../../domain/persona';
 import { dueToRecord, recentSpending, shortcutCategories } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { ActionChip, Icon, Row, runGuarded, SectionHeader, T } from '../../ui/components';
@@ -49,7 +48,6 @@ export function QuickBar() {
       onAction: newId == null ? undefined : () => runGuarded(() => c.deleteExpense(newId), s.errGeneric),
     });
   };
-  const streak = recordingStreak(st.history, st.today, st.restDays);
   const restToday = st.restDays.includes(dayKey(st.today));
   // D-118: an honest day without spending is a recorded day; one tap says so.
   const noSpend = () => {
@@ -67,14 +65,7 @@ export function QuickBar() {
            * day says so in words instead of showing 0.000 (D-051).
            */
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Space.md, rowGap: Space.xxs }}>
-            {streak >= 2 ? (
-              <Row gap={Space.xs}>
-                <Icon name="sparkle" size={IconSize.xs} color={p.primary} />
-                <T variant="small" color={p.primary} testID="quickBar.streak">
-                  {s.streakDays(streak)}
-                </T>
-              </Row>
-            ) : null}
+            {/* D-204: the streak lives on the stamps card only; saying it twice made the home feel busy. */}
             {r.todayMinor > 0 ? (
               <T variant="small" muted testID="quickBar.today">{`${s.todayLabel} ${money(r.todayMinor)}`}</T>
             ) : restToday ? (

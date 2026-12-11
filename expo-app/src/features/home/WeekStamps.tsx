@@ -281,6 +281,8 @@ export function WeekStamps() {
         </T>
       ) : null}
 
+      {/* D-204: the challenge invite is earned — it shows once the user has reached a 3-day streak (or joined one). */}
+      {st.challenge || best >= 3 ? (
       <Pressable
         testID="home.challenge"
         accessibilityRole="button"
@@ -303,6 +305,7 @@ export function WeekStamps() {
         </T>
         <Icon name="forward" weight="regular" size={IconSize.sm} color={p.onSurfaceMuted} />
       </Pressable>
+      ) : null}
     </View>
   );
 }

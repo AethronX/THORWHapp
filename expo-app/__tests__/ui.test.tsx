@@ -251,38 +251,30 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
   await screen.findByTestId('onb.skip');
   press('onb.skip');
 
-  // D-154: who → goal → payday → debt → dependents → focus → habit (an employee's path).
-  expect((await screen.findByTestId('quiz.progress')).props.children).toBe(ar.quizProgress(1, 6));
+  // D-204: first run asks only who → goal → payday (an employee's path); the rest waits in «خطتي وإجاباتي».
+  expect((await screen.findByTestId('quiz.progress')).props.children).toBe(ar.quizProgress(1, 4));
   press('quiz.opt.employee');
   await screen.findByTestId('quiz.goal');
-  expect(screen.getByTestId('quiz.progress').props.children).toBe(ar.quizProgress(2, 7));
+  expect(screen.getByTestId('quiz.progress').props.children).toBe(ar.quizProgress(2, 3));
+  press('quiz.opt.emergency');
+  await screen.findByTestId('quiz.payday');
+  // Back works and keeps answers.
+  press('quiz.back');
+  await screen.findByTestId('quiz.goal');
   press('quiz.opt.emergency');
   await screen.findByTestId('quiz.payday');
   press('quiz.payday.25');
-  await screen.findByTestId('quiz.debt');
-  press('quiz.opt.owe.none');
-  await screen.findByTestId('quiz.dependents');
-  press('quiz.opt.dep.no');
-  await screen.findByTestId('quiz.focus');
-  // Back works and keeps answers.
-  press('quiz.back');
-  await screen.findByTestId('quiz.dependents');
-  press('quiz.opt.dep.no');
-  await screen.findByTestId('quiz.focus');
-  press('quiz.opt.food');
-  await screen.findByTestId('quiz.habit');
-  press('quiz.opt.regularly');
 
   type(await screen.findByTestId('setup.income').then(() => 'setup.income'), '800');
   press('setup.finish');
 
-  // Plan: 20 % saving, emergency fund 1.5 × income, food limit 10 %.
+  // Plan from safe defaults (D-204): 15 % saving, emergency fund 1.5 × income, no category limit yet.
   await screen.findByTestId('plan.review');
   // D-155: the app says back what it understood, before the numbers.
   expect(within(screen.getByTestId('plan.understood')).getByText(ar.understoodTitle(ar.segName.employee))).toBeTruthy();
-  expect(screen.getByTestId('plan.saving').props.children).toBe(ar.planSaving('\u200E160.000\u200E\u00A0ر.ع.', '\u200E20%\u200E'));
+  expect(screen.getByTestId('plan.saving').props.children).toBe(ar.planSaving('\u200E120.000\u200E\u00A0ر.ع.', '\u200E15%\u200E'));
   expect(screen.getByText(ar.planGoalEmergency('\u200E1,200.000\u200E\u00A0ر.ع.'))).toBeTruthy();
-  expect(screen.getByText(ar.planBudget(ar.cat.food, '\u200E80.000\u200E\u00A0ر.ع.'))).toBeTruthy();
+  expect(screen.queryByText(ar.planBudget(ar.cat.food, '\u200E80.000\u200E\u00A0ر.ع.'))).toBeNull();
   press('plan.start');
 
   // Applied: goal + budget exist; insights use the payday (Oct 9 → Oct 25 = 16 days).
@@ -297,8 +289,8 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
   await screen.findByTestId('analytics.more');
   press('analytics.more');
   await screen.findByTestId('analytics.health');
-  // (800 − 0 − 160) / 16 days = 40.000 per day.
-  expect(screen.getByTestId('analytics.safe.amount').props.children).toBe('\u200E40.000\u200E\u00A0ر.ع.');
+  // (800 − 0 − 120) / 16 days = 42.500 per day.
+  expect(screen.getByTestId('analytics.safe.amount').props.children).toBe('\u200E42.500\u200E\u00A0ر.ع.');
   expect(screen.getByText(ar.safeUntilPayday(16))).toBeTruthy();
 });
 

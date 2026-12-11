@@ -59,3 +59,19 @@ describe('adaptive questionnaire (D-154)', () => {
     expect(bad?.owe).toBe('heavy');
   });
 });
+
+describe('first run is short (D-204)', () => {
+  const as = (patch: Parameters<typeof applyAnswer>[1]) => applyAnswer(DEFAULT_PROFILE, patch);
+  test('at most four questions on first run, whatever the path', () => {
+    for (const segment of ['student', 'employee', 'selfEmployed', 'retired', 'homemaker', 'seeking'] as const) {
+      const steps = quizSteps(as({ segment }), true);
+      expect(steps.slice(0, 2)).toEqual(['who', 'goal']);
+      expect(steps.length).toBeLessThanOrEqual(4);
+      expect(steps.every((k) => ['who', 'goal', 'income', 'payday'].includes(k))).toBe(true);
+    }
+    expect(quizSteps(as({ segment: 'employee' }), true)).toEqual(['who', 'goal', 'payday']);
+  });
+  test('the full questionnaire (My plan) still asks everything', () => {
+    expect(quizSteps(as({ segment: 'employee' }))).toEqual(['who', 'goal', 'payday', 'debt', 'dependents', 'focus', 'habit']);
+  });
+});

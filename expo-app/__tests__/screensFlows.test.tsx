@@ -629,6 +629,16 @@ describe('the daily loop (D-192)', () => {
   });
 });
 
+describe('a light first week (D-204)', () => {
+  test('a new user sees no challenge invite until a 3-day streak is earned', async () => {
+    await seed({ expenses: [['food', 2, 12, 8]] });
+    open('/');
+    await screen.findByTestId('home.stamps');
+    expect(screen.queryByTestId('home.challenge')).toBeNull();
+    expect(screen.queryByTestId('home.stamps.record')).toBeNull();
+  });
+});
+
 describe('celebration and share (D-193)', () => {
   test('D-203: the share card line follows the goal picked in the questionnaire', async () => {
     await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
@@ -702,11 +712,13 @@ describe('the logging habit (D-118)', () => {
     await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
     const r = await open('/');
     await screen.findByTestId('quickBar.noSpend');
-    expect(screen.getByTestId('quickBar.streak').props.children).toBe(ar.streakDays(2));
+    // D-204: the streak is shown once, on the stamps card.
+    expect(screen.queryByTestId('quickBar.streak')).toBeNull();
+    expect(screen.getByTestId('home.stamps.streak').props.children).toBe('2');
     press('quickBar.noSpend');
     expect(await screen.findByTestId('quickBar.restDay')).toBeTruthy();
     expect(screen.queryByTestId('quickBar.noSpend')).toBeNull();
-    expect(screen.getByTestId('quickBar.streak').props.children).toBe(ar.streakDays(3));
+    await waitFor(() => expect(screen.getByTestId('home.stamps.streak').props.children).toBe('3'));
     r.unmount();
     open('/');
     expect(await screen.findByTestId('quickBar.restDay')).toBeTruthy();

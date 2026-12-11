@@ -16,7 +16,7 @@ import { Elevation, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 import { useReducedMotion } from '../../ui/motion';
 
 /**
- * First run: 3 value pages → 5 questions (≈30 s, skippable) → currency &
+ * First run: 3 value pages → 2–4 questions (D-204; the rest wait in «خطتي وإجاباتي») → currency &
  * income → a personal plan built from the answers. Research note: a quiz is
  * only worth asking if the answers change what the user sees — each one here
  * feeds the plan, the "safe to spend" figure or the insights.
@@ -42,6 +42,7 @@ export default function Onboarding() {
   if (stage.kind === 'quiz')
     return (
       <Quiz
+        short
         initial={profile}
         onDone={(p) => {
           setProfile(p);

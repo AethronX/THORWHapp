@@ -2319,3 +2319,19 @@ English mirrors them. Retaking the questionnaire changes the line.
 **Update (owner: «لهجة خليجية 🤩🔥»).** The Arabic lines are now in Gulf dialect: «صرت أعرف وين تروح فلوسي!» · «أنا اللي أتحكّم بمصروفي، مو هو!» · «قاعد أبني صندوق طوارئي، يوم ورا يوم!» · «ديوني قاعدة تخلص، خطوة خطوة!» · «حلمي قاعد يقرب، كل يوم!».
 
 **Update 2 (owner: «بدون وهم، كلام واقعي، إيقاع هادئ واثق»).** No promises the app cannot keep («ديوني قاعدة تخلص»), no exclamation marks; each line states what the user actually does: «أعرف وين تروح فلوسي.» · «مصروفي قدّام عيني، وأقرّر بنفسي.» · «أبني صندوق طوارئ، شوي شوي.» · «ديني واضح قدّامي، وأسدّه بخطة.» · «هدفي واضح، وأجمع له كل شهر.» English matches.
+
+## D-204 — A light first week: fewer questions, nothing said twice, features shown when earned
+
+**Why (owner).** The competitive review (`docs/COMPETITIVE_REVIEW_2026-12.md`) flagged that the app could feel heavy for 18–40 next to simple trackers. The owner: «حل المشكلة».
+
+**What the audit found.** The home was already conditional (a part with no data is not drawn). The weight was elsewhere:
+1. **First run asked up to 7 questions** (who, goal, payday, debt, dependents, focus, habit) before the user saw anything.
+2. **The streak was said twice** on the home: «سجّلت 4 أيام على التوالي» above the quick bar and the big «4 أيام متتالية» on the stamps card.
+3. **The challenge invite showed from day one**, before the user had any streak to compete with.
+
+**What changed.**
+- First run now asks only what changes the first screen: who you are, your goal, and how and when money comes in (2–4 questions, `FIRST_RUN_STEPS` in `quizFlow.ts`). The other answers start from safe defaults (15 % saving, emergency fund 1.5 months, no category limit) and are asked in «خطتي وإجاباتي», which keeps the full questionnaire.
+- The streak shows once, on the stamps card.
+- The challenge row appears once the user has reached a 3-day streak, or has joined a challenge. The record line already waited for a 3-day best.
+
+**Tests.** Unit tests for the short path (at most 4 questions on every path; the full questionnaire unchanged), a flow test that a new user sees no challenge invite or record line, and the questionnaire flow updated to the short path and default plan. Full jest 928 passing; tsc and lint clean. Not seen on a phone.
