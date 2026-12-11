@@ -263,6 +263,8 @@ export const en = {
   categoryIcon: "Icon",
   categoryIconAll: "All icons",
   categoryIconHide: "Hide",
+  categoryEmoji: "Or pick an emoji from your keyboard",
+  categoryEmojiNone: "No icon matches that emoji; pick from the grid",
   categoryName: "Category name",
   categoryArchivedNote:
     "Category has expenses, so it was hidden instead of deleted.",

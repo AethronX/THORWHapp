@@ -327,6 +327,8 @@ export const ar: Strings = {
   categoryIcon: "الأيقونة",
   categoryIconAll: "كل الأيقونات",
   categoryIconHide: "إخفاء",
+  categoryEmoji: "أو اختر إيموجي من لوحة مفاتيح هاتفك",
+  categoryEmojiNone: "لا يوجد ما يماثل هذا الإيموجي، اختر من الشبكة",
   categoryName: "اسم التصنيف",
   categoryArchivedNote: "التصنيف مرتبط بمصاريف، عشان كذا أخفيناه بدل ما نحذفه.",
   deleteCategoryConfirm: "تحذف هذا التصنيف؟",

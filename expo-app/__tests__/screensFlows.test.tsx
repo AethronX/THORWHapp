@@ -286,6 +286,10 @@ describe('categories', () => {
     press('categories.add');
     press('category.suggest.ciScissors');
     press('category.icons.toggle');
+    typeIn('category.emoji', '🦄');
+    await screen.findByText(ar.categoryEmojiNone);
+    typeIn('category.emoji', '☕');
+    await waitFor(() => expect(screen.queryByText(ar.categoryEmojiNone)).toBeNull());
     press('category.icon.' + ICON_CODE('ciCoffee'));
     typeIn('category.name', 'حلاقة وصالون');
     press('category.save');
