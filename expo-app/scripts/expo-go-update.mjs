@@ -47,6 +47,26 @@ const onWindows = process.platform === 'win32';
 const winQuote = (a) => (onWindows && /[\s&]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 const run = (cmd, args) => spawnSync(cmd, args.map(winQuote), { stdio: 'inherit', shell: onWindows, env: { ...process.env, THARWATI_EXPO_GO: '1', ...(FRESH ? { THARWATI_FRESH: String(Date.now()) } : {}) } });
 
+// A new package in package.json (e.g. after `git pull`) that this laptop has not installed yet breaks the
+// bundle halfway through the upload. Check first and install once, so `git pull` + this script is always enough.
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const missing = Object.keys(pkg.dependencies ?? {}).filter((name) => {
+  try {
+    require.resolve(`${name}/package.json`);
+    return false;
+  } catch {
+    return true;
+  }
+});
+if (missing.length) {
+  console.log(`\n→ حزم جديدة غير مثبّتة (${missing.join('، ')}). أثبّتها الحين…\n`);
+  const inst = run('npm', ['install']);
+  if (inst.status !== 0) {
+    console.error('\n✗ تثبيت الحزم فشل. شغّل:  npm install  ثم أعد المحاولة.\n');
+    process.exit(inst.status ?? 1);
+  }
+}
+
 console.log(`\n→ رفع التحديث إلى القناة «${CHANNEL}» (runtime ${runtime})…\n`);
 const r = run('npx', ['--yes', 'eas-cli@latest', 'update', '--channel', CHANNEL, '--message', message, '--platform', 'all', '--environment', 'preview', '--non-interactive']);
 if (r.status !== 0) {
