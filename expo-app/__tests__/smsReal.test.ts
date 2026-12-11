@@ -39,3 +39,10 @@ describe('real Bank Muscat-style English transfer message (D-207)', () => {
     expect(r?.merchant).toBe('UJJA … SHIL');
   });
 });
+
+describe('real English deposit message (D-207)', () => {
+  it('is a credit, so it never becomes an expense', () => {
+    const r = parseBankSms('OMR 11.000 is credited to your a/c XXXXXXXXXXXXXX on 10/12/2026 14:04:43. New Available Balance is OMR XXXX', currencyFromCode('OMR'));
+    expect(r).toMatchObject({ kind: 'credit', amountMinor: 11000, isCredit: true });
+  });
+});
