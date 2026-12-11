@@ -4,7 +4,7 @@
  * month carry-over (D-082) on the real routes, controller and SQLite.
  * Every amount is synthetic.
  */
-import { Alert } from 'react-native';
+import { Alert, Dimensions, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { within } from '@testing-library/react-native';
@@ -605,6 +605,28 @@ describe('less reading (D-109)', () => {
     expect(screen.queryByTestId('guide.invest')).toBeNull();
     press('guide.all');
     expect(await screen.findByTestId('guide.invest')).toBeTruthy();
+  });
+});
+
+describe('large text (D-187)', () => {
+  test('home shortcuts grow with the system font size so no label breaks inside a word', async () => {
+    const win = Dimensions.get('window');
+    await seed({ expenses: [['food', 2, 12, 7]] });
+    Dimensions.set({ window: { ...win, fontScale: 1 } });
+    open('/');
+    const normal = await screen.findAllByTestId(/^quickBar\.\d+$/);
+    const tileWidth = (n: (typeof normal)[number]) => n.findAll((x) => StyleSheet.flatten(x.props.style)?.alignItems === 'center' && typeof StyleSheet.flatten(x.props.style)?.width === 'number' && StyleSheet.flatten(x.props.style).width > 60 && StyleSheet.flatten(x.props.style).width < 400)[0];
+    const w1 = StyleSheet.flatten(tileWidth(normal[0]).props.style).width;
+    expect(w1).toBe(86);
+    Dimensions.set({ window: { ...win, fontScale: 1.8 } });
+    try {
+      screen.unmount();
+      open('/');
+      const big = await screen.findAllByTestId(/^quickBar\.\d+$/);
+      expect(StyleSheet.flatten(tileWidth(big[0]).props.style).width).toBeGreaterThan(130);
+    } finally {
+      Dimensions.set({ window: win });
+    }
   });
 });
 

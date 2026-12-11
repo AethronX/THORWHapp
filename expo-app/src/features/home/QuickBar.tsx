@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { dayKey } from '../../core/dates';
 import { recordingStreak } from '../../domain/persona';
 import { dueToRecord, recentSpending, shortcutCategories } from '../../state/selectors';
@@ -17,7 +17,11 @@ import { iconTone, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 export function QuickBar() {
   const st = useAppState();
   const c = useController();
-  const { s, p, money, say } = useUi();
+  const { s, p, money, say, textScale } = useUi();
+  // D-187: shortcuts grow with the reader's text size, so a label wraps between words, never inside one.
+  const grow = Math.min(Math.max(useWindowDimensions().fontScale * (textScale ?? 1), 1), 1.8);
+  const tileW = Math.round(86 * grow);
+  const disc = Math.round(60 * Math.min(grow, 1.3));
   const [busy, setBusy] = useState(false);
   const quickRef = useTourTarget('quick');
   const r = recentSpending(st);
@@ -123,13 +127,13 @@ export function QuickBar() {
               accessibilityRole="button"
               accessibilityLabel={c ? `${s.addExpense}: ${categoryLabel(c, s)}` : s.addExpense}
               onPress={() => router.push(c ? { pathname: '/quick-add', params: { cat: String(c.id) } } : '/quick-add')}
-              style={{ width: 86, alignItems: 'center', gap: Space.xs }}
+              style={{ width: tileW, alignItems: 'center', gap: Space.xs }}
             >
               {/* A plain white disc with an ink icon (D-086), as wallet apps draw them. */}
-              <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: tone ? tone.bg : p.surface, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: disc, height: disc, borderRadius: disc / 2, backgroundColor: tone ? tone.bg : p.surface, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={c ? categoryIcon(c) : 'add'} size={IconSize.xl} color={tone ? tone.fg : p.primary} />
               </View>
-              <T variant="small" center numberOfLines={2}>
+              <T variant="small" center numberOfLines={3}>
                 {c ? categoryLabel(c, s) : s.moreCategories}
               </T>
             </PressScale>
