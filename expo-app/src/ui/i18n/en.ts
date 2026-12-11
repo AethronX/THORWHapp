@@ -540,6 +540,11 @@ export const en = {
   tipTracking: "Next step: record this month’s income and expenses.",
   healthNote:
     "A planning aid computed from your own data — not a credit score.",
+  healthNoData: "Not enough data this month to judge yet. Record your income and spending to see it.",
+  healthPartMissing: "Not counted: no data yet",
+  healthMissingNote: "Parts without data are left out of the score — they never count against you.",
+  healthSince: (delta: number, month: string) => `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta)} since ${month}`,
+  healthWhy: (part: string, delta: number) => `Biggest reason: ${part} (${delta > 0 ? "+" : "−"}${Math.abs(delta)})`,
   safeTitle: "You can spend per day",
   // Tharwati+ (domain/plus.ts). Honest paywall: only features that exist, no countdowns, cancel from the store.
   plusTitle: "Tharwati+",

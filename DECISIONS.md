@@ -2275,3 +2275,21 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 **Tests.** `__tests__/challenge.test.ts` (8: code round trip, Arabic digits, ended/invalid codes, scoring, rest days, best streak) and 2 new flows in `screensFlows.test.tsx` (start → share → leave → ended code → join with «٠٨١٢»; the record row on home). Full jest 915 passing; tsc and lint clean.
 
 **Not verified** on a phone; the share sheet text and the number pad need a check in Expo Go.
+
+## D-201 — Health score: missing data is not a bad result; the score says why it moved
+
+**Context.** The owner's long-term product prompt («THARWATI master execution prompt») asks the health engine to distinguish missing data from zero, show the data period and explain why an indicator changed. An audit of the repository found that most engines the prompt lists already exist and are tested (net worth and its history D-179, rule-based insights, on-device event log D-081, entitlements, accounts D-176, salary cycle D-178, honest paywall). The health score was the one place that broke the prompt's first rule — «never fabricate financial information»:
+- A user who records spending but no income got 0 of 40 for savings — shown as «saves nothing», not «income not recorded».
+- A user with no budgets got a made-up 10 of 25.
+- Saved money with no spending on record counted as a full six-month cushion.
+- Together these could label someone «needs attention» only because a field was empty.
+
+**What changed.**
+- Each part now says whether it was measured. Parts without data are left out of the score (numerator and denominator) and shown as «ما انحسب: ما فيه بيانات بعد», with a note that they never count against the user. Formulas: `docs/FINANCE_FORMULAS.md`.
+- No score and no home tile while neither savings nor cushion can be measured; the card says «not enough data this month» instead.
+- One snapshot per financial month (`domain/healthHistory.ts`, setting `health_history`: score and part points only, no amounts, max 24 months). The card shows «+6 عن نوفمبر · أكبر سبب: كم تدّخر من دخلك (+20)». Only parts measured in both months can be the reason. Never back-filled.
+- The snapshot is written when the user views the current month's analytics (same pattern as the net-worth history).
+
+**Not changed, on purpose.** No new screens, no new dashboard cards. Referral, server analytics, subscriptions and multi-currency conversion still need a backend, store products or a rates source — owner decisions listed in `docs/MASTER_PROMPT_GAP.md`.
+
+**Tests.** Four new cases in `analytics.test.ts`, five in `healthHistory.test.ts`, one flow in `ui.test.tsx` (change line, missing budgets row, snapshot stored without amounts). Full jest 924 passing; tsc and lint clean. Not seen on a phone.

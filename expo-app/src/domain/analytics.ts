@@ -116,23 +116,34 @@ export interface HealthComponent {
   key: HealthComponentKey;
   points: number;
   max: number;
+  /**
+   * False when the data this part needs is missing (D-201). A missing part is
+   * left out of the score — never counted as a bad result: no income recorded
+   * is not «saves nothing», and no budgets set is not «over budget».
+   */
+  measured: boolean;
 }
 
 export interface HealthScore {
-  score: number; // 0..100
-  grade: 'excellent' | 'good' | 'fair' | 'needsWork';
+  /** 0..100 over the measured parts only; null when too little is recorded to judge. */
+  score: number | null;
+  grade: 'excellent' | 'good' | 'fair' | 'needsWork' | null;
   components: HealthComponent[];
-  /** The component with the most points left to gain — the next best step. */
+  /** The measured component with the most points left to gain, or the first missing one — the next best step. */
   focus: HealthComponentKey;
 }
 
 /**
  * Transparent 0–100 score. Weights (documented in docs/ANALYTICS.md):
- * - savings  40: savings rate; 20 %+ = full marks, linear below, 0 if ≤ 0.
- * - budgets  25: share of budgeted categories within their limit. With no
- *                budgets set: 10 (neutral — the tip is to set some).
- * - cushion  25: money set aside in goals ÷ monthly spending; 6 months = full.
+ * - savings  40: savings rate = (income − spending) ÷ income; 20 %+ = full
+ *                marks, linear below, 0 if ≤ 0. Measured only with income.
+ * - budgets  25: share of budgeted categories within their limit. Measured
+ *                only when at least one budget is set.
+ * - cushion  25: money set aside (goals or cash/bank, never both) ÷ average
+ *                monthly spending; 6 months = full. Measured only with spending.
  * - tracking 10: income recorded (5) + at least one expense recorded (5).
+ * score = round(100 × points of measured parts ÷ their max). Without savings
+ * AND cushion measured there is nothing to judge, so score is null (D-201).
  * A planning aid, not a credit score or financial advice.
  */
 export function healthScore(args: {
@@ -146,23 +157,26 @@ export function healthScore(args: {
   const { incomeMinor, expensesMinor } = args;
   const rate = incomeMinor > 0 ? (incomeMinor - expensesMinor) / incomeMinor : 0;
   const savings = Math.round(40 * Math.min(1, Math.max(0, rate / 0.2)));
-
-  const budgets = args.budgetedCategories === 0 ? 10 : Math.round(25 * ((args.budgetedCategories - args.categoriesOverBudget) / args.budgetedCategories));
-
-  const months = args.monthlySpendingMinor > 0 ? args.totalSavedMinor / args.monthlySpendingMinor : args.totalSavedMinor > 0 ? 6 : 0;
+  const budgets = args.budgetedCategories === 0 ? 0 : Math.round(25 * ((args.budgetedCategories - args.categoriesOverBudget) / args.budgetedCategories));
+  const months = args.monthlySpendingMinor > 0 ? args.totalSavedMinor / args.monthlySpendingMinor : 0;
   const cushion = Math.round(25 * Math.min(1, months / 6));
-
   const tracking = (incomeMinor > 0 ? 5 : 0) + (expensesMinor > 0 ? 5 : 0);
 
   const components: HealthComponent[] = [
-    { key: 'savings', points: savings, max: 40 },
-    { key: 'budgets', points: budgets, max: 25 },
-    { key: 'cushion', points: cushion, max: 25 },
-    { key: 'tracking', points: tracking, max: 10 },
+    { key: 'savings', points: savings, max: 40, measured: incomeMinor > 0 },
+    { key: 'budgets', points: budgets, max: 25, measured: args.budgetedCategories > 0 },
+    { key: 'cushion', points: cushion, max: 25, measured: args.monthlySpendingMinor > 0 },
+    { key: 'tracking', points: tracking, max: 10, measured: true },
   ];
-  const score = components.reduce((a, c) => a + c.points, 0);
-  const grade = score >= 80 ? 'excellent' : score >= 60 ? 'good' : score >= 40 ? 'fair' : 'needsWork';
-  const focus = components.reduce((best, c) => (c.max - c.points > best.max - best.points ? c : best)).key;
+  const measured = components.filter((c) => c.measured);
+  const judged = components[0].measured || components[2].measured;
+  const got = measured.reduce((a, c) => a + c.points, 0);
+  const max = measured.reduce((a, c) => a + c.max, 0);
+  const score = judged ? Math.round((100 * got) / max) : null;
+  const grade = score == null ? null : score >= 80 ? 'excellent' : score >= 60 ? 'good' : score >= 40 ? 'fair' : 'needsWork';
+  const gap = (c: HealthComponent) => (c.measured ? c.max - c.points : -1);
+  const best = measured.reduce((b, c) => (gap(c) > gap(b) ? c : b));
+  const focus = gap(best) > 0 ? best.key : (components.find((c) => !c.measured)?.key ?? best.key);
   return { score, grade, components, focus };
 }
 

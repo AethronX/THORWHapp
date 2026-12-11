@@ -81,11 +81,35 @@ describe('healthScore', () => {
     expect(h.focus).toBe('cushion');
   });
 
-  test('empty state is low but not zero, and points to savings', () => {
+  test('D-201: with nothing recorded there is no score at all (missing ≠ bad)', () => {
     const h = healthScore({ incomeMinor: 0, expensesMinor: 0, budgetedCategories: 0, categoriesOverBudget: 0, totalSavedMinor: 0, monthlySpendingMinor: 0 });
-    expect(h.score).toBe(10);
-    expect(h.grade).toBe('needsWork');
-    expect(h.focus).toBe('savings');
+    expect(h.score).toBeNull();
+    expect(h.grade).toBeNull();
+    expect(h.components.filter((c) => c.measured).map((c) => c.key)).toEqual(['tracking']);
+    expect(h.focus).toBe('tracking'); // «record this month's income and expenses»
+  });
+
+  test('D-201: spending recorded but no income — savings is not counted as zero', () => {
+    // Before D-201 this user got 0/40 for savings and a «needs attention» grade only because income was missing.
+    const h = healthScore({ incomeMinor: 0, expensesMinor: 300000, budgetedCategories: 0, categoriesOverBudget: 0, totalSavedMinor: 1800000, monthlySpendingMinor: 300000 });
+    const byKey = Object.fromEntries(h.components.map((c) => [c.key, c.measured]));
+    expect(byKey).toEqual({ savings: false, budgets: false, cushion: true, tracking: true });
+    // cushion 6 months = 25/25, tracking 5/10 → 30/35 → 86
+    expect(h.score).toBe(86);
+    expect(h.grade).toBe('excellent');
+  });
+
+  test('D-201: no budgets set is left out, not given made-up points', () => {
+    const withNone = healthScore({ incomeMinor: 1000000, expensesMinor: 800000, budgetedCategories: 0, categoriesOverBudget: 0, totalSavedMinor: 2400000, monthlySpendingMinor: 800000 });
+    expect(withNone.components.find((c) => c.key === 'budgets')?.measured).toBe(false);
+    // savings 40 + cushion 13 + tracking 10 = 63 of 75 → 84
+    expect(withNone.score).toBe(84);
+  });
+
+  test('D-201: focus goes to the biggest measured gap, else to the first missing part', () => {
+    const perfect = healthScore({ incomeMinor: 1000000, expensesMinor: 500000, budgetedCategories: 0, categoriesOverBudget: 0, totalSavedMinor: 9000000, monthlySpendingMinor: 500000 });
+    expect(perfect.score).toBe(100);
+    expect(perfect.focus).toBe('budgets');
   });
 
   test('overspending gets no savings points; score stays within 0..100', () => {

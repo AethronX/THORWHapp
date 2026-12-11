@@ -9,6 +9,7 @@ import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents } from '../dom
 import { UsageLog } from './usageLog';
 import { netWorth } from '../domain/wealth';
 import { type NetWorthPoint, parseNetWorthHistory } from '../domain/netWorthHistory';
+import { type HealthPoint, parseHealthHistory, recordHealth } from '../domain/healthHistory';
 import type { AccountBalance, AccountKind, Transfer } from '../domain/accounts';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
 import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
@@ -88,6 +89,7 @@ export interface AppState {
   readonly holdings: readonly Holding[];
   readonly holdingTxs: readonly LedgerTx[];
   readonly netWorthHistory: readonly NetWorthPoint[];
+  readonly healthHistory: readonly HealthPoint[]; // D-201
   readonly accounts: readonly AccountBalance[];
   readonly transfers: readonly Transfer[];
   readonly previousMonthHasIncome: boolean;
@@ -110,11 +112,7 @@ export interface AppState {
   readonly history: readonly Expense[];
 }
 
-/**
- * Application state for the whole app. Screens read the immutable snapshot
- * and call methods; all money logic lives in the domain engine. Every
- * mutation: repository write -> reload the viewed month -> new snapshot.
- */
+/** App state: screens read the immutable snapshot and call methods; money logic is in the domain. Every mutation: write -> reload the viewed month -> new snapshot. */
 export class AppController {
   private repo: FinanceRepository | null = null;
   private listeners = new Set<() => void>();
@@ -165,6 +163,7 @@ export class AppController {
       holdingTxs: [],
       accounts: [],
       netWorthHistory: [],
+      healthHistory: [],
       transfers: [],
       previousMonthHasIncome: false,
       carryOverMinor: 0,
@@ -309,16 +308,13 @@ export class AppController {
       restDays: parseRestDays(s[SettingKeys.restDays]),
       salaryPlan: parseSalaryPlan(s[SettingKeys.salaryPlan]),
       challenge: parseChallenge(s[SettingKeys.challenge]),
+      healthHistory: parseHealthHistory(s[SettingKeys.healthHistory]),
       recurringPlans: parseRecurringPlans(s[SettingKeys.recurringPlans]),
     };
     return patch;
   }
 
-  /**
-   * Replaces all data with a backup file (D-058). The file is parsed and
-   * validated first; nothing is written unless it passes, and the write itself
-   * is one transaction, so a bad file can never leave half a database behind.
-   */
+  /** Replaces all data with a backup file (D-058): validated first, then written in one transaction, so a bad file never leaves half a database. */
   async restoreBackup(text: string): Promise<ParsedBackup> {
     const parsed = parseBackup(text, SCHEMA_VERSION);
     if (!parsed.ok) return parsed;
@@ -536,10 +532,10 @@ export class AppController {
 
   /** Start or join a 7-day challenge (D-200); null leaves it. */
   setChallenge = (challenge: Challenge | null) => this.pref(SettingKeys.challenge, challenge ? JSON.stringify(challenge) : '', { challenge });
+  /** D-201: remember this month's health score (only scores and part points) so the next month can say why it moved. */
+  noteHealth = (p: HealthPoint) => { const next = recordHealth(this.state.healthHistory, p); return next === this.state.healthHistory ? Promise.resolve() : this.pref(SettingKeys.healthHistory, JSON.stringify(next), { healthHistory: next }); };
   setLocale = (locale: Locale) => this.pref(SettingKeys.locale, locale, { locale });
-
   setThemeMode = (themeMode: ThemeMode) => this.pref(SettingKeys.themeMode, themeMode, { themeMode });
-
   setAppLock = (appLock: boolean) => this.pref(SettingKeys.appLock, appLock ? '1' : '0', { appLock });
 
   async setCountry(country: string) {

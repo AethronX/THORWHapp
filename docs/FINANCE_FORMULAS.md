@@ -82,3 +82,21 @@ The first value matches published annuity tables (100/month, 10 years, 5 % → 1
 - No product, fund, stock or bank recommendations; no "expected return" defaults beyond the user's own input.
 - No tax or zakat calculation (needs separate legal/religious review).
 - No currency conversion (amounts are single-currency, see DECISIONS D-005).
+
+## Financial health score (Expo app, `src/domain/analytics.ts` → `healthScore`, D-201)
+
+A planning aid computed only from the user's own data. Not a credit score, not financial advice.
+
+| Part | Max | Formula | Measured only when |
+|---|---|---|---|
+| savings | 40 | rate = (income − spending) ÷ income; 20 %+ = 40, linear below, 0 if ≤ 0 | income recorded this month |
+| budgets | 25 | 25 × (budgeted categories within limit ÷ budgeted categories) | at least one budget set |
+| cushion | 25 | months = money set aside (goals or cash/bank, never both) ÷ average monthly spending; 6 months = 25, linear | some spending on record |
+| tracking | 10 | income recorded (5) + an expense recorded (5) | always |
+
+- **score** = round(100 × points of the measured parts ÷ their max). A part without data is left out of both sides; it never counts as zero.
+- **No score** (null, the UI says «not enough data yet») while neither savings nor cushion can be measured.
+- **Grade:** 80+ excellent, 60+ good, 40+ fair, else needs attention.
+- **Next step (focus):** the measured part with the most points left; when all measured parts are full, the first missing part.
+- **Period:** the viewed financial month (salary cycle, D-178). Cushion uses the average of months that have data.
+- **Why it changed:** one snapshot per month (`healthHistory.ts`: score + part points, no amounts). The change is shown against the latest earlier month on record, with the part that moved most among parts measured in both months. Never back-filled.

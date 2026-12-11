@@ -46,6 +46,8 @@ export const SettingKeys = {
   cycleStart: 'cycle_start',
   /** JSON NetWorthPoint[]: one net-worth figure per month, latest wins (D-179). */
   netWorthHistory: 'net_worth_history',
+  /** JSON [{m, score, parts}] — one health snapshot per month, no amounts (D-201). */
+  healthHistory: 'health_history',
   /** JSON { start: "YYYY-MM-DD" }: the 7-day challenge with friends (D-200). */
   challenge: 'challenge',
   /** "YYYY-MM" of the month the automatic salary was last recorded for. */

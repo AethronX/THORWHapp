@@ -447,6 +447,40 @@ test('app lock on: the app-switcher snapshot shows a blank cover, not the money 
   expect(screen.queryByTestId('privacyCover')).toBeNull();
 });
 
+test('D-201: health says why it moved since last month, and leaves missing parts out', async () => {
+  const db = await mockDriver.current.open();
+  await migrate(db);
+  const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
+  await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
+  await repo.addExpense({ amountMinor: 300000, categoryId: cat.get('housing')!, date: { year: 2026, month: 10, day: 1 }, note: '' });
+  // Last month's snapshot (scores only): savings was 20 of 40.
+  await repo.setSetting('health_history', JSON.stringify([{ m: '2026-09', score: 40, parts: { savings: 20, cushion: 0, tracking: 10 } }]));
+  await db.close();
+  const writes: [string, string][] = [];
+  const orig = FinanceRepository.prototype.setSetting;
+  const spy = jest.spyOn(FinanceRepository.prototype, 'setSetting').mockImplementation(function (this: FinanceRepository, k: string, v: string) {
+    writes.push([k, v]);
+    return orig.call(this, k, v);
+  });
+
+  app();
+  await screen.findByTestId('dashboard');
+  await nav((router) => router.push('/analytics'));
+  await screen.findByTestId('analytics.more');
+  press('analytics.more');
+  await screen.findByTestId('analytics.health');
+  const line = ([] as unknown[]).concat(screen.getByTestId('analytics.health.change').props.children).join('');
+  expect(line).toContain(ar.compSavings);
+  expect(line).toContain('+20');
+  // No budgets set: shown as «not counted», never as a bad bar.
+  expect(screen.getByTestId('analytics.health.missing.budgets')).toBeTruthy();
+  // This month's snapshot is stored for next month — scores only, no amounts.
+  await waitFor(() => expect(writes.some(([k, v]) => k === 'health_history' && v.includes('2026-10'))).toBe(true));
+  expect(writes.filter(([k]) => k === 'health_history').every(([, v]) => !v.includes('1000000') && !v.includes('300000'))).toBe(true);
+  spy.mockRestore();
+});
+
 test('smart analytics: recurring payments, unusual expense, calendar and the formula', async () => {
   // Seed 3 months of history directly into the database the app will open.
   const db = await mockDriver.current.open();

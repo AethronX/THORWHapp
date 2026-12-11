@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { cycleStartDay, paceDay } from '../../core/cycle';
-import { dayToDate } from '../../core/dates';
+import { cycleOf, cycleStartDay, paceDay } from '../../core/cycle';
+import { dayToDate, monthKey, parseMonthKey } from '../../core/dates';
+import { healthChange, snapshot } from '../../domain/healthHistory';
 
 import { categoryBreakdown, change, Change, HealthComponentKey } from '../../domain/analytics';
 import {
@@ -20,7 +21,7 @@ import {
   unusual,
   weekdayHabit,
 } from '../../state/selectors';
-import { useAppState, useUi } from '../../ui/AppContext';
+import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, SectionHeader, T } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
 import { HeroHeader } from '../../ui/heroBand';
@@ -57,8 +58,18 @@ const COMPONENT_TIP: Record<HealthComponentKey, keyof Strings> = {
 
 export default function Analytics() {
   const st = useAppState();
+  const c = useController();
   const { s, p, money, say } = useUi();
   const [showHow, setShowHow] = useState(false);
+  // D-201: remember this month's score (current month only) so next month can say why it moved.
+  const h = health(st);
+  const nowKey = monthKey(cycleOf(st.today, st.cycleStart));
+  const snap = isViewingCurrentMonth(st) ? snapshot(nowKey, h) : null;
+  const snapKey = snap ? JSON.stringify(snap) : '';
+  useEffect(() => {
+    if (snapKey) c.noteHealth(JSON.parse(snapKey)).catch(() => undefined);
+  }, [c, snapKey]);
+  const hChange = snap ? healthChange(st.healthHistory, snap) : null;
   const [all, setAll] = useState(false);
   const income = incomeTotal(st);
   const spent = expenseTotal(st);
@@ -74,7 +85,6 @@ export default function Analytics() {
     );
   }
 
-  const h = health(st);
   const safe = safeToSpend(st);
   const forecast = monthEndForecast(st);
   const prev = previousMonthTotals(st);
@@ -251,30 +261,47 @@ export default function Analytics() {
 
       {/* The score explains itself and ends in one step. */}
       <Card testID="analytics.health">
-        <Row gap={Space.lg} style={{ alignItems: 'center' }}>
-          <ScoreRing score={h.score} color={gradeColor(h.grade, p)} size={96} label={`${s.healthTitle}: ${s.healthOutOf(h.score)}${s.listSep}${gradeText(h.grade, s)}`} />
-          <View style={{ flex: 1, gap: Space.xs }}>
-            <T variant="title" color={gradeColor(h.grade, p)} testID="analytics.grade">
-              {gradeText(h.grade, s)}
-            </T>
-            <T variant="small" muted>
-              {s.healthOutOf(h.score)}
-            </T>
-          </View>
-        </Row>
-        {h.components.map((c) => (
-          <LabeledProgress key={c.key} value={c.points / c.max} label={strings[COMPONENT_LABEL[c.key]]} trailing={`${c.points}/${c.max}`} />
-        ))}
+        {h.score == null || h.grade == null ? (
+          <T testID="analytics.health.noData">{s.healthNoData}</T>
+        ) : (
+          <Row gap={Space.lg} style={{ alignItems: 'center' }}>
+            <ScoreRing score={h.score} color={gradeColor(h.grade, p)} size={96} label={`${s.healthTitle}: ${s.healthOutOf(h.score)}${s.listSep}${gradeText(h.grade, s)}`} />
+            <View style={{ flex: 1, gap: Space.xs }}>
+              <T variant="title" color={gradeColor(h.grade, p)} testID="analytics.grade">
+                {gradeText(h.grade, s)}
+              </T>
+              <T variant="small" muted>
+                {s.healthOutOf(h.score)}
+              </T>
+              {hChange && (
+                <T variant="small" muted testID="analytics.health.change">
+                  {s.healthSince(hChange.delta, formatMonth(parseMonthKey(hChange.fromMonth), st.locale))}
+                  {hChange.driver && hChange.delta !== 0 ? `${s.listSep}${s.healthWhy(strings[COMPONENT_LABEL[hChange.driver.key]] as string, hChange.driver.delta)}` : ''}
+                </T>
+              )}
+            </View>
+          </Row>
+        )}
+        {h.components.map((c) =>
+          c.measured ? (
+            <LabeledProgress key={c.key} value={c.points / c.max} label={strings[COMPONENT_LABEL[c.key]] as string} trailing={`${c.points}/${c.max}`} />
+          ) : (
+            <View key={c.key} testID={`analytics.health.missing.${c.key}`}>
+              <T variant="label">{strings[COMPONENT_LABEL[c.key]] as string}</T>
+              <T variant="small" muted>{s.healthPartMissing}</T>
+            </View>
+          ),
+        )}
         <Row style={{ alignItems: 'flex-start', backgroundColor: p.accentContainer, borderRadius: Radii.md, padding: Space.md }}>
           <Icon name="tip" color={p.accentText} />
           <View style={{ flex: 1 }}>
             <T color={p.accentText} testID="analytics.tip">
-              {strings[COMPONENT_TIP[h.focus]]}
+              {strings[COMPONENT_TIP[h.focus]] as string}
             </T>
           </View>
         </Row>
         <T variant="small" muted>
-          {s.healthNote}
+          {h.components.some((c) => !c.measured) ? `${s.healthNote} ${s.healthMissingNote}` : s.healthNote}
         </T>
       </Card>
 

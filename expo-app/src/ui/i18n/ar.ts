@@ -584,6 +584,11 @@ export const ar: Strings = {
   tipCushion: "خطوتك الجاية: كوّن صندوق طوارئ يغطي مصاريف 3 إلى 6 أشهر.",
   tipTracking: "خطوتك الجاية: سجّل دخل هذا الشهر ومصاريفه.",
   healthNote: "مؤشر تخطيطي محسوب من بياناتك أنت، وليس تقييمًا ائتمانيًا.",
+  healthNoData: "بيانات هذا الشهر ما تكفي للحكم بعد. سجّل دخلك ومصاريفك وتطلع النتيجة.",
+  healthPartMissing: "ما انحسب: ما فيه بيانات بعد",
+  healthMissingNote: "الأجزاء اللي ما لها بيانات ما تدخل في النتيجة، وما تُحسب ضدك.",
+  healthSince: (delta, month) => `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta)} عن ${month}`,
+  healthWhy: (part, delta) => `أكبر سبب: ${part} (${delta > 0 ? "+" : "−"}${Math.abs(delta)})`,
   plusTitle: "ثروتي+",
   plusPitch:
     "ادعم تطبيق مستقل: بدون إعلانات، بدون تتبّع، وبياناتك تبقى على هاتفك.",

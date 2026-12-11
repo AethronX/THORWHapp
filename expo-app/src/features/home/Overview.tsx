@@ -36,8 +36,9 @@ export function Overview({ noBudgets }: { noBudgets: boolean }) {
   const current = isViewingCurrentMonth(st);
   const tiles: TileSpec[] = [];
 
-  if (incomeTotal(st) > 0 || expenseTotal(st) > 0) {
-    const h = health(st);
+  // D-201: no tile while there is too little data to judge (a missing number is never shown as a bad one).
+  const h = incomeTotal(st) > 0 || expenseTotal(st) > 0 ? health(st) : null;
+  if (h && h.score != null && h.grade != null) {
     const good = h.grade === 'excellent' || h.grade === 'good';
     const tone: ChipTone = good ? 'positive' : 'warning';
     const grade = { excellent: s.gradeExcellent, good: s.gradeGood, fair: s.gradeFair, needsWork: s.gradeNeedsWork }[h.grade];
