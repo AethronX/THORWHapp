@@ -4,6 +4,7 @@ import type { Stamp } from "../../domain/dailyLoop";
 import { useUi } from "../../ui/AppContext";
 import { TONE } from "../../ui/brandTone";
 import { PhIcon } from "../../ui/icons";
+import { FLAME, FlameGlyph } from "../../ui/Flame";
 import { Fonts } from "../../ui/theme";
 
 /** Logical size; captured at 3× → 1080 × 1350, the 4:5 portrait that Instagram, WhatsApp status and X all show uncropped. */
@@ -109,13 +110,13 @@ export const ShareCard = forwardRef<
                 borderRadius: 13,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: x.counted ? GOLD : "transparent",
+                backgroundColor: "transparent",
                 borderWidth: x.counted ? 0 : 1.5,
                 borderColor: "rgba(255,255,255,0.28)",
               }}
             >
               {x.counted ? (
-                <PhIcon name="check" size={15} color={INK} weight="regular" />
+                <FlameGlyph size={24} outer={FLAME.dark.outer} core={FLAME.dark.core} />
               ) : null}
             </View>
           ))}

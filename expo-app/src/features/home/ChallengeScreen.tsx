@@ -9,7 +9,8 @@ import { dayKey } from "../../core/dates";
 import { useAppState, useController, useUi } from "../../ui/AppContext";
 import { Button, Card, Field, Icon, runGuarded, Screen, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
-import { IconSize, Radii, Space } from "../../ui/theme";
+import { FLAME, FlameGlyph } from "../../ui/Flame";
+import { dark, IconSize, Radii, Space } from "../../ui/theme";
 
 const DOT = 36;
 
@@ -24,6 +25,7 @@ export default function ChallengeScreen() {
   const st = useAppState();
   const c = useController();
   const { s, p } = useUi();
+  const fl = p === dark ? FLAME.dark : FLAME.light; // D-202
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ch = st.challenge;
@@ -144,16 +146,16 @@ export default function ChallengeScreen() {
                 alignItems: "center",
                 justifyContent: "center",
                 backgroundColor: d.counted
-                  ? p.primary
+                  ? fl.container
                   : d.future
                     ? "transparent"
                     : p.surfaceMuted,
                 borderWidth: d.isToday ? 3 : d.future ? 1 : 0,
-                borderColor: d.isToday ? p.primaryContainer : p.outline,
+                borderColor: d.isToday ? (d.counted ? fl.ring : p.primary) : p.outline,
               }}
             >
               {d.counted ? (
-                <Icon name="check" size={IconSize.sm} color={p.onPrimary} />
+                <FlameGlyph size={IconSize.lg} outer={fl.outer} core={fl.core} />
               ) : null}
             </View>
           ))}

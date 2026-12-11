@@ -2293,3 +2293,11 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 **Not changed, on purpose.** No new screens, no new dashboard cards. Referral, server analytics, subscriptions and multi-currency conversion still need a backend, store products or a rates source — owner decisions listed in `docs/MASTER_PROMPT_GAP.md`.
 
 **Tests.** Four new cases in `analytics.test.ts`, five in `healthHistory.test.ts`, one flow in `ui.test.tsx` (change line, missing budgets row, snapshot stored without amounts). Full jest 924 passing; tsc and lint clean. Not seen on a phone.
+
+## D-202 — Day stamps are flames, not ticks
+
+**Why (owner).** «لا اريد علامات ✅ وإنما 🔥 بلون مدروس الحماس». A tick says «done»; a flame says «you kept it going», which is the point of the streak.
+
+**What.** `ui/Flame.tsx` draws one flat two-tone flame (no gradient, D-073): ember outer `#EE6A1F` and a gold core `#FFC53D` that ties it to the brand gold. Dark mode: `#FF7A2E` / `#FFCB4D`. A counted day is that flame on a soft peach disc (`#FFEEDD`, dark `#3A2414`); today gets a peach ring; a missed day stays an empty grey disc. Used on the home streak card (stamps and the big flame), the 7-day challenge dots and the share card (flames straight on the brand green). The ember is a deep, slightly red orange: warm, not neon, and the gold core keeps it from reading as a warning colour.
+
+**Checked** in a web render of the card and the share card (`docs/screens/home-flames.png`, `share-card-flames.png`). Not seen on a phone. Full jest 924 passing; tsc and lint clean.

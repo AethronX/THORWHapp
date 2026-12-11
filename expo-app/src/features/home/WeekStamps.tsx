@@ -17,7 +17,8 @@ import { useAppState, useController, useUi } from "../../ui/AppContext";
 import { Icon, runGuarded, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
 import { useReducedMotion } from "../../ui/motion";
-import { IconSize, Radii, Space } from "../../ui/theme";
+import { FLAME, FlameGlyph } from "../../ui/Flame";
+import { dark, IconSize, Radii, Space } from "../../ui/theme";
 
 const DOT = 38;
 
@@ -32,6 +33,7 @@ export function WeekStamps() {
   const c = useController();
   const { s, p, money } = useUi();
   const reduced = useReducedMotion();
+  const fl = p === dark ? FLAME.dark : FLAME.light; // D-202
   const stamps = weekStamps(st.history, st.restDays, st.today);
   const today = stamps[6];
   const streak = recordingStreak(st.history, st.today, st.restDays);
@@ -161,12 +163,12 @@ export function WeekStamps() {
             width: 56,
             height: 56,
             borderRadius: 28,
-            backgroundColor: p.accentContainer,
+            backgroundColor: fl.container,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Icon name="ciFlame" size={IconSize.xl} color={p.accentText} />
+          <FlameGlyph size={32} outer={fl.outer} core={fl.core} />
         </View>
         <View style={{ flex: 1 }}>
           <T variant="display" testID="home.stamps.streak">
@@ -239,14 +241,14 @@ export function WeekStamps() {
                 borderRadius: DOT / 2,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: x.counted ? p.primary : p.surfaceMuted,
+                backgroundColor: x.counted ? fl.container : p.surfaceMuted,
                 borderWidth: x.isToday ? 3 : 0,
-                borderColor: x.counted ? p.primaryContainer : p.primary,
+                borderColor: x.counted ? fl.ring : p.primary,
                 transform: x.isToday ? [{ scale: pop }] : undefined,
               }}
             >
               {x.counted ? (
-                <Icon name="check" size={IconSize.sm} color={p.onPrimary} />
+                <FlameGlyph size={IconSize.lg} outer={fl.outer} core={fl.core} />
               ) : null}
             </Animated.View>
             <T
