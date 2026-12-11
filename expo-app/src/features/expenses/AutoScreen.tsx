@@ -87,19 +87,6 @@ export default function AutoScreen() {
       <T variant="body" muted>
         {s.autoIntro}
       </T>
-      <Card>
-        <Field testID="auto.input" label={s.autoInputHint} value={text} onChangeText={setText} maxLength={1000} multiline />
-        <Button testID="auto.add" label={s.autoAdd} icon="add" onPress={add} disabled={!text.trim()} />
-        {note ? (
-          <T variant="small" muted testID="auto.note">
-            {note}
-          </T>
-        ) : null}
-        <T variant="small" muted>
-          {s.autoPrivacy}
-        </T>
-      </Card>
-
       <SectionHeader title={s.autoPendingTitle} />
       {pending.length === 0 ? (
         <T variant="body" muted testID="auto.empty">
@@ -151,6 +138,19 @@ export default function AutoScreen() {
           );
         })
       )}
+
+      <Card>
+        <Field testID="auto.input" label={s.autoInputHint} value={text} onChangeText={setText} maxLength={1000} multiline />
+        <Button testID="auto.add" label={s.autoAdd} icon="add" onPress={add} disabled={!text.trim()} />
+        {note ? (
+          <T variant="small" muted testID="auto.note">
+            {note}
+          </T>
+        ) : null}
+        <T variant="small" muted>
+          {s.autoPrivacy}
+        </T>
+      </Card>
 
       <Card variant="tonal">
         <T variant="label">{s.autoShortcutTitle}</T>
