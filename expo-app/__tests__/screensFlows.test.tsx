@@ -606,7 +606,7 @@ describe('hidden features (D-191)', () => {
     await screen.findByTestId('more');
     press('more.advanced');
     expect(screen.queryByTestId('more.invest')).toBeNull();
-    press('tab.wealth');
+    press('more.wealth');
     await screen.findByTestId('wealth');
     expect(screen.queryByTestId('wealth.invest')).toBeNull();
     await act(() => router.push('/invest'));
