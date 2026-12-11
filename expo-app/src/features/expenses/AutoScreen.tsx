@@ -14,7 +14,7 @@ import { showToast } from '../../ui/toast';
 import { Space } from '../../ui/theme';
 
 /**
- * D-207 — «بانتظار مراجعتك». A bank message is pasted here, or arrives from an iPhone Shortcut as
+ * D-207 — «تنتظر تأكيدك». A bank message is pasted here, or arrives from an iPhone Shortcut as
  * `tharwati://auto?text=…`. It is read on the phone, becomes a card, and is recorded only after a tap.
  */
 export default function AutoScreen() {
