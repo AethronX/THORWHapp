@@ -931,6 +931,12 @@ export const en = {
   monthLeft: "Left this month",
   monthSpent: "Spent this month",
   streakDays: (n: number) => `${n} days in a row recorded`,
+  loopCounted: "Day counted",
+  loopOpen: "Record a spend, or say «nothing spent», to count today",
+  loopStart: "Start your streak today",
+  loopUnder: (a: string) => `You spent ${a} less than your usual today`,
+  loopDays: (n: number) => `${n} of the last 7 days counted`,
+  loopNext: (l: number, t: number) => `${l} more to reach ${t} days`,
   nothingToday: "Nothing recorded today",
   safeUntilPayday: (n: number) =>
     n === 0

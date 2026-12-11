@@ -6,6 +6,7 @@ import { Screen } from '../../ui/components';
 import { Reveal } from '../../ui/motion';
 import { Attention, NetWorth } from './HomeSections';
 import { HomeTop } from './HomeTop';
+import { WeekStamps } from './WeekStamps';
 import { MilestoneShare, YourSituation } from './Understood';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
@@ -29,6 +30,7 @@ export default function Dashboard() {
         {current && (
           <Reveal index={1}>
             <QuickBar />
+            <WeekStamps />
           </Reveal>
         )}
         <Reveal index={2}>

@@ -614,6 +614,19 @@ describe('hidden features (D-191)', () => {
   });
 });
 
+describe('the daily loop (D-192)', () => {
+  test('home shows seven stamps; recording today fills the last one and the line says so', async () => {
+    await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
+    open('/');
+    await screen.findByTestId('home.stamps');
+    expect(screen.getByTestId('home.stamps.line').props.children).toBe(ar.loopOpen);
+    expect(screen.getByTestId('home.stamps.next')).toBeTruthy();
+    press('quickBar.noSpend');
+    await waitFor(() => expect(screen.getByTestId('home.stamps.line').props.children).not.toBe(ar.loopOpen));
+    expect(screen.getByTestId('home.stamps.today').props.accessibilityLabel).toBe(ar.loopCounted);
+  });
+});
+
 describe('large text (D-187)', () => {
   test('home shortcuts grow with the system font size so no label breaks inside a word', async () => {
     const win = Dimensions.get('window');

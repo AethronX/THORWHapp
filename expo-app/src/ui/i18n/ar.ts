@@ -958,6 +958,12 @@ export const ar: Strings = {
   monthSpent: "صُرف هذا الشهر",
   streakDays: (n) =>
     `سجّلت ${arPlural(n, { zero: "٠ يوم", one: "يومًا واحدًا", two: "يومين", few: `${n} أيام`, many: `${n} يومًا`, other: `${n} يوم` })} على التوالي`,
+  loopCounted: "عُدَّ يومك",
+  loopOpen: "سجّل مصروفاً أو قل «لم أصرف شيئاً» ليُحسب يومك",
+  loopStart: "ابدأ سلسلتك اليوم",
+  loopUnder: (a) => `صرفت اليوم أقل من متوسطك بـ ${a}`,
+  loopDays: (n) => `${n} من آخر 7 أيام محسوبة`,
+  loopNext: (l, t) => `باقي ${l} للوصول إلى ${t} أيام`,
   nothingToday: "ما سجّلت شي اليوم",
   safeUntilPayday: (n) =>
     n === 0 ? "اليوم يوم راتبك" : `لين راتبك بعد ${arDays(n)}`,
