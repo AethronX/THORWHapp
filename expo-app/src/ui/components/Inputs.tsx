@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Platform, Switch, TextInput, TextInputProps, View } from 'react-native';
 import { useUi } from '../AppContext';
-import { Fonts, MIN_TAP, Radii, Space } from '../theme';
+import { Fonts, MIN_TAP, Radii, Space, Fixed } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
 
@@ -86,9 +86,9 @@ export function Toggle({ value, onValueChange, testID, accessibilityLabel, disab
       onValueChange={onValueChange}
       trackColor={{ true: p.primary, false: p.borderStrong }}
       ios_backgroundColor={p.borderStrong}
-      thumbColor={Platform.OS === 'ios' ? undefined : '#FFFFFF'}
+      thumbColor={Platform.OS === 'ios' ? undefined : Fixed.white}
       // D-094: react-native-web paints the 'on' knob teal unless told otherwise.
-      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : null)}
+      {...(Platform.OS === 'web' ? { activeThumbColor: Fixed.white } : null)}
     />
   );
 }

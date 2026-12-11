@@ -36,8 +36,7 @@ import {
   Nav,
   Radii,
   Space,
-  withAlpha,
-} from "./theme";
+  withAlpha, Fixed } from "./theme";
 
 /**
  * The floating tab bar (D-079), after the owner's reference: a capsule that
@@ -150,7 +149,7 @@ export function FloatingTabBar({
       };
   const highlight = glass
     ? p.dark
-      ? "rgba(255,255,255,0.14)"
+      ? withAlpha(Fixed.white, 0.14)
       : `rgba(${TONE.rgb},0.08)`
     : p.dark
       ? p.surfaceTonal
@@ -414,12 +413,12 @@ function AddMenu({
 
   const glassPanel: ViewStyle = {
     backgroundColor: withAlpha(
-      p.dark ? "#1A1C1C" : "#FFFFFF",
+      p.dark ? Fixed.navDark : Fixed.white,
       p.dark ? 0.92 : 0.95,
     ),
     borderWidth: 1,
-    borderColor: p.dark ? "rgba(255,255,255,0.10)" : `rgba(${TONE.rgb},0.08)`,
-    borderTopColor: p.dark ? "rgba(255,255,255,0.24)" : "#FFFFFF",
+    borderColor: p.dark ? withAlpha(Fixed.white, 0.1) : `rgba(${TONE.rgb},0.08)`,
+    borderTopColor: p.dark ? withAlpha(Fixed.white, 0.24) : Fixed.white,
     ...(Platform.OS === "web"
       ? ({ backdropFilter: "blur(24px) saturate(1.3)" } as ViewStyle)
       : null),
@@ -466,8 +465,8 @@ function AddMenu({
             StyleSheet.absoluteFill,
             {
               backgroundColor: p.dark
-                ? "rgba(0,0,0,0.6)"
-                : "rgba(10,20,16,0.42)",
+                ? Fixed.scrimNavDark
+                : Fixed.scrimNavLight,
             },
           ]}
         />
@@ -523,9 +522,9 @@ function AddMenu({
                       borderRadius: 22,
                       alignItems: "center",
                       justifyContent: "center",
-                      backgroundColor: withAlpha("#FFFFFF", 0.16),
+                      backgroundColor: withAlpha(Fixed.white, 0.16),
                       borderWidth: 1,
-                      borderColor: withAlpha("#FFFFFF", 0.28),
+                      borderColor: withAlpha(Fixed.white, 0.28),
                     }}
                   >
                     <Icon

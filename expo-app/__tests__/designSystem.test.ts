@@ -184,12 +184,13 @@ for (const [name, p] of [
       expect(dE(p.positive, p.primary)).toBeLessThanOrEqual(0.02);
       expect(p.income).toBe(p.positive);
     });
-    test('only the brand hues plus red for errors (D-094)', () => {
+    test('chrome and chart ranks keep the brand hues; D-210 adds only the four financial-meaning hues', () => {
       const ok = (hex: string) => {
         const c = lch(hex);
         return c.C < 0.03 || (c.H >= 150 && c.H <= 180) || (c.H >= 45 && c.H <= 95);
       };
-      for (const c of [p.primary, p.positive, p.info, p.focus, p.progress, p.warning, p.accent, p.accentText, p.cautionBar, ...p.data, p.dataOther]) expect({ c, ok: ok(c) }).toEqual({ c, ok: true });
+      // D-210: info / savings / investment / balance are the deliberate non-brand hues (see colorSystem.test.ts).
+      for (const c of [p.primary, p.positive, p.focus, p.progress, p.warning, p.accent, p.accentText, p.cautionBar, ...p.data, p.dataOther]) expect({ c, ok: ok(c) }).toEqual({ c, ok: true });
     });
     test('each status ink sits on a container of its own hue', () => {
       for (const [ink, box] of [

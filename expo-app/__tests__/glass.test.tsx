@@ -1,14 +1,12 @@
 /**
- * The glass look (D-072, D-073): frosted cards on the plain canvas must keep
- * every piece of text readable, and turn off entirely when the system asks for
- * reduced transparency.
+ * D-210: content surfaces are opaque. Glass lives only in the bottom navigation bar, so every card colour must
+ * keep text readable on its own solid fill, in both themes, and no transparency setting may change a card.
  */
-import { AccessibilityInfo } from 'react-native';
-import { act, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 
 import { Card, Screen } from '../src/ui/components';
 import { glassCard } from '../src/ui/glass';
-import { composite, contrast, dark, GLASS, glassOf, light, type Palette, withAlpha } from '../src/ui/theme';
+import { composite, contrast, dark, light, type Palette, withAlpha } from '../src/ui/theme';
 
 const mockUi: { p: Palette } = { p: light };
 jest.mock('../src/ui/AppContext', () => ({
@@ -16,14 +14,6 @@ jest.mock('../src/ui/AppContext', () => ({
   useAppState: () => ({}),
   useController: () => ({}),
 }));
-
-// Capture the system's "reduce transparency" listener before the first render subscribes to it.
-let notifyReduce: ((on: boolean) => void) | undefined;
-jest.spyOn(AccessibilityInfo, 'isReduceTransparencyEnabled').mockResolvedValue(false);
-jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((event: string, fn: (on: boolean) => void) => {
-  if (event === 'reduceTransparencyChanged') notifyReduce = fn;
-  return { remove: () => {} };
-}) as never);
 
 const AA = 4.5;
 const TEXT = ['onSurface', 'onSurfaceMuted', 'textSubtle', 'primary', 'positive', 'warning', 'negative', 'accentText'] as const;
@@ -33,21 +23,12 @@ for (const [name, p] of [
   ['light', light],
   ['dark', dark],
 ] as const) {
-  const g = glassOf(p);
-  // The canvas is the theme's plain background (D-073: no colour washes).
-  const canvases = [p.background];
-
-  describe(`${name}: text stays readable on the glass`, () => {
-    test.each(TEXT)('%s on a glass card >= 4.5:1', (k) => {
-      for (const c of canvases) expect(contrast(p[k], composite(g.fill.color, g.fill.alpha, c))).toBeGreaterThanOrEqual(AA);
+  describe(`${name}: text on opaque surfaces`, () => {
+    test.each(TEXT)('%s on a card >= 4.5:1', (k) => {
+      expect(contrast(p[k], p.surface)).toBeGreaterThanOrEqual(AA);
     });
-
-    test.each(['onSurface', 'onSurfaceMuted', 'primary', 'onPrimaryContainer'] as const)('%s on the tinted Next-step glass >= 4.5:1', (k) => {
-      for (const c of canvases) expect(contrast(p[k], composite(p.primaryContainer, g.tintAlpha, c))).toBeGreaterThanOrEqual(AA);
-    });
-
-    test('the filled button still stands out on the tinted glass (>= 3:1)', () => {
-      for (const c of canvases) expect(contrast(p.primary, composite(p.primaryContainer, g.tintAlpha, c))).toBeGreaterThanOrEqual(3);
+    test.each(['onSurface', 'onSurfaceMuted', 'primary', 'onPrimaryContainer'] as const)('%s on the tonal card >= 4.5:1', (k) => {
+      expect(contrast(p[k], p.primaryContainer)).toBeGreaterThanOrEqual(AA);
     });
   });
 }
@@ -58,30 +39,27 @@ test('composite and withAlpha do the arithmetic', () => {
   expect(withAlpha('#0F513F', 0.5)).toBe('rgba(15,81,63,0.5)');
 });
 
-test('a glass card is translucent with a brighter top rim; reduced transparency gives the opaque card back', () => {
-  const glassy = glassCard(light, 'surface', false);
-  expect(glassy.backgroundColor).toBe(withAlpha('#FFFFFF', GLASS.light.fill.alpha));
-  expect(glassy.borderTopColor).toBe(GLASS.light.rimTop);
-  expect(glassCard(light, 'surface', true).backgroundColor).toBe(light.surface);
-  expect(glassCard(dark, 'tonal', true).backgroundColor).toBe(dark.primaryContainer);
-  expect(glassCard(dark, 'tonal', false).backgroundColor).toBe(withAlpha(dark.primaryContainer, GLASS.dark.tintAlpha));
+test('a card is a solid colour, in both themes and both variants', () => {
+  for (const p of [light, dark]) {
+    expect(glassCard(p, 'surface').backgroundColor).toBe(p.surface);
+    expect(glassCard(p, 'tonal').backgroundColor).toBe(p.primaryContainer);
+    for (const v of ['surface', 'tonal'] as const) expect(String(glassCard(p, v).backgroundColor)).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  }
 });
 
 describe('components', () => {
-  beforeEach(() => {
+  test('Card is opaque and has no sheen layer', () => {
     mockUi.p = light;
-  });
-
-  test('Card draws glass by default', () => {
     render(
       <Card testID="card">
         <></>
       </Card>,
     );
-    expect(flat(screen.getByTestId('card').props.style).backgroundColor).toBe(withAlpha('#FFFFFF', GLASS.light.fill.alpha));
+    expect(flat(screen.getByTestId('card').props.style).backgroundColor).toBe(light.surface);
   });
 
   test('screens sit on the plain canvas: no colour washes behind the cards', () => {
+    mockUi.p = light;
     render(
       <Screen testID="screen">
         <></>
@@ -89,18 +67,5 @@ describe('components', () => {
     );
     expect(flat(screen.getByTestId('screen').props.style).backgroundColor).toBe(light.background);
     expect(screen.queryByTestId('aurora', { includeHiddenElements: true })).toBeNull();
-  });
-
-  test('turning on Reduce Transparency switches every card back to opaque', async () => {
-    render(
-      <Card testID="card">
-        <></>
-      </Card>,
-    );
-    expect(notifyReduce).toBeDefined();
-    await act(async () => notifyReduce!(true));
-    expect(flat(screen.getByTestId('card').props.style).backgroundColor).toBe(light.surface);
-    await act(async () => notifyReduce!(false));
-    expect(flat(screen.getByTestId('card').props.style).backgroundColor).toBe(withAlpha('#FFFFFF', GLASS.light.fill.alpha));
   });
 });

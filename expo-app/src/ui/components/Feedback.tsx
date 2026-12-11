@@ -6,7 +6,7 @@ import { addMonths } from '../../core/dates';
 import { useAppState, useController, useUi } from '../AppContext';
 import { formatDayShort, formatMonth, hijriMonthLabel } from '../format';
 import { IconName } from '../icons';
-import { Radii, Space, withAlpha } from '../theme';
+import { Radii, Space, withAlpha, Fixed } from '../theme';
 import { Icon, T } from './Text';
 import { Card, Row } from './Layout';
 import { Button, IconButton } from './Buttons';
@@ -61,7 +61,7 @@ export function MonthSwitcher({ compact = false, onHero = false }: { compact?: b
     return (
       // H2: the pill hugs its content (compact arrows), so the title side keeps room for the Hijri line.
       // D-205: on the green header the pill is a quiet tint, not a white slab that competes with the number.
-      <Row gap={0} style={{ flexShrink: 0, backgroundColor: onHero ? withAlpha('#FFFFFF', 0.12) : p.surface, borderRadius: Radii.pill, borderWidth: onHero ? 0 : StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
+      <Row gap={0} style={{ flexShrink: 0, backgroundColor: onHero ? withAlpha(Fixed.white, 0.12) : p.surface, borderRadius: Radii.pill, borderWidth: onHero ? 0 : StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
         <IconButton compact testID="month.prev" icon="back" label={s.prevMonth} color={onHero ? p.onHero : undefined} weight={onHero ? 'regular' : undefined} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
         <T variant="small" color={onHero ? p.onHero : undefined} testID="month.label">
           {label}

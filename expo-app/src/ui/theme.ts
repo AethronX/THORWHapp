@@ -126,6 +126,16 @@ export interface Palette {
   info: string;
   infoContainer: string;
 
+  // D-210: financial-meaning tokens, one hue each, never shared with Brand / Positive / Warning / Accent.
+  /** Savings: teal. */
+  savings: string;
+  savingsContainer: string;
+  /** Investments: violet. */
+  investment: string;
+  investmentContainer: string;
+  /** Balance / net worth: a calm slate, a neutral that is not the spending ink. */
+  balance: string;
+
   // Money semantics (D-021): income is green; ordinary spending is NOT red.
   // Red is reserved for over-budget and negative cash flow.
   income: string;
@@ -163,7 +173,7 @@ export const light: Palette = {
   heroAccent: TONE.gold, // brand gold, a hair lighter for 4.5:1 text on the hero
   brandGold: '#D4AF57',
   progress: TONE.progress, // D-093: brand emerald, same hue as primary and the hero (was #2E7D68, H172 vs H165)
-  cautionBar: '#AC731A', // D-094: brand gold, one step deeper for 3.4:1 on the track
+  cautionBar: '#944E00', // D-210: the warning bronze, so "careful" never shares a hex with gold (achievement)
   dangerBar: '#C94F4F', // brand red (non-text use, 3.7:1)
 
   onSurface: S.ink[900],
@@ -200,13 +210,18 @@ export const light: Palette = {
   negative: '#B14646', // brand red #C94F4F darkened for 4.5:1 text
   negativeContainer: S.ruby[50],
   onNegative: '#FFFFFF',
-  info: TONE.main, // D-094: information speaks in the brand green
-  infoContainer: TONE.container,
+  info: '#2A64A8', // D-210: information is blue, no longer the brand green (6.0:1 on surface)
+  infoContainer: '#E6EEF8',
+  savings: '#0B6D7B',
+  savingsContainer: '#E0F2F4',
+  investment: '#6B3FA0',
+  investmentContainer: '#EEE8F7',
+  balance: '#46505E',
 
   income: TONE.main,
   expense: S.ink[900],
 
-  data: [TONE.main, '#BF8029', TONE.mid, '#814C24', '#7F8582'], // D-094: greens, golds and a grey only
+  data: ['#1E7A5A', '#BF8029', TONE.mid, '#814C24', '#4A514E'], // D-210: slot 0 is its own leaf green, not the income/brand hex
   dataOther: '#C0C6C3',
 
   // D-094: one brand tone for every category; the icon and the name tell them apart, not a rainbow.
@@ -243,7 +258,7 @@ export const dark: Palette = {
   heroAccent: S.gold[300],
   brandGold: '#D4AF57',
   progress: S.emerald[300],
-  cautionBar: S.gold[300],
+  cautionBar: '#E3975A', // D-210: the warning terracotta, not gold
   dangerBar: S.ruby[300],
 
   onSurface: S.ink[50],
@@ -277,13 +292,18 @@ export const dark: Palette = {
   negative: S.ruby[300],
   negativeContainer: '#2E1514',
   onNegative: S.ruby[950],
-  info: S.emerald[300],
-  infoContainer: S.emerald[900],
+  info: '#7FA9F0',
+  infoContainer: '#142133',
+  savings: '#5AC8E6',
+  savingsContainer: '#10262B',
+  investment: '#C9A8F2',
+  investmentContainer: '#241D38',
+  balance: '#B5BECB',
 
   income: S.emerald[300],
   expense: S.ink[50],
 
-  data: ['#57B695', '#EBBC63', '#B7E8D3', '#C18154', '#9EA3A0'],
+  data: ['#57B695', '#EBBC63', '#B7E8D3', '#C18154', '#7D837F'],
   dataOther: '#515754',
 
   // D-094: one brand tone for every category; the icon and the name tell them apart, not a rainbow.
@@ -419,57 +439,6 @@ export const Elevation = {
 // a glow on the hero. Every number below is checked in __tests__/glass.test.tsx:
 // text on a card still passes AA.
 // -----------------------------------------------------------------------------
-export interface GlassTheme {
-  /** A card: this colour at this opacity over the canvas. */
-  fill: { color: string; alpha: number };
-  /** The Next-step card: `primaryContainer` at this opacity. */
-  tintAlpha: number;
-  /** Rim of a card: brighter along the top, where the light catches it. */
-  rimTop: string;
-  rim: string;
-  shadow: { shadowColor: string; shadowOpacity: number; shadowRadius: number; shadowOffset: { width: number; height: number }; elevation: number } | null;
-  /** The hero floats on a soft glow of its own green, framed by a fine rim. */
-  heroGlow: { shadowColor: string; shadowOpacity: number; shadowRadius: number; shadowOffset: { width: number; height: number }; elevation: number };
-  heroRimTop: string;
-  heroRim: string;
-  /** Peak opacity of the white sheen in the hero's top end corner, behind the eye button only. */
-  heroSheen: number;
-  /** D-088: peak opacity of the white gloss across a card's top (clear glass catching the light). */
-  cardSheen: number;
-}
-
-export const GLASS: { light: GlassTheme; dark: GlassTheme } = {
-  light: {
-    // D-088: clear glass — see-through fill, a bright top edge, a gloss across the top.
-    // D-101: frosted, not see-through — at 0.62 the hero green bled through as a grey band.
-    fill: { color: '#FFFFFF', alpha: 0.9 },
-    tintAlpha: 0.72,
-    rimTop: 'rgba(255,255,255,1)',
-    rim: `rgba(${TONE.rgb},0.10)`,
-    shadow: { shadowColor: '#0B1F18', shadowOpacity: 0.08, shadowRadius: 32, shadowOffset: { width: 0, height: 14 }, elevation: 3 },
-    heroGlow: { shadowColor: TONE.main, shadowOpacity: 0.32, shadowRadius: 26, shadowOffset: { width: 0, height: 14 }, elevation: 10 },
-    heroRimTop: 'rgba(255,255,255,0.30)',
-    heroRim: 'rgba(255,255,255,0.12)',
-    heroSheen: 0.12,
-    cardSheen: 0.85,
-  },
-  dark: {
-    // D-166: more body, a brighter edge and a real shadow, so the glass lifts off the dark canvas instead of sitting flat on it.
-    fill: { color: '#FFFFFF', alpha: 0.07 },
-    tintAlpha: 0.72,
-    rimTop: 'rgba(255,255,255,0.34)',
-    rim: 'rgba(255,255,255,0.10)',
-    shadow: { shadowColor: '#000000', shadowOpacity: 0.38, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
-    heroGlow: { shadowColor: '#1FA67A', shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
-    heroRimTop: 'rgba(138,211,183,0.45)',
-    heroRim: 'rgba(138,211,183,0.16)',
-    heroSheen: 0.1,
-    cardSheen: 0.1,
-  },
-};
-
-/** The glass of the palette's theme. */
-export const glassOf = (p: Palette): GlassTheme => (p.dark ? GLASS.dark : GLASS.light);
 
 /** `#RRGGBB` at an opacity, as `rgba()`. */
 export function withAlpha(hex: string, alpha: number): string {
@@ -529,3 +498,30 @@ export const heatFill = (p: Palette, level: number) => (level <= 0 ? 'transparen
 export const heatOpacity = (p: Palette, level: number) => parseInt(HEAT_ALPHA(p)[Math.max(0, Math.min(4, level))], 16) / 255;
 /** Text colour for a day number drawn on a heat level. */
 export const heatText = (p: Palette, level: number) => (level >= 4 || (level === 3 && p.dark) ? p.onPrimary : p.onSurface);
+
+/**
+ * D-210: the ONLY literal colours allowed outside the palettes. They are intentional visual
+ * exceptions, not themeable tokens: they must look identical in light and dark.
+ *  - white/black: text and thumbs on a coloured fill that is itself fixed (hero, share card, switch thumb).
+ *  - gold: the brand gold on the celebration / share artwork.
+ *  - hero*: the dark-mode hero wallpaper stops (one step deeper than the light hero).
+ *  - scrim*: modal dimmers behind sheets and the tour.
+ *  - navDark: the floating nav bar fill in dark mode — the one Liquid Glass surface (D-210).
+ * Flame.tsx (the streak flame) and brandTone.ts keep their own documented palettes.
+ */
+export const Fixed = {
+  white: '#FFFFFF',
+  black: '#000000',
+  gold: '#D4AF57',
+  goldRgb: '212,175,87',
+  onGold: '#0E3B2B',
+  heroDeepTop: '#0F4B3B',
+  heroDeep: '#093F31',
+  heroDeepBottom: '#062A20',
+  scrimLight: 'rgba(10,20,16,0.30)',
+  scrimDark: 'rgba(0,0,0,0.5)',
+  scrimNavLight: 'rgba(10,20,16,0.42)',
+  scrimNavDark: 'rgba(0,0,0,0.6)',
+  scrimTour: 'rgba(8,20,16,0.68)',
+  navDark: '#1A1C1C',
+} as const;

@@ -8,9 +8,9 @@ import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal, incomeTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
-import { GlassSheen, useGlassCard, useReduceTransparency } from '../../ui/glass';
+import { useGlassCard } from '../../ui/glass';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { Fonts, glassOf, IconSize, MIN_TAP, Nav, Radii, Space, withAlpha } from '../../ui/theme';
+import { Fonts, IconSize, MIN_TAP, Nav, Radii, Space } from '../../ui/theme';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { HeroHeader } from '../../ui/heroBand';
 
@@ -34,8 +34,6 @@ export default function Expenses() {
   const { s, p, money, rtl, say } = useUi();
   const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0 }; // no provider in some tests
   const glass = useGlassCard();
-  const reduce = useReduceTransparency();
-  const g = glassOf(p);
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [filters, setFilters] = useState(false);
@@ -115,8 +113,6 @@ export default function Expenses() {
                   ...glass,
                 }}
               >
-                {/* The same top light as every Card, so the green behind reads as glass, not a grey smear. */}
-                <GlassSheen radius={Radii.xl} />
                 <View>
                   <T variant="label" muted>
                     {s.spentIn(month)}
@@ -256,9 +252,8 @@ export default function Expenses() {
                 paddingHorizontal: Space.lg,
                 paddingVertical: Space.md,
                 // Glass rows (D-072): one frosted group per day.
-                backgroundColor: pressed ? p.surfaceMuted : reduce ? p.surface : withAlpha(g.fill.color, g.fill.alpha),
-                borderColor: reduce ? p.outline : g.rim,
-                borderTopColor: first && !reduce ? g.rimTop : reduce ? p.outline : g.rim,
+                backgroundColor: pressed ? p.surfaceMuted : p.surface,
+                borderColor: p.outline,
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderRightWidth: StyleSheet.hairlineWidth,
                 borderTopWidth: first ? StyleSheet.hairlineWidth : 0,

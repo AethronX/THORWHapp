@@ -9,7 +9,7 @@ import { haptic } from '../../ui/feedback';
 import { TONE } from '../../ui/brandTone';
 import { useTourTarget } from '../../ui/tour';
 import { formatMonth } from '../../ui/format';
-import { IconSize, Radii, Space, withAlpha } from '../../ui/theme';
+import { IconSize, Radii, Space, withAlpha, Fixed } from '../../ui/theme';
 
 /**
  * Home header v3 (D-084), after the layout of the best banking apps: no boxed
@@ -42,7 +42,7 @@ export function HomeTop() {
         haptic.tick();
         runGuarded(() => c.setHideAmounts(!st.hideAmounts), s.errGeneric);
       }}
-      style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14) }}
+      style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha(Fixed.white, 0.14) }}
     >
       <Icon name={st.hideAmounts ? 'eyeOff' : 'eye'} size={IconSize.sm} weight="regular" color={p.onHero} />
     </Pressable>
@@ -58,11 +58,11 @@ export function HomeTop() {
         accessibilityLabel={s.autoHomeRow(waiting)}
         hitSlop={8}
         onPress={() => router.push('/auto')}
-        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14) }}
+        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha(Fixed.white, 0.14) }}
       >
         <Icon name="sparkle" size={IconSize.sm} weight="regular" color={p.onHero} />
         <View style={{ position: 'absolute', top: -4, end: -4, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, backgroundColor: p.heroAccent, alignItems: 'center', justifyContent: 'center' }}>
-          <T variant="small" color="#0E3B2B" style={{ fontSize: 10, lineHeight: 14 }}>{String(waiting)}</T>
+          <T variant="small" color={Fixed.onGold} style={{ fontSize: 10, lineHeight: 14 }}>{String(waiting)}</T>
         </View>
       </Pressable>
     ) : null;
@@ -126,7 +126,7 @@ function HeroLink({ label, to, testID, strong = false }: { label: string; to: '/
       onPress={() => router.push(to)}
       hitSlop={Space.sm}
       testID={testID}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: strong ? '#FFFFFF' : withAlpha('#FFFFFF', 0.14), paddingHorizontal: Space.md, paddingVertical: strong ? Space.sm : Space.xs, minHeight: 32 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: strong ? Fixed.white : withAlpha(Fixed.white, 0.14), paddingHorizontal: Space.md, paddingVertical: strong ? Space.sm : Space.xs, minHeight: 32 }}
     >
       {strong && <Icon name="add" weight="regular" size={IconSize.xs} color={HERO_INK} />}
       <T variant={strong ? 'label' : 'small'} color={strong ? HERO_INK : p.onHero}>

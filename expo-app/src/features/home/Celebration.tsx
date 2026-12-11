@@ -7,10 +7,10 @@ import { TONE } from "../../ui/brandTone";
 import { haptic } from "../../ui/feedback";
 import { PhIcon } from "../../ui/icons";
 import { useReducedMotion } from "../../ui/motion";
-import { Fonts, Radii, Space } from "../../ui/theme";
+import { Fixed, Fonts, Radii, Space, withAlpha } from "../../ui/theme";
 import { ShareCard } from "./ShareCard";
 
-const GOLD = "#D4AF57";
+const GOLD = Fixed.gold;
 const INK = TONE.deep;
 const BURST = 12;
 
@@ -111,7 +111,7 @@ export function Celebration({
                     width: i % 2 ? 8 : 12,
                     height: i % 2 ? 8 : 12,
                     borderRadius: 6,
-                    backgroundColor: i % 3 ? GOLD : "#FFFFFF",
+                    backgroundColor: i % 3 ? GOLD : Fixed.white,
                     opacity: t.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 0.85] }),
                     transform: [
                       { translateX: Animated.multiply(r, Math.cos(a)) },
@@ -138,15 +138,15 @@ export function Celebration({
 
           <Animated.Text
             testID="celebrate.number"
-            style={[text(88, "#FFFFFF", true), { lineHeight: 100, transform: [{ scale: numberScale }] }]}
+            style={[text(88, Fixed.white, true), { lineHeight: 100, transform: [{ scale: numberScale }] }]}
           >
             {String(step)}
           </Animated.Text>
           <Text style={text(20, GOLD, true)}>{s.loopStreakLabel(step)}</Text>
-          <Text accessibilityRole="header" style={[text(26, "#FFFFFF", true), { marginTop: Space.sm }]}>
+          <Text accessibilityRole="header" style={[text(26, Fixed.white, true), { marginTop: Space.sm }]}>
             {s.celebrateHeadline}
           </Text>
-          <Text style={[text(16, "rgba(255,255,255,0.82)"), { lineHeight: 26, maxWidth: 340 }]}>
+          <Text style={[text(16, withAlpha(Fixed.white, 0.82)), { lineHeight: 26, maxWidth: 340 }]}>
             {s.milestoneBody}
           </Text>
           <View
@@ -156,7 +156,7 @@ export function Celebration({
               paddingVertical: Space.xs,
               borderRadius: Radii.pill,
               borderWidth: 1,
-              borderColor: "rgba(212,175,87,0.55)",
+              borderColor: withAlpha(Fixed.gold, 0.55),
             }}
           >
             <Text testID="celebrate.next" style={text(14, GOLD)}>
@@ -191,7 +191,7 @@ export function Celebration({
             onPress={() => onClose()}
             style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }}
           >
-            <Text style={text(16, "#FFFFFF", true)}>{s.celebrateContinue}</Text>
+            <Text style={text(16, Fixed.white, true)}>{s.celebrateContinue}</Text>
           </Pressable>
         </View>
 

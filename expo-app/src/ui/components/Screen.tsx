@@ -11,7 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useUi } from '../AppContext';
 import type { Strings } from '../i18n';
 import type { GuideTopic } from '../guideTopics';
-import { MIN_TAP, Nav, Space, withAlpha } from '../theme';
+import { MIN_TAP, Nav, Space, withAlpha, Fixed } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
 import { IconButton, liquidGlass } from './Buttons';
@@ -195,7 +195,7 @@ export function Wallpaper() {
       importantForAccessibility="no-hide-descendants"
       // The solid base is the gradient's middle stop: the band is green from the first frame,
       // before the gradient has measured itself (no white flash behind a white title, D-104).
-      style={[StyleSheet.absoluteFill, { backgroundColor: p.dark ? '#093F31' : p.hero, borderBottomLeftRadius: CURVE, borderBottomRightRadius: CURVE, overflow: 'hidden' }]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: p.dark ? Fixed.heroDeep : p.hero, borderBottomLeftRadius: CURVE, borderBottomRightRadius: CURVE, overflow: 'hidden' }]}
       onLayout={(e) => {
         const { width: w, height: h } = e.nativeEvent.layout;
         if (w !== size.w || h !== size.h) setSize({ w, h });
@@ -207,9 +207,9 @@ export function Wallpaper() {
             <LinearGradient id={`base${id}`} x1="0" y1="0" x2="0" y2={size.h} gradientUnits="userSpaceOnUse">
               {/* D-086: one clean vertical light on the brand green — no coloured glows. */}
               {/* D-087: deep emerald, lit from the top — the depth of a premium card, not a flat fill. */}
-              <Stop offset="0" stopColor={p.dark ? '#0F4B3B' : TONE.top} />
-              <Stop offset="0.55" stopColor={p.dark ? '#093F31' : TONE.main} />
-              <Stop offset="1" stopColor={p.dark ? '#062A20' : TONE.bottom} />
+              <Stop offset="0" stopColor={p.dark ? Fixed.heroDeepTop : TONE.top} />
+              <Stop offset="0.55" stopColor={p.dark ? Fixed.heroDeep : TONE.main} />
+              <Stop offset="1" stopColor={p.dark ? Fixed.heroDeepBottom : TONE.bottom} />
             </LinearGradient>
           </Defs>
           <Rect width={size.w} height={size.h} fill={`url(#base${id})`} />

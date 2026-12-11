@@ -5,7 +5,7 @@ import { type LayoutRectangle, Pressable, useWindowDimensions, View } from 'reac
 import { useAppState, useController, useUi } from './AppContext';
 import { Button, T } from './components';
 import { haptic } from './feedback';
-import { Radii, Space } from './theme';
+import { Radii, Space, Fixed } from './theme';
 
 /**
  * The first-run tour (D-182): after the questions and the plan, Home opens and a short tour points at the real
@@ -46,7 +46,7 @@ export function tourSteps(s: ReturnType<typeof useUi>['s']): TourStep[] {
 }
 
 const PAD = 6;
-const DIM = 'rgba(8,20,16,0.68)';
+const DIM = Fixed.scrimTour;
 
 export function Tour() {
   const st = useAppState();
@@ -101,7 +101,7 @@ export function Tour() {
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: hole.y + hole.h, bottom: 0, backgroundColor: DIM }} />
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, width: hole.x, top: hole.y, height: hole.h, backgroundColor: DIM }} />
           <View pointerEvents="none" style={{ position: 'absolute', left: hole.x + hole.w, right: 0, top: hole.y, height: hole.h, backgroundColor: DIM }} />
-          <View pointerEvents="none" style={{ position: 'absolute', left: hole.x, top: hole.y, width: hole.w, height: hole.h, borderRadius: Radii.lg, borderWidth: 2, borderColor: '#FFFFFF' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: hole.x, top: hole.y, width: hole.w, height: hole.h, borderRadius: Radii.lg, borderWidth: 2, borderColor: Fixed.white }} />
           {/* Taps on the dimmed screen do nothing: the tour is moved only by its own buttons. */}
           <Pressable accessible={false} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </>

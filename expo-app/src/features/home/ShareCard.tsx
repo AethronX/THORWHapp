@@ -5,12 +5,12 @@ import { useAppSelector, useUi } from "../../ui/AppContext";
 import { TONE } from "../../ui/brandTone";
 import { PhIcon } from "../../ui/icons";
 import { FLAME, FlameGlyph } from "../../ui/Flame";
-import { Fonts } from "../../ui/theme";
+import { Fixed, Fonts, withAlpha } from "../../ui/theme";
 
 /** Logical size; captured at 3× → 1080 × 1350, the 4:5 portrait that Instagram, WhatsApp status and X all show uncropped. */
 export const CARD_W = 360;
 export const CARD_H = 450;
-const GOLD = "#D4AF57";
+const GOLD = Fixed.gold;
 const INK = TONE.deep;
 const ICON = require("../../../assets/brand/icon.png");
 
@@ -45,7 +45,7 @@ export const ShareCard = forwardRef<
       <View
         style={{ position: "absolute", bottom: -70, end: -80, opacity: 0.07 }}
       >
-        <PhIcon name="ciFlame" size={340} color="#FFFFFF" weight="regular" />
+        <PhIcon name="ciFlame" size={340} color={Fixed.white} weight="regular" />
       </View>
 
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -57,7 +57,7 @@ export const ShareCard = forwardRef<
           style={{
             fontFamily: Fonts.bold,
             fontSize: 17,
-            color: "#FFFFFF",
+            color: Fixed.white,
             writingDirection: dir,
           }}
         >
@@ -85,7 +85,7 @@ export const ShareCard = forwardRef<
             fontFamily: Fonts.bold,
             fontSize: 116,
             lineHeight: 132,
-            color: "#FFFFFF",
+            color: Fixed.white,
             fontVariant: ["tabular-nums"],
           }}
         >
@@ -114,7 +114,7 @@ export const ShareCard = forwardRef<
                 justifyContent: "center",
                 backgroundColor: "transparent",
                 borderWidth: x.counted ? 0 : 1.5,
-                borderColor: "rgba(255,255,255,0.28)",
+                borderColor: withAlpha(Fixed.white, 0.28),
               }}
             >
               {x.counted ? (
@@ -126,13 +126,13 @@ export const ShareCard = forwardRef<
       </View>
 
       <View style={{ gap: 6 }}>
-        <View style={{ height: 1, backgroundColor: "rgba(212,175,87,0.45)" }} />
+        <View style={{ height: 1, backgroundColor: withAlpha(Fixed.gold, 0.45) }} />
         <Text
           testID="shareCard.tagline"
           style={{
             fontFamily: Fonts.medium,
             fontSize: 16,
-            color: "#FFFFFF",
+            color: Fixed.white,
             writingDirection: dir,
             textAlign: rtl ? "right" : "left",
           }}
@@ -143,7 +143,7 @@ export const ShareCard = forwardRef<
           style={{
             fontFamily: Fonts.regular,
             fontSize: 12,
-            color: "rgba(255,255,255,0.62)",
+            color: withAlpha(Fixed.white, 0.62),
             writingDirection: dir,
             textAlign: rtl ? "right" : "left",
           }}

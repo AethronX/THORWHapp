@@ -6,8 +6,7 @@ import { categoryIcon } from '../format';
 import { useCountUp } from '../motion';
 import { IconName } from '../icons';
 import type { Category } from '../../domain/models';
-import { HeroSheen } from '../glass';
-import { iconTone, glassOf, IconSize, Radii, Space, type Palette } from '../theme';
+import { iconTone, IconSize, Radii, Space, type Palette } from '../theme';
 import { Icon, T, Variant } from './Text';
 import { Row } from './Layout';
 
@@ -140,12 +139,10 @@ export function CategoryBadge({ category, size = 40 }: { category: Category | un
 /** Brand hero panel (deep green, gold rule) — the same look on every screen that opens with a summary. */
 export function HeroPanel({ children, testID }: { children: ReactNode; testID?: string }) {
   const { p } = useUi();
-  const g = glassOf(p);
-  // The glow sits on an outer view: iOS clips a shadow drawn by a view that clips its content.
+  // D-210: solid hero, no glow and no sheen.
   return (
-    <View style={{ borderRadius: Radii.lg, backgroundColor: p.hero, ...g.heroGlow }}>
-      <View testID={testID} style={{ backgroundColor: p.hero, borderRadius: Radii.lg, padding: Space.xl, gap: Space.sm, overflow: 'hidden', borderWidth: 1, borderColor: g.heroRim, borderTopColor: g.heroRimTop }}>
-        <HeroSheen />
+    <View style={{ borderRadius: Radii.lg, backgroundColor: p.hero }}>
+      <View testID={testID} style={{ backgroundColor: p.hero, borderRadius: Radii.lg, padding: Space.xl, gap: Space.sm, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', top: 0, start: Space.xl, end: Space.xl, height: 2, backgroundColor: p.brandGold, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
         {children}
       </View>

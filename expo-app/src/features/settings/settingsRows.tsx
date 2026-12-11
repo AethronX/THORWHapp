@@ -2,7 +2,7 @@
 import { Pressable, View } from 'react-native';
 import { useUi } from '../../ui/AppContext';
 import { Icon, type IconName, Row, T, Toggle } from '../../ui/components';
-import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { IconSize, MIN_TAP, Radii, Space, Fixed } from '../../ui/theme';
 
 export function NavRow({ icon, label, hint, onPress, testID }: { icon: IconName; label: string; /** One quiet line under the label: what is behind the row. */ hint?: string; onPress: () => void; testID?: string }) {
   const { p, s } = useUi();
@@ -47,7 +47,7 @@ export function Segmented<V extends string>({ value, options, onChange, testID }
               paddingHorizontal: Space.xs,
               borderRadius: Radii.md - 3,
               backgroundColor: selected ? (p.dark ? p.surfaceTonal : p.surface) : 'transparent',
-              ...(selected && !p.dark ? { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 } : null),
+              ...(selected && !p.dark ? { shadowColor: Fixed.black, shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 } : null),
             }}
           >
             <T center variant={selected ? 'label' : 'body'} color={selected ? p.onSurface : p.onSurfaceMuted}>
