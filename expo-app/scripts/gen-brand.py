@@ -2,8 +2,8 @@
 """Generate the app icon, iOS dark/tinted variants, Android adaptive layers,
 splash and favicon (D-195).
 
-Mark: a gold money bag tied with deep green, a gold coin going into its
-mouth (saving), on the brand's deep-green field. Reads as money, wealth and saving in any
+Mark (D-197): a flat gold money bag with one shade, tied with deep green, a
+light-gold coin going into its mouth (saving), on the brand's flat deep green. Reads as money, wealth and saving in any
 language and at any size. No text, no currency symbol, no glow.
 
 Usage (from expo-app/):  python3 scripts/gen-brand.py [path-to-headless-chrome]
@@ -53,6 +53,12 @@ def defs(dark: bool) -> str:
     <linearGradient id="neckG" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#3A9A74"/><stop offset="1" stop-color="#155F46"/>
     </linearGradient>
+    <mask id="flatCut">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
+      <circle cx="512" cy="262" r="112" fill="none" stroke="#000" stroke-width="24"/>
+      <circle cx="512" cy="262" r="58" fill="none" stroke="#000" stroke-width="16"/>
+    </mask>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
@@ -102,19 +108,30 @@ def silhouette(scale: float, ink: str) -> str:
 FLAT_BG, FLAT_GOLD, FLAT_SHADE = '#0F513F', '#E9B949', '#C9962F'
 
 
-def flat_icon() -> str:
-    """Alternate icon F (D-196): the same bag drawn flat with one shade, on a flat green field."""
-    return f'''<rect width="1024" height="1024" fill="{FLAT_BG}"/>
-  <g transform="{PLACE.format(s=1.0)}">
-    <path d="{BODY}" fill="{FLAT_GOLD}"/>
-    <path d="M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z" fill="{FLAT_SHADE}"/>
-    <path d="{NECK}" fill="{FLAT_GOLD}"/>
-    <path d="M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z" fill="{FLAT_SHADE}"/>
-    <rect x="398" y="426" width="228" height="50" rx="25" fill="{FLAT_BG}"/>
-    <circle cx="512" cy="262" r="124" fill="{FLAT_BG}"/>
-    <circle cx="512" cy="262" r="100" fill="#FFD966"/>
-    <circle cx="512" cy="262" r="58" fill="none" stroke="{FLAT_SHADE}" stroke-width="16"/>
+SHADE_BODY = 'M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z'
+SHADE_NECK = 'M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z'
+
+
+def flat_mark(scale: float, cut: str, gold: str = FLAT_GOLD, shade: str = FLAT_SHADE, coin: str = '#FFD966') -> str:
+    """The main mark since D-197: a flat gold bag with one shade, a light-gold coin.
+    `cut` paints the tie and the gap around the coin; it must match the field behind."""
+    return f'''<g transform="{PLACE.format(s=scale)}">
+    <path d="{BODY}" fill="{gold}"/>
+    <path d="{SHADE_BODY}" fill="{shade}"/>
+    <path d="{NECK}" fill="{gold}"/>
+    <path d="{SHADE_NECK}" fill="{shade}"/>
+    <rect x="398" y="426" width="228" height="50" rx="25" fill="{cut}"/>
+    <circle cx="512" cy="262" r="124" fill="{cut}"/>
+    <circle cx="512" cy="262" r="100" fill="{coin}"/>
+    <circle cx="512" cy="262" r="58" fill="none" stroke="{shade}" stroke-width="16"/>
   </g>'''
+
+
+def flat_silhouette(scale: float, ink: str) -> str:
+    """One-colour flat mark (Android monochrome): the tie, coin gap and coin ring are holes."""
+    return f'''<g transform="{PLACE.format(s=scale)}"><g mask="url(#flatCut)">
+    <path d="{BODY}" fill="{ink}"/><path d="{NECK}" fill="{ink}"/><circle cx="512" cy="262" r="100" fill="{ink}"/>
+  </g></g>'''
 
 
 def svg(body: str, size: int = 1024, dark: bool = False) -> str:
@@ -130,22 +147,27 @@ FIELD_DARK = '<rect width="1024" height="1024" fill="url(#fieldDark)"/>'
 S = 1.0
 
 # name -> (svg, pixel size, transparent?)
+FLAT_DARK = '#0E1813'
+FLAT_FIELD = f'<rect width="1024" height="1024" fill="{FLAT_BG}"/>'
+
 ASSETS = {
-    # iOS light (also the default icon): opaque, no alpha, as the App Store requires.
-    'icon': (svg(FIELD + mark(S)), 1024, False),
-    # iOS 18 dark: a lifted bag on a near-black field.
-    'icon-dark': (svg(FIELD_DARK + mark(S, dark=True), dark=True), 1024, False),
+    # D-197: the flat bag (F) is the main icon. iOS light is opaque, no alpha, as the App Store requires.
+    'icon': (svg(FLAT_FIELD + flat_mark(S, FLAT_BG)), 1024, False),
+    # iOS 18 dark: the same mark on a near-black field.
+    'icon-dark': (svg(f'<rect width="1024" height="1024" fill="{FLAT_DARK}"/>' + flat_mark(S, FLAT_DARK), dark=True), 1024, False),
     # iOS 18 tinted: grayscale on black; the system applies the tint.
-    'icon-tinted': (svg('<rect width="1024" height="1024" fill="#000"/>' + silhouette(S, '#FFFFFF')), 1024, False),
+    'icon-tinted': (svg('<rect width="1024" height="1024" fill="#000"/>' + flat_mark(S, '#000', '#FFFFFF', '#B8B8B8', '#FFFFFF')), 1024, False),
     # Android adaptive: launcher masks to the inner ~66% — keep the mark in the safe zone.
-    'adaptive-fg': (svg(mark(0.64)), 1024, True),
-    'adaptive-bg': (svg(FIELD), 1024, False),
-    'monochrome': (svg(silhouette(0.64, '#FFFFFF')), 1024, True),
-    'splash': (svg(mark(0.9)), 1024, True),
-    'splash-dark': (svg(mark(0.9, dark=True), dark=True), 1024, True),
-    'favicon': (svg(FIELD + mark(0.98), 48), 48, False),
-    # Alternate icons for App Store product-page tests (D-196); bundled by plugins/withAlternateIcons.js.
-    'icon-alt-flat': (svg(flat_icon()), 1024, False),
+    # The cut colour equals adaptive-bg, so the transparent foreground still reads as holes.
+    'adaptive-fg': (svg(flat_mark(0.64, FLAT_BG)), 1024, True),
+    'adaptive-bg': (svg(FLAT_FIELD), 1024, False),
+    'monochrome': (svg(flat_silhouette(0.64, '#FFFFFF')), 1024, True),
+    # Splash backgrounds (app.json): #0F513F light, #0B110E dark.
+    'splash': (svg(flat_mark(0.9, FLAT_BG)), 1024, True),
+    'splash-dark': (svg(flat_mark(0.9, '#0B110E'), dark=True), 1024, True),
+    'favicon': (svg(FLAT_FIELD + flat_mark(0.98, FLAT_BG), 48), 48, False),
+    # Alternate icons for App Store product-page tests (D-196/D-197); bundled by plugins/withAlternateIcons.js.
+    'icon-alt-gold': (svg(FIELD + mark(S)), 1024, False),
     'icon-alt-ivory': (svg('<rect width="1024" height="1024" fill="#F7F3E8"/>' + mark(S, green=True)), 1024, False),
 }
 

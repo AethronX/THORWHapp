@@ -30,11 +30,17 @@
     <linearGradient id="neckG" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#3A9A74"/><stop offset="1" stop-color="#155F46"/>
     </linearGradient>
+    <mask id="flatCut">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
+      <circle cx="512" cy="262" r="112" fill="none" stroke="#000" stroke-width="24"/>
+      <circle cx="512" cy="262" r="58" fill="none" stroke="#000" stroke-width="16"/>
+    </mask>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
       <circle cx="512" cy="272" r="68" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>
-  <rect width="1024" height="1024" fill="url(#field)"/>
+  <rect width="1024" height="1024" fill="#0F513F"/>
 </svg>

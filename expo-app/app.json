@@ -89,7 +89,7 @@
       [
         "./plugins/withAlternateIcons",
         {
-          "AppIconFlat": "./assets/brand/icon-alt-flat.png",
+          "AppIconGold": "./assets/brand/icon-alt-gold.png",
           "AppIconIvory": "./assets/brand/icon-alt-ivory.png"
         }
       ],

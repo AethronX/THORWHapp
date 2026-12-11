@@ -9,7 +9,7 @@
  * icon itself; the default icon stays `ios.icon`.
  *
  * Usage in app.json:
- *   ["./plugins/withAlternateIcons", { "AppIconFlat": "./assets/brand/icon-alt-flat.png" }]
+ *   ["./plugins/withAlternateIcons", { "AppIconGold": "./assets/brand/icon-alt-gold.png" }]
  * Each image: 1024x1024 PNG, opaque (no alpha).
  *
  * Google Play store listing experiments need none of this: icons are uploaded

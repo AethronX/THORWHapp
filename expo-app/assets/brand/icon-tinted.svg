@@ -30,6 +30,12 @@
     <linearGradient id="neckG" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#3A9A74"/><stop offset="1" stop-color="#155F46"/>
     </linearGradient>
+    <mask id="flatCut">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
+      <circle cx="512" cy="262" r="112" fill="none" stroke="#000" stroke-width="24"/>
+      <circle cx="512" cy="262" r="58" fill="none" stroke="#000" stroke-width="16"/>
+    </mask>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
@@ -37,10 +43,13 @@
     </mask>
   </defs>
   <rect width="1024" height="1024" fill="#000"/><g transform="translate(512 512) scale(1.0) translate(-512 -578)">
-    <g mask="url(#monoCut)">
-      <path d="M446 452 C352 492 214 608 214 748 C214 860 342 904 512 904 C682 904 810 860 810 748 C810 608 672 492 578 452 Z" fill="#FFFFFF"/>
-      <path d="M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z" fill="#FFFFFF"/>
-      <circle cx="512" cy="272" r="104" fill="#FFFFFF"/>
-    </g>
+    <path d="M446 452 C352 492 214 608 214 748 C214 860 342 904 512 904 C682 904 810 860 810 748 C810 608 672 492 578 452 Z" fill="#FFFFFF"/>
+    <path d="M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z" fill="#B8B8B8"/>
+    <path d="M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z" fill="#FFFFFF"/>
+    <path d="M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z" fill="#B8B8B8"/>
+    <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
+    <circle cx="512" cy="262" r="124" fill="#000"/>
+    <circle cx="512" cy="262" r="100" fill="#FFFFFF"/>
+    <circle cx="512" cy="262" r="58" fill="none" stroke="#B8B8B8" stroke-width="16"/>
   </g>
 </svg>

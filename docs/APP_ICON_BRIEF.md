@@ -1,6 +1,6 @@
 # App icon brief: ثروتي / Tharwati
 
-> Status: resolved. The owner chose a gold money bag on the brand's deep green (D-195, `expo-app/scripts/gen-brand.py`).
+> Status: resolved. The owner chose a flat gold money bag on the brand's deep green (D-195, D-197, `expo-app/scripts/gen-brand.py`).
 
 This brief is for a professional icon designer. It is written in English so it works for designers worldwide.
 
