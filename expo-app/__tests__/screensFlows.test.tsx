@@ -780,6 +780,24 @@ describe('automatic logging inbox (D-207)', () => {
   });
 });
 
+describe('commitments page (D-208)', () => {
+  test('an empty month says what to do', async () => {
+    await seed();
+    await open('/commitments');
+    expect(await screen.findByTestId('commit.empty')).toBeTruthy();
+  });
+  test('an instalment that falls due soon is listed with a total and its share of income', async () => {
+    await seed();
+    const db = await mockDriver.current.open();
+    await new FinanceRepository(db, NOW).addDebt({ name: 'قسط السيارة', remainingMinor: 855000, annualRatePercent: 0, monthlyPaymentMinor: 95000, dueDay: 12 });
+    await db.close();
+    await open('/commitments');
+    expect(await screen.findByText('قسط السيارة')).toBeTruthy();
+    expect(screen.getByTestId('commit.total')).toBeTruthy();
+    expect(screen.getByTestId('commit.share')).toBeTruthy();
+  });
+});
+
 describe('quick add keyboard (D-183)', () => {
   test('the keypad steps aside the moment the note is focused, before the keyboard rises, and returns on blur', async () => {
     await seed();

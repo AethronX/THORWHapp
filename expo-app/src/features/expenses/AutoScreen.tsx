@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Share, View } from 'react-native';
 
 import { minorToEditable } from '../../core/amountParser';
 import { compareDays } from '../../core/dates';
@@ -157,6 +157,7 @@ export default function AutoScreen() {
         {s.autoShortcutSteps.map((t, i) => (
           <T key={i} variant="small">{`${p0(i + 1)}. ${t}`}</T>
         ))}
+        <Button size="sm" kind="outlined" testID="auto.shareLink" label={s.autoShareLink} onPress={() => Share.share({ message: 'tharwati://auto?text=' })} />
         <T variant="small" muted>
           {s.autoShortcutNote}
         </T>

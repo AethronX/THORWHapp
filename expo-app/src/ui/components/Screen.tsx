@@ -82,6 +82,7 @@ export const STACK_PAGES: Record<string, StackPage> = {
   money: { title: (s) => s.moneyTitle, guide: 'money' },
   ask: { title: (s) => s.askTitle, guide: 'ask' },
   auto: { title: (s) => s.autoTitle },
+  commitments: { title: (s) => s.commitTitle },
   'expense/[id]': { title: (s) => s.addExpense, modal: true },
   plus: { title: (s) => s.plusTitle, modal: true },
   'debt/[id]': { title: (s) => s.addDebt, modal: true },
