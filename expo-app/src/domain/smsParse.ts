@@ -39,7 +39,7 @@ export interface SmsCandidate {
 /** Words that mark money leaving the account, per kind. */
 const DEBIT: [SmsKind, RegExp][] = [
   ['withdrawal', /سحب|مسحوب|atm\s*(cash\s*)?withdrawal|cash\s*withdrawal|withdrawn|withdrawal/iu],
-  ['transfer', /تحويل|حوالة|transfer(red)?\s*(of|to)?/iu],
+  ['transfer', /تحويل|حوالة|transfer(red)?\s*(of|to)?|\b(?:you\s+have\s+)?sent\b/iu],
   ['purchase', /شراء|عملية|خصم|مدين|استخدام|دفع|نقاط\s*البيع|purchase|debit(?:ed)?|spent|paid|payment|txn|transaction|used\s*(?:at|for)|\bpos\b/iu],
 ];
 /** Words that mark money arriving. */
@@ -74,7 +74,7 @@ const NUM = String.raw`\d{1,3}(?:[,٬]\d{3})*(?:[.٫]\d{1,3})?|\d+(?:[.٫]\d{1,3
  * "at" name the shop directly, so they win over the weaker "من" / "to", which
  * in "من حسابك لدى ..." would otherwise swallow the account wording.
  */
-const MERCHANT_TAIL = String.raw`$|[,\u060C;\n]|ب?(?:ال)?بطاقة|بتاريخ|في\s+تاريخ|(?:ال)?رصيد|with\s+card|\bcard\b|\bon\b|\bbal\b|\bbalance\b|\bref\b|\d{2}[/-]\d{2}`;
+const MERCHANT_TAIL = String.raw`$|[,\u060C;\n]|ب?(?:ال)?بطاقة|بتاريخ|في\s+تاريخ|(?:ال)?رصيد|with\s+card|\bcard\b|\bon\b|\bfrom\b|\bbal\b|\bbalance\b|\bref\b|\d{2}[/-]\d{2}`;
 const MERCHANT_STRONG = new RegExp(String.raw`(?:لدى|من\s+محل|at|@)\s+([^\n,\u060C;]{2,40}?)\s*(?=${MERCHANT_TAIL})`, 'iu');
 const MERCHANT_WEAK = new RegExp(String.raw`(?:من|في|to)\s+([^\n,\u060C;]{2,40}?)\s*(?=${MERCHANT_TAIL})`, 'iu');
 
@@ -144,7 +144,8 @@ export function parseBankSms(text: string, currency: Currency): SmsCandidate | n
     kind = hit ? hit[0] : 'purchase';
   }
 
-  const merchant = (MERCHANT_STRONG.exec(t)?.[1] ?? MERCHANT_WEAK.exec(t)?.[1])?.trim() ?? null;
+  // Banks mask a recipient's name with # (UJJA####SHIL): keep the readable ends, drop the mask.
+  const merchant = (MERCHANT_STRONG.exec(t)?.[1] ?? MERCHANT_WEAK.exec(t)?.[1])?.replace(/#+/g, ' … ').replace(/\s+/g, ' ').trim() ?? null;
   return {
     kind,
     amountMinor: amount.minor,

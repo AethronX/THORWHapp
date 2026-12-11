@@ -31,3 +31,11 @@ test('real bank message: Card of a/c ... used for OMR 3.000 at ...', () => {
   const r = parseBankSms('Card of a/c 0429XXXXXXXX0017 used for OMR 3.000 at AL MAHA UNIVERSITY FS  on 09/12/2026 15:52:38. Avl Bal OMR 63.103.', OMR);
   expect(r).toMatchObject({ kind: 'purchase', amountMinor: 3000, currencyCode: 'OMR', merchant: 'AL MAHA UNIVERSITY FS', isCredit: false });
 });
+
+describe('real Bank Muscat-style English transfer message (D-207)', () => {
+  it('reads a masked-recipient transfer as a transfer of 1.600', () => {
+    const r = parseBankSms('Dear Customer, You have sent OMR 1.600 to UJJA####################SHIL from your a/c XXXXXXXXXXXXXXXX on 10/12/2026 21:11:46 using Mobile Payment services. Txn Id BMCT016378480542. Avl Bal OMR XXXX.', currencyFromCode('OMR'));
+    expect(r).toMatchObject({ kind: 'transfer', amountMinor: 1600, currencyCode: 'OMR', isCredit: false, foreignCurrency: false });
+    expect(r?.merchant).toBe('UJJA … SHIL');
+  });
+});
