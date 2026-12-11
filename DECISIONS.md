@@ -2301,3 +2301,17 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 **What.** `ui/Flame.tsx` draws one flat two-tone flame (no gradient, D-073): ember outer `#EE6A1F` and a gold core `#FFC53D` that ties it to the brand gold. Dark mode: `#FF7A2E` / `#FFCB4D`. A counted day is that flame on a soft peach disc (`#FFEEDD`, dark `#3A2414`); today gets a peach ring; a missed day stays an empty grey disc. Used on the home streak card (stamps and the big flame), the 7-day challenge dots and the share card (flames straight on the brand green). The ember is a deep, slightly red orange: warm, not neon, and the gold core keeps it from reading as a warning colour.
 
 **Checked** in a web render of the card and the share card (`docs/screens/home-flames.png`, `share-card-flames.png`). Not seen on a phone. Full jest 924 passing; tsc and lint clean.
+
+## D-203 — The share card line follows the user's goal
+
+**Why (owner).** «فقط اعرف أين يذهب مالي!!!! تنكتب الجمله حسب الهدف اللي جاوب عليه من السؤال التشخيصي اول وركز ان الفئه 18-40». One line for everyone sounded flat; the line people share should be the reason they opened the app.
+
+**What.** `shareCardTagline` is now one line per main goal from the first questionnaire (`profile.goal`): short, first person, with energy, no money figure:
+- track (and no answer): «أعرف أين يذهب مالي!»
+- control: «أنا أتحكّم بمصروفي، لا هو يتحكّم بي!»
+- emergency: «أبني صندوق طوارئي، يومًا بيوم!»
+- debt: «أتخلّص من ديوني، خطوة بخطوة!»
+- purchase: «أقترب من حلمي، كل يوم!»
+English mirrors them. Retaking the questionnaire changes the line.
+
+**Tests.** A new flow checks the debt line; the D-199 flow checks the default. Full jest 925 passing; tsc and lint clean. Not seen on a phone.

@@ -965,7 +965,13 @@ export const en = {
   streakDays: (n: number) => `${n} days in a row recorded`,
   loopStreakLabel: (n: number): string =>
     n === 1 ? "day in a row" : "days in a row",
-  shareCardTagline: "I know where my money goes, every day.",
+  shareCardTagline: {
+    track: "I know where my money goes!",
+    control: "I run my spending — it doesn’t run me!",
+    emergency: "Building my safety net, day by day!",
+    debt: "Clearing my debt, step by step!",
+    purchase: "Getting closer to my dream, every day!",
+  },
   shareCardFoot: "Tharwati · your money, on your phone, offline",
   loopCounted: "Day counted",
   loopOpen: "Record a spend, or say «nothing spent», to count today",

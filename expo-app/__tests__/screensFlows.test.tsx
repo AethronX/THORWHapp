@@ -630,6 +630,18 @@ describe('the daily loop (D-192)', () => {
 });
 
 describe('celebration and share (D-193)', () => {
+  test('D-203: the share card line follows the goal picked in the questionnaire', async () => {
+    await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
+    const db = await mockDriver.current.open();
+    await new FinanceRepository(db, NOW).setSetting('profile', JSON.stringify({ goal: 'debt' }));
+    await db.close();
+    open('/');
+    await screen.findByTestId('home.stamps');
+    press('quickBar.noSpend');
+    await screen.findByTestId('home.stamps.celebrate');
+    expect(screen.getByTestId('shareCard.tagline', { includeHiddenElements: true }).props.children).toBe(ar.shareCardTagline.debt);
+  });
+
   test('a real step (3 days counted) shows a celebration; share sends the image card', async () => {
     // Today is the 9th: the 7th and 8th are recorded; saying «nothing spent» today makes three in a row.
     await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
@@ -645,6 +657,8 @@ describe('celebration and share (D-193)', () => {
     expect(String(screen.getByTestId('celebrate.next').props.children)).toMatch(/7/);
     // The shared image (D-194): drawn with the number and no money figure, sent as a PNG.
     expect(screen.getByTestId('shareCard.number', { includeHiddenElements: true }).props.children).toBe('3');
+    // D-203: no questionnaire answer → the default line.
+    expect(screen.getByTestId('shareCard.tagline', { includeHiddenElements: true }).props.children).toBe(ar.shareCardTagline.track);
     press('home.stamps.share');
     await waitFor(() => expect(mockShareAsync).toHaveBeenCalledWith('file:///card.png', expect.objectContaining({ mimeType: 'image/png' })));
     await waitFor(() => expect(screen.queryByTestId('home.stamps.celebrate')).toBeNull());

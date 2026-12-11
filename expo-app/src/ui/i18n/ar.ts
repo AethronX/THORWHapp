@@ -991,7 +991,14 @@ export const ar: Strings = {
   streakDays: (n) =>
     `سجّلت ${arPlural(n, { zero: "٠ يوم", one: "يومًا واحدًا", two: "يومين", few: `${n} أيام`, many: `${n} يومًا`, other: `${n} يوم` })} على التوالي`,
   loopStreakLabel: (n) => (n === 1 ? "يوم متتالٍ" : "أيام متتالية"),
-  shareCardTagline: "أعرف أين يذهب مالي، كل يوم.",
+  // D-203: the line follows the goal picked in the first questionnaire; first person, short, for 18–40.
+  shareCardTagline: {
+    track: "أعرف أين يذهب مالي!",
+    control: "أنا أتحكّم بمصروفي، لا هو يتحكّم بي!",
+    emergency: "أبني صندوق طوارئي، يومًا بيوم!",
+    debt: "أتخلّص من ديوني، خطوة بخطوة!",
+    purchase: "أقترب من حلمي، كل يوم!",
+  },
   shareCardFoot: "ثروتي · مالك على جوالك، بلا إنترنت",
   loopCounted: "عُدَّ يومك",
   loopOpen: "سجّل مصروفاً أو قل «لم أصرف شيئاً» ليُحسب يومك",

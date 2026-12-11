@@ -1,7 +1,7 @@
 import { type ComponentRef, forwardRef } from "react";
 import { Image, Text, View } from "react-native";
 import type { Stamp } from "../../domain/dailyLoop";
-import { useUi } from "../../ui/AppContext";
+import { useAppSelector, useUi } from "../../ui/AppContext";
 import { TONE } from "../../ui/brandTone";
 import { PhIcon } from "../../ui/icons";
 import { FLAME, FlameGlyph } from "../../ui/Flame";
@@ -24,6 +24,8 @@ export const ShareCard = forwardRef<
   { streak: number; stamps: Stamp[] }
 >(function ShareCard({ streak, stamps }, ref) {
   const { s, rtl } = useUi();
+  // D-203: the tagline speaks to the goal chosen in the first questionnaire (default: «know where my money goes»).
+  const goal = useAppSelector((x) => x.profile?.goal ?? "track");
   const dir = rtl ? "rtl" : "ltr";
   return (
     <View
@@ -126,6 +128,7 @@ export const ShareCard = forwardRef<
       <View style={{ gap: 6 }}>
         <View style={{ height: 1, backgroundColor: "rgba(212,175,87,0.45)" }} />
         <Text
+          testID="shareCard.tagline"
           style={{
             fontFamily: Fonts.medium,
             fontSize: 16,
@@ -134,7 +137,7 @@ export const ShareCard = forwardRef<
             textAlign: rtl ? "right" : "left",
           }}
         >
-          {s.shareCardTagline}
+          {s.shareCardTagline[goal]}
         </Text>
         <Text
           style={{
