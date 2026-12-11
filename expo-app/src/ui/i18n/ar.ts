@@ -993,11 +993,11 @@ export const ar: Strings = {
   loopStreakLabel: (n) => (n === 1 ? "يوم متتالٍ" : "أيام متتالية"),
   // D-203: the line follows the goal picked in the first questionnaire; first person, short, for 18–40.
   shareCardTagline: {
-    track: "أعرف أين يذهب مالي!",
-    control: "أنا أتحكّم بمصروفي، لا هو يتحكّم بي!",
-    emergency: "أبني صندوق طوارئي، يومًا بيوم!",
-    debt: "أتخلّص من ديوني، خطوة بخطوة!",
-    purchase: "أقترب من حلمي، كل يوم!",
+    track: "صرت أعرف وين تروح فلوسي!",
+    control: "أنا اللي أتحكّم بمصروفي، مو هو!",
+    emergency: "قاعد أبني صندوق طوارئي، يوم ورا يوم!",
+    debt: "ديوني قاعدة تخلص، خطوة خطوة!",
+    purchase: "حلمي قاعد يقرب، كل يوم!",
   },
   shareCardFoot: "ثروتي · مالك على جوالك، بلا إنترنت",
   loopCounted: "عُدَّ يومك",

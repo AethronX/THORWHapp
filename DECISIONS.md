@@ -2315,3 +2315,5 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 English mirrors them. Retaking the questionnaire changes the line.
 
 **Tests.** A new flow checks the debt line; the D-199 flow checks the default. Full jest 925 passing; tsc and lint clean. Not seen on a phone.
+
+**Update (owner: «لهجة خليجية 🤩🔥»).** The Arabic lines are now in Gulf dialect: «صرت أعرف وين تروح فلوسي!» · «أنا اللي أتحكّم بمصروفي، مو هو!» · «قاعد أبني صندوق طوارئي، يوم ورا يوم!» · «ديوني قاعدة تخلص، خطوة خطوة!» · «حلمي قاعد يقرب، كل يوم!».
