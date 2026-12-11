@@ -2230,4 +2230,6 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 - `adaptive-bg` is now flat `#0F513F`.
 - The alternates are `icon-alt-gold.png` (AppIconGold) and `icon-alt-ivory.png` (AppIconIvory).
 
+**Tuned for the 18–45 audience.** The first flat gold (#E9B949 with a #C9962F shade) looked dull next to the bright, flat colours of the fintech apps this age group uses. The gold is now warmer and brighter (#F4BF3A with a #D9951C shade), and the coin is about 10 % larger and lighter (#FFE37A), so the reward reads first. The brand green #0F513F stays, so the icon still matches the splash screen and the app. A brighter green was tried and rejected because it would drift from the brand. The coin's top stays inside Android's 66 % safe zone.
+
 **Not verified on a phone.**

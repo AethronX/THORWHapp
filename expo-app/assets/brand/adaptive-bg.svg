@@ -33,8 +33,8 @@
     <mask id="flatCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <circle cx="512" cy="262" r="112" fill="none" stroke="#000" stroke-width="24"/>
-      <circle cx="512" cy="262" r="58" fill="none" stroke="#000" stroke-width="16"/>
+      <circle cx="512" cy="262" r="122" fill="none" stroke="#000" stroke-width="24"/>
+      <circle cx="512" cy="262" r="66" fill="none" stroke="#000" stroke-width="16"/>
     </mask>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>

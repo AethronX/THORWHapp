@@ -33,8 +33,8 @@
     <mask id="flatCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <circle cx="512" cy="262" r="112" fill="none" stroke="#000" stroke-width="24"/>
-      <circle cx="512" cy="262" r="58" fill="none" stroke="#000" stroke-width="16"/>
+      <circle cx="512" cy="262" r="122" fill="none" stroke="#000" stroke-width="24"/>
+      <circle cx="512" cy="262" r="66" fill="none" stroke="#000" stroke-width="16"/>
     </mask>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
@@ -48,8 +48,8 @@
     <path d="M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z" fill="#FFFFFF"/>
     <path d="M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z" fill="#B8B8B8"/>
     <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-    <circle cx="512" cy="262" r="124" fill="#000"/>
-    <circle cx="512" cy="262" r="100" fill="#FFFFFF"/>
-    <circle cx="512" cy="262" r="58" fill="none" stroke="#B8B8B8" stroke-width="16"/>
+    <circle cx="512" cy="262" r="134" fill="#000"/>
+    <circle cx="512" cy="262" r="110" fill="#FFFFFF"/>
+    <circle cx="512" cy="262" r="66" fill="none" stroke="#B8B8B8" stroke-width="16"/>
   </g>
 </svg>

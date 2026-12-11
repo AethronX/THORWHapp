@@ -33,8 +33,8 @@
     <mask id="flatCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <circle cx="512" cy="262" r="112" fill="none" stroke="#000" stroke-width="24"/>
-      <circle cx="512" cy="262" r="58" fill="none" stroke="#000" stroke-width="16"/>
+      <circle cx="512" cy="262" r="122" fill="none" stroke="#000" stroke-width="24"/>
+      <circle cx="512" cy="262" r="66" fill="none" stroke="#000" stroke-width="16"/>
     </mask>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
@@ -43,13 +43,13 @@
     </mask>
   </defs>
   <rect width="1024" height="1024" fill="#0F513F"/><g transform="translate(512 512) scale(0.98) translate(-512 -578)">
-    <path d="M446 452 C352 492 214 608 214 748 C214 860 342 904 512 904 C682 904 810 860 810 748 C810 608 672 492 578 452 Z" fill="#E9B949"/>
-    <path d="M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z" fill="#C9962F"/>
-    <path d="M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z" fill="#E9B949"/>
-    <path d="M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z" fill="#C9962F"/>
+    <path d="M446 452 C352 492 214 608 214 748 C214 860 342 904 512 904 C682 904 810 860 810 748 C810 608 672 492 578 452 Z" fill="#F4BF3A"/>
+    <path d="M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z" fill="#D9951C"/>
+    <path d="M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z" fill="#F4BF3A"/>
+    <path d="M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z" fill="#D9951C"/>
     <rect x="398" y="426" width="228" height="50" rx="25" fill="#0F513F"/>
-    <circle cx="512" cy="262" r="124" fill="#0F513F"/>
-    <circle cx="512" cy="262" r="100" fill="#FFD966"/>
-    <circle cx="512" cy="262" r="58" fill="none" stroke="#C9962F" stroke-width="16"/>
+    <circle cx="512" cy="262" r="134" fill="#0F513F"/>
+    <circle cx="512" cy="262" r="110" fill="#FFE37A"/>
+    <circle cx="512" cy="262" r="66" fill="none" stroke="#D9951C" stroke-width="16"/>
   </g>
 </svg>

@@ -56,8 +56,8 @@ def defs(dark: bool) -> str:
     <mask id="flatCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <circle cx="512" cy="262" r="112" fill="none" stroke="#000" stroke-width="24"/>
-      <circle cx="512" cy="262" r="58" fill="none" stroke="#000" stroke-width="16"/>
+      <circle cx="512" cy="262" r="122" fill="none" stroke="#000" stroke-width="24"/>
+      <circle cx="512" cy="262" r="66" fill="none" stroke="#000" stroke-width="16"/>
     </mask>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
@@ -105,14 +105,14 @@ def silhouette(scale: float, ink: str) -> str:
   </g>'''
 
 
-FLAT_BG, FLAT_GOLD, FLAT_SHADE = '#0F513F', '#E9B949', '#C9962F'
+FLAT_BG, FLAT_GOLD, FLAT_SHADE = '#0F513F', '#F4BF3A', '#D9951C'
 
 
 SHADE_BODY = 'M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z'
 SHADE_NECK = 'M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z'
 
 
-def flat_mark(scale: float, cut: str, gold: str = FLAT_GOLD, shade: str = FLAT_SHADE, coin: str = '#FFD966') -> str:
+def flat_mark(scale: float, cut: str, gold: str = FLAT_GOLD, shade: str = FLAT_SHADE, coin: str = '#FFE37A') -> str:
     """The main mark since D-197: a flat gold bag with one shade, a light-gold coin.
     `cut` paints the tie and the gap around the coin; it must match the field behind."""
     return f'''<g transform="{PLACE.format(s=scale)}">
@@ -121,16 +121,16 @@ def flat_mark(scale: float, cut: str, gold: str = FLAT_GOLD, shade: str = FLAT_S
     <path d="{NECK}" fill="{gold}"/>
     <path d="{SHADE_NECK}" fill="{shade}"/>
     <rect x="398" y="426" width="228" height="50" rx="25" fill="{cut}"/>
-    <circle cx="512" cy="262" r="124" fill="{cut}"/>
-    <circle cx="512" cy="262" r="100" fill="{coin}"/>
-    <circle cx="512" cy="262" r="58" fill="none" stroke="{shade}" stroke-width="16"/>
+    <circle cx="512" cy="262" r="134" fill="{cut}"/>
+    <circle cx="512" cy="262" r="110" fill="{coin}"/>
+    <circle cx="512" cy="262" r="66" fill="none" stroke="{shade}" stroke-width="16"/>
   </g>'''
 
 
 def flat_silhouette(scale: float, ink: str) -> str:
     """One-colour flat mark (Android monochrome): the tie, coin gap and coin ring are holes."""
     return f'''<g transform="{PLACE.format(s=scale)}"><g mask="url(#flatCut)">
-    <path d="{BODY}" fill="{ink}"/><path d="{NECK}" fill="{ink}"/><circle cx="512" cy="262" r="100" fill="{ink}"/>
+    <path d="{BODY}" fill="{ink}"/><path d="{NECK}" fill="{ink}"/><circle cx="512" cy="262" r="110" fill="{ink}"/>
   </g></g>'''
 
 
