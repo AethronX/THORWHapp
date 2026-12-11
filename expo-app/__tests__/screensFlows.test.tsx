@@ -21,6 +21,9 @@ const ICON_CODE = (key: string) => String(CATEGORY_ICON_LIBRARY.find((e) => e.ke
 jest.setTimeout(60000);
 
 const mockDriver = { current: new SqlJsDriver() };
+const mockShareAsync = jest.fn(async (..._a: unknown[]) => undefined);
+jest.mock('expo-sharing', () => ({ isAvailableAsync: async () => true, shareAsync: (...a: unknown[]) => mockShareAsync(...a) }));
+jest.mock('react-native-view-shot', () => ({ captureRef: async () => 'file:///card.png' }));
 jest.mock('../src/core/currency', () => ({ ...jest.requireActual('../src/core/currency'), CLASSIC_SIGN_BY_DEFAULT: true }));
 jest.mock('../src/data/expoDb', () => ({
   expoDbDriver: {
@@ -29,7 +32,6 @@ jest.mock('../src/data/expoDb', () => ({
   },
 }));
 jest.mock('expo-file-system', () => ({ Paths: { cache: 'file:///cache' }, File: class {} }));
-jest.mock('expo-sharing', () => ({ isAvailableAsync: async () => true, shareAsync: async () => undefined }));
 jest.mock('expo-local-authentication', () => ({
   SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
   hasHardwareAsync: async () => true,
@@ -628,7 +630,7 @@ describe('the daily loop (D-192)', () => {
 });
 
 describe('celebration and share (D-193)', () => {
-  test('a real step (3 days counted) shows a celebration with share; closing it hides it for good', async () => {
+  test('a real step (3 days counted) shows a celebration; share sends the image card', async () => {
     // Today is the 9th: the 7th and 8th are recorded; saying «nothing spent» today makes three in a row.
     await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
     open('/');
@@ -638,6 +640,19 @@ describe('celebration and share (D-193)', () => {
     expect(await screen.findByTestId('home.stamps.celebrate')).toBeTruthy();
     expect(screen.getByTestId('home.stamps.share')).toBeTruthy();
     expect(screen.getByTestId('home.stamps.streak').props.children).toBe('3');
+    // The shared image (D-194): drawn with the number and no money figure, sent as a PNG.
+    expect(screen.getByTestId('shareCard.number', { includeHiddenElements: true }).props.children).toBe('3');
+    press('home.stamps.share');
+    await waitFor(() => expect(mockShareAsync).toHaveBeenCalledWith('file:///card.png', expect.objectContaining({ mimeType: 'image/png' })));
+    await waitFor(() => expect(screen.queryByTestId('home.stamps.celebrate')).toBeNull());
+  });
+
+  test('closing the celebration hides it for good', async () => {
+    await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
+    open('/');
+    await screen.findByTestId('home.stamps');
+    press('quickBar.noSpend');
+    await screen.findByTestId('home.stamps.celebrate');
     press('home.stamps.celebrate.close');
     await waitFor(() => expect(screen.queryByTestId('home.stamps.celebrate')).toBeNull());
   });

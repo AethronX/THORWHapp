@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, Share, View } from "react-native";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
+import * as Sharing from "expo-sharing";
+import { Animated, Platform, Pressable, Share, View } from "react-native";
+import { captureRef } from "react-native-view-shot";
+import { CARD_H, CARD_W, ShareCard } from "./ShareCard";
 import {
   dayInsight,
   nextStep,
@@ -62,6 +65,35 @@ export function WeekStamps() {
   const key = step ? `share:${step}` : "";
   const celebrate = step !== null && !st.dismissedGuidance[key];
   const done = () => runGuarded(() => c.dismissGuidance(key), s.errGeneric);
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
+  // D-194: share an image of the achievement (1080 × 1350); the plain text is the fallback (web, or capture failing).
+  const share = async (n: number) => {
+    haptic.success();
+    try {
+      if (
+        Platform.OS === "web" ||
+        !cardRef.current ||
+        !(await Sharing.isAvailableAsync())
+      )
+        throw new Error("no image share");
+      const uri = await captureRef(cardRef, {
+        format: "png",
+        quality: 1,
+        width: CARD_W * 3,
+        height: CARD_H * 3,
+      });
+      await Sharing.shareAsync(uri, {
+        mimeType: "image/png",
+        UTI: "public.png",
+        dialogTitle: s.milestoneShare,
+      });
+    } catch {
+      await Share.share({ message: s.milestoneShareText(n) }).catch(
+        () => undefined,
+      );
+    }
+    await done();
+  };
 
   const line = today.counted
     ? insight?.kind === "underAverage"
@@ -130,14 +162,17 @@ export function WeekStamps() {
             icon="share"
             label={s.milestoneShare}
             testID="home.stamps.share"
-            onPress={async () => {
-              haptic.success();
-              await Share.share({ message: s.milestoneShareText(step) }).catch(
-                () => undefined,
-              );
-              await done();
-            }}
+            onPress={() => share(step)}
           />
+          {/* Drawn off-screen only to be captured as the shared image. */}
+          <View
+            pointerEvents="none"
+            style={{ position: "absolute", left: -10000, top: 0 }}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          >
+            <ShareCard ref={cardRef} streak={step} stamps={stamps} />
+          </View>
         </View>
       )}
 
