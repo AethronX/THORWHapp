@@ -24,7 +24,7 @@ const ADD_ID: Record<string, string> = {
 
 /**
  * Five tabs (D-128, replaces D-116's three): home, transactions, budget,
- * goals and «المزيد». Everything else is one tap away in «المزيد». Active tab: duotone icon
+ * goals and «ملفك». Everything else is one tap away in «ملفك». Active tab: duotone icon
  * with a stronger fill; inactive: light line icon.
  */
 export default function TabsLayout() {
@@ -79,7 +79,7 @@ export default function TabsLayout() {
     },
     {
       key: "account",
-      icon: "savings",
+      icon: "ciBank",
       label: s.accAdd,
       onPress: () => router.push("/accounts?add=1"),
     },
@@ -147,7 +147,7 @@ export default function TabsLayout() {
         />
         <Tabs.Screen
           name="accounts"
-          options={{ ...tab(s.accTitle, "savings"), headerShown: false }}
+          options={{ ...tab(s.accTitle, "ciBank"), headerShown: false }}
         />
         <Tabs.Screen
           name="summary"
@@ -157,7 +157,7 @@ export default function TabsLayout() {
           name="wealth"
           options={{ ...tab(s.navWealth, "coins"), headerShown: false }}
         />
-        {/* D-185: the bar shows only BAR_TABS (ui/tabBar.tsx). Every other tab here is a real page reached from «المزيد» and from links; swapping a page into the bar is a one-line change in BAR_TABS. */}
+        {/* D-185: the bar shows only BAR_TABS (ui/tabBar.tsx). Every other tab here is a real page reached from «ملفك» and from links; swapping a page into the bar is a one-line change in BAR_TABS. */}
         <Tabs.Screen
           name="budgets"
           options={{ ...tab(s.navBudget, "wallet"), headerShown: false }}

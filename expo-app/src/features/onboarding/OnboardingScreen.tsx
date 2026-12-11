@@ -152,7 +152,7 @@ function Intro({ page, onPage }: { page: number; onPage: (p: number) => void }) 
   const intro: [IconName, string, string][] = [
     ['expenses', s.onbTitle1, s.onbBody1],
     ['analytics', s.onbTitle2, s.onbBody2],
-    ['savings', s.onbTitle3, s.onbBody3],
+    ['ciPiggyBank', s.onbTitle3, s.onbBody3],
   ];
   const [icon, title, body] = intro[page];
   return (
@@ -344,7 +344,7 @@ function PlanReview({ profile, currency, incomeMinor, auto, onBack }: { profile:
         {hasIncome ? (
           <Card>
             <Row style={{ alignItems: 'flex-start' }}>
-              <Icon name="savings" color={p.primary} />
+              <Icon name="ciPiggyBank" color={p.primary} />
               <View style={{ flex: 1 }}>
                 <T variant="subtitle" testID="plan.saving">
                   {s.planSaving(fmt(plan.monthlySavingMinor), formatPercent(plan.savingsRate))}

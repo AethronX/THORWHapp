@@ -52,7 +52,7 @@ export function Quiz({ onDone, initial, skipLabel, short = false }: { onDone: (p
       items: incomeOptions(answers.segment).map((id) => ({ id, label: incomeLabel[id][0], icon: incomeLabel[id][1] as IconName, selected: answers.incomeType === id, onPress: () => answer({ incomeType: id }) })),
     },
     living: { title: s.qLiving, items: pick([['family', s.livingFamily, 'catFamily'], ['rent', s.livingRent, 'catHousing'], ['dorm', s.livingDorm, 'catEducation']] as const, answers.living, 'living', (v) => `live.${v}`) },
-    debt: { title: s.qOwe, items: pick([['none', s.oweNone, 'savings'], ['some', s.oweSome, 'scales'], ['heavy', s.oweHeavy, 'catDebt']] as const, answers.owe, 'owe', (v) => `owe.${v}`) },
+    debt: { title: s.qOwe, items: pick([['none', s.oweNone, 'ciPiggyBank'], ['some', s.oweSome, 'scales'], ['heavy', s.oweHeavy, 'catDebt']] as const, answers.owe, 'owe', (v) => `owe.${v}`) },
     dependents: { title: s.qDependents, items: pick([['no', s.depNo, 'coins'], ['yes', s.depYes, 'catFamily']] as const, answers.dependents, 'dependents', (v) => `dep.${v}`) },
     buffer: { title: s.qBuffer, items: pick([['none', s.bufNone, 'hourglass'], ['short', s.bufShort, 'scales'], ['solid', s.bufSolid, 'shield']] as const, answers.buffer, 'buffer', (v) => `buf.${v}`) },
     focus: {
@@ -75,7 +75,7 @@ export function Quiz({ onDone, initial, skipLabel, short = false }: { onDone: (p
         [
           ['rarely', s.habitRarely, 'hourglass'],
           ['sometimes', s.habitSometimes, 'coins'],
-          ['regularly', s.habitRegularly, 'savings'],
+          ['regularly', s.habitRegularly, 'ciPiggyBank'],
         ] as [SavingHabit, string, IconName][]
       ).map(([id, label, icon]) => ({ id, label, icon, selected: answers.savingHabit === id, onPress: () => answer({ savingHabit: id }) })),
     },

@@ -34,7 +34,7 @@ export const en = {
   navTransactions: "Activity",
   navBudget: "Budget",
   navWealth: "Wealth",
-  navMore: "More",
+  navMore: "Profile",
   moreAdvanced: "More tools",
   moreAdvancedHide: "Hide tools",
   moreMoney: "Your money",
@@ -66,7 +66,7 @@ export const en = {
     "Add an expense with the + button: type the amount, pick a category, save.",
     "Or type it the way you say it, like «coffee 500 baisa».",
     "Home shows what you can spend today. Your summary shows the rest of the month.",
-    "Budget and goals have their own tabs. Every other page, and the settings, are in «More».",
+    "Budget and goals have their own tabs. Every other page, and the settings, are in «Profile».",
   ],
   income: "Income",
   expenses: "Expenses",
@@ -1784,7 +1784,7 @@ export const en = {
     "Tap + to choose what to add: an expense, income, a goal or a debt.",
   tourTabsTitle: "Move between sections",
   tourTabsBody:
-    "Transactions, budget, accounts and more. Goals, analytics, your summary, wealth and the rest are in More.",
+    "Transactions, budget, accounts and your profile. Goals, analytics, your summary, wealth and the rest are in Profile.",
   tourFirstTitle: "Start with your first expense",
   tourFirstBody:
     "Record anything you spent today and watch your daily number update right away.",

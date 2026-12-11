@@ -129,7 +129,7 @@ export default function Settings() {
 
   return (
     <Screen testID="settings">
-      {/* D-128: the settings live on their own page under «المزيد», so the tab shows pages, not switches. */}
+      {/* D-128: the settings live on their own page under «ملفك», so the tab shows pages, not switches. */}
       <Card>
         <NavRow
           icon="catOther"

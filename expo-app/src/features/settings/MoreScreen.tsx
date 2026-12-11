@@ -14,7 +14,7 @@ import { runJsonBackup } from './exportData';
 import { NavRow } from './settingsRows';
 
 /**
- * «المزيد» (D-128): the fifth tab. Every page that is not a tab, in three
+ * «ملفك» (D-128): the fifth tab. Every page that is not a tab, in three
  * named groups, and the settings as one row at the end — a list of doors,
  * not a wall of switches. Nothing here is also a tab.
  */
