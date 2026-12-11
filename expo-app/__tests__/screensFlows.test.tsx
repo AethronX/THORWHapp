@@ -162,6 +162,15 @@ describe('fixed monthly payments (D-173)', () => {
 });
 
 describe('accounts (D-177)', () => {
+  test('the + on the accounts tab leads with a new account (D-186)', async () => {
+    await seed();
+    open('/accounts');
+    await screen.findByTestId('accounts');
+    press('tabs.add');
+    press('addMenu.smart.account');
+    await screen.findByTestId('accounts.form');
+  });
+
   test('accounts tab: add two, move money between them, the net stays the same', async () => {
     await seed();
     open('/more');

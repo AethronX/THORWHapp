@@ -74,6 +74,8 @@ export type TabBarAdd = {
   testID: string;
   onPress: () => void;
   /** D-090: everything you can add, on a long press. */ menu?: TabBarAddItem[];
+  /** D-186: the menu item this tab is about; it becomes the top card and the long-press shortcut. */
+  focusKey?: string;
 };
 
 function useKeyboardOpen(): boolean {
@@ -113,7 +115,7 @@ function Shape({
 export const BAR_TABS: readonly string[] = [
   "index",
   "expenses",
-  "analytics",
+  "budgets",
   "accounts",
   "more",
 ];
@@ -289,6 +291,7 @@ export function FloatingTabBar({
         <AddMenu
           open={menuOpen}
           items={add.menu}
+          focusKey={add.focusKey}
           onClose={() => setMenuOpen(false)}
           bottom={bottom}
           shell={shell}
@@ -333,6 +336,7 @@ function Cross({ color, open }: { color: string; open: boolean }) {
 function AddMenu({
   open,
   items,
+  focusKey,
   onClose,
   bottom,
   shell,
@@ -340,6 +344,7 @@ function AddMenu({
 }: {
   open: boolean;
   items: TabBarAddItem[];
+  focusKey?: string;
   onClose: () => void;
   bottom: number;
   shell: ViewStyle;
@@ -366,14 +371,22 @@ function AddMenu({
 
   // The one thing most likely wanted now.
   const today = recentSpending(st).todayMinor;
+  const focusItem = items.find((it) => it.key === focusKey);
   const smart: {
     key: string;
     icon: IconName;
     title: string;
     sub: string;
     go: () => void;
-  } =
-    isViewingCurrentMonth(st) && st.incomes.length === 0
+  } = focusItem
+    ? {
+        key: focusItem.key,
+        icon: focusItem.icon,
+        title: focusItem.label,
+        sub: "",
+        go: focusItem.onPress,
+      }
+    : isViewingCurrentMonth(st) && st.incomes.length === 0
       ? {
           key: "income",
           icon: "income",
@@ -537,15 +550,17 @@ function AddMenu({
                     >
                       {smart.title}
                     </Text>
-                    <Text
-                      numberOfLines={2}
-                      style={{
-                        ...Type.small,
-                        color: p.onHeroMuted,
-                      }}
-                    >
-                      {smart.sub}
-                    </Text>
+                    {smart.sub !== "" && (
+                      <Text
+                        numberOfLines={2}
+                        style={{
+                          ...Type.small,
+                          color: p.onHeroMuted,
+                        }}
+                      >
+                        {smart.sub}
+                      </Text>
+                    )}
                   </View>
                 </PressScale>
               </Animated.View>

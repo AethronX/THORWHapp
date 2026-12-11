@@ -1684,7 +1684,7 @@ export const en = {
     "Tap + to choose what to add: an expense, income, a goal or a debt.",
   tourTabsTitle: "Move between sections",
   tourTabsBody:
-    "Transactions, analytics, accounts and more. Budget, goals, your summary, wealth and the rest are in More.",
+    "Transactions, budget, accounts and more. Goals, analytics, your summary, wealth and the rest are in More.",
   tourFirstTitle: "Start with your first expense",
   tourFirstBody:
     "Record anything you spent today and watch your daily number update right away.",

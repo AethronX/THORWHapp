@@ -1,40 +1,77 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { View } from "react-native";
 
-import { parseAmount } from '../../core/amountParser';
-import { ACCOUNT_KINDS, type AccountKind, canAddAccount, netBalance } from '../../domain/accounts';
-import { limitReached } from '../../domain/entitlements';
-import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Button, Card, Chip, confirm, EmptyState, Field, Row, runGuarded, Screen, T } from '../../ui/components';
-import { HeroHeader } from '../../ui/heroBand';
-import { amountErrorText, currencySymbol, formatDayShort } from '../../ui/format';
-import { Space } from '../../ui/theme';
+import { parseAmount } from "../../core/amountParser";
+import {
+  ACCOUNT_KINDS,
+  type AccountKind,
+  canAddAccount,
+  netBalance,
+} from "../../domain/accounts";
+import { limitReached } from "../../domain/entitlements";
+import { useAppState, useController, useUi } from "../../ui/AppContext";
+import {
+  Button,
+  Card,
+  Chip,
+  confirm,
+  EmptyState,
+  Field,
+  Row,
+  runGuarded,
+  Screen,
+  T,
+} from "../../ui/components";
+import { HeroHeader } from "../../ui/heroBand";
+import {
+  amountErrorText,
+  currencySymbol,
+  formatDayShort,
+} from "../../ui/format";
+import { Space } from "../../ui/theme";
 
 /** D-177: where the money sits, and moving it between places (a transfer is neither income nor spending). */
 export default function Accounts() {
   const st = useAppState();
   const c = useController();
   const { s, money } = useUi();
-  const [mode, setMode] = useState<'none' | 'add' | 'move'>('none');
-  const [name, setName] = useState('');
-  const [kind, setKind] = useState<AccountKind>('bank');
-  const [amount, setAmount] = useState('');
+  const params = useLocalSearchParams<{ add?: string }>();
+  const [mode, setMode] = useState<"none" | "add" | "move">(
+    params.add ? "add" : "none",
+  );
+  // D-186: the + on this tab (or its menu) opens the new-account form.
+  const [seenAdd, setSeenAdd] = useState<string | undefined>(params.add);
+  if (params.add !== seenAdd) {
+    setSeenAdd(params.add);
+    if (params.add) setMode("add");
+  }
+  useEffect(() => {
+    if (params.add) router.setParams({ add: undefined });
+  }, [params.add]);
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState<AccountKind>("bank");
+  const [amount, setAmount] = useState("");
   const [fromId, setFromId] = useState<number | null>(null);
   const [toId, setToId] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const parsed = parseAmount(amount, st.currency);
-  const blankOk = amount.trim() === '';
-  const error = submitted && !parsed.ok && !(mode === 'add' && blankOk) ? amountErrorText(parsed.error, st.currency, s) : null;
-  const kindLabel = (k: AccountKind) => (s as unknown as Record<string, string>)[`accKind_${k}`];
-  const nameOf = (id: number) => st.accounts.find((a) => a.id === id)?.name ?? '';
+  const blankOk = amount.trim() === "";
+  const error =
+    submitted && !parsed.ok && !(mode === "add" && blankOk)
+      ? amountErrorText(parsed.error, st.currency, s)
+      : null;
+  const kindLabel = (k: AccountKind) =>
+    (s as unknown as Record<string, string>)[`accKind_${k}`];
+  const nameOf = (id: number) =>
+    st.accounts.find((a) => a.id === id)?.name ?? "";
   const from = fromId ?? st.accounts[0]?.id ?? null;
   const to = toId ?? st.accounts.find((a) => a.id !== from)?.id ?? null;
 
   const close = () => {
-    setMode('none');
-    setName('');
-    setAmount('');
+    setMode("none");
+    setName("");
+    setAmount("");
     setSubmitted(false);
   };
 
@@ -43,28 +80,74 @@ export default function Accounts() {
     if (!name.trim() || (!blankOk && !parsed.ok)) return;
     // For a card the number typed is what is owed, so it is stored as a negative balance.
     const typed = blankOk || !parsed.ok ? 0 : parsed.minor;
-    if (await runGuarded(() => c.addAccount({ name, kind, openingMinor: kind === 'card' ? -typed : typed }), s.errGeneric)) close();
+    if (
+      await runGuarded(
+        () =>
+          c.addAccount({
+            name,
+            kind,
+            openingMinor: kind === "card" ? -typed : typed,
+          }),
+        s.errGeneric,
+      )
+    )
+      close();
   }
 
   async function saveTransfer() {
     setSubmitted(true);
     if (!parsed.ok || from == null || to == null || from === to) return;
-    if (await runGuarded(() => c.addTransfer({ fromId: from, toId: to, amountMinor: parsed.minor }), s.errGeneric)) close();
+    if (
+      await runGuarded(
+        () =>
+          c.addTransfer({ fromId: from, toId: to, amountMinor: parsed.minor }),
+        s.errGeneric,
+      )
+    )
+      close();
   }
 
   async function hide(id: number) {
-    if (await confirm({ title: s.accHideConfirm, confirmLabel: s.accHide, cancelLabel: s.cancel, destructive: true })) await runGuarded(() => c.archiveAccount(id), s.errGeneric);
+    if (
+      await confirm({
+        title: s.accHideConfirm,
+        confirmLabel: s.accHide,
+        cancelLabel: s.cancel,
+        destructive: true,
+      })
+    )
+      await runGuarded(() => c.archiveAccount(id), s.errGeneric);
   }
 
   const amountField = (label: string) => (
-    <Field testID="accounts.amount" label={label} keyboardType="decimal-pad" value={amount} onChangeText={setAmount} suffix={currencySymbol(st.currency, st.locale, st.classicSign)} error={error} ltr />
+    <Field
+      testID="accounts.amount"
+      label={label}
+      keyboardType="decimal-pad"
+      value={amount}
+      onChangeText={setAmount}
+      suffix={currencySymbol(st.currency, st.locale, st.classicSign)}
+      error={error}
+      ltr
+    />
   );
-  const picker = (label: string, value: number | null, set: (id: number) => void, tid: string) => (
+  const picker = (
+    label: string,
+    value: number | null,
+    set: (id: number) => void,
+    tid: string,
+  ) => (
     <>
       <T variant="label">{label}</T>
-      <Row style={{ flexWrap: 'wrap' }} gap={Space.xs}>
+      <Row style={{ flexWrap: "wrap" }} gap={Space.xs}>
         {st.accounts.map((a) => (
-          <Chip key={a.id} testID={`${tid}.${a.id}`} label={a.name} selected={value === a.id} onPress={() => set(a.id)} />
+          <Chip
+            key={a.id}
+            testID={`${tid}.${a.id}`}
+            label={a.name}
+            selected={value === a.id}
+            onPress={() => set(a.id)}
+          />
         ))}
       </Row>
     </>
@@ -76,7 +159,9 @@ export default function Accounts() {
       <T variant="small" muted>
         {s.accHint}
       </T>
-      {st.accounts.length === 0 && mode === 'none' && <EmptyState icon="wallet" title={s.accEmpty} />}
+      {st.accounts.length === 0 && mode === "none" && (
+        <EmptyState icon="wallet" title={s.accEmpty} />
+      )}
       {st.accounts.length > 1 && (
         <Card testID="accounts.total">
           <T variant="small" muted>
@@ -87,7 +172,7 @@ export default function Accounts() {
       )}
       {st.accounts.map((a) => (
         <Card key={a.id} testID={`accounts.item.${a.id}`}>
-          <Row style={{ justifyContent: 'space-between' }}>
+          <Row style={{ justifyContent: "space-between" }}>
             <View style={{ flex: 1, gap: Space.xxs }}>
               <T variant="subtitle">{a.name}</T>
               <T variant="small" muted>
@@ -96,58 +181,123 @@ export default function Accounts() {
             </View>
             <T variant="subtitle">{money(a.balanceMinor)}</T>
           </Row>
-          {st.accounts.length > 1 && <Button kind="text" label={s.accHide} onPress={() => hide(a.id)} testID={`accounts.hide.${a.id}`} />}
+          {st.accounts.length > 1 && (
+            <Button
+              kind="text"
+              label={s.accHide}
+              onPress={() => hide(a.id)}
+              testID={`accounts.hide.${a.id}`}
+            />
+          )}
         </Card>
       ))}
       {st.transfers.length > 0 && (
         <Card title={s.accRecent} testID="accounts.transfers">
           {st.transfers.slice(0, 8).map((t) => (
-            <Row key={t.id} style={{ justifyContent: 'space-between' }}>
+            <Row key={t.id} style={{ justifyContent: "space-between" }}>
               <View style={{ flex: 1 }}>
-                <T variant="small">{s.accMoved(nameOf(t.fromId), nameOf(t.toId))}</T>
+                <T variant="small">
+                  {s.accMoved(nameOf(t.fromId), nameOf(t.toId))}
+                </T>
                 <T variant="small" muted>
                   {formatDayShort(t.day, st.locale)} · {money(t.amountMinor)}
                 </T>
               </View>
-              <Button kind="text" label={s.delete} onPress={() => runGuarded(() => c.deleteTransfer(t.id), s.errGeneric)} testID={`accounts.transfer.delete.${t.id}`} />
+              <Button
+                kind="text"
+                label={s.delete}
+                onPress={() =>
+                  runGuarded(() => c.deleteTransfer(t.id), s.errGeneric)
+                }
+                testID={`accounts.transfer.delete.${t.id}`}
+              />
             </Row>
           ))}
         </Card>
       )}
-      {mode === 'add' && (
+      {mode === "add" && (
         <Card title={s.accAdd} testID="accounts.form">
-          <Field testID="accounts.name" label={s.accName} value={name} onChangeText={setName} maxLength={30} autoFocus />
+          <Field
+            testID="accounts.name"
+            label={s.accName}
+            value={name}
+            onChangeText={setName}
+            maxLength={30}
+            autoFocus
+          />
           <T variant="label">{s.accType}</T>
-          <Row style={{ flexWrap: 'wrap' }} gap={Space.xs}>
+          <Row style={{ flexWrap: "wrap" }} gap={Space.xs}>
             {ACCOUNT_KINDS.map((k) => (
-              <Chip key={k} testID={`accounts.kind.${k}`} label={kindLabel(k)} selected={kind === k} onPress={() => setKind(k)} />
+              <Chip
+                key={k}
+                testID={`accounts.kind.${k}`}
+                label={kindLabel(k)}
+                selected={kind === k}
+                onPress={() => setKind(k)}
+              />
             ))}
           </Row>
-          {amountField(kind === 'card' ? s.accOpeningCard : s.accOpening)}
-          <Row style={{ flexWrap: 'wrap' }}>
-            <Button label={s.save} onPress={saveAccount} testID="accounts.save" />
-            <Button kind="text" label={s.cancel} onPress={close} testID="accounts.cancel" />
+          {amountField(kind === "card" ? s.accOpeningCard : s.accOpening)}
+          <Row style={{ flexWrap: "wrap" }}>
+            <Button
+              label={s.save}
+              onPress={saveAccount}
+              testID="accounts.save"
+            />
+            <Button
+              kind="text"
+              label={s.cancel}
+              onPress={close}
+              testID="accounts.cancel"
+            />
           </Row>
         </Card>
       )}
-      {mode === 'move' && (
+      {mode === "move" && (
         <Card title={s.accTransfer} testID="accounts.moveForm">
-          {picker(s.accFrom, from, setFromId, 'accounts.from')}
-          {picker(s.accTo, to, setToId, 'accounts.to')}
+          {picker(s.accFrom, from, setFromId, "accounts.from")}
+          {picker(s.accTo, to, setToId, "accounts.to")}
           {amountField(s.amount)}
           <T variant="small" muted>
             {s.accTransferNote}
           </T>
-          <Row style={{ flexWrap: 'wrap' }}>
-            <Button label={s.save} onPress={saveTransfer} testID="accounts.moveSave" />
-            <Button kind="text" label={s.cancel} onPress={close} testID="accounts.cancel" />
+          <Row style={{ flexWrap: "wrap" }}>
+            <Button
+              label={s.save}
+              onPress={saveTransfer}
+              testID="accounts.moveSave"
+            />
+            <Button
+              kind="text"
+              label={s.cancel}
+              onPress={close}
+              testID="accounts.cancel"
+            />
           </Row>
         </Card>
       )}
-      {mode === 'none' && (
-        <Row style={{ flexWrap: 'wrap' }}>
-          {canAddAccount(st.accounts.length) && <Button label={s.accAdd} icon="add" onPress={() => (limitReached('accounts', st.accounts.length, st.plus) ? router.push('/plus') : setMode('add'))} testID="accounts.add" />}
-          {st.accounts.length > 1 && <Button kind="tonal" label={s.accTransfer} onPress={() => setMode('move')} testID="accounts.move" />}
+      {mode === "none" && (
+        <Row style={{ flexWrap: "wrap" }}>
+          {canAddAccount(st.accounts.length) && (
+            <Button
+              label={s.accAdd}
+              icon="add"
+              onPress={() =>
+                limitReached("accounts", st.accounts.length, st.plus)
+                  ? router.push("/plus")
+                  : setMode("add")
+              }
+              testID="accounts.add"
+            />
+          )}
+          {st.accounts.length > 1 && (
+            <Button
+              kind="tonal"
+              label={s.accTransfer}
+              onPress={() => setMode("move")}
+              testID="accounts.move"
+            />
+          )}
         </Row>
       )}
     </Screen>

@@ -4,10 +4,19 @@ import type { ColorValue } from "react-native";
 import { useUi } from "../../ui/AppContext";
 import { PhIcon, type IconName } from "../../ui/icons";
 import { NotificationSync } from "../../ui/NotificationSync";
-import { FloatingTabBar, type TabBarAdd, type TabBarAddItem } from "../../ui/tabBar";
+import {
+  FloatingTabBar,
+  type TabBarAdd,
+  type TabBarAddItem,
+} from "../../ui/tabBar";
 import { Fonts } from "../../ui/theme";
 
 /** The testIDs the floating add buttons had before they moved into the bar (D-079). */
+const FOCUS: Record<string, string> = {
+  budgets: "budget",
+  accounts: "account",
+  goals: "goal",
+};
 const ADD_ID: Record<string, string> = {
   index: "dashboard.addExpense",
   expenses: "expenses.add",
@@ -44,18 +53,54 @@ export default function TabsLayout() {
   });
   /** Everything you can add, on a long press of + (D-090). */
   const menu: TabBarAddItem[] = [
-    { key: "expense", icon: "expense", label: s.addExpense, onPress: () => router.push("/quick-add") },
-    { key: "income", icon: "income", label: s.addIncome, onPress: () => router.push("/income") },
-    { key: "goal", icon: "target", label: s.addGoal, onPress: () => router.push("/goal/new") },
-    { key: "budget", icon: "wallet", label: s.addBudget, onPress: () => router.push("/budgets") },
-    { key: "debt", icon: "scales", label: s.addDebt, onPress: () => router.push("/debt/new") },
+    {
+      key: "expense",
+      icon: "expense",
+      label: s.addExpense,
+      onPress: () => router.push("/quick-add"),
+    },
+    {
+      key: "income",
+      icon: "income",
+      label: s.addIncome,
+      onPress: () => router.push("/income"),
+    },
+    {
+      key: "goal",
+      icon: "target",
+      label: s.addGoal,
+      onPress: () => router.push("/goal/new"),
+    },
+    {
+      key: "budget",
+      icon: "wallet",
+      label: s.addBudget,
+      onPress: () => router.push("/budgets"),
+    },
+    {
+      key: "account",
+      icon: "savings",
+      label: s.accAdd,
+      onPress: () => router.push("/accounts?add=1"),
+    },
+    {
+      key: "debt",
+      icon: "scales",
+      label: s.addDebt,
+      onPress: () => router.push("/debt/new"),
+    },
   ];
   /** The add circle beside the tabs: an expense, with everything else on a long press. */
   const addFor = (route: string): TabBarAdd => ({
     label: s.addExpense,
     testID: ADD_ID[route] ?? "tabs.add",
-    onPress: () => router.push("/quick-add"),
+    // D-186: on Budget and Accounts the + leads with that page's own add; a long press does it at once.
+    onPress: () =>
+      (FOCUS[route]
+        ? menu.find((m) => m.key === FOCUS[route])?.onPress
+        : undefined)?.() ?? router.push("/quick-add"),
     menu,
+    focusKey: FOCUS[route],
   });
   /*
    * Apple's material on the navigation layer only (D-057): the bar floats over
@@ -91,16 +136,40 @@ export default function TabsLayout() {
         />
         <Tabs.Screen
           name="expenses"
-          options={{ ...tab(s.navTransactions, "expenses"), headerShown: false }}
+          options={{
+            ...tab(s.navTransactions, "expenses"),
+            headerShown: false,
+          }}
         />
-        <Tabs.Screen name="analytics" options={{ ...tab(s.navAnalytics, "analytics"), headerShown: false }} />
-        <Tabs.Screen name="accounts" options={{ ...tab(s.accTitle, "savings"), headerShown: false }} />
-        <Tabs.Screen name="summary" options={{ ...tab(s.summaryTitle, "summary"), headerShown: false }} />
-        <Tabs.Screen name="wealth" options={{ ...tab(s.navWealth, "coins"), headerShown: false }} />
+        <Tabs.Screen
+          name="analytics"
+          options={{ ...tab(s.navAnalytics, "analytics"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="accounts"
+          options={{ ...tab(s.accTitle, "savings"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="summary"
+          options={{ ...tab(s.summaryTitle, "summary"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="wealth"
+          options={{ ...tab(s.navWealth, "coins"), headerShown: false }}
+        />
         {/* D-185: the bar shows only BAR_TABS (ui/tabBar.tsx). Every other tab here is a real page reached from «المزيد» and from links; swapping a page into the bar is a one-line change in BAR_TABS. */}
-        <Tabs.Screen name="budgets" options={{ ...tab(s.navBudget, "wallet"), headerShown: false }} />
-        <Tabs.Screen name="goals" options={{ ...tab(s.navGoals, "goals"), headerShown: false }} />
-        <Tabs.Screen name="more" options={{ ...tab(s.navMore, "profile"), headerShown: false }} />
+        <Tabs.Screen
+          name="budgets"
+          options={{ ...tab(s.navBudget, "wallet"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="goals"
+          options={{ ...tab(s.navGoals, "goals"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="more"
+          options={{ ...tab(s.navMore, "profile"), headerShown: false }}
+        />
       </Tabs>
     </>
   );
