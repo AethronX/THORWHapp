@@ -48,6 +48,25 @@ export function HomeTop() {
     </Pressable>
   );
 
+  // D-207: bank messages waiting for a tap — a quiet badge beside the eye, nothing at all when none wait.
+  const waiting = st.pendingAuto.length;
+  const pendingBadge =
+    waiting > 0 ? (
+      <Pressable
+        testID="home.pending"
+        accessibilityRole="button"
+        accessibilityLabel={s.autoHomeRow(waiting)}
+        hitSlop={8}
+        onPress={() => router.push('/auto')}
+        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14) }}
+      >
+        <Icon name="sparkle" size={IconSize.sm} weight="regular" color={p.onHero} />
+        <View style={{ position: 'absolute', top: -4, end: -4, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, backgroundColor: p.heroAccent, alignItems: 'center', justifyContent: 'center' }}>
+          <T variant="small" color="#0E3B2B" style={{ fontSize: 10, lineHeight: 14 }}>{String(waiting)}</T>
+        </View>
+      </Pressable>
+    ) : null;
+
   return (
     <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: Space.lg, gap: Space.sm }}>
       <Wallpaper />
@@ -65,6 +84,7 @@ export function HomeTop() {
             {s.heroLeft}
           </T>
           {eye}
+          {pendingBadge}
         </Row>
         {safe ? (
           <View

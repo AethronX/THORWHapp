@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import { Space } from '../../ui/theme';
 
 import { isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState } from '../../ui/AppContext';
@@ -9,7 +8,6 @@ import { Attention } from './HomeSections';
 import { HomeTop } from './HomeTop';
 import { WeekStamps } from './WeekStamps';
 import { QuickBar } from './QuickBar';
-import { PendingRow } from './PendingRow';
 import { RecentCard } from './RecentCard';
 
 /*
@@ -31,10 +29,7 @@ export default function Dashboard() {
         {/* D-206: the simplest home — the number, one-tap logging, the one thing to watch, the latest records, a small streak strip. */}
         {current && (
           <Reveal index={1}>
-            <View style={{ gap: Space.md }}>
-              <QuickBar />
-              <PendingRow />
-            </View>
+            <QuickBar />
           </Reveal>
         )}
         <Reveal index={2}>

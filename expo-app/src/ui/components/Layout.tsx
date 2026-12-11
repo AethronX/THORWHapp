@@ -69,16 +69,17 @@ export function ScreenHeader({ title, month = true, action, onHero = false, hijr
  * a screen reads as a few named parts instead of a wall of equal cards (D-064).
  */
 export function SectionHeader({ title, sub, action, testID }: { title: string; sub?: ReactNode; action?: ReactNode; testID?: string }) {
+  // The title and its action share one row; the sub-line sits under it. A long sub-line used to push the title off its edge on a real phone.
   return (
-    <Row testID={testID} style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: Space.sm }}>
-      <View style={{ flex: 1, gap: Space.xxs }}>
-        <View accessibilityRole="header">
+    <View testID={testID} style={{ marginTop: Space.sm, gap: Space.xxs }}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <View accessibilityRole="header" style={{ flex: 1 }}>
           <T variant="title">{title}</T>
         </View>
-        {sub}
-      </View>
-      {action}
-    </Row>
+        {action}
+      </Row>
+      {sub}
+    </View>
   );
 }
 
