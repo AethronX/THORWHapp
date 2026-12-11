@@ -2233,3 +2233,15 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 **Tuned for the 18–45 audience.** The first flat gold (#E9B949 with a #C9962F shade) looked dull next to the bright, flat colours of the fintech apps this age group uses. The gold is now warmer and brighter (#F4BF3A with a #D9951C shade), and the coin is about 10 % larger and lighter (#FFE37A), so the reward reads first. The brand green #0F513F stays, so the icon still matches the splash screen and the app. A brighter green was tried and rejected because it would drift from the brand. The coin's top stays inside Android's 66 % safe zone.
 
 **Not verified on a phone.**
+
+## D-198 — The app icon is locked
+
+**Why (owner).** Notion and Duolingo kept one simple mark from the start. People find an app by its icon. Every change costs that recognition, and the cost grows after launch.
+
+**Rule.** The mark is fixed: a flat gold money bag tied with deep green, a light-gold coin going into its mouth, on flat brand green #0F513F (D-197). It gets no seasonal versions, no tweaks between releases and no redraws. The same mark is used in the app icon, the splash screens, the share card and any marketing.
+
+**The only exception.** Before launch, the 5-second test and the store experiments (D-196) may pick one of the bundled alternates. After launch, any change needs a new decision from the owner, backed by test data. Small refinements that keep the same shapes and colours are allowed only to meet a new platform requirement, such as a new iOS icon format.
+
+**Guard.** `__tests__/iconLock.test.ts` fails if `assets/brand/icon.svg` changes. Its hash may be updated only together with a new decision in this file.
+
+**A note on the examples.** Duolingo has polished its owl several times, and Notion has made small refinements. What never changed is the core idea, its shapes and its colours. That is what this rule locks here.
