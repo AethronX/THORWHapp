@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { principleScore } from '../../domain/principles';
-import { expenseTotal, health, incomeTotal, isViewingCurrentMonth, freedom, moneyMachine, persona, principles, readiness, upcoming, type UpcomingPayment, wealth } from '../../state/selectors';
+import { expenseTotal, health, incomeTotal, isViewingCurrentMonth, moneyMachine, readiness, upcoming, type UpcomingPayment, wealth } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Card, type ChipTone, Icon, IconChip, IconName, SectionHeader, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -9,7 +8,7 @@ import { categoryLabel } from '../../ui/format';
 import { PressScale } from '../../ui/motion';
 import { IconSize, Space } from '../../ui/theme';
 
-type TileRoute = '/analytics' | '/money' | '/goals' | '/wealth' | '/persona' | '/principles' | '/invest' | '/budgets' | '/freedom';
+type TileRoute = '/analytics' | '/money' | '/goals' | '/wealth' | '/invest' | '/budgets';
 
 interface TileSpec {
   testID: string;
@@ -35,20 +34,6 @@ export function Overview({ noBudgets }: { noBudgets: boolean }) {
   const { s, p, money, say } = useUi();
   const current = isViewingCurrentMonth(st);
   const tiles: TileSpec[] = [];
-
-  if (current) {
-    // The north star (D-074): days of freedom, first in the grid.
-    const r = freedom(st).runway;
-    tiles.push({
-      testID: 'home.freedom',
-      icon: 'freedom',
-      tone: r.status === 'ok' && r.reached ? 'positive' : r.status === 'ok' ? 'brand' : 'neutral',
-      title: s.freedomTitle,
-      value: r.status === 'ok' ? s.freedomDays(r.days) : s.tileNeedsData,
-      sub: r.status === 'ok' ? (r.reached ? s.freedomLevel[r.reached] : s.freedomFirst) : undefined,
-      to: '/freedom',
-    });
-  }
 
   if (incomeTotal(st) > 0 || expenseTotal(st) > 0) {
     const h = health(st);
@@ -128,25 +113,7 @@ export function Overview({ noBudgets }: { noBudgets: boolean }) {
       to: '/invest',
     });
 
-    const score = principleScore(principles(st));
-    tiles.push({
-      testID: 'home.principles',
-      icon: 'book',
-      tone: score.judged === 0 ? 'neutral' : 'brand',
-      title: s.principlesTitle,
-      value: score.judged === 0 ? s.tileDiscover : s.tileOf(score.good, score.judged),
-      to: '/principles',
-    });
 
-    const per = persona(st);
-    tiles.push({
-      testID: 'home.persona',
-      icon: 'sparkle',
-      tone: per.status === 'needsData' ? 'neutral' : 'brand',
-      title: s.personaTitle,
-      value: per.status === 'needsData' ? s.tileNeedsData : s.personaName[per.key],
-      to: '/persona',
-    });
 
     if (noBudgets) {
       tiles.push({ testID: 'dashboard.budgets', icon: 'hourglass', tone: 'brand', title: s.budgetsTitle, value: s.setBudgets, to: '/budgets' });

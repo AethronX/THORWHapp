@@ -177,7 +177,6 @@ export default function Review() {
           ) : (
             <T muted>{s.freedomNeedsData}</T>
           )}
-          <Button kind="text" icon="freedom" label={s.freedomLadder} onPress={() => router.push('/freedom')} testID="review.openFreedom" style={{ alignSelf: 'flex-start' }} />
         </Card>
 
         <Card title={s.reviewNext} testID="review.next">

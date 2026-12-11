@@ -333,28 +333,6 @@ describe('categories', () => {
   });
 });
 
-describe('persona', () => {
-  test('too little data: an honest empty state with a way to add', async () => {
-    await seed();
-    open('/persona');
-    await screen.findByTestId('persona.empty');
-    expect(screen.getByTestId('persona.add')).toBeTruthy();
-  });
-
-  test('with enough history: a name, traits and their basis', async () => {
-    const days: [string, number, number, number][] = [];
-    for (const m of [9, 10, 11]) for (const d of [2, 5, 9, 12, 16, 19, 23, 26]) days.push([d % 2 ? 'food' : 'transport', 4 + (d % 5), m, d]);
-    await seed({ expenses: days });
-    open('/persona');
-    await screen.findByTestId('persona');
-    await waitFor(() => expect(screen.queryByTestId('persona.empty')).toBeNull());
-    expect(screen.getByTestId('persona.name')).toBeTruthy();
-    // What the name is based on now sits on the guide page, one tap from the header (D-116).
-    press('header.guide');
-    expect(await screen.findByTestId('guide.persona')).toBeTruthy();
-  });
-});
-
 describe('ask', () => {
   test('a typed question gets an answer card; suggestions are offered', async () => {
     await seed({ expenses: [['food', 12, 12, 3], ['food', 8, 12, 7]] });
@@ -435,14 +413,11 @@ describe('settings', () => {
       ['more.budgets', 'budgets'],
       ['more.goals', 'goals'],
       ['more.invest', 'invest'],
-      ['more.freedom', 'freedom'],
       ['more.summary', 'summary'],
       ['more.wealth', 'wealth'],
       ['more.review', 'review'],
       ['more.money', 'money'],
-      ['more.persona', 'persona'],
       ['more.ask', 'ask'],
-      ['more.principles', 'principles'],
       ['more.plan', 'plan'],
       ['more.guide', 'guide'],
       ['more.settings', 'settings'],
@@ -556,11 +531,11 @@ describe('one look on every page (D-104)', () => {
     open('/');
     await screen.findByTestId('dashboard');
     expect(screen.queryByTestId('header.back')).toBeNull();
-    // D-185: analytics became a tab, so the pushed page here is the freedom page.
-    await act(() => router.push('/freedom'));
-    await screen.findByTestId('freedom');
+    // D-185/D-190: tabs are not pushed pages, so push the invest page.
+    await act(() => router.push('/invest'));
+    await screen.findByTestId('invest');
     expect(screen.getByLabelText(ar.back)).toBeTruthy();
-    expect(screen.getAllByText(ar.freedomTitle).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(ar.investTitle).length).toBeGreaterThan(0);
     press('header.back');
     await screen.findByTestId('dashboard');
   });
@@ -613,18 +588,15 @@ describe('choosing the date of an expense (D-144)', () => {
 describe('less reading (D-109)', () => {
   test('explanations sit on their own page, one tap from the header (D-116)', async () => {
     await seed({ expenses: [['food', 5, 11, 2]] });
-    open('/freedom');
-    await screen.findByTestId('freedom');
-    const ar = STRINGS.ar;
-    expect(screen.queryByText(ar.freedomHow)).toBeNull();
+    open('/invest');
+    await screen.findByTestId('invest');
     press('header.guide');
     await screen.findByTestId('guide');
-    expect(screen.getByTestId('guide.freedom')).toBeTruthy();
-    expect(screen.getByText(ar.freedomHow)).toBeTruthy();
+    expect(screen.getByTestId('guide.invest')).toBeTruthy();
     // Only the topic asked for; the rest is one tap away.
-    expect(screen.queryByTestId('guide.invest')).toBeNull();
+    expect(screen.queryByTestId('guide.plan')).toBeNull();
     press('guide.all');
-    expect(await screen.findByTestId('guide.invest')).toBeTruthy();
+    expect(await screen.findByTestId('guide.plan')).toBeTruthy();
   });
 });
 

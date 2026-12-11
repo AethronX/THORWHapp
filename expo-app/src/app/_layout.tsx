@@ -126,11 +126,8 @@ function Root() {
           <Stack.Screen name="categories" options={{ title: s.categories }} />
           <Stack.Screen name="profile" options={{ title: s.yourPlan, headerShown: false }} />
           <Stack.Screen name="expense/[id]" options={{ ...modal, title: s.addExpense }} />
-          <Stack.Screen name="principles" options={{ title: s.principlesTitle }} />
-          <Stack.Screen name="persona" options={{ title: s.personaTitle }} />
           <Stack.Screen name="invest" options={{ title: s.investTitle }} />
           <Stack.Screen name="invest-calc" options={{ title: s.investCalcTitle }} />
-          <Stack.Screen name="freedom" options={{ title: s.freedomTitle }} />
           <Stack.Screen name="review" options={{ title: s.reviewTitle }} />
           <Stack.Screen name="notifications" options={{ title: s.notifyTitle }} />
           <Stack.Screen name="country" options={{ title: s.countryTitle }} />
