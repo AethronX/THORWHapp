@@ -640,6 +640,9 @@ describe('celebration and share (D-193)', () => {
     expect(await screen.findByTestId('home.stamps.celebrate')).toBeTruthy();
     expect(screen.getByTestId('home.stamps.share')).toBeTruthy();
     expect(screen.getByTestId('home.stamps.streak').props.children).toBe('3');
+    // D-199: full-screen celebration with the big number and the next step on the ladder (7 days).
+    expect(screen.getByTestId('celebrate.number').props.children).toBe('3');
+    expect(String(screen.getByTestId('celebrate.next').props.children)).toMatch(/7/);
     // The shared image (D-194): drawn with the number and no money figure, sent as a PNG.
     expect(screen.getByTestId('shareCard.number', { includeHiddenElements: true }).props.children).toBe('3');
     press('home.stamps.share');

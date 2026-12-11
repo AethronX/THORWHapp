@@ -420,6 +420,9 @@ export const ar: Strings = {
   milestoneTitle: (n) => `${arDays(n)} على التوالي!`,
   milestoneBody: "عادة صغيرة تبني وعي مالي. شاركها وشجّع واحد من أصحابك يبدأ.",
   milestoneShare: "شارك إنجازك",
+  celebrateContinue: "متابعة",
+  celebrateNext: (t) => `خطوتك الجاية: ${arDays(t)}`,
+  celebrateTop: "وصلت لأعلى درجة. سنة كاملة تعرف وين تروح فلوسك.",
   milestoneShareText: (n) =>
     `سجّلت ${arDays(n)} على التوالي في ثروتي، التطبيق اللي يفهم وضعك المالي ويشتغل بدون إنترنت وبياناتك تبقى على جوالك. جرّبه!`,
   qGoal: "ما أهم شي لك الحين؟",

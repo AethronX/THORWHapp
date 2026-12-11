@@ -2245,3 +2245,18 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 **Guard.** `__tests__/iconLock.test.ts` fails if `assets/brand/icon.svg` changes. Its hash may be updated only together with a new decision in this file.
 
 **A note on the examples.** Duolingo has polished its owl several times, and Notion has made small refinements. What never changed is the core idea, its shapes and its colours. That is what this rule locks here.
+
+## D-199 — Full-screen celebration at each streak step
+
+**Why.** Next on the daily-loop plan (`docs/DAILY_LOOP.md`). The reward was a small box on top of the home card, easy to miss. A full screen marks the moment once, as Duolingo does, so the step feels earned.
+
+**What.**
+- When today counts and the streak lands exactly on a step (3, 7, 14, 30, 60, 100, 200, 365), `features/home/Celebration.tsx` opens as a full-screen modal.
+- It uses the share card's flat brand green with gold, whatever the theme: a gold disc with the flame, the number very large, «أيام متتالية», the title, one line of encouragement, and the next step on the ladder («خطوتك الجاية: 7 أيام»). At 365 it says the ladder is complete instead.
+- Motion: a ring of twelve gold and white dots bursts outward once and the number springs in, with a success haptic. Under reduced motion everything appears still.
+- «شارك إنجازك» sends the image card (D-194). «متابعة», or the Android back button, closes the screen. Either action hides this step for good (`share:<step>`), as before.
+- No money figure, no countdown, no pressure (D-192 rules). The background is flat; the gold dots are the only decoration (D-073).
+
+**Tests.** The existing celebration flows still pass. They now also check the big number and the next step. Full jest 905 passing; tsc and lint clean.
+
+**Not verified visually.** A web preview could not be rendered here because the web build of the database would not open in this environment. Nothing has been seen on a phone. Check it in Expo Go by reaching a 3-day streak, or by tapping «لم أصرف شيئاً» on the third day.

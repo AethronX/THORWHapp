@@ -1,8 +1,9 @@
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import * as Sharing from "expo-sharing";
-import { Animated, Platform, Pressable, Share, View } from "react-native";
+import { Animated, Platform, Share, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
-import { CARD_H, CARD_W, ShareCard } from "./ShareCard";
+import { Celebration } from "./Celebration";
+import { CARD_H, CARD_W } from "./ShareCard";
 import {
   dayInsight,
   nextStep,
@@ -11,7 +12,7 @@ import {
 } from "../../domain/dailyLoop";
 import { recordingStreak } from "../../domain/persona";
 import { useAppState, useController, useUi } from "../../ui/AppContext";
-import { Button, Icon, runGuarded, T } from "../../ui/components";
+import { Icon, runGuarded, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
 import { useReducedMotion } from "../../ui/motion";
 import { IconSize, Radii, Space } from "../../ui/theme";
@@ -21,8 +22,8 @@ const DOT = 38;
 /**
  * D-192/D-193 — the daily loop on Home, drawn like the apps people open every day: a big streak number
  * beside a flame, a bar to the next step, seven day stamps with today ringed, one true line about today.
- * When a real step is reached (3, 7, 14, 30 … days) a celebration with «share» sits on top of the card;
- * the shared text carries no money figure. No countdowns and no guilt: a missed day is an empty stamp.
+ * When a real step is reached (3, 7, 14, 30 … days) a full-screen celebration opens (D-199) with «share»;
+ * the shared image carries no money figure. No countdowns and no guilt: a missed day is an empty stamp.
  */
 export function WeekStamps() {
   const st = useAppState();
@@ -123,57 +124,13 @@ export function WeekStamps() {
       }}
     >
       {celebrate && step !== null && (
-        <View
-          testID="home.stamps.celebrate"
-          style={{
-            backgroundColor: p.accentContainer,
-            borderRadius: Radii.md,
-            padding: Space.md,
-            gap: Space.sm,
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: Space.sm,
-            }}
-          >
-            <Icon name="sparkle" color={p.accentText} />
-            <View style={{ flex: 1 }}>
-              <T variant="subtitle" color={p.accentText}>
-                {s.milestoneTitle(step)}
-              </T>
-              <T variant="small" color={p.accentText}>
-                {s.milestoneBody}
-              </T>
-            </View>
-            <Pressable
-              testID="home.stamps.celebrate.close"
-              accessibilityRole="button"
-              accessibilityLabel={s.cancel}
-              hitSlop={12}
-              onPress={done}
-            >
-              <Icon name="close" size={IconSize.sm} color={p.accentText} />
-            </Pressable>
-          </View>
-          <Button
-            icon="share"
-            label={s.milestoneShare}
-            testID="home.stamps.share"
-            onPress={() => share(step)}
-          />
-          {/* Drawn off-screen only to be captured as the shared image. */}
-          <View
-            pointerEvents="none"
-            style={{ position: "absolute", left: -10000, top: 0 }}
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-          >
-            <ShareCard ref={cardRef} streak={step} stamps={stamps} />
-          </View>
-        </View>
+        <Celebration
+          step={step}
+          stamps={stamps}
+          cardRef={cardRef}
+          onShare={() => share(step)}
+          onClose={done}
+        />
       )}
 
       <View

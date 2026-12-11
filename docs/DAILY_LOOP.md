@@ -25,4 +25,4 @@ Audience: everyone aged 18–45. One loop, two voices: the younger half wants a 
 `domain/dailyLoop.ts` (stamps, ladder, truthful insight) and `features/home/WeekStamps.tsx` on Home under the quick-add row, Arabic and English, with tests.
 
 ## Not built yet (needs a decision or design)
-Share card for the new ladder steps (3 days, 200, 365), month badges, friend-challenge link, payday sentence, per-age copy variants, a «celebrate» sheet at each step. Measure first: D1/D7/D30 retention and «days counted per active week» (`METRICS.md`) before adding more.
+Month badges, friend-challenge link, payday sentence, per-age copy variants. (Built since: the image share card for every step, D-194; the full-screen celebration at each step, D-199.) Measure first: D1/D7/D30 retention and «days counted per active week» (`METRICS.md`) before adding more.
