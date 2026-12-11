@@ -150,7 +150,8 @@ export function parseBankSms(text: string, currency: Currency): SmsCandidate | n
     kind,
     amountMinor: amount.minor,
     currencyCode: code,
-    merchant: merchant && merchant.length >= 2 ? merchant : null,
+    // A name that is only mask characters (XXXX, ****) says nothing: leave the shop empty.
+    merchant: merchant && merchant.length >= 2 && !/^[X*#…\s]+$/i.test(merchant) ? merchant : null,
     cardLast4: CARD.exec(t)?.[1] ?? null,
     isCredit,
     foreignCurrency: code !== currency.code,

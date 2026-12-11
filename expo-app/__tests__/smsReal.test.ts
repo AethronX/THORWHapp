@@ -46,3 +46,11 @@ describe('real English deposit message (D-207)', () => {
     expect(r).toMatchObject({ kind: 'credit', amountMinor: 11000, isCredit: true });
   });
 });
+
+describe('real English card payment message (D-207)', () => {
+  it('is a purchase of 3.000 even when the shop name is masked', () => {
+    const r = parseBankSms('Card of a/c XXXXXXXXXXXXXXX used for OMR 3.000 at XXXXXXXXXXXX  on 09/12/2026 15:52:38. Avl Bal OMR XXXXX.', currencyFromCode('OMR'));
+    expect(r).toMatchObject({ kind: 'purchase', amountMinor: 3000, isCredit: false, foreignCurrency: false });
+    expect(r?.merchant).toBeNull();
+  });
+});
