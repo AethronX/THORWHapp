@@ -855,12 +855,12 @@ describe('home answers four questions (D-129)', () => {
     await seed({ income: null });
     open('/');
     await screen.findByTestId('dashboard');
-    for (const id of ['home.s.netWorth', 'home.attention']) expect(screen.queryByTestId(id)).toBeNull();
+    for (const id of ['home.s.netWorth', 'home.attention', 'home.you']) expect(screen.queryByTestId(id)).toBeNull();
     // No way to switch sections on and off any more: the order is fixed.
     expect(screen.queryByTestId('home.customize')).toBeNull();
   });
 
-  test('net worth and ONE alert, in that order; each opens its page', async () => {
+  test('ONE alert and the latest records, in that order; no net worth on Home (D-206); the alert opens its page', async () => {
     const cat = await seed({ expenses: [['food', 85, 12, 8], ['transport', 10, 12, 7]] });
     const db = await mockDriver.current.open();
     const repo = new FinanceRepository(db, NOW);
@@ -870,13 +870,13 @@ describe('home answers four questions (D-129)', () => {
     await db.close();
     open('/');
     await screen.findByTestId('dashboard');
-    expect(within(screen.getByTestId('home.s.netWorth.value')).getByText(/2,000\.000/)).toBeTruthy();
+    expect(screen.queryByTestId('home.s.netWorth')).toBeNull(); // net worth lives on its own page
     expect(screen.queryByTestId('summary.breakdown')).toBeNull(); // one number in the header, the sum lives behind «ليش هذا الرقم؟»
     expect(screen.queryByTestId('home.spend')).toBeNull(); // no chart on Home (D-150)
     // One alert only, the budget at 85 %; the transport budget is not mentioned anywhere on Home.
     expect(screen.getByTestId(`home.attention.near:${cat.get('food' as never)}`).props.children).toBe(ar.homeAttnNear(ar.cat.food, '\u200E85%\u200E'));
     expect(screen.queryByTestId(`home.attention.near:${cat.get('transport' as never)}`)).toBeNull();
-    const order = ['home.s.netWorth', 'home.attention', 'home.recent'].map((id) => JSON.stringify(screen.toJSON()).indexOf(`"testID":"${id}"`));
+    const order = ['home.attention', 'home.recent'].map((id) => JSON.stringify(screen.toJSON()).indexOf(`"testID":"${id}"`));
     expect(order.every((x) => x >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     press('home.attention');
@@ -908,12 +908,14 @@ describe('7-day challenge with friends (D-200)', () => {
     shareSpy.mockRestore();
   });
 
-  test('home shows the challenge row and your record to beat', async () => {
+  test('the streak strip opens the challenge, which shows the record to beat', async () => {
     await seed({ expenses: [['food', 2, 12, 1], ['food', 2, 12, 2], ['food', 2, 12, 3], ['food', 2, 12, 4], ['food', 3, 12, 9]] });
     open('/');
     await screen.findByTestId('home.stamps');
-    expect(screen.getByTestId('home.challenge')).toBeTruthy();
+    expect(screen.queryByTestId('home.challenge')).toBeNull(); // D-206: Home carries only the strip
+    press('home.stamps');
+    await screen.findByTestId('challenge');
     // Best run was 4 days (1–4 Dec); today makes 1: 4 more to break it.
-    expect(String(screen.getByTestId('home.stamps.record').props.children)).toContain('4');
+    expect(String(screen.getByTestId('challenge.record').props.children)).toContain('4');
   });
 });

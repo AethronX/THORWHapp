@@ -12,9 +12,8 @@ import {
   weekStamps,
 } from "../../domain/dailyLoop";
 import { recordingStreak } from "../../domain/persona";
-import { bestStreak, challengeProgress } from "../../domain/challenge";
 import { useAppState, useController, useUi } from "../../ui/AppContext";
-import { Icon, runGuarded, T } from "../../ui/components";
+import { runGuarded, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
 import { useReducedMotion } from "../../ui/motion";
 import { FLAME, FlameGlyph } from "../../ui/Flame";
@@ -41,24 +40,6 @@ export function WeekStamps() {
   const next = nextStep(streak);
   const prev = [...STEPS].reverse().find((x) => x <= streak) ?? 0;
   const insight = dayInsight(st.history, st.restDays, st.today);
-  // D-200: compete with yourself (your record) and with friends (the 7-day challenge).
-  const best = bestStreak(st.history, st.restDays);
-  const record =
-    best >= 3 && streak > 0 && streak >= best
-      ? s.recordOn
-      : best >= 3 && best > streak
-        ? s.recordBeat(best, best + 1 - streak)
-        : null;
-  const ch = st.challenge
-    ? challengeProgress(st.challenge, st.history, st.restDays, st.today)
-    : null;
-  const challengeLine = ch
-    ? ch.finished
-      ? ch.perfect
-        ? s.challengeDonePerfect
-        : s.challengeDone(ch.score)
-      : s.challengeRow(ch.score, ch.dayNo)
-    : s.challengeInvite;
   const [pop] = useState(() => new Animated.Value(1));
   const was = useRef(today.counted);
   useEffect(() => {
@@ -137,8 +118,10 @@ export function WeekStamps() {
     return s.weekdaysShort[new Date(y, m - 1, d).getDay()];
   };
   return (
-    <View
+    <Pressable
       testID="home.stamps"
+      accessibilityRole="button"
+      onPress={() => router.push("/challenge")}
       style={{
         backgroundColor: p.surface,
         borderRadius: Radii.lg,
@@ -156,10 +139,8 @@ export function WeekStamps() {
         />
       )}
 
-      {/* D-205: compact — one row (flame, streak, today's line, the next step) over seven small stamps. */}
-      <View
-        style={{ flexDirection: "row", alignItems: "center", gap: Space.md }}
-      >
+      {/* D-206: one calm strip — the flame, the count, today's line and seven small stamps. Tapping it opens the challenge (and the record to beat). */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: Space.md }}>
         <View
           style={{
             width: BADGE,
@@ -204,13 +185,7 @@ export function WeekStamps() {
         ) : null}
       </View>
 
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
         {stamps.map((x) => (
           <Animated.View
             key={x.key}
@@ -239,38 +214,6 @@ export function WeekStamps() {
           </Animated.View>
         ))}
       </View>
-
-      {record ? (
-        <T variant="small" muted testID="home.stamps.record">
-          {record}
-        </T>
-      ) : null}
-
-      {/* D-204: the challenge invite is earned — it shows once the user has reached a 3-day streak (or joined one). */}
-      {st.challenge || best >= 3 ? (
-      <Pressable
-        testID="home.challenge"
-        accessibilityRole="button"
-        onPress={() => router.push("/challenge")}
-        hitSlop={Space.xs}
-        style={({ pressed }) => ({
-          flexDirection: "row",
-          alignItems: "center",
-          gap: Space.sm,
-          minHeight: 44,
-          borderTopWidth: 1,
-          borderTopColor: p.outline,
-          paddingTop: Space.xs,
-          opacity: pressed ? 0.7 : 1,
-        })}
-      >
-        <Icon name="trophy" size={IconSize.sm} color={p.accentText} />
-        <T variant="small" style={{ flex: 1 }} numberOfLines={1} testID="home.challenge.line">
-          {challengeLine}
-        </T>
-        <Icon name="forward" weight="regular" size={IconSize.xs} color={p.onSurfaceMuted} />
-      </Pressable>
-      ) : null}
-    </View>
+    </Pressable>
   );
 }

@@ -90,7 +90,6 @@ export function HomeTop() {
         <Row gap={Space.sm} style={{ justifyContent: 'center', marginTop: Space.xs }}>
           {needsIncome && <HeroLink label={s.addIncome} to="/income" testID="home.addIncome" strong />}
           {safe && <HeroLink label={s.whyLink} to="/why" testID="summary.why" />}
-          <HeroLink label={s.summaryTitle} to="/summary" testID="home.summary" />
         </Row>
       </View>
 

@@ -279,10 +279,8 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
 
   // Applied: goal + budget exist; insights use the payday (Oct 9 → Oct 25 = 16 days).
   await screen.findByTestId('dashboard');
-  // The home speaks to this person: one tip for an employee, hidden for the month on «not now».
-  expect(within(screen.getByTestId('home.you')).getByText(ar.understand.employee.tip)).toBeTruthy();
-  press('home.you.dismiss');
-  await waitFor(() => expect(screen.queryByTestId('home.you')).toBeNull());
+  // D-206: the home carries no tip card any more; the plan above is what speaks to this person.
+  expect(screen.queryByTestId('home.you')).toBeNull();
   await nav((router) => router.push('/goals'));
   expect(await screen.findByText(ar.emergencyGoalName)).toBeTruthy();
   await nav((router) => router.push('/analytics'));

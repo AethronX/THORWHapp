@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Share, View } from "react-native";
 import {
+  bestStreak,
   challengeCode,
   challengeProgress,
   readCode,
 } from "../../domain/challenge";
 import { dayKey } from "../../core/dates";
+import { recordingStreak } from "../../domain/persona";
 import { useAppState, useController, useUi } from "../../ui/AppContext";
 import { Button, Card, Field, Icon, runGuarded, Screen, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
@@ -29,6 +31,15 @@ export default function ChallengeScreen() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ch = st.challenge;
+  // D-206: the record to beat lives here now, not on Home.
+  const best = bestStreak(st.history, st.restDays);
+  const streak = recordingStreak(st.history, st.today, st.restDays);
+  const record = best >= 3 && streak > 0 && streak >= best ? s.recordOn : best >= 3 && best > streak ? s.recordBeat(best, best + 1 - streak) : null;
+  const recordLine = record ? (
+    <T variant="small" muted center testID="challenge.record">
+      {record}
+    </T>
+  ) : null;
 
   const share = (message: string) =>
     Share.share({ message }).catch(() => undefined);
@@ -56,6 +67,7 @@ export default function ChallengeScreen() {
   if (!ch) {
     return (
       <Screen testID="challenge">
+        {recordLine}
         <Card>
           <View style={{ alignItems: "center", gap: Space.sm }}>
             <View
@@ -114,6 +126,7 @@ export default function ChallengeScreen() {
   const myCode = challengeCode(ch);
   return (
     <Screen testID="challenge">
+      {recordLine}
       <Card>
         <View style={{ alignItems: "center", gap: Space.xs }}>
           <Icon name="trophy" size={IconSize.xl} color={p.accentText} />

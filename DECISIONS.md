@@ -2351,3 +2351,15 @@ English mirrors them. Retaking the questionnaire changes the line.
 **Not done.** The owner's suggested palette was not applied as given: `#F4F6F3` is almost the old canvas and would not fix the blending. The header could lose more height if the «ليش هذا الرقم؟ / ملخصك» links folded into the allowance line; that is left for the owner to decide.
 
 **Tests.** The large-text test was rewritten for the grid (4 in a row at normal size, 2 × 2 at 1.8×). Full jest 928 passing; tsc and lint clean; web production export builds. Before/after shots in light and dark: `docs/screens/home-cleanup-light.jpg`, `home-cleanup-dark.jpg`. Checked on web only (it renders left-to-right), not on a phone.
+
+## D-206 — The simplest home (2026-12-11)
+
+**Why.** The owner: no net worth on Home, and the home should be simpler than any other money app, so the first impression is «easy, fast, simple».
+
+**What the home is now.** The number («المتبقي لك» and what is available today), one-tap logging (four categories and «كل الفئات»), the one thing that needs attention (only if there is one), the latest records, and a small streak strip at the end.
+
+**Removed from Home** (each still exists on its own page): net worth (the wealth page, from «المزيد»), the «for your situation» tip card (`Understood.tsx`, deleted; the plan the questionnaire builds is where advice lives), the «ملخصك» pill in the header (still in «المزيد», and «ليش هذا الرقم؟» stays under the number), the challenge row and the record line. The record line now sits at the top of the challenge page (`challenge.record`), and tapping the streak strip opens that page.
+
+**Result.** At 390 × 844 the home scrolls 975 pt (was 1,508 before D-205). Net worth and the tip card were not shown a single time on a first screen any more.
+
+**Not done / open.** The tip card's «not now» logic is gone with it; if a first-week guide is wanted again it should be one line inside the plan screen, not a Home card. Checked on web only (left-to-right), not on a phone. Full jest 928 passing; tsc and lint clean. Shots: `docs/screens/home-simplest.jpg`.

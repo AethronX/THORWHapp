@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { Pressable } from 'react-native';
 
-import { isViewingCurrentMonth, spends, upcoming, wealth } from '../../state/selectors';
+import { isViewingCurrentMonth, spends, upcoming } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Card, Icon, Row, T } from '../../ui/components';
 import { categoryLabel, formatPercent } from '../../ui/format';
-import { IconSize, MIN_TAP, Space } from '../../ui/theme';
+import { IconSize, MIN_TAP } from '../../ui/theme';
 
 /*
  * Home answers four questions, in this order (D-129):
@@ -15,30 +15,6 @@ import { IconSize, MIN_TAP, Space } from '../../ui/theme';
  *   ما يحتاج انتباهي؟ → Attention (one item, or nothing)
  * Each part renders nothing when it has nothing real to say: no zeros, no empty cards.
  */
-
-/** «كم تملك»: one figure and what it is made of; hidden until an asset or debt is recorded. */
-export function NetWorth() {
-  const st = useAppState();
-  const { s, money, say } = useUi();
-  if (!isViewingCurrentMonth(st) || (st.assets.length === 0 && st.debts.length === 0)) return null;
-  const w = wealth(st);
-  const sub = s.homeNetWorthSub(money(w.assetsMinor), money(w.debtsMinor));
-  return (
-    <Pressable testID="home.s.netWorth" accessibilityRole="button" accessibilityLabel={say(`${s.homeNetWorth}: ${money(w.netMinor)}${s.listSep}${sub}`)} onPress={() => router.push('/wealth')}>
-      <Card style={{ gap: Space.xxs }}>
-        <T variant="small" muted>
-          {s.homeNetWorth}
-        </T>
-        <T variant="amount" testID="home.s.netWorth.value">
-          {money(w.netMinor)}
-        </T>
-        <T variant="small" muted>
-          {sub}
-        </T>
-      </Card>
-    </Pressable>
-  );
-}
 
 type Attn = { key: string; text: string; tone: 'danger' | 'caution' | 'info'; to: '/budgets' | '/wealth' };
 

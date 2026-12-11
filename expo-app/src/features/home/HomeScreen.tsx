@@ -4,10 +4,9 @@ import { isViewingCurrentMonth } from '../../state/selectors';
 import { useAppState } from '../../ui/AppContext';
 import { Screen } from '../../ui/components';
 import { Reveal } from '../../ui/motion';
-import { Attention, NetWorth } from './HomeSections';
+import { Attention } from './HomeSections';
 import { HomeTop } from './HomeTop';
 import { WeekStamps } from './WeekStamps';
-import { YourSituation } from './Understood';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
 
@@ -27,26 +26,20 @@ export default function Dashboard() {
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
         <HomeTop />
-        {/* D-205: money first, then logging; the streak is a small companion at the end, not the centrepiece. */}
-        <Reveal index={1}>
-          <NetWorth />
-        </Reveal>
+        {/* D-206: the simplest home — the number, one-tap logging, the one thing to watch, the latest records, a small streak strip. */}
         {current && (
-          <Reveal index={2}>
+          <Reveal index={1}>
             <QuickBar />
           </Reveal>
         )}
-        <Reveal index={3}>
-          <YourSituation />
-        </Reveal>
-        <Reveal index={3}>
+        <Reveal index={2}>
           <Attention />
         </Reveal>
-        <Reveal index={4}>
+        <Reveal index={3}>
           <RecentCard />
         </Reveal>
         {current && (
-          <Reveal index={5}>
+          <Reveal index={4}>
             <WeekStamps />
           </Reveal>
         )}
