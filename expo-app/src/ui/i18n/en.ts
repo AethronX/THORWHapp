@@ -364,6 +364,7 @@ export const en = {
     "A small habit builds money awareness. Share it and encourage a friend to start.",
   milestoneShare: "Share my progress",
   celebrateContinue: "Continue",
+  celebrateHeadline: "Well done!",
   celebrateNext: (t: number) => `Next step: ${t} days`,
   celebrateTop: "The top of the ladder. A full year of knowing where your money goes.",
   milestoneShareText: (n: number) =>

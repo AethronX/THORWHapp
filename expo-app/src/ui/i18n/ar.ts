@@ -421,6 +421,7 @@ export const ar: Strings = {
   milestoneBody: "عادة صغيرة تبني وعي مالي. شاركها وشجّع واحد من أصحابك يبدأ.",
   milestoneShare: "شارك إنجازك",
   celebrateContinue: "متابعة",
+  celebrateHeadline: "أحسنت!",
   celebrateNext: (t) => `خطوتك الجاية: ${arDays(t)}`,
   celebrateTop: "وصلت لأعلى درجة. سنة كاملة تعرف وين تروح فلوسك.",
   milestoneShareText: (n) =>

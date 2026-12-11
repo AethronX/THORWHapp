@@ -144,7 +144,7 @@ export function Celebration({
           </Animated.Text>
           <Text style={text(20, GOLD, true)}>{s.loopStreakLabel(step)}</Text>
           <Text accessibilityRole="header" style={[text(26, "#FFFFFF", true), { marginTop: Space.sm }]}>
-            {s.milestoneTitle(step)}
+            {s.celebrateHeadline}
           </Text>
           <Text style={[text(16, "rgba(255,255,255,0.82)"), { lineHeight: 26, maxWidth: 340 }]}>
             {s.milestoneBody}

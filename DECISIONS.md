@@ -2252,11 +2252,11 @@ Flat shapes also follow the current iOS and Android icon style. D looks richer o
 
 **What.**
 - When today counts and the streak lands exactly on a step (3, 7, 14, 30, 60, 100, 200, 365), `features/home/Celebration.tsx` opens as a full-screen modal.
-- It uses the share card's flat brand green with gold, whatever the theme: a gold disc with the flame, the number very large, «أيام متتالية», the title, one line of encouragement, and the next step on the ladder («خطوتك الجاية: 7 أيام»). At 365 it says the ladder is complete instead.
+- It uses the share card's flat brand green with gold, whatever the theme: a gold disc with the flame, the number very large, «أيام متتالية», «أحسنت!» (not the title again, which would repeat the number), one line of encouragement, and the next step on the ladder («خطوتك الجاية: 7 أيام»). At 365 it says the ladder is complete instead.
 - Motion: a ring of twelve gold and white dots bursts outward once and the number springs in, with a success haptic. Under reduced motion everything appears still.
 - «شارك إنجازك» sends the image card (D-194). «متابعة», or the Android back button, closes the screen. Either action hides this step for good (`share:<step>`), as before.
 - No money figure, no countdown, no pressure (D-192 rules). The background is flat; the gold dots are the only decoration (D-073).
 
 **Tests.** The existing celebration flows still pass. They now also check the big number and the next step. Full jest 905 passing; tsc and lint clean.
 
-**Not verified visually.** A web preview could not be rendered here because the web build of the database would not open in this environment. Nothing has been seen on a phone. Check it in Expo Go by reaching a 3-day streak, or by tapping «لم أصرف شيئاً» on the third day.
+**Checked visually** in a web render of the screen and the share card on their own (the full app's web build could not open its database here). Not seen on a phone. Check it in Expo Go by reaching a 3-day streak, or by tapping «لم أصرف شيئاً» on the third day.
