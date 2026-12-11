@@ -8,6 +8,7 @@ import { Attention } from './HomeSections';
 import { HomeTop } from './HomeTop';
 import { WeekStamps } from './WeekStamps';
 import { QuickBar } from './QuickBar';
+import { PendingRow } from './PendingRow';
 import { RecentCard } from './RecentCard';
 
 /*
@@ -30,6 +31,7 @@ export default function Dashboard() {
         {current && (
           <Reveal index={1}>
             <QuickBar />
+            <PendingRow />
           </Reveal>
         )}
         <Reveal index={2}>

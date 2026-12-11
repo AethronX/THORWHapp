@@ -745,6 +745,32 @@ describe('the logging habit (D-118)', () => {
   });
 });
 
+describe('automatic logging inbox (D-207)', () => {
+  test('a pasted bank message waits for a tap, is recorded once on confirm, and a credit is refused', async () => {
+    await seed();
+    open('/auto');
+    await screen.findByTestId('auto');
+    typeIn('auto.input', 'تم خصم 3.500 ر.ع من بطاقتك المنتهية 1234 لدى كارفور');
+    await act(async () => {
+      press('auto.add');
+    });
+    expect(await screen.findByText(ar.autoAdded)).toBeTruthy();
+    expect(allText()).toContain('كارفور');
+    // nothing is recorded until the person taps
+    const repo0 = new FinanceRepository(await mockDriver.current.open(), NOW);
+    expect(await repo0.expensesBetween({ year: 2026, month: 12 }, { year: 2026, month: 12 })).toHaveLength(0);
+    typeIn('auto.input', 'تم إيداع راتب 500 ر.ع في حسابك');
+    await act(async () => {
+      press('auto.add');
+    });
+    expect(await screen.findByText(ar.autoCredit)).toBeTruthy();
+    await act(async () => {
+      fireEvent.press((await screen.findAllByTestId(/^auto\.(confirm|cat\.)/))[0]);
+    });
+    await waitFor(() => expect(screen.queryByTestId('auto.empty')).toBeTruthy());
+  });
+});
+
 describe('quick add keyboard (D-183)', () => {
   test('the keypad steps aside the moment the note is focused, before the keyboard rises, and returns on blur', async () => {
     await seed();

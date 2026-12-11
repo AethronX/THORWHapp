@@ -9,6 +9,7 @@ import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents } from '../dom
 import { UsageLog } from './usageLog';
 import { netWorth } from '../domain/wealth';
 import { type NetWorthPoint, parseNetWorthHistory } from '../domain/netWorthHistory';
+import { type PendingItem, parsePending } from '../domain/autoInbox';
 import { type HealthPoint, parseHealthHistory, recordHealth } from '../domain/healthHistory';
 import type { AccountBalance, AccountKind, Transfer } from '../domain/accounts';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
@@ -90,6 +91,7 @@ export interface AppState {
   readonly holdingTxs: readonly LedgerTx[];
   readonly netWorthHistory: readonly NetWorthPoint[];
   readonly healthHistory: readonly HealthPoint[]; // D-201
+  readonly pendingAuto: readonly PendingItem[]; // D-207
   readonly accounts: readonly AccountBalance[];
   readonly transfers: readonly Transfer[];
   readonly previousMonthHasIncome: boolean;
@@ -164,6 +166,7 @@ export class AppController {
       accounts: [],
       netWorthHistory: [],
       healthHistory: [],
+      pendingAuto: [],
       transfers: [],
       previousMonthHasIncome: false,
       carryOverMinor: 0,
@@ -309,6 +312,7 @@ export class AppController {
       salaryPlan: parseSalaryPlan(s[SettingKeys.salaryPlan]),
       challenge: parseChallenge(s[SettingKeys.challenge]),
       healthHistory: parseHealthHistory(s[SettingKeys.healthHistory]),
+      pendingAuto: parsePending(s[SettingKeys.pendingAuto]),
       recurringPlans: parseRecurringPlans(s[SettingKeys.recurringPlans]),
     };
     return patch;
@@ -533,6 +537,7 @@ export class AppController {
   /** Start or join a 7-day challenge (D-200); null leaves it. */
   setChallenge = (challenge: Challenge | null) => this.pref(SettingKeys.challenge, challenge ? JSON.stringify(challenge) : '', { challenge });
   /** D-201: remember this month's health score (only scores and part points) so the next month can say why it moved. */
+  setPendingAuto = (list: readonly PendingItem[]) => this.pref(SettingKeys.pendingAuto, JSON.stringify(list), { pendingAuto: list });
   noteHealth = (p: HealthPoint) => { const next = recordHealth(this.state.healthHistory, p); return next === this.state.healthHistory ? Promise.resolve() : this.pref(SettingKeys.healthHistory, JSON.stringify(next), { healthHistory: next }); };
   setLocale = (locale: Locale) => this.pref(SettingKeys.locale, locale, { locale });
   setThemeMode = (themeMode: ThemeMode) => this.pref(SettingKeys.themeMode, themeMode, { themeMode });

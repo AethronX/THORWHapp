@@ -2363,3 +2363,12 @@ English mirrors them. Retaking the questionnaire changes the line.
 **Result.** At 390 × 844 the home scrolls 975 pt (was 1,508 before D-205). Net worth and the tip card were not shown a single time on a first screen any more.
 
 **Not done / open.** The tip card's «not now» logic is gone with it; if a first-week guide is wanted again it should be one line inside the plan screen, not a Home card. Checked on web only (left-to-right), not on a phone. Full jest 928 passing; tsc and lint clean. Shots: `docs/screens/home-simplest.jpg`.
+
+## D-207 — التسجيل التلقائي: صندوق «بانتظار مراجعتك» (يلغي جزئيًا D-160)
+
+- رسالة البنك تُلصق في صفحة `/auto` أو تصل برابط `tharwati://auto?text=…` (اختصار آيفون). تُقرأ على الجوال بمحلّل قواعد ثابتة (`smsParse`، أُعيد من قبل D-160) بلا ذكاء اصطناعي ولا خادم.
+- تصبح بطاقة بانتظار المراجعة؛ لا يُسجَّل شيء إلا بلمسة (فئة مقترحة أو اختيار من الأكثر استخدامًا)، أو «عدّل» يفتح التسجيل السريع، أو «تجاهل». التراجع متاح بعد الحفظ.
+- لا يُحفظ نص الرسالة: فقط المبلغ والمحل وآخر 4 أرقام، ومعرّف مُجزّأ لمنع التكرار. الإيداعات لا تتحول لمصروف. العملة الأجنبية تُعرض ولا تُحوّل ولا تُحفظ تلقائيًا. الحد 50 بطاقة.
+- صف «n بانتظار مراجعتك» في الرئيسية يظهر فقط عند وجود بطاقات. مدخل في «المزيد».
+- حدود صريحة: الرابط/الاختصار يعمل في نسخة حقيقية فقط وليس Expo Go. صيغ البنوك العمانية غير مؤكدة إلا بالعينات الموجودة في الاختبارات. قراءة الإيصال بالصورة (OCR) مؤجلة لأنها تحتاج وحدة أصلية.
+- لم يُجرَّب على جوال حقيقي؛ الاختبارات: 955 + اختبارات الصندوق والتدفق، tsc وlint نظيفان.

@@ -48,6 +48,8 @@ export const SettingKeys = {
   netWorthHistory: 'net_worth_history',
   /** JSON [{m, score, parts}] — one health snapshot per month, no amounts (D-201). */
   healthHistory: 'health_history',
+  /** JSON PendingItem[]: bank alerts waiting for a tap, no message text (D-207). */
+  pendingAuto: 'pending_auto',
   /** JSON { start: "YYYY-MM-DD" }: the 7-day challenge with friends (D-200). */
   challenge: 'challenge',
   /** "YYYY-MM" of the month the automatic salary was last recorded for. */
