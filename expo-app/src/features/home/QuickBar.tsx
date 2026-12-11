@@ -136,7 +136,7 @@ export function QuickBar() {
               <View style={{ width: DISC, height: DISC, borderRadius: DISC / 2, backgroundColor: tone.bg === p.surface ? p.surfaceMuted : tone.bg, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={categoryIcon(c)} size={IconSize.lg} color={tone.fg} />
               </View>
-              <T variant="small" center numberOfLines={2} style={{ paddingHorizontal: Space.xxs, minHeight: LABEL_2_LINES }}>
+              <T variant="small" center numberOfLines={2} style={{ paddingHorizontal: Space.sm, minHeight: LABEL_2_LINES }}>
                 {categoryLabel(c, s)}
               </T>
             </PressScale>
