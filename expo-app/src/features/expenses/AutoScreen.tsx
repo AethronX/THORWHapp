@@ -21,7 +21,8 @@ export default function AutoScreen() {
   const st = useAppState();
   const c = useController();
   const { s, p, money } = useUi();
-  const { text: linked } = useLocalSearchParams<{ text?: string }>();
+  const { text: linkedRaw } = useLocalSearchParams<{ text?: string | string[] }>();
+  const linked = Array.isArray(linkedRaw) ? linkedRaw[0] : linkedRaw;
   const [text, setText] = useState('');
   const [note, setNote] = useState<string | null>(null);
   const pending = st.pendingAuto;

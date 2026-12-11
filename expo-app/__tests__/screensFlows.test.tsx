@@ -746,6 +746,15 @@ describe('the logging habit (D-118)', () => {
 });
 
 describe('automatic logging inbox (D-207)', () => {
+  test('a link from an iPhone Shortcut (tharwati://auto?text=…) is read once and waits for a tap', async () => {
+    await seed();
+    open('/auto?text=' + encodeURIComponent('تم خصم 7.250 ر.ع من بطاقتك المنتهية 4321 لدى لولو'));
+    expect(await screen.findByText(ar.autoAdded)).toBeTruthy();
+    expect(allText()).toContain('لولو');
+    expect(screen.getAllByTestId(/^auto\.item\./)).toHaveLength(1);
+    const repo = new FinanceRepository(await mockDriver.current.open(), NOW);
+    expect(await repo.expensesBetween({ year: 2026, month: 12 }, { year: 2026, month: 12 })).toHaveLength(0);
+  });
   test('a pasted bank message waits for a tap, is recorded once on confirm, and a credit is refused', async () => {
     await seed();
     open('/auto');
