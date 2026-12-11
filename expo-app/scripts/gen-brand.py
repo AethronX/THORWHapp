@@ -20,8 +20,8 @@ CHROME = sys.argv[1] if len(sys.argv) > 1 else '/opt/pw-browsers/chromium_headle
 
 def defs(dark: bool) -> str:
     # A gold bag: the same in both variants; only the field changes.
-    b0, b1, b2 = '#FBE3A0', '#E2B04C', '#A97A22'
-    n0, n1 = '#F0CC78', '#C2922F'
+    b0, b1, b2 = '#F5D48A', '#D9A23E', '#94661A'
+    n0, n1 = '#E9C06A', '#B88528'
     return f'''<defs>
     <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#14624B"/><stop offset="1" stop-color="#0B3D2F"/>
@@ -39,7 +39,7 @@ def defs(dark: bool) -> str:
       <stop offset="0" stop-color="#F3D58A"/><stop offset="1" stop-color="#C08F2C"/>
     </linearGradient>
     <radialGradient id="coin" cx="0.36" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#FFF0C2"/><stop offset="0.55" stop-color="#EFC35A"/><stop offset="1" stop-color="#C38B21"/>
+      <stop offset="0" stop-color="#FFFBEA"/><stop offset="0.5" stop-color="#FFDB5C"/><stop offset="1" stop-color="#F0AE1E"/>
     </radialGradient>
     <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#000000" stop-opacity="0.28"/><stop offset="1" stop-color="#000000" stop-opacity="0"/>
@@ -50,7 +50,7 @@ def defs(dark: bool) -> str:
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <circle cx="512" cy="282" r="64" fill="none" stroke="#000" stroke-width="14"/>
+      <circle cx="512" cy="272" r="68" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>'''
 
@@ -68,12 +68,13 @@ def mark(scale: float, dark: bool = False) -> str:
     <ellipse cx="376" cy="650" rx="74" ry="140" transform="rotate(22 376 650)" fill="url(#shine)"/>
     <path d="{NECK}" fill="url(#neck)"/>
     <ellipse cx="512" cy="338" rx="128" ry="26" fill="#5E4310"/>
-    <g transform="rotate(-10 512 282)">
-      <circle cx="518" cy="289" r="101" fill="#7A520B"/>
-      <circle cx="512" cy="282" r="96" fill="url(#coin)"/>
-      <circle cx="512" cy="282" r="64" fill="none" stroke="#D9A537" stroke-width="12"/>
-      <ellipse cx="478" cy="244" rx="26" ry="13" fill="#FFFFFF" opacity="0.6" transform="rotate(-32 478 244)"/>
+    <g transform="rotate(-10 512 272)">
+      <circle cx="519" cy="280" r="110" fill="#5E4310"/>
+      <circle cx="512" cy="272" r="104" fill="url(#coin)" stroke="#6B4A0C" stroke-width="10"/>
+      <circle cx="512" cy="272" r="68" fill="none" stroke="#E7A928" stroke-width="12"/>
+      <ellipse cx="474" cy="230" rx="30" ry="14" fill="#FFFFFF" opacity="0.8" transform="rotate(-32 474 230)"/>
     </g>
+    <path d="M622 168 L630 196 L658 204 L630 212 L622 240 L614 212 L586 204 L614 196 Z" fill="#FFFFFF" opacity="0.95"/>
     <path d="{LIP}" fill="url(#neck)"/>
     <path d="M392 352 C440 378 584 378 632 352" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="8" stroke-linecap="round"/>
     <rect x="398" y="426" width="228" height="50" rx="25" fill="#0B3D2F"/>
@@ -87,7 +88,7 @@ def silhouette(scale: float, ink: str) -> str:
     <g mask="url(#monoCut)">
       <path d="{BODY}" fill="{ink}"/>
       <path d="{NECK}" fill="{ink}"/>
-      <circle cx="512" cy="282" r="96" fill="{ink}"/>
+      <circle cx="512" cy="272" r="104" fill="{ink}"/>
     </g>
   </g>'''
 

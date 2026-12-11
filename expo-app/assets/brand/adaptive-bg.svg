@@ -7,16 +7,16 @@
       <stop offset="0" stop-color="#17211C"/><stop offset="1" stop-color="#0B110E"/>
     </linearGradient>
     <radialGradient id="body" cx="0.34" cy="0.28" r="0.9">
-      <stop offset="0" stop-color="#FBE3A0"/><stop offset="0.55" stop-color="#E2B04C"/><stop offset="1" stop-color="#A97A22"/>
+      <stop offset="0" stop-color="#F5D48A"/><stop offset="0.55" stop-color="#D9A23E"/><stop offset="1" stop-color="#94661A"/>
     </radialGradient>
     <linearGradient id="neck" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F0CC78"/><stop offset="1" stop-color="#C2922F"/>
+      <stop offset="0" stop-color="#E9C06A"/><stop offset="1" stop-color="#B88528"/>
     </linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#F3D58A"/><stop offset="1" stop-color="#C08F2C"/>
     </linearGradient>
     <radialGradient id="coin" cx="0.36" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#FFF0C2"/><stop offset="0.55" stop-color="#EFC35A"/><stop offset="1" stop-color="#C38B21"/>
+      <stop offset="0" stop-color="#FFFBEA"/><stop offset="0.5" stop-color="#FFDB5C"/><stop offset="1" stop-color="#F0AE1E"/>
     </radialGradient>
     <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#000000" stop-opacity="0.28"/><stop offset="1" stop-color="#000000" stop-opacity="0"/>
@@ -27,7 +27,7 @@
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
-      <circle cx="512" cy="282" r="64" fill="none" stroke="#000" stroke-width="14"/>
+      <circle cx="512" cy="272" r="68" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>
   <rect width="1024" height="1024" fill="url(#field)"/>
