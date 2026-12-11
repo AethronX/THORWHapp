@@ -119,7 +119,6 @@ function Root() {
       >
         <Stack.Protected guard={st.onboarded}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="summary" options={{ title: s.summaryTitle }} />
           <Stack.Screen name="analytics" options={{ title: s.navAnalytics }} />
           <Stack.Screen name="guide" options={{ title: s.guideTitle }} />
           <Stack.Screen name="income" options={{ title: s.incomeTitle }} />
@@ -129,7 +128,6 @@ function Root() {
           <Stack.Screen name="categories" options={{ title: s.categories }} />
           <Stack.Screen name="profile" options={{ title: s.yourPlan, headerShown: false }} />
           <Stack.Screen name="expense/[id]" options={{ ...modal, title: s.addExpense }} />
-          <Stack.Screen name="wealth" options={{ title: s.wealthOpen }} />
           <Stack.Screen name="principles" options={{ title: s.principlesTitle }} />
           <Stack.Screen name="persona" options={{ title: s.personaTitle }} />
           <Stack.Screen name="invest" options={{ title: s.investTitle }} />

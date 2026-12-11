@@ -45,5 +45,5 @@ export type ToneName = keyof typeof TONES;
 
 const FROM_ENV = process.env.EXPO_PUBLIC_BRAND_TONE;
 /** The shade the app ships with. */
-export const ACTIVE: ToneName = FROM_ENV && FROM_ENV in TONES ? (FROM_ENV as ToneName) : 'calm';
+export const ACTIVE: ToneName = FROM_ENV && FROM_ENV in TONES ? (FROM_ENV as ToneName) : 'classic';
 export const TONE: Tone = TONES[ACTIVE];

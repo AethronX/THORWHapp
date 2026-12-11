@@ -5,6 +5,7 @@ import { guidance, isViewingCurrentMonth, spends, weeklyReviewDue } from '../../
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Row, runGuarded, Screen, T } from '../../ui/components';
 import { NextStepCard } from './Guidance';
+import { HeroHeader } from '../../ui/heroBand';
 import { Reveal } from '../../ui/motion';
 import { Section } from './Section';
 import { MonthCard } from './MonthCard';
@@ -45,6 +46,7 @@ export default function SummaryScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="summary">
+        <HeroHeader title={s.summaryTitle} month={false} overlap={false} />
         {/* D-087: the cards settle in one after another (skipped under reduce motion). */}
         <Reveal index={1}>
           <MonthCard />

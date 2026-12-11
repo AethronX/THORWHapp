@@ -103,19 +103,24 @@ const label = (id: string) => screen.getByTestId(id).props.accessibilityLabel as
  * D-116: home keeps the one number, + and the latest records; the month's
  * figures and every card moved to «ملخصك». Open it, check, and come back home.
  */
+/** The summary is a tab that stays mounted (D-185), so «كل التفاصيل» may already be open: press it only when closed. */
+const openSummaryDetails = () => {
+  if (!screen.queryByText(ar.summaryLess)) press('summary.more');
+};
+
 async function onSummary(check: () => unknown) {
   await waitFor(() => expect((screen as unknown as { getPathname(): string }).getPathname()).toBe('/')); // a closing sheet finishes first
   await nav((router) => router.push('/summary'));
   await screen.findByTestId('summary');
-  press('summary.more'); // D-130: the tiles and the feed sit behind «كل التفاصيل».
+  openSummaryDetails(); // D-130: the tiles and the feed sit behind «كل التفاصيل».
   await check();
-  await nav((router) => router.back());
+  await nav((router) => router.navigate('/'));
   await screen.findByTestId('dashboard');
 }
 const toSummary = async () => {
   await nav((router) => router.push('/summary'));
   await screen.findByTestId('summary');
-  press('summary.more'); // D-130: the tiles and the feed sit behind «كل التفاصيل».
+  openSummaryDetails(); // D-130: the tiles and the feed sit behind «كل التفاصيل».
 };
 
 /** The full expense form (quick add has no «more details» any more, D-168): reached by its route, as the list's edit rows do. */

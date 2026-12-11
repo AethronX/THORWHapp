@@ -403,10 +403,10 @@ describe('settings', () => {
     open('/more');
     await screen.findByTestId('more');
     for (const [row, target] of [
-      ['more.wealth', 'wealth'],
+      ['more.budgets', 'budgets'],
+      ['more.goals', 'goals'],
       ['more.invest', 'invest'],
       ['more.freedom', 'freedom'],
-      ['more.summary', 'summary'],
       ['more.analytics', 'analytics'],
       ['more.review', 'review'],
       ['more.money', 'money'],
@@ -420,7 +420,9 @@ describe('settings', () => {
       if (row === 'more.invest') press('more.advanced'); // D-169: the less common pages sit behind one row
       press(row);
       await screen.findByTestId(target);
-      act(() => router.back());
+      // budgets and goals are tabs (D-185): go back to «المزيد» by route rather than history.
+      if (target === 'budgets' || target === 'goals') await act(async () => router.navigate('/more'));
+      else act(() => router.back());
       await screen.findByTestId('more');
     }
     // Income is reached from the Transactions tab; categories from the settings page.

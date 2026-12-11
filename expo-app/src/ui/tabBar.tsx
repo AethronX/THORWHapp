@@ -109,6 +109,9 @@ function Shape({
   );
 }
 
+/** Tabs that exist for links and for «المزيد» but have no button in the bar (D-185). */
+export const HIDDEN_TABS: readonly string[] = ["budgets", "goals"];
+
 export function FloatingTabBar({
   state,
   descriptors,
@@ -178,7 +181,13 @@ export function FloatingTabBar({
           >
             {state.routes.map((route, i) => {
               const { options } = descriptors[route.key];
-              const focused = state.index === i;
+              // D-185: routes kept for deep links (budgets, goals) are not in the bar; while one is open, «المزيد» (their door) shows as the open tab.
+              if (HIDDEN_TABS.includes(route.name)) return null;
+              const current = state.index === i;
+              const focused =
+                current ||
+                (route.name === "more" &&
+                  HIDDEN_TABS.includes(state.routes[state.index].name));
               const title =
                 typeof options.title === "string" ? options.title : route.name;
               const color = focused ? p.primary : p.onSurface;
@@ -188,7 +197,7 @@ export function FloatingTabBar({
                   target: route.key,
                   canPreventDefault: true,
                 });
-                if (!focused && !e.defaultPrevented) navigateToTab(route.key);
+                if (!current && !e.defaultPrevented) navigateToTab(route.key);
               };
               return (
                 <PressScale

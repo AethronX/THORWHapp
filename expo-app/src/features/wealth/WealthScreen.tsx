@@ -10,8 +10,9 @@ import type { Debt } from '../../domain/models';
 import { payoffPlan, suggestedExtra } from '../../domain/wealth';
 import { wealth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Toggle, AnimatedAmount, Button, Card, EmptyState, HeroPanel, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Tag } from '../../ui/components';
+import { Toggle, AnimatedAmount, Button, Card, EmptyState, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Tag } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
+import { HeroHeader } from '../../ui/heroBand';
 import { formatDateNear, formatMonth } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
 import { MIN_TAP, Radii, Space } from '../../ui/theme';
@@ -30,7 +31,7 @@ export default function Wealth() {
   return (
     <Screen testID="wealth">
       {/* Summary */}
-      <HeroPanel>
+      <HeroHeader title={s.navWealth} month={false} overlap={false}>
         <View accessible accessibilityLabel={say(`${s.wealthTitle}: ${money(w.netMinor)}. ${s.wealthDefinition}`)} testID="wealth.net">
           <T variant="label" color={p.heroAccent}>
             {s.wealthTitle}
@@ -68,7 +69,7 @@ export default function Wealth() {
             {s.estimatedPart(money(w.estimatedMinor))}
           </T>
         )}
-      </HeroPanel>
+      </HeroHeader>
 
       <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />
 
