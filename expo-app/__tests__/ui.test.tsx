@@ -10,6 +10,7 @@ import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-rout
 
 import { FinanceRepository } from '../src/data/repository';
 import { migrate } from '../src/data/schema';
+import { Features } from '../src/domain/features';
 import { STRINGS } from '../src/ui/i18n';
 import { SqlJsDriver } from './helpers/sqlJsDriver';
 
@@ -777,7 +778,13 @@ test('Saudi riyal: the new sign is drawn with its bundled font (never an empty b
   expect(sign.props.style.fontFamily).toBe('CurrencySAR-Regular'); // small text → regular-weight glyph
 });
 
+afterEach(() => {
+  Features.investing = false;
+});
+
 test('investing: readiness from own data, holdings, cost of waiting on the user’s assumption, learn, no product advice', async () => {
+  // Investing is hidden for now (D-191); this flow checks the feature itself, so show it.
+  Features.investing = true;
   const db = await mockDriver.current.open();
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));

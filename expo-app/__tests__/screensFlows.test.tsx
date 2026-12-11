@@ -412,7 +412,6 @@ describe('settings', () => {
     for (const [row, target] of [
       ['more.budgets', 'budgets'],
       ['more.goals', 'goals'],
-      ['more.invest', 'invest'],
       ['more.summary', 'summary'],
       ['more.wealth', 'wealth'],
       ['more.review', 'review'],
@@ -422,7 +421,7 @@ describe('settings', () => {
       ['more.guide', 'guide'],
       ['more.settings', 'settings'],
     ] as const) {
-      if (row === 'more.invest') press('more.advanced'); // D-169: the less common pages sit behind one row
+      if (row === 'more.review') press('more.advanced'); // D-169: the less common pages sit behind one row
       press(row);
       await screen.findByTestId(target);
       // budgets, goals, summary and wealth are tabs (D-185): go back to «المزيد» by route rather than history.
@@ -588,15 +587,30 @@ describe('choosing the date of an expense (D-144)', () => {
 describe('less reading (D-109)', () => {
   test('explanations sit on their own page, one tap from the header (D-116)', async () => {
     await seed({ expenses: [['food', 5, 11, 2]] });
-    open('/invest');
-    await screen.findByTestId('invest');
+    open('/money');
+    await screen.findByTestId('money');
     press('header.guide');
     await screen.findByTestId('guide');
-    expect(screen.getByTestId('guide.invest')).toBeTruthy();
+    expect(screen.getByTestId('guide.money')).toBeTruthy();
     // Only the topic asked for; the rest is one tap away.
     expect(screen.queryByTestId('guide.plan')).toBeNull();
     press('guide.all');
     expect(await screen.findByTestId('guide.plan')).toBeTruthy();
+  });
+});
+
+describe('hidden features (D-191)', () => {
+  test('investing shows in no menu, tile or button while hidden, but its page still opens by link', async () => {
+    await seed();
+    open('/more');
+    await screen.findByTestId('more');
+    press('more.advanced');
+    expect(screen.queryByTestId('more.invest')).toBeNull();
+    press('tab.wealth');
+    await screen.findByTestId('wealth');
+    expect(screen.queryByTestId('wealth.invest')).toBeNull();
+    await act(() => router.push('/invest'));
+    expect(await screen.findByTestId('invest')).toBeTruthy();
   });
 });
 

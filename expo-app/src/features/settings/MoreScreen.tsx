@@ -1,3 +1,4 @@
+import { Features } from '../../domain/features';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -54,9 +55,11 @@ export default function More() {
       </Pressable>
       {more && (
         <>
-          <Card title={s.moreMoney}>
-            <NavRow icon="chartUp" label={s.investTitle} onPress={go('/invest')} testID="more.invest" />
-          </Card>
+          {Features.investing && (
+            <Card title={s.moreMoney}>
+              <NavRow icon="chartUp" label={s.investTitle} onPress={go('/invest')} testID="more.invest" />
+            </Card>
+          )}
           <Card title={s.moreInsights}>
             <NavRow icon="calendar" label={s.reviewTitle} onPress={go('/review')} testID="more.review" />
             <NavRow icon="handCoins" label={s.moneyTitle} onPress={go('/money')} testID="more.money" />

@@ -1,3 +1,4 @@
+import { Features } from '../../domain/features';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { expenseTotal, health, incomeTotal, isViewingCurrentMonth, moneyMachine, readiness, upcoming, type UpcomingPayment, wealth } from '../../state/selectors';
@@ -103,15 +104,17 @@ export function Overview({ noBudgets }: { noBudgets: boolean }) {
       to: '/wealth',
     });
 
-    const rd = readiness(st);
-    tiles.push({
-      testID: 'home.invest',
-      icon: 'chartUp',
-      tone: 'brand',
-      title: s.tileInvest,
-      value: s.tileOf(rd.items.filter((i) => i.status === 'good').length, rd.items.length),
-      to: '/invest',
-    });
+    if (Features.investing) {
+      const rd = readiness(st);
+      tiles.push({
+        testID: 'home.invest',
+        icon: 'chartUp',
+        tone: 'brand',
+        title: s.tileInvest,
+        value: s.tileOf(rd.items.filter((i) => i.status === 'good').length, rd.items.length),
+        to: '/invest',
+      });
+    }
 
 
 

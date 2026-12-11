@@ -1,3 +1,4 @@
+import { Features } from '../../domain/features';
 import { cycleOf } from '../../core/cycle';
 import { netWorthChange } from '../../domain/netWorthHistory';
 import { router } from 'expo-router';
@@ -71,7 +72,7 @@ export default function Wealth() {
         )}
       </HeroHeader>
 
-      <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />
+      {Features.investing && <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />}
 
       {/* Assets */}
       <Card title={s.assetsTitle} action={<Button kind="text" icon="add" label={s.addAsset} onPress={() => router.push('/asset/new')} testID="wealth.addAsset" />}>
