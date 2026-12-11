@@ -86,6 +86,13 @@
       "favicon": "./assets/brand/favicon.png"
     },
     "plugins": [
+      [
+        "./plugins/withAlternateIcons",
+        {
+          "AppIconFlat": "./assets/brand/icon-alt-flat.png",
+          "AppIconIvory": "./assets/brand/icon-alt-ivory.png"
+        }
+      ],
       "expo-router",
       "expo-sqlite",
       "expo-font",

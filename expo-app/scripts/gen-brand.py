@@ -47,6 +47,12 @@ def defs(dark: bool) -> str:
     <radialGradient id="shine" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="bodyG" cx="0.34" cy="0.28" r="0.9">
+      <stop offset="0" stop-color="#4FB08A"/><stop offset="0.55" stop-color="#1E7A5A"/><stop offset="1" stop-color="#0B4A36"/>
+    </radialGradient>
+    <linearGradient id="neckG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A9A74"/><stop offset="1" stop-color="#155F46"/>
+    </linearGradient>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
       <rect x="398" y="426" width="228" height="50" rx="25" fill="#000"/>
@@ -61,21 +67,24 @@ LIP = 'M384 338 C420 368 604 368 640 338 C650 352 654 364 650 376 C606 398 418 3
 PLACE = 'translate(512 512) scale({s}) translate(-512 -578)'
 
 
-def mark(scale: float, dark: bool = False) -> str:
+def mark(scale: float, dark: bool = False, green: bool = False) -> str:
+    """The icon mark. green=True: the green bag with a gold tie (alternate icon for store A/B tests, D-196)."""
+    body, neck = ('bodyG', 'neckG') if green else ('body', 'neck')
+    mouth, tie = ('#0A3A2B', '#D9A23E') if green else ('#5E4310', '#0B3D2F')
     return f'''<g transform="{PLACE.format(s=scale)}">
     <ellipse cx="512" cy="904" rx="290" ry="32" fill="url(#shadow)"/>
-    <path d="{BODY}" fill="url(#body)"/>
+    <path d="{BODY}" fill="url(#{body})"/>
     <ellipse cx="376" cy="650" rx="74" ry="140" transform="rotate(22 376 650)" fill="url(#shine)"/>
-    <path d="{NECK}" fill="url(#neck)"/>
-    <ellipse cx="512" cy="338" rx="128" ry="26" fill="#5E4310"/>
+    <path d="{NECK}" fill="url(#{neck})"/>
+    <ellipse cx="512" cy="338" rx="128" ry="26" fill="{mouth}"/>
     <g transform="rotate(-10 512 272)">
       <circle cx="519" cy="280" r="110" fill="#5E4310"/>
       <circle cx="512" cy="272" r="104" fill="url(#coin)" stroke="#6B4A0C" stroke-width="10"/>
       <circle cx="512" cy="272" r="68" fill="none" stroke="#E7A928" stroke-width="12"/>
       <ellipse cx="474" cy="230" rx="28" ry="13" fill="#FFFFFF" opacity="0.6" transform="rotate(-32 474 230)"/>
     </g>
-    <path d="{LIP}" fill="url(#neck)"/>
-    <rect x="398" y="426" width="228" height="50" rx="25" fill="#0B3D2F"/>
+    <path d="{LIP}" fill="url(#{neck})"/>
+    <rect x="398" y="426" width="228" height="50" rx="25" fill="{tie}"/>
   </g>'''
 
 
@@ -87,6 +96,24 @@ def silhouette(scale: float, ink: str) -> str:
       <path d="{NECK}" fill="{ink}"/>
       <circle cx="512" cy="272" r="104" fill="{ink}"/>
     </g>
+  </g>'''
+
+
+FLAT_BG, FLAT_GOLD, FLAT_SHADE = '#0F513F', '#E9B949', '#C9962F'
+
+
+def flat_icon() -> str:
+    """Alternate icon F (D-196): the same bag drawn flat with one shade, on a flat green field."""
+    return f'''<rect width="1024" height="1024" fill="{FLAT_BG}"/>
+  <g transform="{PLACE.format(s=1.0)}">
+    <path d="{BODY}" fill="{FLAT_GOLD}"/>
+    <path d="M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z" fill="{FLAT_SHADE}"/>
+    <path d="{NECK}" fill="{FLAT_GOLD}"/>
+    <path d="M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z" fill="{FLAT_SHADE}"/>
+    <rect x="398" y="426" width="228" height="50" rx="25" fill="{FLAT_BG}"/>
+    <circle cx="512" cy="262" r="124" fill="{FLAT_BG}"/>
+    <circle cx="512" cy="262" r="100" fill="#FFD966"/>
+    <circle cx="512" cy="262" r="58" fill="none" stroke="{FLAT_SHADE}" stroke-width="16"/>
   </g>'''
 
 
@@ -117,6 +144,9 @@ ASSETS = {
     'splash': (svg(mark(0.9)), 1024, True),
     'splash-dark': (svg(mark(0.9, dark=True), dark=True), 1024, True),
     'favicon': (svg(FIELD + mark(0.98), 48), 48, False),
+    # Alternate icons for App Store product-page tests (D-196); bundled by plugins/withAlternateIcons.js.
+    'icon-alt-flat': (svg(flat_icon()), 1024, False),
+    'icon-alt-ivory': (svg('<rect width="1024" height="1024" fill="#F7F3E8"/>' + mark(S, green=True)), 1024, False),
 }
 
 
