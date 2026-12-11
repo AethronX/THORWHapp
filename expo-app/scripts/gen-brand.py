@@ -2,8 +2,8 @@
 """Generate the app icon, iOS dark/tinted variants, Android adaptive layers,
 splash and favicon (D-195).
 
-Mark: a deep-green money bag, tied with gold, a gold coin going into its
-mouth (saving). Warm ivory field. Reads as money, wealth and saving in any
+Mark: a gold money bag tied with deep green, a gold coin going into its
+mouth (saving), on the brand's deep-green field. Reads as money, wealth and saving in any
 language and at any size. No text, no currency symbol, no glow.
 
 Usage (from expo-app/):  python3 scripts/gen-brand.py [path-to-headless-chrome]
@@ -19,12 +19,12 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'brand')
 CHROME = sys.argv[1] if len(sys.argv) > 1 else '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'
 
 def defs(dark: bool) -> str:
-    # Dark variant lifts the bag so it holds contrast on a near-black field.
-    b0, b1, b2 = ('#45B98C', '#1E7D5C', '#0E4A37') if dark else ('#2E9A72', '#16684D', '#0A3D2D')
-    n0, n1 = ('#3AAA80', '#1B6E52') if dark else ('#2A9069', '#145A43')
+    # A gold bag: the same in both variants; only the field changes.
+    b0, b1, b2 = '#FBE3A0', '#E2B04C', '#A97A22'
+    n0, n1 = '#F0CC78', '#C2922F'
     return f'''<defs>
     <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FDF9F0"/><stop offset="1" stop-color="#F4ECDB"/>
+      <stop offset="0" stop-color="#14624B"/><stop offset="1" stop-color="#0B3D2F"/>
     </linearGradient>
     <linearGradient id="fieldDark" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#17211C"/><stop offset="1" stop-color="#0B110E"/>
@@ -42,10 +42,10 @@ def defs(dark: bool) -> str:
       <stop offset="0" stop-color="#FFF0C2"/><stop offset="0.55" stop-color="#EFC35A"/><stop offset="1" stop-color="#C38B21"/>
     </radialGradient>
     <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#3A2E12" stop-opacity="{0 if dark else 0.22}"/><stop offset="1" stop-color="#3A2E12" stop-opacity="0"/>
+      <stop offset="0" stop-color="#000000" stop-opacity="0.28"/><stop offset="1" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="shine" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>
@@ -67,17 +67,17 @@ def mark(scale: float, dark: bool = False) -> str:
     <path d="{BODY}" fill="url(#body)"/>
     <ellipse cx="376" cy="650" rx="74" ry="140" transform="rotate(22 376 650)" fill="url(#shine)"/>
     <path d="{NECK}" fill="url(#neck)"/>
-    <ellipse cx="512" cy="338" rx="128" ry="26" fill="#072A1F"/>
+    <ellipse cx="512" cy="338" rx="128" ry="26" fill="#5E4310"/>
     <g transform="rotate(-10 512 282)">
-      <circle cx="517" cy="288" r="100" fill="#A8730F"/>
+      <circle cx="518" cy="289" r="101" fill="#7A520B"/>
       <circle cx="512" cy="282" r="96" fill="url(#coin)"/>
       <circle cx="512" cy="282" r="64" fill="none" stroke="#D9A537" stroke-width="12"/>
       <ellipse cx="478" cy="244" rx="26" ry="13" fill="#FFFFFF" opacity="0.6" transform="rotate(-32 478 244)"/>
     </g>
     <path d="{LIP}" fill="url(#neck)"/>
     <path d="M392 352 C440 378 584 378 632 352" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="8" stroke-linecap="round"/>
-    <rect x="398" y="426" width="228" height="50" rx="25" fill="url(#gold)"/>
-    <rect x="424" y="434" width="120" height="10" rx="5" fill="#FFFFFF" opacity="0.35"/>
+    <rect x="398" y="426" width="228" height="50" rx="25" fill="#0B3D2F"/>
+    <rect x="424" y="434" width="120" height="10" rx="5" fill="#FFFFFF" opacity="0.18"/>
   </g>'''
 
 

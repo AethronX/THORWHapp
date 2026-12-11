@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FDF9F0"/><stop offset="1" stop-color="#F4ECDB"/>
+      <stop offset="0" stop-color="#14624B"/><stop offset="1" stop-color="#0B3D2F"/>
     </linearGradient>
     <linearGradient id="fieldDark" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#17211C"/><stop offset="1" stop-color="#0B110E"/>
     </linearGradient>
     <radialGradient id="body" cx="0.34" cy="0.28" r="0.9">
-      <stop offset="0" stop-color="#2E9A72"/><stop offset="0.55" stop-color="#16684D"/><stop offset="1" stop-color="#0A3D2D"/>
+      <stop offset="0" stop-color="#FBE3A0"/><stop offset="0.55" stop-color="#E2B04C"/><stop offset="1" stop-color="#A97A22"/>
     </radialGradient>
     <linearGradient id="neck" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2A9069"/><stop offset="1" stop-color="#145A43"/>
+      <stop offset="0" stop-color="#F0CC78"/><stop offset="1" stop-color="#C2922F"/>
     </linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#F3D58A"/><stop offset="1" stop-color="#C08F2C"/>
@@ -19,10 +19,10 @@
       <stop offset="0" stop-color="#FFF0C2"/><stop offset="0.55" stop-color="#EFC35A"/><stop offset="1" stop-color="#C38B21"/>
     </radialGradient>
     <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#3A2E12" stop-opacity="0.22"/><stop offset="1" stop-color="#3A2E12" stop-opacity="0"/>
+      <stop offset="0" stop-color="#000000" stop-opacity="0.28"/><stop offset="1" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="shine" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <mask id="monoCut">
       <rect width="1024" height="1024" fill="#fff"/>

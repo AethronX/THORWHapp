@@ -2172,25 +2172,20 @@ Owner found the D-192 card plain and asked for a share option on real achievemen
 ## D-194 — Share an image card of the achievement (1080 × 1350)
 Owner: when someone taps «شارك إنجازك» it should send a card, at an international standard. `features/home/ShareCard.tsx` draws a 4:5 portrait card (shows uncropped on Instagram, WhatsApp status and X): flat deep brand green, the app icon and name, a gold flame disc, the streak number very large, «أيام متتالية» in gold, the seven day stamps in gold, a thin gold rule, «أعرف أين يذهب مالي، كل يوم.» and the brand line. No money figure, always the brand colours whatever the theme. It is drawn off-screen while the celebration shows and captured with `react-native-view-shot` (6.1.1, the version Expo SDK 58 bundles; works in Expo Go) at 3× and sent with `expo-sharing` as a PNG; on the web or if capture fails it falls back to the text (now «سجّلت 3 أيام…», grammar fixed). `.npmrc` sets `legacy-peer-deps=true` because a pre-existing peer conflict (expo-router wants @testing-library/react-native ≥ 14) blocked any install. Test: the share button sends `image/png`. Rendered in a web preview at 1080 × 1350; the native capture and share sheet are not verified on a phone.
 
-## D-195 — New app icon: a deep-green money bag, tied with gold, on ivory (no arch)
-After many rounds (arch variants, the letter «ث», star, gem, coins, rings, Canva generations), the owner chose a money bag in a soft, rounded 3D style like «مصاريفي». The owner then asked for a score on every standard and for work to continue until each one reached 10/10.
+## D-195 — New app icon: a gold money bag on the brand's deep green
+After many rounds (arch variants, the letter «ث», star, gem, coins, rings, Canva generations), the owner chose a money bag in a soft, rounded 3D style like «مصاريفي». The owner then asked for a score on every standard and for work to continue until each one reached 10/10. Versions, in order:
+- **Mint bag on white.** Scored 7.6. Too close to «مصاريفي» in the same folder.
+- **Deep-green bag, gold tie, ivory field, Omani arch embossed on the bag.** The owner read the arch as a gate, so it was removed.
+- **Four variants of the bag:** the current one, overflowing with coins, closed, and gold on green. The owner picked **gold on green**.
 
-The first version scored 7.6. Its weak points were standing out from the other icons and looking like it belongs to us: a mint bag on white looked like «مصاريفي». Changes:
-- **Brand colours instead of mint:** a deep green bag, a gold tie and a warm ivory field.
-- **Fewer parts:** the motion lines were removed and the coin made larger.
-- **The arch was tried and dropped:** the Omani arch, the app's in-app motif, was embossed on the bag. The owner read it as a gate, so it was removed. A detail that cannot be read clearly takes away more than it adds.
-- **The story:** the coin sits half inside the bag's mouth, held by the front lip, so it reads as saving.
+Final mark: a gold bag tied with deep green, a gold coin half inside its mouth (saving), on a deep-green field (#14624B to #0B3D2F, the brand's classic tone). Gold on deep green means wealth at a glance. It stands out in the owner's finance folder, where no other icon has these colours, and it matches the share card (D-194). No text and no currency sign. The mark fills about 58 % of the width and 71 % of the height, set slightly above centre.
 
-No text and no currency sign, so it works in any country. On the canvas the mark fills about 58 % of the width and 71 % of the height, set slightly above centre.
-
-Everything is drawn as vectors in `scripts/gen-brand.py`, so every size is sharp:
+Everything is drawn as vectors in `scripts/gen-brand.py`:
 - **iOS light icon:** 1024 px, RGB without alpha.
-- **iOS 18 dark icon:** a lighter bag on a near-black field.
-- **iOS 18 tinted icon:** a white silhouette on black, with the tie and coin rim cut out.
-- **Android:** adaptive layers with the mark inside the 66 % safe zone (it reaches 251 of the 338 px radius), and a monochrome layer.
-- **Splash screens:** an ivory one and a dark one.
+- **iOS 18 dark icon:** the gold bag on a near-black field.
+- **iOS 18 tinted icon:** a white silhouette with the tie and coin rim cut out.
+- **Android:** adaptive layers with the mark inside the 66 % safe zone and a green background, plus a monochrome layer.
+- **Splash screens:** a green one and a dark one.
 - **Favicon.**
 
-`app.json` sets `ios.icon` to light, dark and tinted, and changes the adaptive icon and splash backgrounds to ivory.
-
-Gradients appear only inside the icon artwork. App backgrounds stay flat (D-073). The brief and the rejected directions are in `docs/APP_ICON_BRIEF.md`. The home-screen icon only changes in a real build (TestFlight or the store), not in Expo Go. Checked by rendering every file and placing it in the owner's finance folder screenshot. Not seen on a phone.
+`app.json` sets `ios.icon` to light, dark and tinted. Gradients appear only inside the icon artwork. App backgrounds stay flat (D-073). The brief is in `docs/APP_ICON_BRIEF.md`. The home-screen icon only changes in a real build (TestFlight or the store), not in Expo Go. Checked by rendering every file and placing it in the owner's folder screenshot. Not seen on a phone.

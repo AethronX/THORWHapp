@@ -70,7 +70,7 @@
       "versionCode": 1,
       "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#FBF5E9",
+        "backgroundColor": "#0F513F",
         "foregroundImage": "./assets/brand/adaptive-fg.png",
         "backgroundImage": "./assets/brand/adaptive-bg.png",
         "monochromeImage": "./assets/brand/monochrome.png"
@@ -96,7 +96,7 @@
           "image": "./assets/brand/splash.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#FBF5E9",
+          "backgroundColor": "#0F513F",
           "dark": {
             "image": "./assets/brand/splash-dark.png",
             "backgroundColor": "#0B110E"
