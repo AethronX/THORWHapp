@@ -151,7 +151,9 @@ export const light: Palette = {
   // read as crisp layers on it, and the brand green is the only colour that speaks.
   // D-104: the one neutral that was off the brand hue (H180 cyan-grey) now sits on it (H150, like
   // surfaceMuted, outline and textSubtle), same lightness — the canvas meets the green band as one family.
-  background: '#F3F5F4',
+  // D-205: one step deeper on the brand hue (was #F3F5F4, 1.09:1 to a white card; now 1.12:1), so white surfaces
+  // read as layers without borders or heavy shadows. Kept above the tinted container (1.05:1) and muted text at 4.9:1.
+  background: '#EFF3F2',
   surface: '#FFFFFF',
   surfaceMuted: '#ECEEED',
   surfaceTonal: '#ECEEED',
@@ -370,6 +372,19 @@ export const Space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xx
 
 /** Soft, not bubbly: generous radii read as premium but stay serious. */
 export const Radii = { xs: 6, sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
+
+/**
+ * D-205: bottom navigation dimensions, in one place. The capsule is 56 pt (was 64): enough for a 20 pt icon and a
+ * 12 pt label with a 48 pt target, without eating the screen. `clearance` is the bottom padding a scrolling page
+ * needs so its last line always stops above the bar, on any device's home-indicator inset.
+ */
+export const Nav = {
+  height: 56,
+  icon: 20,
+  label: 12,
+  offset: (insetBottom: number) => Math.max(insetBottom - 8, 12),
+  clearance: (insetBottom: number) => 56 + Math.max(insetBottom - 8, 12) + 24,
+} as const;
 
 /** Minimum interactive target (Material 48dp; WCAG 2.5.8). */
 export const MIN_TAP = 48;

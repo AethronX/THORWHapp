@@ -1,17 +1,17 @@
 /** The screen scaffold: scroll body, stack-page header and the header wallpaper. */
 import { TONE } from '../brandTone';
-import { ComponentProps, ReactNode, useId, useState } from 'react';
+import { ComponentProps, ReactNode, useContext, useId, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import { GlassView } from 'expo-glass-effect';
 import { KeyboardAvoidingView, NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { router, useRoute } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useUi } from '../AppContext';
 import type { Strings } from '../i18n';
 import type { GuideTopic } from '../guideTopics';
-import { MIN_TAP, Space, withAlpha } from '../theme';
+import { MIN_TAP, Nav, Space, withAlpha } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
 import { IconButton, liquidGlass } from './Buttons';
@@ -28,6 +28,7 @@ export const READABLE_WIDTH = 720;
 export function Screen({ children, testID, onScroll, title, scrollRef }: { children: ReactNode; testID?: string; onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void; /** The page's title, when it differs from its default (edit vs add). */ title?: string; /** Lets a long page jump to one of its sections. */ scrollRef?: ComponentProps<typeof ScrollView>['ref'] }) {
   const { p, s } = useUi();
   const page = useStackPage();
+  const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0 }; // no provider in some tests
   // D-108: on a page, the header stays put and the content glides under its frosted glass;
   // its hairline appears only once something is actually underneath.
   const [raised, setRaised] = useState(false);
@@ -42,7 +43,7 @@ export function Screen({ children, testID, onScroll, title, scrollRef }: { child
       ref={scrollRef}
       testID={testID}
       style={{ backgroundColor: p.background }}
-      contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
+      contentContainerStyle={{ padding: Space.gutter, paddingBottom: Nav.clearance(insets.bottom), gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
       keyboardShouldPersistTaps="handled"
       stickyHeaderIndices={page ? [0] : undefined}
       onScroll={page || onScroll ? handleScroll : undefined}

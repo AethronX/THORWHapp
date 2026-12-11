@@ -33,6 +33,7 @@ import {
   Elevation,
   Fonts,
   IconSize,
+  Nav,
   Radii,
   Space,
   withAlpha,
@@ -57,7 +58,7 @@ import {
  */
 
 /** Height of the capsule and diameter of the add circle. */
-export const TAB_BAR_HEIGHT = 64;
+export const TAB_BAR_HEIGHT = Nav.height;
 /** The widest the bar grows on a tablet or an unfolded phone. */
 const MAX_WIDTH = 560;
 /** Space between the capsule's edge and the highlight of the open tab. */
@@ -134,7 +135,7 @@ export function FloatingTabBar({
   const tabsRef = useTourTarget("tabs");
   const addRef = useTourTarget("add");
   if (keyboard) return null;
-  const bottom = Math.max(insets.bottom - Space.sm, Space.md);
+  const bottom = Nav.offset(insets.bottom);
 
   const glass = liquidGlass();
   const shell: ViewStyle = glass
@@ -232,15 +233,15 @@ export function FloatingTabBar({
                     backgroundColor: focused ? highlight : "transparent",
                   }}
                 >
-                  {options.tabBarIcon?.({ focused, color, size: IconSize.xl })}
+                  {options.tabBarIcon?.({ focused, color, size: IconSize.lg })}
                   <Text
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.85}
                     style={{
                       fontFamily: Fonts.medium,
-                      fontSize: 12,
-                      lineHeight: 16,
+                      fontSize: Nav.label,
+                      lineHeight: 15,
                       color,
                       paddingHorizontal: 2,
                     }}

@@ -686,21 +686,27 @@ describe('celebration and share (D-193)', () => {
 });
 
 describe('large text (D-187)', () => {
-  test('home shortcuts grow with the system font size so no label breaks inside a word', async () => {
+  test('home shortcuts become a 2 × 2 grid at large text so no label breaks inside a word', async () => {
     const win = Dimensions.get('window');
     await seed({ expenses: [['food', 2, 12, 7]] });
     Dimensions.set({ window: { ...win, fontScale: 1 } });
     open('/');
+    // D-205: four shortcuts in one row at normal size; a 2 × 2 grid at large text.
+    const outer = (n: { parent: unknown }) => n as unknown as { parent: { props: { style: unknown } } };
+    const widthOf = (n: Parameters<typeof outer>[0]) => {
+      let x = outer(n).parent as unknown as { props: { style?: unknown }; parent?: unknown } | undefined;
+      while (x && StyleSheet.flatten(x.props.style as never)?.width == null) x = x.parent as typeof x;
+      return x ? StyleSheet.flatten(x.props.style as never).width : undefined;
+    };
     const normal = await screen.findAllByTestId(/^quickBar\.\d+$/);
-    const tileWidth = (n: (typeof normal)[number]) => n.findAll((x) => StyleSheet.flatten(x.props.style)?.alignItems === 'center' && typeof StyleSheet.flatten(x.props.style)?.width === 'number' && StyleSheet.flatten(x.props.style).width > 60 && StyleSheet.flatten(x.props.style).width < 400)[0];
-    const w1 = StyleSheet.flatten(tileWidth(normal[0]).props.style).width;
-    expect(w1).toBe(86);
+    expect(normal).toHaveLength(4);
+    expect(widthOf(normal[0])).toBe('23.5%');
     Dimensions.set({ window: { ...win, fontScale: 1.8 } });
     try {
       screen.unmount();
       open('/');
       const big = await screen.findAllByTestId(/^quickBar\.\d+$/);
-      expect(StyleSheet.flatten(tileWidth(big[0]).props.style).width).toBeGreaterThan(130);
+      expect(widthOf(big[0])).toBe('48.5%');
     } finally {
       Dimensions.set({ window: win });
     }

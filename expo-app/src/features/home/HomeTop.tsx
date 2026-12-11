@@ -42,14 +42,14 @@ export function HomeTop() {
         haptic.tick();
         runGuarded(() => c.setHideAmounts(!st.hideAmounts), s.errGeneric);
       }}
-      style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14) }}
+      style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha('#FFFFFF', 0.14) }}
     >
-      <Icon name={st.hideAmounts ? 'eyeOff' : 'eye'} size={IconSize.md} weight="regular" color={p.onHero} />
+      <Icon name={st.hideAmounts ? 'eyeOff' : 'eye'} size={IconSize.sm} weight="regular" color={p.onHero} />
     </Pressable>
   );
 
   return (
-    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: Space.xl, gap: Space.lg }}>
+    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: Space.lg, gap: Space.sm }}>
       <Wallpaper />
       <ScreenHeader title={s.appTitle} onHero hijri={false} />
 
@@ -59,9 +59,9 @@ export function HomeTop() {
        * the screen (D-064). Past months and a month with no income keep the
        * month's net flow as the headline, since a daily figure means nothing there.
        */}
-      <View ref={headlineRef} collapsable={false} style={{ alignItems: 'center', gap: Space.sm }}>
+      <View ref={headlineRef} collapsable={false} style={{ alignItems: 'center', gap: Space.xs }}>
         <Row gap={Space.sm}>
-          <T variant="label" color={p.heroAccent}>
+          <T variant="small" color={p.heroAccent}>
             {s.heroLeft}
           </T>
           {eye}
@@ -71,7 +71,7 @@ export function HomeTop() {
             accessible
             accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
             testID="summary.today"
-            style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}
+            style={{ alignItems: 'center', gap: Space.xxs, alignSelf: 'stretch' }}
           >
             <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={HEADLINE} />
             <T variant="small" center color={p.onHeroMuted} testID="summary.todayNote">
@@ -87,7 +87,7 @@ export function HomeTop() {
           </View>
         )}
         {/* F-21: the headline is checkable; «ملخصك» holds the rest of the month (D-116). */}
-        <Row gap={Space.sm} style={{ justifyContent: 'center' }}>
+        <Row gap={Space.sm} style={{ justifyContent: 'center', marginTop: Space.xs }}>
           {needsIncome && <HeroLink label={s.addIncome} to="/income" testID="home.addIncome" strong />}
           {safe && <HeroLink label={s.whyLink} to="/why" testID="summary.why" />}
           <HeroLink label={s.summaryTitle} to="/summary" testID="home.summary" />
@@ -107,10 +107,10 @@ function HeroLink({ label, to, testID, strong = false }: { label: string; to: '/
       onPress={() => router.push(to)}
       hitSlop={Space.sm}
       testID={testID}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: strong ? '#FFFFFF' : withAlpha('#FFFFFF', 0.14), paddingHorizontal: Space.md, paddingVertical: strong ? Space.sm : Space.xs }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xs, borderRadius: Radii.pill, backgroundColor: strong ? '#FFFFFF' : withAlpha('#FFFFFF', 0.14), paddingHorizontal: Space.md, paddingVertical: strong ? Space.sm : Space.xs, minHeight: 32 }}
     >
       {strong && <Icon name="add" weight="regular" size={IconSize.xs} color={HERO_INK} />}
-      <T variant="label" color={strong ? HERO_INK : p.onHero}>
+      <T variant={strong ? 'label' : 'small'} color={strong ? HERO_INK : p.onHero}>
         {label}
       </T>
       {!strong && <Icon name="forward" weight="regular" size={IconSize.xs} color={p.onHero} />}
@@ -122,4 +122,4 @@ function HeroLink({ label, to, testID, strong = false }: { label: string; to: '/
 const HERO_INK = TONE.deep;
 
 /** D-087: the one number people open the app for, set larger than any other figure (shrinks to fit). */
-const HEADLINE = { textAlign: 'center', fontSize: 44, lineHeight: 58, letterSpacing: -0.8 } as const;
+const HEADLINE = { textAlign: 'center', fontSize: 40, lineHeight: 50, letterSpacing: -0.8 } as const;

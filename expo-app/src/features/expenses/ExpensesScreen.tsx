@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 'react-native';
 
 import { addDays, compareDays, type Day, dayToDate } from '../../core/dates';
@@ -10,7 +10,8 @@ import { useAppState, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
 import { GlassSheen, useGlassCard, useReduceTransparency } from '../../ui/glass';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { Fonts, glassOf, IconSize, MIN_TAP, Radii, Space, withAlpha } from '../../ui/theme';
+import { Fonts, glassOf, IconSize, MIN_TAP, Nav, Radii, Space, withAlpha } from '../../ui/theme';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { HeroHeader } from '../../ui/heroBand';
 
 /** Categories named in the summary bar; the rest share one "other" segment. */
@@ -31,6 +32,7 @@ interface DaySection {
 export default function Expenses() {
   const st = useAppState();
   const { s, p, money, rtl, say } = useUi();
+  const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0 }; // no provider in some tests
   const glass = useGlassCard();
   const reduce = useReduceTransparency();
   const g = glassOf(p);
@@ -90,7 +92,7 @@ export default function Expenses() {
       <SectionList<Expense, DaySection>
         testID="expenses"
         style={{ backgroundColor: p.background }}
-        contentContainerStyle={{ padding: Space.gutter, paddingBottom: 120, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
+        contentContainerStyle={{ padding: Space.gutter, paddingBottom: Nav.clearance(insets.bottom), width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
         sections={sections}
         keyExtractor={(e) => String(e.id)}

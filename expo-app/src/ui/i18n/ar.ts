@@ -1061,6 +1061,7 @@ export const ar: Strings = {
     "يكبّر كل النصوص في التطبيق، فوق حجم الخط اللي في إعدادات جوالك.",
   todayLabel: "اليوم",
   last7Label: "آخر 7 أيام",
+  quickBarAll: "كل الفئات",
   moreCategories: "أخرى",
   suggestedKeyword: "مقترح",
   suggestedHistory: "من سجلّك",

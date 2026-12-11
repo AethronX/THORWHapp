@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { dayKey } from '../../core/dates';
 import { dueToRecord, recentSpending, shortcutCategories } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
@@ -12,15 +12,18 @@ import { categoryIcon, categoryLabel } from '../../ui/format';
 import { PressScale } from '../../ui/motion';
 import { iconTone, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
-/** One-tap logging: the most used categories as round shortcuts in a swipeable row, with today / last 7 days. */
+/** One-tap logging: the four most used categories in a fixed grid (D-205), every other category behind «المزيد». */
+const DISC = 40;
+/** Two lines of small text, so every tile in the grid is the same height. */
+const LABEL_2_LINES = 40;
+
 export function QuickBar() {
   const st = useAppState();
   const c = useController();
   const { s, p, money, say, textScale } = useUi();
-  // D-187: shortcuts grow with the reader's text size, so a label wraps between words, never inside one.
-  const grow = Math.min(Math.max(useWindowDimensions().fontScale * (textScale ?? 1), 1), 1.8);
-  const tileW = Math.round(86 * grow);
-  const disc = Math.round(60 * Math.min(grow, 1.3));
+  // D-187/D-205: with large system text the four shortcuts become a 2 × 2 grid, so a label wraps between words, never inside one.
+  const scale = useWindowDimensions().fontScale * (textScale ?? 1);
+  const cols = scale > 1.3 ? 2 : 4;
   const [busy, setBusy] = useState(false);
   const quickRef = useTourTarget('quick');
   const r = recentSpending(st);
@@ -58,6 +61,14 @@ export function QuickBar() {
     <View ref={quickRef} collapsable={false} testID="quickBar" style={{ gap: Space.md }}>
       <SectionHeader
         title={s.quickBarTitle}
+        action={
+          <PressScale testID="quickBar.more" accessibilityRole="button" accessibilityLabel={s.addExpense} onPress={() => router.push('/quick-add')} hitSlop={Space.sm} style={{ flexDirection: 'row', alignItems: 'center', gap: Space.xxs, minHeight: MIN_TAP, justifyContent: 'center' }}>
+            <T variant="label" color={p.primary}>
+              {s.quickBarAll}
+            </T>
+            <Icon name="forward" weight="regular" size={IconSize.xs} color={p.primary} />
+          </PressScale>
+        }
         sub={
           /*
            * A running streak reads as something worth keeping; two zeros read
@@ -108,29 +119,30 @@ export function QuickBar() {
           </PressScale>
         );
       })}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -Space.gutter }} contentContainerStyle={{ paddingHorizontal: Space.gutter, gap: Space.md }}>
-        {[...cats, null].map((c) => {
-          const tone = c ? iconTone(p, false) : null;
+      {/* D-205: a calm 4-up grid instead of a swiping row of big discs; every category stays one tap away behind «المزيد». */}
+      <View testID="quickBar.grid" style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: Space.sm, justifyContent: 'space-between' }}>
+        {cats.map((c) => {
+          const tone = iconTone(p, false);
           return (
             <PressScale
-              key={c?.id ?? 'more'}
-              testID={`quickBar.${c?.id ?? 'more'}`}
+              key={c.id}
+              testID={`quickBar.${c.id}`}
               accessibilityRole="button"
-              accessibilityLabel={c ? `${s.addExpense}: ${categoryLabel(c, s)}` : s.addExpense}
-              onPress={() => router.push(c ? { pathname: '/quick-add', params: { cat: String(c.id) } } : '/quick-add')}
-              style={{ width: tileW, alignItems: 'center', gap: Space.xs }}
+              accessibilityLabel={`${s.addExpense}: ${categoryLabel(c, s)}`}
+              onPress={() => router.push({ pathname: '/quick-add', params: { cat: String(c.id) } })}
+              outerStyle={{ width: cols === 4 ? '23.5%' : '48.5%' }}
+              style={{ flex: 1, alignItems: 'center', gap: Space.xs, minHeight: MIN_TAP, paddingVertical: Space.sm, borderRadius: Radii.md, backgroundColor: p.surface }}
             >
-              {/* A plain white disc with an ink icon (D-086), as wallet apps draw them. */}
-              <View style={{ width: disc, height: disc, borderRadius: disc / 2, backgroundColor: tone ? tone.bg : p.surface, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={c ? categoryIcon(c) : 'add'} size={IconSize.xl} color={tone ? tone.fg : p.primary} />
+              <View style={{ width: DISC, height: DISC, borderRadius: DISC / 2, backgroundColor: tone.bg === p.surface ? p.surfaceMuted : tone.bg, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={categoryIcon(c)} size={IconSize.lg} color={tone.fg} />
               </View>
-              <T variant="small" center numberOfLines={3}>
-                {c ? categoryLabel(c, s) : s.moreCategories}
+              <T variant="small" center numberOfLines={2} style={{ paddingHorizontal: Space.xxs, minHeight: LABEL_2_LINES }}>
+                {categoryLabel(c, s)}
               </T>
             </PressScale>
           );
         })}
-      </ScrollView>
+      </View>
     </View>
   );
 }

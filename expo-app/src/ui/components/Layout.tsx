@@ -59,7 +59,7 @@ export function ScreenHeader({ title, month = true, action, onHero = false, hijr
           </T>
         )}
       </View>
-      {month ? <MonthSwitcher compact /> : action}
+      {month ? <MonthSwitcher compact onHero={onHero} /> : action}
     </Row>
   );
 }

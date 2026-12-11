@@ -1041,6 +1041,7 @@ export const en = {
     "Makes all text in the app bigger, on top of your phone's own text size.",
   todayLabel: "Today",
   last7Label: "Last 7 days",
+  quickBarAll: "All categories",
   moreCategories: "Other",
   suggestedKeyword: "Suggested",
   suggestedHistory: "From your history",

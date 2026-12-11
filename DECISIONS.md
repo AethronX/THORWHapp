@@ -2335,3 +2335,19 @@ English mirrors them. Retaking the questionnaire changes the line.
 - The challenge row appears once the user has reached a 3-day streak, or has joined a challenge. The record line already waited for a 3-day best.
 
 **Tests.** Unit tests for the short path (at most 4 questions on every path; the full questionnaire unchanged), a flow test that a new user sees no challenge invite or record line, and the questionnaire flow updated to the short path and default plan. Full jest 928 passing; tsc and lint clean. Not seen on a phone.
+
+## D-205 — Home cleanup: calmer header, 4-up shortcuts, compact streak, 56 pt bar (2026-12-11)
+
+**Why.** The owner's review of the home (light and dark): the green header took too much height, «سجّل بلمسة» was a swiping row of large discs that clipped at the edge, the streak card was the biggest thing on the page, and the bar was tall. In light mode the white cards blended into the canvas.
+
+**What changed.**
+- **Header.** Smaller headline (40 instead of 44), tighter gaps, smaller eye button and links. The month pill on the green is now a quiet tint instead of a white slab. The labels and the money logic are unchanged: the big number is «المتبقي لك» (income + carried − spent), the line under it is the daily allowance, and net worth stays in its own card. Measured on web at 390 × 844: the first section now starts 34 pt higher (about 10 % of the header). It is not the 25–30 % the owner asked for.
+- **Order.** Header, then net worth, then logging, then advice and attention, then the latest records, with the streak last. The streak is a companion, not the centrepiece.
+- **Shortcuts.** The four most-used categories sit in a fixed grid of equal tiles with 40 pt discs. «كل الفئات» opens every category. With large system text the grid becomes 2 × 2, so labels never break inside a word (this replaces D-187's growing tiles). No category or function was removed.
+- **Streak card.** One row holds the flame, the count, today's line and an «x/7» progress. Below it are seven 28 pt stamps carrying the weekday letter. The challenge is a one-line link. The card went from 363 to 216 pt.
+- **Bar.** The capsule is 56 pt (was 64) with 20 pt icons. The `Nav` tokens in `theme.ts` set its height and offset, and the bottom padding scrolling pages need (`Nav.clearance(insets.bottom)` replaces a fixed 120).
+- **Light canvas.** `#EFF3F2` (was `#F3F5F4`). White cards now stand 1.12:1 from it, up from 1.09:1. It stays on the brand hue, the tinted panel keeps 1.05:1, and muted text keeps 4.9:1. The dark theme is unchanged apart from the shared components.
+
+**Not done.** The owner's suggested palette was not applied as given: `#F4F6F3` is almost the old canvas and would not fix the blending. The header could lose more height if the «ليش هذا الرقم؟ / ملخصك» links folded into the allowance line; that is left for the owner to decide.
+
+**Tests.** The large-text test was rewritten for the grid (4 in a row at normal size, 2 × 2 at 1.8×). Full jest 928 passing; tsc and lint clean; web production export builds. Before/after shots in light and dark: `docs/screens/home-cleanup-light.jpg`, `home-cleanup-dark.jpg`. Checked on web only (it renders left-to-right), not on a phone.

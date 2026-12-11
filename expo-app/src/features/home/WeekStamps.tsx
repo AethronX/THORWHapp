@@ -20,7 +20,8 @@ import { useReducedMotion } from "../../ui/motion";
 import { FLAME, FlameGlyph } from "../../ui/Flame";
 import { dark, IconSize, Radii, Space } from "../../ui/theme";
 
-const DOT = 38;
+const DOT = 28;
+const BADGE = 40;
 
 /**
  * D-192/D-193 — the daily loop on Home, drawn like the apps people open every day: a big streak number
@@ -141,8 +142,8 @@ export function WeekStamps() {
       style={{
         backgroundColor: p.surface,
         borderRadius: Radii.lg,
-        padding: Space.lg,
-        gap: Space.md,
+        padding: Space.md,
+        gap: Space.sm,
       }}
     >
       {celebrate && step !== null && (
@@ -155,124 +156,88 @@ export function WeekStamps() {
         />
       )}
 
+      {/* D-205: compact — one row (flame, streak, today's line, the next step) over seven small stamps. */}
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: Space.md }}
       >
         <View
           style={{
-            width: 56,
-            height: 56,
-            borderRadius: 28,
+            width: BADGE,
+            height: BADGE,
+            borderRadius: BADGE / 2,
             backgroundColor: fl.container,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <FlameGlyph size={32} outer={fl.outer} core={fl.core} />
+          <FlameGlyph size={IconSize.lg} outer={fl.outer} core={fl.core} />
         </View>
-        <View style={{ flex: 1 }}>
-          <T variant="display" testID="home.stamps.streak">
-            {String(streak)}
-          </T>
-          <T variant="small" muted>
-            {s.loopStreakLabel(streak)}
+        <View style={{ flex: 1, gap: Space.xxs }}>
+          <View style={{ flexDirection: "row", alignItems: "baseline", gap: Space.xs }}>
+            <T variant="subtitle" testID="home.stamps.streak">
+              {String(streak)}
+            </T>
+            <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
+              {s.loopStreakLabel(streak)}
+            </T>
+          </View>
+          <T variant="small" color={p.onSurfaceMuted} numberOfLines={2} testID="home.stamps.line">
+            {line}
           </T>
         </View>
         {next ? (
           <View
-            style={{
-              alignItems: "center",
-              paddingHorizontal: Space.md,
-              paddingVertical: Space.xs,
-              borderRadius: Radii.pill,
-              backgroundColor: p.surfaceMuted,
-            }}
+            testID="home.stamps.next"
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={streak > 0 ? s.loopNext(next.left, next.target) : s.loopStart}
+            accessibilityValue={{ min: 0, max: next.target, now: streak }}
+            style={{ alignItems: "center", gap: Space.xxs, minWidth: 44 }}
           >
             <T variant="label" testID="home.stamps.target">
-              {String(next.target)}
+              {`${streak}/${next.target}`}
             </T>
+            <View style={{ width: 44, height: 4, borderRadius: 2, backgroundColor: p.surfaceMuted, overflow: "hidden" }}>
+              <View style={{ width: `${Math.round(frac * 100)}%`, height: 4, borderRadius: 2, backgroundColor: p.accentText }} />
+            </View>
           </View>
         ) : null}
       </View>
-
-      {next ? (
-        <View style={{ gap: Space.xs }}>
-          <View
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityValue={{ min: 0, max: next.target, now: streak }}
-            style={{
-              height: 8,
-              borderRadius: 4,
-              backgroundColor: p.surfaceMuted,
-              overflow: "hidden",
-            }}
-          >
-            <View
-              style={{
-                width: `${Math.round(frac * 100)}%`,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: p.accentText,
-              }}
-            />
-          </View>
-          <T variant="small" muted testID="home.stamps.next">
-            {streak > 0 ? s.loopNext(next.left, next.target) : s.loopStart}
-          </T>
-        </View>
-      ) : null}
 
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
-          alignItems: "flex-end",
+          alignItems: "center",
         }}
       >
         {stamps.map((x) => (
-          <View key={x.key} style={{ alignItems: "center", gap: Space.xxs }}>
-            <Animated.View
-              testID={x.isToday ? "home.stamps.today" : undefined}
-              accessibilityLabel={x.counted ? s.loopCounted : undefined}
-              style={{
-                width: DOT,
-                height: DOT,
-                borderRadius: DOT / 2,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: x.counted ? fl.container : p.surfaceMuted,
-                borderWidth: x.isToday ? 3 : 0,
-                borderColor: x.counted ? fl.ring : p.primary,
-                transform: x.isToday ? [{ scale: pop }] : undefined,
-              }}
-            >
-              {x.counted ? (
-                <FlameGlyph size={IconSize.lg} outer={fl.outer} core={fl.core} />
-              ) : null}
-            </Animated.View>
-            <T
-              variant="small"
-              color={x.isToday ? p.primary : undefined}
-              muted={!x.isToday}
-            >
-              {letter(x.key)}
-            </T>
-          </View>
+          <Animated.View
+            key={x.key}
+            testID={x.isToday ? "home.stamps.today" : undefined}
+            accessible
+            accessibilityLabel={x.counted ? s.loopCounted : letter(x.key)}
+            style={{
+              width: DOT,
+              height: DOT,
+              borderRadius: DOT / 2,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: x.counted ? fl.container : p.surfaceMuted,
+              borderWidth: x.isToday ? 2 : 0,
+              borderColor: x.counted ? fl.ring : p.primary,
+              transform: x.isToday ? [{ scale: pop }] : undefined,
+            }}
+          >
+            {x.counted ? (
+              <FlameGlyph size={IconSize.xs} outer={fl.outer} core={fl.core} />
+            ) : (
+              <T variant="small" muted={!x.isToday} color={x.isToday ? p.primary : undefined}>
+                {letter(x.key)}
+              </T>
+            )}
+          </Animated.View>
         ))}
-      </View>
-
-      <View
-        style={{
-          backgroundColor: p.primaryContainer,
-          borderRadius: Radii.md,
-          paddingVertical: Space.sm,
-          paddingHorizontal: Space.md,
-        }}
-      >
-        <T testID="home.stamps.line" color={p.onPrimaryContainer}>
-          {line}
-        </T>
       </View>
 
       {record ? (
@@ -287,23 +252,23 @@ export function WeekStamps() {
         testID="home.challenge"
         accessibilityRole="button"
         onPress={() => router.push("/challenge")}
+        hitSlop={Space.xs}
         style={({ pressed }) => ({
           flexDirection: "row",
           alignItems: "center",
           gap: Space.sm,
-          paddingVertical: Space.sm,
-          paddingHorizontal: Space.md,
-          borderRadius: Radii.md,
-          borderWidth: 1,
-          borderColor: p.outline,
+          minHeight: 44,
+          borderTopWidth: 1,
+          borderTopColor: p.outline,
+          paddingTop: Space.xs,
           opacity: pressed ? 0.7 : 1,
         })}
       >
-        <Icon name="trophy" size={IconSize.md} color={p.accentText} />
-        <T style={{ flex: 1 }} testID="home.challenge.line">
+        <Icon name="trophy" size={IconSize.sm} color={p.accentText} />
+        <T variant="small" style={{ flex: 1 }} numberOfLines={1} testID="home.challenge.line">
           {challengeLine}
         </T>
-        <Icon name="forward" weight="regular" size={IconSize.sm} color={p.onSurfaceMuted} />
+        <Icon name="forward" weight="regular" size={IconSize.xs} color={p.onSurfaceMuted} />
       </Pressable>
       ) : null}
     </View>

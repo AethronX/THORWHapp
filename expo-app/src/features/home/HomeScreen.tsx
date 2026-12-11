@@ -27,15 +27,15 @@ export default function Dashboard() {
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
         <HomeTop />
-        {current && (
-          <Reveal index={1}>
-            <QuickBar />
-            <WeekStamps />
-          </Reveal>
-        )}
-        <Reveal index={2}>
+        {/* D-205: money first, then logging; the streak is a small companion at the end, not the centrepiece. */}
+        <Reveal index={1}>
           <NetWorth />
         </Reveal>
+        {current && (
+          <Reveal index={2}>
+            <QuickBar />
+          </Reveal>
+        )}
         <Reveal index={3}>
           <YourSituation />
         </Reveal>
@@ -45,6 +45,11 @@ export default function Dashboard() {
         <Reveal index={4}>
           <RecentCard />
         </Reveal>
+        {current && (
+          <Reveal index={5}>
+            <WeekStamps />
+          </Reveal>
+        )}
       </Screen>
     </View>
   );

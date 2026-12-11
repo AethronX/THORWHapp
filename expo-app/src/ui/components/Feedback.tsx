@@ -6,7 +6,7 @@ import { addMonths } from '../../core/dates';
 import { useAppState, useController, useUi } from '../AppContext';
 import { formatDayShort, formatMonth, hijriMonthLabel } from '../format';
 import { IconName } from '../icons';
-import { Radii, Space } from '../theme';
+import { Radii, Space, withAlpha } from '../theme';
 import { Icon, T } from './Text';
 import { Card, Row } from './Layout';
 import { Button, IconButton } from './Buttons';
@@ -46,7 +46,7 @@ export function Loading() {
 }
 
 /** ‹ October 2026 › — arrows follow the reading direction. */
-export function MonthSwitcher({ compact = false }: { compact?: boolean } = {}) {
+export function MonthSwitcher({ compact = false, onHero = false }: { compact?: boolean; onHero?: boolean } = {}) {
   const st = useAppState();
   const c = useController();
   const { s, p } = useUi();
@@ -60,12 +60,13 @@ export function MonthSwitcher({ compact = false }: { compact?: boolean } = {}) {
     // A pill for a screen header: the month and its arrows, nothing else (the Hijri month goes under the title).
     return (
       // H2: the pill hugs its content (compact arrows), so the title side keeps room for the Hijri line.
-      <Row gap={0} style={{ flexShrink: 0, backgroundColor: p.surface, borderRadius: Radii.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
-        <IconButton compact testID="month.prev" icon="back" label={s.prevMonth} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
-        <T variant="label" testID="month.label">
+      // D-205: on the green header the pill is a quiet tint, not a white slab that competes with the number.
+      <Row gap={0} style={{ flexShrink: 0, backgroundColor: onHero ? withAlpha('#FFFFFF', 0.12) : p.surface, borderRadius: Radii.pill, borderWidth: onHero ? 0 : StyleSheet.hairlineWidth, borderColor: p.outline, paddingHorizontal: Space.xxs }}>
+        <IconButton compact testID="month.prev" icon="back" label={s.prevMonth} color={onHero ? p.onHero : undefined} weight={onHero ? 'regular' : undefined} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, -1)), s.errLoad)} />
+        <T variant="small" color={onHero ? p.onHero : undefined} testID="month.label">
           {label}
         </T>
-        <IconButton compact testID="month.next" icon="forward" label={s.nextMonth} disabled={isCurrent} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, 1)), s.errLoad)} />
+        <IconButton compact testID="month.next" icon="forward" label={s.nextMonth} color={onHero ? p.onHero : undefined} weight={onHero ? 'regular' : undefined} disabled={isCurrent} onPress={() => runGuarded(() => c.setMonth(addMonths(st.month, 1)), s.errLoad)} />
       </Row>
     );
   }
