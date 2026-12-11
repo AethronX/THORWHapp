@@ -7,7 +7,7 @@ import { Reveal } from '../../ui/motion';
 import { Attention, NetWorth } from './HomeSections';
 import { HomeTop } from './HomeTop';
 import { WeekStamps } from './WeekStamps';
-import { MilestoneShare, YourSituation } from './Understood';
+import { YourSituation } from './Understood';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
 
@@ -37,7 +37,6 @@ export default function Dashboard() {
           <NetWorth />
         </Reveal>
         <Reveal index={3}>
-          <MilestoneShare />
           <YourSituation />
         </Reveal>
         <Reveal index={3}>

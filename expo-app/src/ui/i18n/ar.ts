@@ -417,7 +417,7 @@ export const ar: Strings = {
   fixedStopConfirm: "إيقاف هذا المصروف الثابت؟ ما سُجّل سابقًا يبقى.",
   fixedLast: "آخر يوم في الشهر",
   autoSalaryLine: (amount, day) => `${amount} · يوم ${day} من كل شهر`,
-  milestoneTitle: (n) => `${n} يومًا على التوالي!`,
+  milestoneTitle: (n) => `${arDays(n)} على التوالي!`,
   milestoneBody: "عادة صغيرة تبني وعي مالي. شاركها وشجّع واحد من أصحابك يبدأ.",
   milestoneShare: "شارك إنجازك",
   milestoneShareText: (n) =>
@@ -958,6 +958,7 @@ export const ar: Strings = {
   monthSpent: "صُرف هذا الشهر",
   streakDays: (n) =>
     `سجّلت ${arPlural(n, { zero: "٠ يوم", one: "يومًا واحدًا", two: "يومين", few: `${n} أيام`, many: `${n} يومًا`, other: `${n} يوم` })} على التوالي`,
+  loopStreakLabel: (n) => (n === 1 ? "يوم متتالٍ" : "أيام متتالية"),
   loopCounted: "عُدَّ يومك",
   loopOpen: "سجّل مصروفاً أو قل «لم أصرف شيئاً» ليُحسب يومك",
   loopStart: "ابدأ سلسلتك اليوم",

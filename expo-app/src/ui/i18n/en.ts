@@ -931,6 +931,7 @@ export const en = {
   monthLeft: "Left this month",
   monthSpent: "Spent this month",
   streakDays: (n: number) => `${n} days in a row recorded`,
+  loopStreakLabel: (n: number): string => (n === 1 ? "day in a row" : "days in a row"),
   loopCounted: "Day counted",
   loopOpen: "Record a spend, or say «nothing spent», to count today",
   loopStart: "Start your streak today",

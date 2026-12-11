@@ -627,6 +627,22 @@ describe('the daily loop (D-192)', () => {
   });
 });
 
+describe('celebration and share (D-193)', () => {
+  test('a real step (3 days counted) shows a celebration with share; closing it hides it for good', async () => {
+    // Today is the 9th: the 7th and 8th are recorded; saying «nothing spent» today makes three in a row.
+    await seed({ expenses: [['food', 2, 12, 7], ['food', 3, 12, 8]] });
+    open('/');
+    await screen.findByTestId('home.stamps');
+    expect(screen.queryByTestId('home.stamps.celebrate')).toBeNull();
+    press('quickBar.noSpend');
+    expect(await screen.findByTestId('home.stamps.celebrate')).toBeTruthy();
+    expect(screen.getByTestId('home.stamps.share')).toBeTruthy();
+    expect(screen.getByTestId('home.stamps.streak').props.children).toBe('3');
+    press('home.stamps.celebrate.close');
+    await waitFor(() => expect(screen.queryByTestId('home.stamps.celebrate')).toBeNull());
+  });
+});
+
 describe('large text (D-187)', () => {
   test('home shortcuts grow with the system font size so no label breaks inside a word', async () => {
     const win = Dimensions.get('window');

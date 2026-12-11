@@ -1,28 +1,36 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, View } from "react-native";
-import { dayInsight, nextStep, weekStamps } from "../../domain/dailyLoop";
+import { Animated, Pressable, Share, View } from "react-native";
+import {
+  dayInsight,
+  nextStep,
+  STEPS,
+  weekStamps,
+} from "../../domain/dailyLoop";
 import { recordingStreak } from "../../domain/persona";
-import { useAppState, useUi } from "../../ui/AppContext";
-import { Card, Icon, T } from "../../ui/components";
+import { useAppState, useController, useUi } from "../../ui/AppContext";
+import { Button, Icon, runGuarded, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
 import { useReducedMotion } from "../../ui/motion";
-import { IconSize, Space } from "../../ui/theme";
+import { IconSize, Radii, Space } from "../../ui/theme";
 
-const SIZE = 34;
+const DOT = 38;
 
 /**
- * D-192 — the daily loop on Home: seven stamps, one per day, that fill as days count. Today's stamp
- * pops (with a light haptic) the moment the day counts; a true line about today and the distance to
- * the next streak step follow. No countdown, no guilt: a missed day is an empty stamp, never a warning.
+ * D-192/D-193 — the daily loop on Home, drawn like the apps people open every day: a big streak number
+ * beside a flame, a bar to the next step, seven day stamps with today ringed, one true line about today.
+ * When a real step is reached (3, 7, 14, 30 … days) a celebration with «share» sits on top of the card;
+ * the shared text carries no money figure. No countdowns and no guilt: a missed day is an empty stamp.
  */
 export function WeekStamps() {
   const st = useAppState();
+  const c = useController();
   const { s, p, money } = useUi();
   const reduced = useReducedMotion();
   const stamps = weekStamps(st.history, st.restDays, st.today);
   const today = stamps[6];
   const streak = recordingStreak(st.history, st.today, st.restDays);
   const next = nextStep(streak);
+  const prev = [...STEPS].reverse().find((x) => x <= streak) ?? 0;
   const insight = dayInsight(st.history, st.restDays, st.today);
   const [pop] = useState(() => new Animated.Value(1));
   const was = useRef(today.counted);
@@ -32,7 +40,7 @@ export function WeekStamps() {
       if (!reduced)
         Animated.sequence([
           Animated.timing(pop, {
-            toValue: 1.35,
+            toValue: 1.3,
             duration: 140,
             useNativeDriver: true,
           }),
@@ -46,6 +54,15 @@ export function WeekStamps() {
     was.current = today.counted;
   }, [today.counted, reduced, pop]);
 
+  // A real achievement: today counted and the streak stands exactly on a step.
+  const step =
+    today.counted && (STEPS as readonly number[]).includes(streak)
+      ? streak
+      : null;
+  const key = step ? `share:${step}` : "";
+  const celebrate = step !== null && !st.dismissedGuidance[key];
+  const done = () => runGuarded(() => c.dismissGuidance(key), s.errGeneric);
+
   const line = today.counted
     ? insight?.kind === "underAverage"
       ? s.loopUnder(money(insight.savedMinor))
@@ -55,28 +72,164 @@ export function WeekStamps() {
     : streak > 0
       ? s.loopOpen
       : s.loopStart;
-  // Weekday initials follow the stamps' dates; Sunday is index 0 in `weekdaysShort`.
-  const letter = (key: string) => {
-    const [y, m, d] = key.split("-").map(Number);
+  // Fraction of the way from the last step to the next.
+  const frac = next
+    ? Math.min(1, Math.max(0, (streak - prev) / (next.target - prev)))
+    : 1;
+  const letter = (k: string) => {
+    const [y, m, d] = k.split("-").map(Number);
     return s.weekdaysShort[new Date(y, m - 1, d).getDay()];
   };
   return (
-    <Card testID="home.stamps">
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+    <View
+      testID="home.stamps"
+      style={{
+        backgroundColor: p.surface,
+        borderRadius: Radii.lg,
+        padding: Space.lg,
+        gap: Space.md,
+      }}
+    >
+      {celebrate && step !== null && (
+        <View
+          testID="home.stamps.celebrate"
+          style={{
+            backgroundColor: p.accentContainer,
+            borderRadius: Radii.md,
+            padding: Space.md,
+            gap: Space.sm,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Space.sm,
+            }}
+          >
+            <Icon name="sparkle" color={p.accentText} />
+            <View style={{ flex: 1 }}>
+              <T variant="subtitle" color={p.accentText}>
+                {s.milestoneTitle(step)}
+              </T>
+              <T variant="small" color={p.accentText}>
+                {s.milestoneBody}
+              </T>
+            </View>
+            <Pressable
+              testID="home.stamps.celebrate.close"
+              accessibilityRole="button"
+              accessibilityLabel={s.cancel}
+              hitSlop={12}
+              onPress={done}
+            >
+              <Icon name="close" size={IconSize.sm} color={p.accentText} />
+            </Pressable>
+          </View>
+          <Button
+            icon="share"
+            label={s.milestoneShare}
+            testID="home.stamps.share"
+            onPress={async () => {
+              haptic.success();
+              await Share.share({ message: s.milestoneShareText(step) }).catch(
+                () => undefined,
+              );
+              await done();
+            }}
+          />
+        </View>
+      )}
+
+      <View
+        style={{ flexDirection: "row", alignItems: "center", gap: Space.md }}
+      >
+        <View
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 28,
+            backgroundColor: p.accentContainer,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon name="ciFlame" size={IconSize.xl} color={p.accentText} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T variant="display" testID="home.stamps.streak">
+            {String(streak)}
+          </T>
+          <T variant="small" muted>
+            {s.loopStreakLabel(streak)}
+          </T>
+        </View>
+        {next ? (
+          <View
+            style={{
+              alignItems: "center",
+              paddingHorizontal: Space.md,
+              paddingVertical: Space.xs,
+              borderRadius: Radii.pill,
+              backgroundColor: p.surfaceMuted,
+            }}
+          >
+            <T variant="label" testID="home.stamps.target">
+              {String(next.target)}
+            </T>
+          </View>
+        ) : null}
+      </View>
+
+      {next ? (
+        <View style={{ gap: Space.xs }}>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityValue={{ min: 0, max: next.target, now: streak }}
+            style={{
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: p.surfaceMuted,
+              overflow: "hidden",
+            }}
+          >
+            <View
+              style={{
+                width: `${Math.round(frac * 100)}%`,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: p.accentText,
+              }}
+            />
+          </View>
+          <T variant="small" muted testID="home.stamps.next">
+            {streak > 0 ? s.loopNext(next.left, next.target) : s.loopStart}
+          </T>
+        </View>
+      ) : null}
+
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+        }}
+      >
         {stamps.map((x) => (
           <View key={x.key} style={{ alignItems: "center", gap: Space.xxs }}>
             <Animated.View
               testID={x.isToday ? "home.stamps.today" : undefined}
               accessibilityLabel={x.counted ? s.loopCounted : undefined}
               style={{
-                width: SIZE,
-                height: SIZE,
-                borderRadius: SIZE / 2,
+                width: DOT,
+                height: DOT,
+                borderRadius: DOT / 2,
                 alignItems: "center",
                 justifyContent: "center",
                 backgroundColor: x.counted ? p.primary : p.surfaceMuted,
-                borderWidth: x.isToday && !x.counted ? 2 : 0,
-                borderColor: p.primary,
+                borderWidth: x.isToday ? 3 : 0,
+                borderColor: x.counted ? p.primaryContainer : p.primary,
                 transform: x.isToday ? [{ scale: pop }] : undefined,
               }}
             >
@@ -84,18 +237,29 @@ export function WeekStamps() {
                 <Icon name="check" size={IconSize.sm} color={p.onPrimary} />
               ) : null}
             </Animated.View>
-            <T variant="small" muted>
+            <T
+              variant="small"
+              color={x.isToday ? p.primary : undefined}
+              muted={!x.isToday}
+            >
               {letter(x.key)}
             </T>
           </View>
         ))}
       </View>
-      <T testID="home.stamps.line">{line}</T>
-      {next && streak > 0 ? (
-        <T variant="small" muted testID="home.stamps.next">
-          {s.loopNext(next.left, next.target)}
+
+      <View
+        style={{
+          backgroundColor: p.primaryContainer,
+          borderRadius: Radii.md,
+          paddingVertical: Space.sm,
+          paddingHorizontal: Space.md,
+        }}
+      >
+        <T testID="home.stamps.line" color={p.onPrimaryContainer}>
+          {line}
         </T>
-      ) : null}
-    </Card>
+      </View>
+    </View>
   );
 }
