@@ -46,13 +46,16 @@
   </defs>
   <g transform="translate(512 512) scale(0.6) translate(-512 -506)">
     <ellipse cx="512" cy="900" rx="282" ry="34" fill="url(#shadow)"/>
-    <path d="M512 430 C318 430 214 596 214 724 C214 846 340 892 512 892 C684 892 810 846 810 724 C810 596 706 430 512 430 Z" fill="url(#body)"/>
-    <path d="M512 430 C318 430 214 596 214 724 C214 846 340 892 512 892 C684 892 810 846 810 724 C810 596 706 430 512 430 Z" fill="url(#rim)"/>
-    <ellipse cx="396" cy="606" rx="82" ry="128" transform="rotate(26 396 606)" fill="url(#shine)"/>
-    <path d="M346 334 C366 282 432 276 462 318 C486 286 538 286 562 318 C592 276 658 282 678 334 C664 396 630 426 604 444 L420 444 C394 426 360 396 346 334 Z" fill="url(#neck)"/>
-    <ellipse cx="512" cy="340" rx="118" ry="20" fill="#0D5533"/>
-    <path d="M374 322 C390 300 424 296 448 312" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round"/>
-    <rect x="404" y="420" width="216" height="48" rx="24" fill="url(#tie)"/>
+    <path d="M446 448 C352 488 218 604 218 744 C218 856 344 900 512 900 C680 900 806 856 806 744 C806 604 672 488 578 448 Z" fill="url(#body)"/>
+    <path d="M446 448 C352 488 218 604 218 744 C218 856 344 900 512 900 C680 900 806 856 806 744 C806 604 672 488 578 448 Z" fill="url(#rim)"/>
+    <path d="M470 470 C430 560 420 660 440 760" fill="none" stroke="#0F6A3F" stroke-opacity="0.13" stroke-width="14" stroke-linecap="round"/>
+    <path d="M560 470 C600 560 614 650 600 740" fill="none" stroke="#0F6A3F" stroke-opacity="0.09" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cx="512" cy="470" rx="96" ry="22" fill="#0D5533" opacity="0.28"/>
+    <ellipse cx="380" cy="640" rx="78" ry="140" transform="rotate(22 380 640)" fill="url(#shine)"/>
+    <path d="M340 330 C350 290 400 270 438 300 C456 270 496 262 512 292 C528 262 568 270 586 300 C624 270 674 290 684 330 C672 392 634 424 606 446 L418 446 C390 424 352 392 340 330 Z" fill="url(#neck)"/>
+    <ellipse cx="512" cy="330" rx="120" ry="20" fill="#0D5533"/>
+    <path d="M366 318 C380 296 410 290 432 304" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round"/>
+    <rect x="400" y="422" width="224" height="50" rx="25" fill="url(#tie)"/>
     <rect x="428" y="428" width="120" height="10" rx="5" fill="#FFFFFF" opacity="0.22"/>
     <g transform="rotate(-14 512 208)">
       <circle cx="516" cy="214" r="80" fill="#B37E16"/>
