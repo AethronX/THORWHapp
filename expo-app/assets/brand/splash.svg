@@ -1,26 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#146650"/>
-      <stop offset="1" stop-color="#0A3A2D"/>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EEF4F0"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.6">
-      <stop offset="0" stop-color="#219976" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#219976" stop-opacity="0"/>
+    <linearGradient id="fieldDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16221C"/>
+      <stop offset="1" stop-color="#0B110E"/>
+    </linearGradient>
+    <radialGradient id="body" cx="0.36" cy="0.30" r="0.86">
+      <stop offset="0" stop-color="#6FDDA6"/>
+      <stop offset="0.5" stop-color="#2CB173"/>
+      <stop offset="1" stop-color="#127345"/>
     </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F0D59A"/>
-      <stop offset="1" stop-color="#B98A32"/>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.72" stop-color="#9BF0C6" stop-opacity="0"/>
+      <stop offset="1" stop-color="#9BF0C6" stop-opacity="0.55"/>
     </linearGradient>
+    <linearGradient id="neck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#52CF91"/>
+      <stop offset="1" stop-color="#1E9459"/>
+    </linearGradient>
+    <linearGradient id="tie" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B8452"/>
+      <stop offset="1" stop-color="#0D5533"/>
+    </linearGradient>
+    <radialGradient id="coin" cx="0.38" cy="0.32" r="0.78">
+      <stop offset="0" stop-color="#FFEDB5"/>
+      <stop offset="0.55" stop-color="#F4C24E"/>
+      <stop offset="1" stop-color="#CE931F"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0B3D2A" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#0B3D2A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="monoCut">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <rect x="404" y="420" width="216" height="48" rx="24" fill="#000"/>
+      <circle cx="512" cy="208" r="44" fill="none" stroke="#000" stroke-width="12"/>
+    </mask>
   </defs>
-  <g transform="translate(512 512) scale(0.9) translate(-512 -505)">
-    <!-- Omani arch: slightly pointed, open at the base, standing on a ground line -->
-    <path d="M332 760 V488 C332 372 418 300 512 258 C606 300 692 372 692 488 V760"
-          fill="none" stroke="#FBF5E9" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M262 760 H762" stroke="#FBF5E9" stroke-width="52" stroke-linecap="round"/>
-    <!-- three rising bars: saving that grows -->
-    <rect x="388" y="604" width="64" height="104" rx="18" fill="url(#gold)"/>
-    <rect x="480" y="530" width="64" height="178" rx="18" fill="url(#gold)"/>
-    <rect x="572" y="452" width="64" height="256" rx="18" fill="url(#gold)"/>
+  <g transform="translate(512 512) scale(0.9) translate(-512 -506)">
+    <ellipse cx="512" cy="900" rx="282" ry="34" fill="url(#shadow)"/>
+    <path d="M512 430 C318 430 214 596 214 724 C214 846 340 892 512 892 C684 892 810 846 810 724 C810 596 706 430 512 430 Z" fill="url(#body)"/>
+    <path d="M512 430 C318 430 214 596 214 724 C214 846 340 892 512 892 C684 892 810 846 810 724 C810 596 706 430 512 430 Z" fill="url(#rim)"/>
+    <ellipse cx="396" cy="606" rx="82" ry="128" transform="rotate(26 396 606)" fill="url(#shine)"/>
+    <path d="M346 334 C366 282 432 276 462 318 C486 286 538 286 562 318 C592 276 658 282 678 334 C664 396 630 426 604 444 L420 444 C394 426 360 396 346 334 Z" fill="url(#neck)"/>
+    <ellipse cx="512" cy="340" rx="118" ry="20" fill="#0D5533"/>
+    <path d="M374 322 C390 300 424 296 448 312" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round"/>
+    <rect x="404" y="420" width="216" height="48" rx="24" fill="url(#tie)"/>
+    <rect x="428" y="428" width="120" height="10" rx="5" fill="#FFFFFF" opacity="0.22"/>
+    <g transform="rotate(-14 512 208)">
+      <circle cx="516" cy="214" r="80" fill="#B37E16"/>
+      <circle cx="512" cy="208" r="76" fill="url(#coin)"/>
+      <circle cx="512" cy="208" r="50" fill="none" stroke="#DDA93A" stroke-width="10"/>
+      <ellipse cx="484" cy="178" rx="22" ry="12" fill="#FFFFFF" opacity="0.55" transform="rotate(-30 484 178)"/>
+    </g>
+    <rect x="404" y="76" width="16" height="58" rx="8" fill="#2CB173" opacity="0.5"/>
+    <rect x="610" y="96" width="16" height="44" rx="8" fill="#2CB173" opacity="0.38"/>
   </g>
 </svg>

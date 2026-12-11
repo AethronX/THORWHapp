@@ -5,7 +5,8 @@ import { useUi } from './AppContext';
 import { Space } from './theme';
 
 /**
- * The Omani arch: the app icon's shape (assets/brand/icon.svg, D-025) as the
+ * The Omani arch: the original app icon's shape (D-025; the icon is a money
+ * bag since D-195) kept as the
  * hero's signature (home plan H2, issue I6). It replaces the generic rings.
  *
  * - A quiet outline of the arch with a recessed inner frame, in `onHero` at a

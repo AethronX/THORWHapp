@@ -20,6 +20,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
+      "icon": {
+        "light": "./assets/brand/icon.png",
+        "dark": "./assets/brand/icon-dark.png",
+        "tinted": "./assets/brand/icon-tinted.png"
+      },
       "bundleIdentifier": "om.tharwati.tharwati",
       "buildNumber": "1",
       "config": {
@@ -65,7 +70,7 @@
       "versionCode": 1,
       "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#0F513F",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/brand/adaptive-fg.png",
         "backgroundImage": "./assets/brand/adaptive-bg.png",
         "monochromeImage": "./assets/brand/monochrome.png"
@@ -91,7 +96,11 @@
           "image": "./assets/brand/splash.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#0F513F"
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/brand/splash.png",
+            "backgroundColor": "#0B110E"
+          }
         }
       ],
       [
