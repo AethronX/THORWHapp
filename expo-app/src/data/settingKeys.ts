@@ -6,6 +6,7 @@ export const SettingKeys = {
   /** '1' = the first-run tour was finished or skipped (D-182). */
   tourDone: 'tour_done',
   themeMode: 'theme_mode',
+  homeStyle: 'home_style',
   /** Questionnaire answers (JSON, validated by parseProfile on read). */
   profile: 'profile',
   /** '1' = ask for biometrics / device passcode on open. */

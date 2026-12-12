@@ -44,6 +44,8 @@ export interface AppState {
   readonly currency: Currency;
   readonly locale: Locale;
   readonly themeMode: ThemeMode;
+  /** D-212 trial: 'rich' draws the detailed home (hero ring, month summary, category donut). */
+  readonly homeStyle: 'simple' | 'rich';
   readonly appLock: boolean;
   readonly hideAmounts: boolean;
   /** Show «ر.ع.»-style abbreviations instead of the new official signs. */
@@ -133,6 +135,7 @@ export class AppController {
       currency: DEFAULT_CURRENCY,
       locale: 'ar',
       themeMode: 'light',
+      homeStyle: 'simple',
       appLock: false,
       hideAmounts: false,
       classicSign: CLASSIC_SIGN_BY_DEFAULT,
@@ -291,6 +294,7 @@ export class AppController {
       locale: s[SettingKeys.locale] === 'en' ? 'en' : 'ar',
       // Light is the default (D-020); dark/system only when the user chose it.
       themeMode: theme === 'dark' || theme === 'system' ? theme : 'light',
+      homeStyle: s[SettingKeys.homeStyle] === 'rich' ? 'rich' : 'simple',
       onboarded: s[SettingKeys.onboarded] === '1',
       tourDone: s[SettingKeys.tourDone] === '1',
       profile: parseProfile(s[SettingKeys.profile]),
@@ -339,7 +343,6 @@ export class AppController {
    * switch (D-054). Anything that reloads targets this month while it is set.
    */
   private pendingMonth: YearMonth | null = null;
-
   private async loadLatest(month: YearMonth, extra?: Partial<AppState>) {
     const seq = ++this.loadSeq;
     let next: Partial<AppState>;
@@ -396,7 +399,6 @@ export class AppController {
   }
 
   private backgroundedAt: number | null = null;
-
   /** The app went to the background (counts the next return as a visit, D-081). */
   onBackgrounded() {
     this.backgroundedAt = this.clock().getTime();
@@ -434,7 +436,6 @@ export class AppController {
   });
   track = (name: EventName) => this.usage.track(name);
   whenTracked = () => this.usage.whenTracked();
-
   // -- settings & onboarding -------------------------------------------------
 
   async completeOnboarding(args: {
@@ -541,8 +542,8 @@ export class AppController {
   noteHealth = (p: HealthPoint) => { const next = recordHealth(this.state.healthHistory, p); return next === this.state.healthHistory ? Promise.resolve() : this.pref(SettingKeys.healthHistory, JSON.stringify(next), { healthHistory: next }); };
   setLocale = (locale: Locale) => this.pref(SettingKeys.locale, locale, { locale });
   setThemeMode = (themeMode: ThemeMode) => this.pref(SettingKeys.themeMode, themeMode, { themeMode });
+  setHomeStyle = (homeStyle: 'simple' | 'rich') => this.pref(SettingKeys.homeStyle, homeStyle, { homeStyle });
   setAppLock = (appLock: boolean) => this.pref(SettingKeys.appLock, appLock ? '1' : '0', { appLock });
-
   async setCountry(country: string) {
     const c = countryFromCode(country);
     if (!c) return;
@@ -551,7 +552,6 @@ export class AppController {
   }
 
   setClassicSign = (classicSign: boolean) => this.pref(SettingKeys.currencySign, classicSign ? 'classic' : 'new', { classicSign });
-
   setHideAmounts = (hideAmounts: boolean) => this.pref(SettingKeys.hideAmounts, hideAmounts ? '1' : '0', { hideAmounts });
 
   /** "Not now" on a guidance step: hidden for the rest of the current month. */

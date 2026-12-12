@@ -163,6 +163,17 @@ export default function Settings() {
             onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
           />
         </Opt>
+        <Opt title={s.homeStyle}>
+          <Segmented<"simple" | "rich">
+            testID="settings.homeStyle"
+            value={st.homeStyle}
+            options={[
+              ["simple", s.homeStyleSimple],
+              ["rich", s.homeStyleRich],
+            ]}
+            onChange={(v) => runGuarded(() => c.setHomeStyle(v), s.errGeneric)}
+          />
+        </Opt>
         <Opt title={s.textSizeTitle}>
           <Segmented<string>
             testID="settings.textScale"

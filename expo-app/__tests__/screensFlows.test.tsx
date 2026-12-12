@@ -280,6 +280,26 @@ describe('month carry-over (D-082) on the home screen', () => {
   });
 });
 
+describe('detailed home (D-212 trial)', () => {
+  test('Settings switches home to the detailed layout and back', async () => {
+    await seed({ expenses: [['food', 30, 12, 2], ['transport', 20, 12, 3]] });
+    open('/settings');
+    await screen.findByTestId('settings');
+    press('settings.homeStyle.rich');
+    await waitFor(() => expect(screen.getByTestId('settings.homeStyle.rich').props.accessibilityState?.selected ?? screen.getByTestId('settings.homeStyle.rich').props.accessibilityState?.checked).toBe(true));
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('rich.hero');
+    expect(screen.getByTestId('rich.summary')).toBeTruthy();
+    expect(screen.getByTestId('rich.categories')).toBeTruthy();
+    expect(screen.getByTestId('rich.ring')).toBeTruthy();
+    expect(screen.queryByTestId('summary.todayNote')).toBeNull();
+    await act(async () => router.navigate('/settings'));
+    press('settings.homeStyle.simple');
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('summary.todayNote');
+  });
+});
+
 describe('categories', () => {
   test('a suggestion fills the name and icon; the picker changes it; the home shortcut shows it (D-188)', async () => {
     await seed();

@@ -9,6 +9,8 @@ import { HomeTop } from './HomeTop';
 import { WeekStamps } from './WeekStamps';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
+import { RichHero } from './rich/RichHero';
+import { RichCategories, RichSummary } from './rich/RichSections';
 
 /*
  * Home (D-129, replaces D-125's opt-in sections). One fixed order that answers
@@ -22,6 +24,24 @@ import { RecentCard } from './RecentCard';
 export default function Dashboard() {
   const st = useAppState();
   const current = isViewingCurrentMonth(st);
+  // D-212 (trial): the detailed home from the owner's mock-up, chosen in Settings.
+  if (st.homeStyle === 'rich')
+    return (
+      <View style={{ flex: 1 }}>
+        <Screen testID="dashboard">
+          <RichHero />
+          <Reveal index={1}>
+            <RichSummary />
+          </Reveal>
+          <Reveal index={2}>
+            <RichCategories />
+          </Reveal>
+          <Reveal index={3}>
+            <RecentCard />
+          </Reveal>
+        </Screen>
+      </View>
+    );
   return (
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
