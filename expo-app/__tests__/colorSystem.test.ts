@@ -5,7 +5,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { contrast, dark, light, oklab, type Palette } from '../src/ui/theme';
+import { contrast, dark, light, oklab, richColors, type Palette } from '../src/ui/theme';
 
 const dE = (a: string, b: string) => {
   const x = oklab(a), y = oklab(b);
@@ -112,5 +112,34 @@ describe('no literal colours outside the theme (D-210)', () => {
       });
     }
     expect(bad).toEqual([]);
+  });
+});
+
+// D-213: the detailed home's own colours (owner's mock-up). Text stays AA on its tile and pill.
+describe.each([['light', false, light], ['dark', true, dark]] as const)('%s — detailed home (D-213)', (_n, isDark, p) => {
+  const k = richColors(isDark);
+  it('tile inks read on their tiles and circles', () => {
+    for (const [ink, tile, circle] of [[k.inkExpense, k.tileExpense, k.circleExpense], [k.inkIncome, k.tileIncome, k.circleIncome], [k.inkSaved, k.tileSaved, k.circleSaved]]) {
+      expect(contrast(ink, tile)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ink, circle)).toBeGreaterThanOrEqual(3);
+      expect(contrast(p.onSurface, tile)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('pills, hero and mint icons are legible', () => {
+    expect(contrast(k.onGoldPill, k.goldPill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(k.onDaysPill, k.daysPill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.onHero, k.heroTop)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.onHero, k.heroBottom)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(k.onIconMint, k.iconMint)).toBeGreaterThanOrEqual(3);
+    expect(contrast(p.onSurface, k.rowPill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.onSurface, k.cardBottom)).toBeGreaterThanOrEqual(4.5);
+  });
+  // Light slices keep the mock-up's orange (2.08:1 on white): an intentional exception, since colour is
+  // never the only cue there — each slice has its own row with an icon, the name and its percentage.
+  it('donut slices stand apart and off the card', () => {
+    for (let i = 0; i < k.donut.length; i++) {
+      expect(contrast(k.donut[i], k.cardTop)).toBeGreaterThanOrEqual(isDark ? 3 : 2);
+      for (let j = i + 1; j < k.donut.length; j++) expect(dE(k.donut[i], k.donut[j])).toBeGreaterThan(0.07);
+    }
   });
 });

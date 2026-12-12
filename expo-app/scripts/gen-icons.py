@@ -23,7 +23,7 @@ NAMES = {
     'catUtilities': 'Lightning', 'catTelecom': 'DeviceMobile', 'catHealth': 'Heartbeat',
     'catEducation': 'GraduationCap', 'catFamily': 'UsersThree', 'catShopping': 'ShoppingBag',
     'catEntertainment': 'Popcorn', 'catDebt': 'CreditCard', 'catOther': 'Shapes',
-    'target': 'Target', 'hourglass': 'Hourglass', 'scales': 'Scales', 'sparkle': 'Sparkle', 'flag': 'Flag', 'book': 'BookOpenText', 'message': 'ChatCenteredText', 'freedom': 'Mountains', 'share': 'ShareNetwork', 'profile': 'UserCircle', 'guide': 'Question', 'summary': 'SquaresFour',
+    'target': 'Target', 'hourglass': 'Hourglass', 'scales': 'Scales', 'sparkle': 'Sparkle', 'flag': 'Flag', 'book': 'BookOpenText', 'message': 'ChatCenteredText', 'freedom': 'Mountains', 'share': 'ShareNetwork', 'profile': 'UserCircle', 'guide': 'Question', 'summary': 'SquaresFour', 'bell': 'Bell', 'history': 'ClockCounterClockwise', 'bars': 'ChartBar', 'pie': 'ChartPie', 'download': 'DownloadSimple', 'dots': 'DotsThree', 'arrowUp': 'ArrowUp', 'arrowDown': 'ArrowDown',
 }
 
 # Category picker icons (D-188): src/ui/categoryIcons.json is the one list; codes there are stored in the database, never renumber.

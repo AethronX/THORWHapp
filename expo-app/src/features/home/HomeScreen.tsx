@@ -10,7 +10,7 @@ import { WeekStamps } from './WeekStamps';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
 import { RichHero } from './rich/RichHero';
-import { RichCategories, RichSummary } from './rich/RichSections';
+import { RichCategories, RichRecent, RichSummary } from './rich/RichSections';
 
 /*
  * Home (D-129, replaces D-125's opt-in sections). One fixed order that answers
@@ -37,7 +37,7 @@ export default function Dashboard() {
             <RichCategories />
           </Reveal>
           <Reveal index={3}>
-            <RecentCard />
+            <RichRecent />
           </Reveal>
         </Screen>
       </View>

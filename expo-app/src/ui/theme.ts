@@ -530,3 +530,36 @@ export const Fixed = {
   scrimTour: 'rgba(8,20,16,0.68)',
   navDark: '#1A1C1C',
 } as const;
+
+/**
+ * D-213: the owner's detailed-home mock-up, colour for colour. Used only by `features/home/rich`.
+ * Tinted tiles and gradients are deliberate here (the owner's call, recorded in DECISIONS.md);
+ * every text colour below is >= 4.5:1 on the surface it sits on (see colorSystem.test.ts).
+ */
+export function richColors(isDark: boolean) {
+  return isDark
+    ? {
+        heroTop: '#0E4A39', heroBottom: '#052A1F', swoosh: '#1A6B52',
+        ringFrom: '#A6E9C2', ringTo: '#2FA673', ringTrack: 'rgba(255,255,255,0.12)',
+        daysPill: '#7FD6A4', onDaysPill: '#06301F',
+        goldPill: '#E2BE6A', onGoldPill: '#3A2A05',
+        cardTop: '#1E2B26', cardBottom: '#16231E', cardBorder: '#2A3A33',
+        tileExpense: '#2C1A1C', tileIncome: '#14281E', tileSaved: '#2B2414',
+        inkExpense: '#FF8F96', inkIncome: '#6FD39C', inkSaved: '#E9C46A',
+        circleExpense: '#4A2328', circleIncome: '#1D4330', circleSaved: '#4A3B17',
+        donut: ['#3FB487', '#6AAEF0', '#F7B460', '#C9A6F2', '#F07A72'] as readonly string[],
+        rowPill: '#1F2925', iconMint: '#1E3A2F', onIconMint: '#8AD3B7',
+      }
+    : {
+        heroTop: '#0F5A43', heroBottom: '#073A2B', swoosh: '#1C7656',
+        ringFrom: '#A6E9C2', ringTo: '#2FA673', ringTrack: 'rgba(255,255,255,0.14)',
+        daysPill: '#7FD6A4', onDaysPill: '#06301F',
+        goldPill: '#E2BE6A', onGoldPill: '#3A2A05',
+        cardTop: '#FFFFFF', cardBottom: '#E6F3EC', cardBorder: '#DCEBE3',
+        tileExpense: '#FDEBED', tileIncome: '#E4F5EC', tileSaved: '#FBF0DA',
+        inkExpense: '#C8323E', inkIncome: '#127A49', inkSaved: '#94650A',
+        circleExpense: '#FAD3D7', circleIncome: '#C9EDD9', circleSaved: '#F4DDAA',
+        donut: ['#1E7A5A', '#3D8FE0', '#F6A13A', '#B98BE6', '#E5534B'] as readonly string[],
+        rowPill: '#F3F6F5', iconMint: '#DDF1E7', onIconMint: '#14694C',
+      };
+}
