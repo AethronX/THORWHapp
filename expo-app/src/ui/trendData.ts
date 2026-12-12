@@ -1,8 +1,8 @@
-import { cycleEndDay, cycleLength, cycleStartDay, paceDay } from '../../../core/cycle';
-import { activeMonths, dailySeries, daysSoFar, monthSeries, type TrendKind, weeklySeries } from '../../../domain/series';
-import type { AppState } from '../../../state/appController';
-import { expenseTotal, incomeTotal, isViewingCurrentMonth, netCashFlow, previousMonthTotals } from '../../../state/selectors';
-import { richColors } from '../../../ui/theme';
+import { cycleEndDay, cycleLength, cycleStartDay, paceDay } from '../core/cycle';
+import { activeMonths, dailySeries, daysSoFar, monthSeries, type TrendKind, weeklySeries } from '../domain/series';
+import type { AppState } from '../state/appController';
+import { expenseTotal, incomeTotal, isViewingCurrentMonth, netCashFlow, previousMonthTotals } from '../state/selectors';
+import { richColors } from './theme';
 
 /** The period buttons under the chart, as in a trading app (D-215). */
 export type TrendView = 'month' | 'weeks' | 'months';

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppState, useUi } from '../AppContext';
 import { hijriMonthLabel } from '../format';
 import { useGlassCard } from '../glass';
-import { MIN_TAP, Radii, Space } from '../theme';
+import { Fonts, MIN_TAP, richColors, Space } from '../theme';
 import { T } from './Text';
 import { MonthSwitcher } from './Feedback';
 
@@ -90,14 +90,18 @@ export function SectionHeader({ title, sub, action, testID }: { title: string; s
  * Five different card looks on one screen read as noise; two read as a rhythm.
  */
 export function Card({ title, action, children, style, testID, variant = 'surface' }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; variant?: 'surface' | 'tonal' }) {
-  // D-210: an opaque card.
+  // D-210: an opaque card. D-216: the detailed home's card everywhere — 24 pt corners, one tinted hairline, bold title.
+  const { p } = useUi();
   const look = useGlassCard(variant);
+  const edge = variant === 'surface' ? { borderWidth: 1, borderColor: richColors(p.dark).cardBorder } : null;
   return (
-    <View testID={testID} style={[{ borderRadius: Radii.lg, padding: Space.lg, gap: Space.md, ...look }, style]}>
+    <View testID={testID} style={[{ borderRadius: 24, padding: Space.lg, gap: Space.md, ...look, ...edge }, style]}>
       {title != null && (
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }} accessibilityRole="header">
-            <T variant="subtitle">{title}</T>
+            <T variant="subtitle" style={{ fontFamily: Fonts.bold }}>
+              {title}
+            </T>
           </View>
           {action}
         </Row>

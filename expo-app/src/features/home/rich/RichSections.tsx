@@ -13,7 +13,7 @@ import type { IconName } from '../../../ui/icons';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort } from '../../../ui/format';
 import { Fixed, Fonts, IconSize, richColors, Space, withAlpha } from '../../../ui/theme';
 import { pct1 } from './RichHero';
-import { kindColors, trendData, valuesFor } from './trendData';
+import { kindColors, trendData, valuesFor } from '../../../ui/trendData';
 
 /** A white card with a soft shadow and a title row (icon + words, optional link). */
 export function RichCard({ title, icon, link, onLink, linkID, testID, children }: { title: string; icon: IconName; link?: string; onLink?: () => void; linkID?: string; testID: string; children: React.ReactNode }) {

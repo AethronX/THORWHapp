@@ -1,6 +1,6 @@
 import { haptic } from './feedback';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 
 /**
  * Motion layer. Short, purposeful, interruptible, and OFF when the system
@@ -136,7 +136,8 @@ export function usePulse(period = 1800): Animated.Value {
   const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduced || IN_TEST) return;
-    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: period, easing: Easing.out(Easing.quad), useNativeDriver: false }));
+    // Native driver: it drives only a view's scale and opacity, off the JS thread (D-216).
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: period, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }));
     loop.start();
     return () => loop.stop();
   }, [reduced, period, v]);

@@ -13,14 +13,15 @@ import { haptic } from '../../../ui/feedback';
 import type { IconName } from '../../../ui/icons';
 import { formatDayShort } from '../../../ui/format';
 import { Fixed, Fonts, IconSize, Radii, richColors, Space, withAlpha } from '../../../ui/theme';
+import { pct1 } from '../../../ui/premium';
 import { WalletArt } from './WalletArt';
 
 /** How far the two cards ride up into the green band. */
 const OVERLAP = 56;
 const CURVE = 36;
 
-/** «66.7%»: one decimal, as in the mock-up; LRM keeps the sign after the digits in Arabic. */
-export const pct1 = (x: number) => `‎${(Math.floor(Math.max(0, x) * 1000) / 10).toFixed(1)}%‎`;
+/** «66.7%» (D-213); it lives with the shared premium blocks now (D-216). */
+export { pct1 };
 
 /**
  * D-213: the owner's detailed home, colour for colour — a deep-green band with a

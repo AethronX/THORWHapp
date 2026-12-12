@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
 
 import { parseAmount } from "../../core/amountParser";
 import {
@@ -29,13 +28,33 @@ import {
   currencySymbol,
   formatDayShort,
 } from "../../ui/format";
+import {
+  Panel,
+  pct1,
+  Pill,
+  RowBadge,
+  Ticker,
+  toneColors,
+  WatchRow,
+} from "../../ui/premium";
+import type { IconName } from "../../ui/icons";
 import { Space } from "../../ui/theme";
+
+const KIND_ICONS: Record<AccountKind, IconName> = {
+  cash: "coins",
+  bank: "ciBank",
+  savings: "savings",
+  card: "ciCardholder",
+  other: "wallet",
+};
 
 /** D-177: where the money sits, and moving it between places (a transfer is neither income nor spending). */
 export default function Accounts() {
   const st = useAppState();
   const c = useController();
-  const { s, money } = useUi();
+  const { s, p, money } = useUi();
+  const total = netBalance(st.accounts);
+  const bad = toneColors(p.dark, "bad", p.onSurfaceMuted).ink;
   const params = useLocalSearchParams<{ add?: string }>();
   const [mode, setMode] = useState<"none" | "add" | "move">(
     params.add ? "add" : "none",
@@ -155,65 +174,103 @@ export default function Accounts() {
 
   return (
     <Screen testID="accounts">
-      <HeroHeader title={s.accTitle} month={false} overlap={false} />
-      <T variant="small" muted>
-        {s.accHint}
-      </T>
+      <HeroHeader
+        title={s.accTitle}
+        month={false}
+        overlap={st.accounts.length > 0}
+      />
+      {/* D-216: the total first, big, as a trading app opens on the portfolio's value. */}
+      {st.accounts.length > 0 && (
+        <Panel testID={st.accounts.length > 1 ? "accounts.total" : undefined}>
+          <Ticker
+            caption={s.accTotal}
+            minor={total}
+            icon="wallet"
+            tone={total < 0 ? "bad" : "good"}
+            color={total < 0 ? bad : undefined}
+          />
+        </Panel>
+      )}
+      {st.accounts.length === 0 && (
+        <T variant="small" muted>
+          {s.accHint}
+        </T>
+      )}
       {st.accounts.length === 0 && mode === "none" && (
         <EmptyState icon="wallet" title={s.accEmpty} />
       )}
-      {st.accounts.length > 1 && (
-        <Card testID="accounts.total">
-          <T variant="small" muted>
-            {s.accTotal}
-          </T>
-          <T variant="title">{money(netBalance(st.accounts))}</T>
-        </Card>
-      )}
-      {st.accounts.map((a) => (
-        <Card key={a.id} testID={`accounts.item.${a.id}`}>
-          <Row style={{ justifyContent: "space-between" }}>
-            <View style={{ flex: 1, gap: Space.xxs }}>
-              <T variant="subtitle">{a.name}</T>
-              <T variant="small" muted>
-                {kindLabel(a.kind)}
-              </T>
-            </View>
-            <T variant="subtitle">{money(a.balanceMinor)}</T>
-          </Row>
-          {st.accounts.length > 1 && (
-            <Button
-              kind="text"
-              label={s.accHide}
-              onPress={() => hide(a.id)}
-              testID={`accounts.hide.${a.id}`}
+      {st.accounts.length > 0 && (
+        <Panel style={{ gap: 0, paddingVertical: Space.xs }}>
+          {st.accounts.map((a, i) => (
+            <WatchRow
+              key={a.id}
+              testID={`accounts.item.${a.id}`}
+              divider={i > 0}
+              badge={
+                <RowBadge
+                  icon={KIND_ICONS[a.kind]}
+                  tone={a.balanceMinor < 0 ? "bad" : "neutral"}
+                />
+              }
+              title={a.name}
+              sub={
+                <Row gap={Space.sm}>
+                  <T variant="small" muted>
+                    {kindLabel(a.kind)}
+                  </T>
+                  {st.accounts.length > 1 && (
+                    <Button
+                      kind="text"
+                      size="sm"
+                      label={s.accHide}
+                      onPress={() => hide(a.id)}
+                      testID={`accounts.hide.${a.id}`}
+                    />
+                  )}
+                </Row>
+              }
+              value={money(a.balanceMinor)}
+              valueColor={a.balanceMinor < 0 ? bad : undefined}
+              under={
+                total > 0 && a.balanceMinor > 0 && st.accounts.length > 1 ? (
+                  <Pill text={pct1(a.balanceMinor / total)} tone="neutral" />
+                ) : undefined
+              }
             />
-          )}
-        </Card>
-      ))}
-      {st.transfers.length > 0 && (
-        <Card title={s.accRecent} testID="accounts.transfers">
-          {st.transfers.slice(0, 8).map((t) => (
-            <Row key={t.id} style={{ justifyContent: "space-between" }}>
-              <View style={{ flex: 1 }}>
-                <T variant="small">
-                  {s.accMoved(nameOf(t.fromId), nameOf(t.toId))}
-                </T>
-                <T variant="small" muted>
-                  {formatDayShort(t.day, st.locale)} · {money(t.amountMinor)}
-                </T>
-              </View>
-              <Button
-                kind="text"
-                label={s.delete}
-                onPress={() =>
-                  runGuarded(() => c.deleteTransfer(t.id), s.errGeneric)
-                }
-                testID={`accounts.transfer.delete.${t.id}`}
-              />
-            </Row>
           ))}
-        </Card>
+        </Panel>
+      )}
+      {st.accounts.length > 0 && (
+        <T variant="small" muted>
+          {s.accHint}
+        </T>
+      )}
+      {st.transfers.length > 0 && (
+        <Panel testID="accounts.transfers" style={{ gap: 0, paddingVertical: Space.xs }}>
+          <T variant="subtitle" style={{ paddingTop: Space.md }}>
+            {s.accRecent}
+          </T>
+          {st.transfers.slice(0, 8).map((t, i) => (
+            <WatchRow
+              key={t.id}
+              divider={i > 0}
+              badge={<RowBadge icon="repeat" />}
+              title={s.accMoved(nameOf(t.fromId), nameOf(t.toId))}
+              sub={`${formatDayShort(t.day, st.locale)} · ${money(t.amountMinor)}`}
+              under={
+                <Button
+                  kind="text"
+                  size="sm"
+                  label={s.delete}
+                  onPress={() =>
+                    runGuarded(() => c.deleteTransfer(t.id), s.errGeneric)
+                  }
+                  testID={`accounts.transfer.delete.${t.id}`}
+                />
+              }
+            />
+          ))}
+        </Panel>
       )}
       {mode === "add" && (
         <Card title={s.accAdd} testID="accounts.form">

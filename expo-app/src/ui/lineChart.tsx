@@ -17,7 +17,6 @@ import { haptic } from './feedback';
 import { usePulse } from './motion';
 import { Fonts, withAlpha } from './theme';
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const flip = (pts: Pt[], w: number, rtl: boolean): Pt[] => (rtl ? pts.map(([x, y]) => [w - x, y] as const) : pts);
 
 /** A small curve of how a figure moved, with a faint line at where it started; the figure itself is the text beside it. */
@@ -179,12 +178,21 @@ export function TrendChart({
           {at && <Circle cx={at[0]} cy={at[1]} r={6} fill={color} stroke={p.surface} strokeWidth={2.5} />}
           {!at && end && (
             <>
-              <AnimatedCircle cx={end[0]} cy={end[1]} r={pulse.interpolate({ inputRange: [0, 1], outputRange: [5, 16] })} fill={color} opacity={pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] })} />
               <Circle cx={end[0]} cy={end[1]} r={9} fill={withAlpha(color, 0.18)} />
               <Circle cx={end[0]} cy={end[1]} r={4.5} fill={color} stroke={p.surface} strokeWidth={2} />
             </>
           )}
         </Svg>
+      )}
+      {/*
+        The latest point breathes. D-216: a plain view grows and fades on the native driver; animating the
+        SVG circle's radius (D-215) raised an error on every frame on Android ("Error while updating property 'r'").
+      */}
+      {pts.length > 0 && !at && end && (
+        <Animated.View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: end[0] - 16, top: end[1] - 16, width: 32, height: 32, borderRadius: 16, backgroundColor: color, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }}
+        />
       )}
       {/* At rest: the high and the low, written at their points. */}
       {showMarks && pts[hi] && (

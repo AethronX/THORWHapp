@@ -25,10 +25,11 @@ import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Button, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, SectionHeader, T } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
 import { HeroHeader } from '../../ui/heroBand';
+import { Ticker, toneColors } from '../../ui/premium';
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
-import { Elevation, IconSize, Palette, Radii, Space } from '../../ui/theme';
+import { Elevation, IconSize, Palette, Radii, richColors, Space } from '../../ui/theme';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
   ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
@@ -60,6 +61,7 @@ export default function Analytics() {
   const st = useAppState();
   const c = useController();
   const { s, p, money, say } = useUi();
+  const k = richColors(p.dark);
   const [showHow, setShowHow] = useState(false);
   // D-201: remember this month's score (current month only) so next month can say why it moved.
   const h = health(st);
@@ -123,7 +125,7 @@ export default function Analytics() {
 
   return (
     <Screen testID="analytics">
-      <HeroHeader title={s.navAnalytics} overlap={false} />
+      <HeroHeader title={s.navAnalytics} />
 
       {/*
         One question per band (D-053, D-064): how the month stands (one large
@@ -132,13 +134,11 @@ export default function Analytics() {
       */}
       <View
         testID="analytics.month"
-        style={{ backgroundColor: p.surface, borderRadius: Radii.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, padding: Space.xl, gap: Space.md, ...(p.dark ? null : Elevation.raised) }}
+        style={{ backgroundColor: k.cardTop, borderRadius: 24, borderWidth: 1, borderColor: k.cardBorder, padding: Space.lg, gap: Space.md, ...(p.dark ? null : Elevation.raised) }}
       >
+        {/* D-216: the figure as a trading app shows it; the pills under it carry the change. */}
         <View accessible accessibilityLabel={say(`${s.spentIn(month)}: ${money(spent)}`)}>
-          <T variant="label" muted>
-            {s.spentIn(month)}
-          </T>
-          <AnimatedAmount minor={spent} variant="hero" fit />
+          <Ticker caption={s.spentIn(month)} minor={spent} icon="expense" tone="bad" />
         </View>
         {/* Against last month (the same days of it, while the month is open). */}
         {prev && (prev.incomeMinor > 0 || prev.expensesMinor > 0) && (
@@ -152,9 +152,10 @@ export default function Analytics() {
               ).map(([key, label, c, upIsGood]) => {
                 const same = c.pct == null ? c.deltaMinor === 0 : Math.abs(c.pct) < 0.02;
                 const good = same || c.deltaMinor > 0 === upIsGood;
-                const fg = same ? p.onSurfaceMuted : good ? p.positive : p.warning;
-                // D-093: one quiet neutral pill; the meaning is carried by the coloured arrow and words, not a pastel fill.
-                const bg = p.surfaceMuted;
+                // D-216: green when it is good news, red when not (ink on its own tint, AA); grey when the same.
+                const tone = toneColors(p.dark, same ? 'neutral' : good ? 'good' : 'bad', p.onSurfaceMuted);
+                const fg = tone.ink;
+                const bg = tone.bg;
                 return (
                   <Row key={key} gap={Space.xs} style={{ backgroundColor: bg, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
                     <Icon name={same ? 'remove' : c.deltaMinor > 0 ? 'trendUp' : 'trendDown'} size={IconSize.sm} weight="regular" color={fg} />

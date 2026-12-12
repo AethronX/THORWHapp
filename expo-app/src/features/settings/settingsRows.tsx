@@ -3,15 +3,17 @@ import { Pressable, View } from 'react-native';
 import { useUi } from '../../ui/AppContext';
 import { Icon, type IconName, Row, T, Toggle } from '../../ui/components';
 import { IconSize, MIN_TAP, Radii, Space, Fixed } from '../../ui/theme';
+import { RowBadge } from '../../ui/premium';
 
 export function NavRow({ icon, label, hint, onPress, testID }: { icon: IconName; label: string; /** One quiet line under the label: what is behind the row. */ hint?: string; onPress: () => void; testID?: string }) {
   const { p, s } = useUi();
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={hint ? `${label}${s.listSep}${hint}` : label} onPress={onPress} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
-      <Row>
-        <Icon name={icon} color={p.primary} />
+      <Row gap={Space.md}>
+        {/* D-216: the watchlist's mint badge, as on every list in the app. */}
+        <RowBadge icon={icon} />
         <View style={{ flex: 1 }}>
-          <T>{label}</T>
+          <T variant="subtitle">{label}</T>
           {hint ? (
             <T variant="small" muted>
               {hint}

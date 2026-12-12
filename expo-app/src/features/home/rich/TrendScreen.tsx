@@ -12,7 +12,7 @@ import { TrendChart } from '../../../ui/lineChart';
 import { Fixed, Fonts, IconSize, Radii, richColors, Space } from '../../../ui/theme';
 import { pct1 } from './RichHero';
 import { RichCard } from './RichSections';
-import { kindColors, type TrendData, trendData, type TrendView, valuesFor, viewsFor } from './trendData';
+import { kindColors, type TrendData, trendData, type TrendView, valuesFor, viewsFor } from '../../../ui/trendData';
 
 const ICONS: Record<TrendKind, IconName> = { spent: 'expense', income: 'download', saved: 'handCoins' };
 

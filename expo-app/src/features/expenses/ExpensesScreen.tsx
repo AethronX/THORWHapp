@@ -7,10 +7,12 @@ import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
 import { expenseTotal, incomeTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
-import { useGlassCard } from '../../ui/glass';
+import { Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
+import { Sparkline } from '../../ui/lineChart';
+import { Delta, Panel, Ticker } from '../../ui/premium';
+import { trendData } from '../../ui/trendData';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { Fonts, IconSize, MIN_TAP, Nav, Radii, Space } from '../../ui/theme';
+import { Fonts, IconSize, MIN_TAP, Nav, Radii, richColors, Space } from '../../ui/theme';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { HeroHeader } from '../../ui/heroBand';
 
@@ -33,7 +35,8 @@ export default function Expenses() {
   const st = useAppState();
   const { s, p, money, rtl, say } = useUi();
   const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0 }; // no provider in some tests
-  const glass = useGlassCard();
+  const k = richColors(p.dark);
+  const trend = trendData(st, 'spent');
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [filters, setFilters] = useState(false);
@@ -102,44 +105,60 @@ export default function Expenses() {
           <View style={{ gap: Space.lg }}>
             <HeroHeader title={s.navTransactions} overlap={st.expenses.length > 0} />
             {st.expenses.length > 0 && (
-              <View
-                accessible
+              // D-216: the month's spending as a trading app shows a position — the figure big, its change
+              // against last month in a pill, the month's curve under it; a tap opens the full chart.
+              <Pressable
                 testID="expenses.total"
+                accessibilityRole="button"
+                accessibilityHint={s.trendOpen}
                 accessibilityLabel={say(`${s.spentIn(month)}: ${money(total)}${s.listSep}${s.txCount(st.expenses.length)}${s.listSep}${segments.map((x) => `${x.label} ${formatPercent(x.amount / total)}`).join(s.listSep)}`)}
-                style={{
-                  borderRadius: Radii.xl,
-                  padding: Space.xl,
-                  gap: Space.md,
-                  ...glass,
-                }}
+                onPress={() => router.push({ pathname: '/trend', params: { kind: 'spent' } })}
+                style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}
               >
-                <View>
-                  <T variant="label" muted>
-                    {s.spentIn(month)}
-                  </T>
-                  <AnimatedAmount minor={total} variant="hero" fit />
-                  <T variant="small" muted>
-                    {s.txCount(st.expenses.length)}
-                  </T>
-                </View>
-                {/* Where it went, in one bar: the three biggest categories and the rest. */}
-                {total > 0 && (
-                  <View style={{ flexDirection: 'row', height: 10, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
-                    {segments.map((x) => (
-                      <View key={x.key} style={{ flex: x.amount, backgroundColor: x.color }} />
-                    ))}
+                <Panel>
+                  <Ticker
+                    caption={s.spentIn(month)}
+                    minor={total}
+                    icon="expense"
+                    tone="bad"
+                    below={
+                      trend.delta ? (
+                        <Delta up={trend.delta.up} fraction={trend.delta.fraction} good={!trend.delta.up} note={s.richVsLastShort} testID="expenses.delta" />
+                      ) : (
+                        <T variant="small" muted>
+                          {s.txCount(st.expenses.length)}
+                        </T>
+                      )
+                    }
+                  />
+                  {trend.daily.length >= 2 && <Sparkline values={trend.daily.map((x) => x.value)} color={k.inkExpense} height={64} testID="expenses.spark" />}
+                  {/* Where it went, in one bar: the three biggest categories and the rest. */}
+                  {total > 0 && (
+                    <View style={{ flexDirection: 'row', height: 8, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
+                      {segments.map((x) => (
+                        <View key={x.key} style={{ flex: x.amount, backgroundColor: x.color }} />
+                      ))}
+                    </View>
+                  )}
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.lg, rowGap: Space.xs }}>
+                    {total > 0 &&
+                      segments.map((x) => (
+                        <Row key={x.key} gap={Space.xs}>
+                          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: x.color }} />
+                          <T variant="small">{`${x.label} ${formatPercent(x.amount / total)}`}</T>
+                        </Row>
+                      ))}
                   </View>
-                )}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.lg, rowGap: Space.xs }}>
-                  {total > 0 &&
-                    segments.map((x) => (
-                      <Row key={x.key} gap={Space.xs}>
-                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: x.color }} />
-                        <T variant="small">{`${x.label} ${formatPercent(x.amount / total)}`}</T>
-                      </Row>
-                    ))}
-                </View>
-              </View>
+                  <Row style={{ justifyContent: 'space-between' }}>
+                    <T variant="small" muted>
+                      {trend.delta ? s.txCount(st.expenses.length) : ''}
+                    </T>
+                    <T variant="label" color={p.primary}>
+                      {`${s.trendPage} ←`}
+                    </T>
+                  </Row>
+                </Panel>
+              </Pressable>
             )}
             {/* D-128: this tab holds both kinds of transaction. Income is one line here (it is a few
                 rows a month); its own page keeps the editor. */}
@@ -148,10 +167,12 @@ export default function Expenses() {
               accessibilityRole="button"
               accessibilityLabel={say(income > 0 ? s.txIncomeRow(money(income)) : s.txIncomeNone)}
               onPress={() => router.push('/income')}
-              style={({ pressed }) => ({ minHeight: MIN_TAP, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: Radii.lg, backgroundColor: pressed ? p.surfaceMuted : p.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline })}
+              style={({ pressed }) => ({ minHeight: MIN_TAP + 8, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: 20, backgroundColor: pressed ? p.surfaceMuted : k.cardTop, borderWidth: 1, borderColor: k.cardBorder })}
             >
               <Row>
-                <Icon name="income" color={p.income} />
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: k.circleIncome, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="download" size={IconSize.md} color={k.inkIncome} weight="duotone" />
+                </View>
                 <View style={{ flex: 1 }}>
                   <T>{income > 0 ? s.txIncomeRow(money(income)) : s.txIncomeNone}</T>
                 </View>
@@ -213,7 +234,7 @@ export default function Expenses() {
         }
         renderSectionHeader={({ section }) => (
           <Row style={{ justifyContent: 'space-between', paddingTop: Space.xl, paddingBottom: Space.sm, paddingHorizontal: Space.xs }}>
-            <T variant="label" muted>
+            <T variant="label" style={{ fontFamily: Fonts.bold }}>
               {dayTitle(section.day)}
             </T>
             {/* A one-expense day already shows its amount on the row (D-076). */}
@@ -252,8 +273,8 @@ export default function Expenses() {
                 paddingHorizontal: Space.lg,
                 paddingVertical: Space.md,
                 // Glass rows (D-072): one frosted group per day.
-                backgroundColor: pressed ? p.surfaceMuted : p.surface,
-                borderColor: p.outline,
+                backgroundColor: pressed ? p.surfaceMuted : k.cardTop,
+                borderColor: k.cardBorder,
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderRightWidth: StyleSheet.hairlineWidth,
                 borderTopWidth: first ? StyleSheet.hairlineWidth : 0,
@@ -276,7 +297,7 @@ export default function Expenses() {
                     </T>
                   ) : null}
                 </View>
-                <T variant="amount" color={p.expense}>
+                <T variant="amount" color={p.expense} style={{ fontFamily: Fonts.bold }}>
                   {money(e.amountMinor)}
                 </T>
               </Row>

@@ -3,20 +3,24 @@ import { cycleOf } from '../../core/cycle';
 import { netWorthChange } from '../../domain/netWorthHistory';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { addMonths, monthKey, monthOf, parseMonthKey } from '../../core/dates';
 import { minorPerMajor } from '../../core/currency';
-import type { Debt } from '../../domain/models';
+import type { AssetKind, Debt } from '../../domain/models';
 import { payoffPlan, suggestedExtra } from '../../domain/wealth';
 import { wealth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Toggle, AnimatedAmount, Button, Card, EmptyState, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Tag } from '../../ui/components';
+import { Toggle, Button, Card, EmptyState, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Tag } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { HeroHeader } from '../../ui/heroBand';
 import { formatDateNear, formatMonth } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
-import { MIN_TAP, Radii, Space } from '../../ui/theme';
+import type { IconName } from '../../ui/icons';
+import { Panel, Pill, RowBadge, Ticker, toneColors, WatchRow } from '../../ui/premium';
+import { Fonts, Radii, Space } from '../../ui/theme';
+
+const ASSET_ICONS: Record<AssetKind, IconName> = { cash: 'coins', bank: 'ciBank', investment: 'chartUp', gold: 'ciDiamond', property: 'home', vehicle: 'ciCarProfile', other: 'wallet' };
 
 /**
  * Net worth = recorded assets − remaining recorded obligations. Every number
@@ -28,49 +32,58 @@ export default function Wealth() {
   const w = wealth(st);
   const change = netWorthChange(st.netWorthHistory, monthKey(cycleOf(st.today, st.cycleStart)), w.netMinor);
   const sinceLabel = change ? formatMonth(parseMonthKey(change.fromMonth), st.locale) : '';
+  const good = toneColors(p.dark, 'good', p.onSurfaceMuted);
+  const bad = toneColors(p.dark, 'bad', p.onSurfaceMuted);
 
   return (
     <Screen testID="wealth">
-      {/* Summary */}
-      <HeroHeader title={s.navWealth} month={false} overlap={false}>
+      {/* Summary. D-216: the net figure big on a card, its change in a pill, what you own and owe as two tiles. */}
+      <HeroHeader title={s.navWealth} month={false} />
+      <Panel>
         <View accessible accessibilityLabel={say(`${s.wealthTitle}: ${money(w.netMinor)}. ${s.wealthDefinition}`)} testID="wealth.net">
-          <T variant="label" color={p.heroAccent}>
-            {s.wealthTitle}
-          </T>
-          <AnimatedAmount minor={w.netMinor} color={p.onHero} />
-          <T variant="small" color={p.onHeroMuted}>
-            {s.wealthDefinition}
-          </T>
+          <Ticker caption={s.wealthTitle} minor={w.netMinor} icon="scales" tone={w.netMinor < 0 ? 'bad' : 'good'} color={w.netMinor < 0 ? bad.ink : undefined} />
         </View>
-        <Row gap={Space.xl} style={{ flexWrap: 'wrap' }}>
-          <View>
-            <T variant="small" color={p.onHeroMuted}>
+        {change && (
+          <Row gap={Space.sm} style={{ flexWrap: 'wrap' }}>
+            {change.deltaMinor !== 0 && <Pill text={`${change.deltaMinor > 0 ? '▲' : '▼'} ${money(Math.abs(change.deltaMinor))}`} tone={change.deltaMinor > 0 ? 'good' : 'bad'} />}
+            <T variant="small" muted testID="wealth.change" style={{ flexShrink: 1 }}>
+              {change.deltaMinor === 0 ? s.nwSame(sinceLabel) : change.deltaMinor > 0 ? s.nwUp(money(change.deltaMinor), sinceLabel) : s.nwDown(money(-change.deltaMinor), sinceLabel)}
+            </T>
+          </Row>
+        )}
+        <Row gap={Space.sm}>
+          <View style={{ flex: 1, backgroundColor: good.bg, borderRadius: 16, padding: Space.md, gap: 2 }}>
+            <T variant="small" color={good.ink}>
               {s.assetsTitle}
             </T>
-            <T variant="label" color={p.onHero} testID="wealth.assets">
+            <T variant="amount" testID="wealth.assets" style={{ fontFamily: Fonts.bold }}>
               {money(w.assetsMinor)}
             </T>
           </View>
-          <View>
-            <T variant="small" color={p.onHeroMuted}>
+          <View style={{ flex: 1, backgroundColor: bad.bg, borderRadius: 16, padding: Space.md, gap: 2 }}>
+            <T variant="small" color={bad.ink}>
               {s.debtsTitle}
             </T>
-            <T variant="label" color={p.onHero} testID="wealth.debts">
+            <T variant="amount" testID="wealth.debts" style={{ fontFamily: Fonts.bold }}>
               {money(w.debtsMinor)}
             </T>
           </View>
         </Row>
-        {change && (
-          <T variant="small" color={p.onHeroMuted} testID="wealth.change">
-            {change.deltaMinor === 0 ? s.nwSame(sinceLabel) : change.deltaMinor > 0 ? s.nwUp(money(change.deltaMinor), sinceLabel) : s.nwDown(money(-change.deltaMinor), sinceLabel)}
-          </T>
+        {w.assetsMinor > 0 && w.debtsMinor > 0 && (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', height: 8, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
+            <View style={{ flex: w.assetsMinor, backgroundColor: good.ink }} />
+            <View style={{ flex: w.debtsMinor, backgroundColor: bad.ink }} />
+          </View>
         )}
         {w.estimatedMinor > 0 && (
-          <T variant="small" color={p.onHeroMuted} testID="wealth.estimated">
+          <T variant="small" muted testID="wealth.estimated">
             {s.estimatedPart(money(w.estimatedMinor))}
           </T>
         )}
-      </HeroHeader>
+        <T variant="small" muted>
+          {s.wealthDefinition}
+        </T>
+      </Panel>
 
       {Features.investing && <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />}
 
@@ -79,29 +92,20 @@ export default function Wealth() {
         {st.assets.length === 0 ? (
           <EmptyState compact icon="coins" title={s.noAssets} testID="wealth.noAssets" />
         ) : (
-          st.assets.map((a) => (
-            <Pressable
+          st.assets.map((a, i) => (
+            <WatchRow
               key={a.id}
               testID={`asset.row.${a.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={say(`${a.name}${s.listSep}${s.assetKind[a.kind]}${s.listSep}${money(a.valueMinor)}${a.isEstimate ? `${s.listSep}${s.estimateTag}` : ''}`)}
-              accessibilityHint={s.edit}
+              divider={i > 0}
+              label={`${a.name}${s.listSep}${s.assetKind[a.kind]}${s.listSep}${money(a.valueMinor)}${a.isEstimate ? `${s.listSep}${s.estimateTag}` : ''}`}
+              hint={s.edit}
               onPress={() => router.push(`/asset/${a.id}`)}
-              style={{ minHeight: MIN_TAP, paddingVertical: Space.xs, borderBottomWidth: 1, borderBottomColor: p.outline }}
-            >
-              <Row>
-                <View style={{ flex: 1 }}>
-                  <T>{a.name}</T>
-                  <T variant="small" muted>
-                    {`${s.assetKind[a.kind]} · ${s.valueAsOf(formatDateNear(a.updatedDay, st.locale, st.today))}`}
-                  </T>
-                </View>
-                {a.isEstimate && (
-                  <Tag label={s.estimateTag} />
-                )}
-                <T variant="amount">{money(a.valueMinor)}</T>
-              </Row>
-            </Pressable>
+              badge={<RowBadge icon={ASSET_ICONS[a.kind]} />}
+              title={a.name}
+              sub={`${s.assetKind[a.kind]} · ${s.valueAsOf(formatDateNear(a.updatedDay, st.locale, st.today))}`}
+              value={money(a.valueMinor)}
+              under={a.isEstimate ? <Tag label={s.estimateTag} /> : undefined}
+            />
           ))
         )}
       </Card>
