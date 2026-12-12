@@ -1,20 +1,22 @@
 import { router } from 'expo-router';
 import { useId } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { cycleLength, paceDay } from '../../../core/cycle';
-import { expenseTotal, incomeTotal, isViewingCurrentMonth, netCashFlow, previousMonthTotals, spends } from '../../../state/selectors';
+import type { TrendKind } from '../../../domain/series';
+import { expenseTotal, incomeTotal, spends } from '../../../state/selectors';
 import { useAppState, useUi } from '../../../ui/AppContext';
 import { Donut } from '../../../ui/charts';
+import { Sparkline } from '../../../ui/lineChart';
 import { Icon, Row, T } from '../../../ui/components';
 import type { IconName } from '../../../ui/icons';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort } from '../../../ui/format';
 import { Fixed, Fonts, IconSize, richColors, Space, withAlpha } from '../../../ui/theme';
 import { pct1 } from './RichHero';
+import { kindColors, trendData, valuesFor } from './trendData';
 
 /** A white card with a soft shadow and a title row (icon + words, optional link). */
-function RichCard({ title, icon, link, onLink, linkID, testID, children }: { title: string; icon: IconName; link?: string; onLink?: () => void; linkID?: string; testID: string; children: React.ReactNode }) {
+export function RichCard({ title, icon, link, onLink, linkID, testID, children }: { title: string; icon: IconName; link?: string; onLink?: () => void; linkID?: string; testID: string; children: React.ReactNode }) {
   const { p } = useUi();
   const k = richColors(p.dark);
   return (
@@ -40,65 +42,70 @@ function RichCard({ title, icon, link, onLink, linkID, testID, children }: { tit
 }
 
 /**
- * D-213: «ملخص الشهر» as in the owner's mock-up — three tinted tiles (what was
- * kept, income, spending), each with its icon circle, the figure, a coloured
- * change line and a soft wave along the bottom.
+ * D-213/D-214: «ملخص الشهر» as in the owner's mock-up — three tinted tiles (what was
+ * kept, income, spending), each with its icon circle, the figure, a coloured change
+ * line and, along the bottom, a small curve of how it moved. A tap opens its trend page.
  */
 export function RichSummary() {
   const st = useAppState();
   const { s, p, money, say } = useUi();
-  const k = richColors(p.dark);
-  const income = incomeTotal(st);
-  const spent = expenseTotal(st);
-  const net = netCashFlow(st);
-  const prev = previousMonthTotals(st);
-  if (income === 0 && spent === 0) return null;
-  // A month still running is compared with the same share of last month, not all of it.
-  const share = isViewingCurrentMonth(st) ? Math.min(1, paceDay(st.today, st.cycleStart).day / cycleLength(st.month, st.cycleStart)) : 1;
-  const change = (now: number, before: number | undefined) => {
-    if (!before || before <= 0 || now <= 0) return undefined;
-    const d = (now - before) / before;
-    return { up: d >= 0, text: pct1(Math.abs(d)) };
-  };
-  const tiles = [
-    { key: 'saved', icon: 'ciPiggyBank' as IconName, bg: k.tileSaved, ink: k.inkSaved, circle: k.circleSaved, label: s.richSaved, value: Math.max(0, net), delta: income > 0 && net > 0 ? { up: true, text: pct1(net / income) } : undefined, sub: s.richOfMonthlyIncome },
-    { key: 'income', icon: 'download' as IconName, bg: k.tileIncome, ink: k.inkIncome, circle: k.circleIncome, label: s.richIncome, value: income, delta: change(income, prev?.incomeMinor), sub: s.richVsLastShort },
-    { key: 'spent', icon: 'expense' as IconName, bg: k.tileExpense, ink: k.inkExpense, circle: k.circleExpense, label: s.richSpent, value: spent, delta: change(spent, prev ? Math.round(prev.expensesMinor * share) : undefined), sub: s.richVsLastShort },
+  if (incomeTotal(st) === 0 && expenseTotal(st) === 0) return null;
+  const tiles: { kind: TrendKind; icon: IconName; label: string }[] = [
+    { kind: 'saved', icon: 'handCoins', label: s.richSaved },
+    { kind: 'income', icon: 'download', label: s.richIncome },
+    { kind: 'spent', icon: 'expense', label: s.richSpent },
   ];
   return (
     <RichCard title={s.richSummary} icon="bars" testID="rich.summary" link={s.richDetails} onLink={() => router.push('/summary')} linkID="rich.summary.more">
       <Row gap={Space.sm} style={{ alignItems: 'stretch' }}>
-        {tiles.map(({ key, value, ...t }) => (
-          <Tile key={key} testID={`rich.${key}`} {...t} a11y={say(`${t.label}: ${money(value)}${t.delta ? `. ${t.delta.up ? '↑' : '↓'} ${t.delta.text} ${t.sub}` : ''}`)} amount={money(value)} />
-        ))}
+        {tiles.map((t) => {
+          const d = trendData(st, t.kind);
+          const c = kindColors(p.dark, t.kind);
+          const value = t.kind === 'saved' ? Math.max(0, d.value) : d.value;
+          const delta = d.delta ? { up: d.delta.up, text: pct1(d.delta.fraction) } : undefined;
+          const sub = d.delta?.ofIncome ? s.richOfMonthlyIncome : s.richVsLastShort;
+          return (
+            <Tile
+              key={t.kind}
+              testID={`rich.${t.kind}`}
+              icon={t.icon}
+              label={t.label}
+              {...c}
+              amount={money(value)}
+              delta={delta}
+              sub={sub}
+              spark={valuesFor(d, d.preferred)}
+              onPress={() => router.push({ pathname: '/trend', params: { kind: t.kind } })}
+              a11y={say(`${t.label}: ${money(value)}${delta ? `. ${delta.up ? '↑' : '↓'} ${delta.text} ${sub}` : ''}`)}
+            />
+          );
+        })}
       </Row>
     </RichCard>
   );
 }
 
-function Tile({ icon, bg, ink, circle, label, amount, delta, sub, testID, a11y }: { icon: IconName; bg: string; ink: string; circle: string; label: string; amount: string; delta?: { up: boolean; text: string }; sub: string; testID: string; a11y: string }) {
-  const { p } = useUi();
+function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPress, testID, a11y }: { icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; delta?: { up: boolean; text: string }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
+  const { p, s } = useUi();
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
-    <View accessible accessibilityLabel={a11y} testID={testID} style={{ flex: 1, minWidth: 0, borderRadius: 18, overflow: 'hidden', backgroundColor: bg, paddingHorizontal: Space.xs, paddingTop: Space.md, paddingBottom: Space.xl, alignItems: 'center', gap: 4 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={a11y} accessibilityHint={s.trendOpen} testID={testID} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, borderRadius: 18, overflow: 'hidden', backgroundColor: tile, paddingTop: Space.md, alignItems: 'center', gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 160" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id={`t${id}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={p.dark ? bg : Fixed.white} stopOpacity={p.dark ? 1 : 0.55} />
-            <Stop offset="1" stopColor={bg} stopOpacity={0} />
+            <Stop offset="0" stopColor={p.dark ? tile : Fixed.white} stopOpacity={p.dark ? 1 : 0.55} />
+            <Stop offset="1" stopColor={tile} stopOpacity={0} />
           </LinearGradient>
         </Defs>
         <Rect x={0} y={0} width={100} height={160} fill={`url(#t${id})`} />
-        <Path d="M0 138 C 22 124, 40 150, 62 138 S 90 126, 100 134 L 100 160 L 0 160 Z" fill={circle} opacity={0.55} />
-        <Path d="M0 148 C 25 138, 45 158, 70 148 S 92 140, 100 146 L 100 160 L 0 160 Z" fill={circle} opacity={0.8} />
       </Svg>
       <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: circle, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={IconSize.md} color={ink} weight="duotone" />
       </View>
-      <T variant="small" center numberOfLines={1} color={p.onSurface} style={{ fontFamily: Fonts.bold }}>
+      <T variant="small" center numberOfLines={1} color={p.onSurface} style={{ fontFamily: Fonts.bold, paddingHorizontal: Space.xs }}>
         {label}
       </T>
-      <T variant="subtitle" center numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+      <T variant="subtitle" center numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'], paddingHorizontal: Space.xs }}>
         {amount}
       </T>
       {delta ? (
@@ -109,12 +116,16 @@ function Tile({ icon, bg, ink, circle, label, amount, delta, sub, testID, a11y }
               {delta.text}
             </T>
           </Row>
-          <T variant="small" center color={p.onSurfaceMuted} style={{ fontSize: 11, lineHeight: 15 }}>
+          <T variant="small" center color={p.onSurfaceMuted} style={{ fontSize: 11, lineHeight: 15, paddingHorizontal: Space.xs }}>
             {sub}
           </T>
         </>
       ) : null}
-    </View>
+      {/* D-214: the mock-up's wave is a real curve of this figure, flush with the tile's bottom edge. */}
+      <View style={{ alignSelf: 'stretch', marginTop: 'auto', paddingTop: Space.sm }}>
+        <Sparkline values={spark} color={ink} height={38} testID={`${testID}.spark`} />
+      </View>
+    </Pressable>
   );
 }
 

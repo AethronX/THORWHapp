@@ -79,6 +79,7 @@ export const STACK_PAGES: Record<string, StackPage> = {
   'holding/[id]': { title: (s) => s.ledgerTitle },
   plan: { title: (s) => s.planTitle, guide: 'plan' },
   why: { title: (s) => s.whyTitle, guide: 'why' },
+  trend: { title: (s) => s.trendPage },
   money: { title: (s) => s.moneyTitle, guide: 'money' },
   ask: { title: (s) => s.askTitle, guide: 'ask' },
   auto: { title: (s) => s.autoTitle },

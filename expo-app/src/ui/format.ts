@@ -180,6 +180,8 @@ const MONTHS: Record<Locale, string[]> = {
 export const formatMonth = (m: YearMonth, l: Locale) => `${MONTHS[l][m.month - 1]} ${m.year}`;
 
 /** «24 أكتوبر» / «Oct 24» — a day this year, where the year would be noise. */
+/** «سبتمبر» / "Sep": a month name short enough for a chart axis. */
+export const formatMonthShort = (m: YearMonth, l: Locale) => (l === 'ar' ? MONTHS.ar[m.month - 1] : MONTHS.en[m.month - 1].slice(0, 3));
 export const formatDayShort = (d: Day, l: Locale) => (l === 'ar' ? `${d.day} ${MONTHS.ar[d.month - 1]}` : `${MONTHS.en[d.month - 1].slice(0, 3)} ${d.day}`);
 export const formatDate = (d: Day, l: Locale) => (l === 'ar' ? `${d.day} ${MONTHS.ar[d.month - 1]} ${d.year}` : `${MONTHS.en[d.month - 1].slice(0, 3)} ${d.day}, ${d.year}`);
 

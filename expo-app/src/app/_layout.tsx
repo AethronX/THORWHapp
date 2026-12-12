@@ -135,6 +135,7 @@ function Root() {
           <Stack.Screen name="holding/[id]" options={{ title: s.ledgerTitle }} />
           <Stack.Screen name="plan" options={{ title: s.planTitle }} />
           <Stack.Screen name="why" options={{ title: s.whyTitle }} />
+          <Stack.Screen name="trend" options={{ title: s.trendPage }} />
           <Stack.Screen name="money" options={{ title: s.moneyTitle }} />
           <Stack.Screen name="ask" options={{ title: s.askTitle }} />
           <Stack.Screen name="auto" options={{ title: s.autoTitle }} />

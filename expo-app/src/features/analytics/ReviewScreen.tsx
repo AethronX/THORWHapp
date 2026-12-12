@@ -102,7 +102,7 @@ export default function Review() {
       {under > 0 && underDays != null && underDays > 0 && (
         <Card variant="tonal" testID="review.saved">
           <T>{s.reviewSaved(money(under), s.freedomDays(underDays))}</T>
-          <Button icon="ciPiggyBank" label={s.reviewToGoals} onPress={() => router.push('/goals')} testID="review.toGoals" />
+          <Button icon="handCoins" label={s.reviewToGoals} onPress={() => router.push('/goals')} testID="review.toGoals" />
         </Card>
       )}
 

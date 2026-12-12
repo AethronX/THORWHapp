@@ -298,6 +298,30 @@ describe('detailed home (D-212 trial)', () => {
     await act(async () => router.navigate('/'));
     await screen.findByTestId('summary.todayNote');
   });
+
+  test('a summary tile draws its curve and opens its trend page (D-214)', async () => {
+    await seed({ expenses: [['food', 30, 12, 2], ['transport', 20, 12, 3]] });
+    open('/settings');
+    await screen.findByTestId('settings');
+    press('settings.homeStyle.rich');
+    await waitFor(() => expect(screen.getByTestId('settings.homeStyle.rich').props.accessibilityState?.selected ?? screen.getByTestId('settings.homeStyle.rich').props.accessibilityState?.checked).toBe(true));
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('rich.spent');
+    expect(screen.getByTestId('rich.spent.spark', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('rich.income.spark', { includeHiddenElements: true })).toBeTruthy();
+    press('rich.spent');
+    await screen.findByTestId('trend');
+    expect(screen.getByTestId('trend.chart')).toBeTruthy();
+    expect(screen.getByTestId('trend.stat.avg')).toBeTruthy();
+    expect(screen.getByTestId('trend.list')).toBeTruthy();
+    // One month of records: the month, day by day, is shown first; the months view explains itself.
+    expect(screen.getByTestId('trend.view.month').props.accessibilityState?.selected).toBe(true);
+    press('trend.view.months');
+    await screen.findByTestId('trend.needsHistory');
+    await act(async () => router.navigate({ pathname: '/trend', params: { kind: 'income' } }));
+    await waitFor(() => expect(screen.queryByTestId('trend.view')).toBeNull());
+    expect(screen.getByTestId('trend.list')).toBeTruthy();
+  });
 });
 
 describe('categories', () => {
