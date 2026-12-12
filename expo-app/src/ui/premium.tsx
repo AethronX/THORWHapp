@@ -1,4 +1,6 @@
 /**
+ * D-216/D-217: the fintech design system's components, shared by the six main screens.
+ * D-217: one flat card (no shadow), one figure, one badge, one section label, one time-range control.
  * D-216: the trading-app look, shared by the tabs. One quiet card (white, one hairline, a soft
  * shadow); the screen's figure big, in tabular digits, with its change in a coloured pill under
  * it (green when it is good news, red when it is not, whichever way the number moved); lists as
@@ -11,7 +13,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import { useUi } from './AppContext';
 import { AnimatedAmount, Icon, Row, T } from './components';
 import type { IconName } from './icons';
-import { Fixed, Fonts, IconSize, Radii, richColors, Space } from './theme';
+import { Fin, Fonts, IconSize, Radii, richColors, Space } from './theme';
 
 /** A share as «12.4%», cut (not rounded) to one decimal, isolated so it reads the same in Arabic. */
 export const pct1 = (x: number) => `‎${(Math.floor(Math.max(0, x) * 1000) / 10).toFixed(1)}%‎`;
@@ -33,19 +35,83 @@ export function toneColors(isDark: boolean, tone: Tone, muted: string) {
   }
 }
 
-/** The card every tab is built from (the detailed home's card, D-213). */
-export function Panel({ children, testID, style, pad = Space.lg }: { children: ReactNode; testID?: string; style?: StyleProp<ViewStyle>; pad?: number }) {
+/** The card every screen is built from (D-217): white, radius 20, one hairline, no shadow, padding 16. */
+export function Panel({ children, testID, style, pad = Fin.pad }: { children: ReactNode; testID?: string; style?: StyleProp<ViewStyle>; pad?: number }) {
+  const { p } = useUi();
+  const k = richColors(p.dark);
+  return <View testID={testID} style={[{ backgroundColor: k.cardTop, borderRadius: Fin.radius, borderWidth: 1, borderColor: k.cardBorder, padding: pad, gap: Fin.gap }, style]}>{children}</View>;
+}
+
+/** A group's name outside its card, with an optional link on the other side (D-217). */
+export function SectionLabel({ title, action, onAction, actionID, testID }: { title: string; action?: string; onAction?: () => void; actionID?: string; testID?: string }) {
+  const { p } = useUi();
+  return (
+    <Row style={{ justifyContent: 'space-between', marginTop: Space.sm }} testID={testID}>
+      <View accessibilityRole="header" style={{ flex: 1 }}>
+        <T variant="subtitle" style={{ fontFamily: Fonts.bold }}>
+          {title}
+        </T>
+      </View>
+      {action && onAction ? (
+        <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10} testID={actionID}>
+          <T variant="label" color={p.primary}>
+            {action}
+          </T>
+        </Pressable>
+      ) : null}
+    </Row>
+  );
+}
+
+/**
+ * A secondary figure: what it is, the amount, and an optional line under it (D-217). It sits on
+ * the same white card as everything else — no tinted block; only the figure takes the tone's colour.
+ */
+export function MetricTile({ label, value, tone = 'neutral', sub, testID, valueID }: { label: string; value: string; tone?: Tone; sub?: string; testID?: string; valueID?: string }) {
+  const { p, say } = useUi();
+  const k = richColors(p.dark);
+  const c = toneColors(p.dark, tone, p.onSurface);
+  return (
+    <View testID={testID} accessible accessibilityLabel={say(`${label}: ${value}${sub ? `. ${sub}` : ''}`)} style={{ flex: 1, minWidth: 140, backgroundColor: k.cardTop, borderWidth: 1, borderColor: k.cardBorder, borderRadius: Fin.radius, padding: Fin.pad, gap: 2 }}>
+      <T variant="small" muted numberOfLines={2}>
+        {label}
+      </T>
+      <T variant="amount" testID={valueID} color={tone === 'neutral' ? undefined : c.ink} style={{ fontFamily: Fonts.bold }} numberOfLines={1} fit>
+        {value}
+      </T>
+      {sub ? (
+        <T variant="small" muted numberOfLines={2} style={{ fontSize: 13, lineHeight: 19 }}>
+          {sub}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+/** The time-range control (TradingView/Robinhood): equal segments, the chosen one filled in the brand colour (D-217). */
+export function RangeTabs<V extends string>({ value, options, onChange, testID }: { value: V; options: readonly (readonly [V, string])[]; onChange: (v: V) => void; testID?: string }) {
   const { p } = useUi();
   const k = richColors(p.dark);
   return (
-    <View
-      testID={testID}
-      style={[
-        { backgroundColor: k.cardTop, borderRadius: 24, borderWidth: 1, borderColor: k.cardBorder, padding: pad, gap: Space.md, shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-        style,
-      ]}
-    >
-      {children}
+    <View accessibilityRole="tablist" testID={testID} style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: Radii.pill, backgroundColor: k.rowPill }}>
+      {options.map(([v, label]) => {
+        const on = v === value;
+        return (
+          <Pressable
+            key={v}
+            testID={testID ? `${testID}.${v}` : undefined}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(v)}
+            hitSlop={4}
+            style={{ flex: 1, minHeight: 34, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: on ? p.primary : 'transparent' }}
+          >
+            <T variant="small" color={on ? p.onPrimary : p.onSurfaceMuted} numberOfLines={1} style={{ fontFamily: on ? Fonts.bold : Fonts.medium }}>
+              {label}
+            </T>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -77,23 +143,18 @@ export function Delta({ up, fraction, good, note, testID }: { up: boolean; fract
   );
 }
 
-/** A screen's figure: what it is (with its icon), the amount big, and a line under it (usually a Delta). */
-export function Ticker({ caption, minor, icon, tone = 'neutral', below, color, testID }: { caption: string; minor: number; icon?: IconName; tone?: Tone; below?: ReactNode; color?: string; testID?: string }) {
-  const { p } = useUi();
-  const c = toneColors(p.dark, tone, p.primary);
+/**
+ * A screen's figure: what it is, the amount big, and a line under it (usually a Delta). D-217: the
+ * caption is plain text — no coloured circle — so the figure is the one thing the eye lands on.
+ * `icon` and `tone` are kept for callers; the colour, when it matters, is passed as `color`.
+ */
+export function Ticker({ caption, minor, below, color, testID }: { caption: string; minor: number; icon?: IconName; tone?: Tone; below?: ReactNode; color?: string; testID?: string }) {
   return (
     <View style={{ gap: 2 }}>
-      <Row gap={Space.sm}>
-        {icon ? (
-          <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.circle, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={icon} size={IconSize.sm} color={tone === 'neutral' ? richColors(p.dark).onIconMint : c.ink} weight="duotone" />
-          </View>
-        ) : null}
-        <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
-          {caption}
-        </T>
-      </Row>
-      <AnimatedAmount minor={minor} variant="display" fit color={color} testID={testID} style={{ fontFamily: Fonts.bold, fontSize: 36, lineHeight: 48 }} />
+      <T variant="small" muted numberOfLines={1}>
+        {caption}
+      </T>
+      <AnimatedAmount minor={minor} variant="display" fit color={color} testID={testID} style={{ fontFamily: Fonts.bold, fontSize: Fin.figure, lineHeight: Fin.figureLine }} />
       {below ? <View style={{ minHeight: 22, justifyContent: 'center' }}>{below}</View> : null}
     </View>
   );
@@ -105,7 +166,7 @@ export function RowBadge({ icon, tone = 'neutral' }: { icon: IconName; tone?: To
   const k = richColors(p.dark);
   const c = toneColors(p.dark, tone, p.onSurfaceMuted);
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: tone === 'neutral' ? k.iconMint : c.circle, alignItems: 'center', justifyContent: 'center' }}>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: Fin.badge, height: Fin.badge, borderRadius: Fin.badgeRadius, backgroundColor: tone === 'neutral' ? k.iconMint : c.circle, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={IconSize.md} color={tone === 'neutral' ? k.onIconMint : c.ink} weight="duotone" />
     </View>
   );
@@ -148,7 +209,7 @@ export function WatchRow({ badge, title, sub, value, valueColor, under, children
       {children}
     </View>
   );
-  const line = divider ? <View style={{ position: 'absolute', top: 0, height: StyleSheet.hairlineWidth, backgroundColor: p.outline, ...(rtl ? { right: 40 + Space.md, left: 0 } : { left: 40 + Space.md, right: 0 }) }} /> : null;
+  const line = divider ? <View style={{ position: 'absolute', top: 0, height: StyleSheet.hairlineWidth, backgroundColor: p.outline, ...(rtl ? { right: Fin.badge + Space.md, left: 0 } : { left: Fin.badge + Space.md, right: 0 }) }} /> : null;
   const pad = { paddingVertical: Space.md };
   if (!onPress)
     return (

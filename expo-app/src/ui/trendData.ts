@@ -1,7 +1,8 @@
 import { cycleEndDay, cycleLength, cycleStartDay, paceDay } from '../core/cycle';
 import { activeMonths, dailySeries, daysSoFar, monthSeries, type TrendKind, weeklySeries } from '../domain/series';
-import type { AppState } from '../state/appController';
+import type { AppState, Locale } from '../state/appController';
 import { expenseTotal, incomeTotal, isViewingCurrentMonth, netCashFlow, previousMonthTotals } from '../state/selectors';
+import { formatDayShort, formatMonth, formatMonthShort } from './format';
 import { richColors } from './theme';
 
 /** The period buttons under the chart, as in a trading app (D-215). */
@@ -57,4 +58,35 @@ export function kindColors(isDark: boolean, kind: TrendKind) {
     : kind === 'income'
       ? { tile: k.tileIncome, ink: k.inkIncome, circle: k.circleIncome }
       : { tile: k.tileSaved, ink: k.inkSaved, circle: k.circleSaved };
+}
+
+/**
+ * D-217: each point's spoken name and the two edge labels under a chart, shared by the trend page and
+ * Analytics so one range reads the same wherever it is drawn. `soFar` marks the running month.
+ */
+export function labelsFor(d: TrendData, view: TrendView, loc: Locale, soFar: string): { names: string[]; edges: [string, string] } {
+  const names =
+    view === 'months'
+      ? d.months.map((m, i) => `${formatMonth(m.month, loc)}${d.current && i === d.months.length - 1 ? ` (${soFar})` : ''}`)
+      : view === 'weeks'
+        ? d.weeks.map((w) => `${formatDayShort(w.start, loc)} – ${formatDayShort(w.end, loc)}`)
+        : d.daily.map((x) => formatDayShort(x.day, loc));
+  const n = names.length;
+  const edges: [string, string] =
+    n === 0
+      ? ['', '']
+      : view === 'months'
+        ? [formatMonthShort(d.months[0].month, loc), formatMonthShort(d.months[n - 1].month, loc)]
+        : view === 'weeks'
+          ? [formatDayShort(d.weeks[0].start, loc), formatDayShort(d.weeks[n - 1].end, loc)]
+          : [formatDayShort(d.daily[0].day, loc), formatDayShort(d.daily[n - 1].day, loc)];
+  return { names, edges };
+}
+
+/** The dashed line under a range: last month's pace for the month, the average for weeks and months. */
+export function referenceFor(d: TrendData, view: TrendView, values: readonly number[], labels: { pace: string; avg: string }): { values: number[]; label: string } | null {
+  if (view === 'month') return d.lastPace ? { values: d.lastPace, label: labels.pace } : null;
+  if (values.length < 2) return null;
+  const avg = Math.round(values.reduce((a, v) => a + v, 0) / values.length);
+  return { values: values.map(() => avg), label: labels.avg };
 }

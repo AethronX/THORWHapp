@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppState, useUi } from '../AppContext';
 import { hijriMonthLabel } from '../format';
 import { useGlassCard } from '../glass';
-import { Fonts, MIN_TAP, richColors, Space } from '../theme';
+import { Fin, Fonts, MIN_TAP, richColors, Space } from '../theme';
 import { T } from './Text';
 import { MonthSwitcher } from './Feedback';
 
@@ -39,7 +39,7 @@ export function SectionTitle({ children, testID }: { children: string; testID?: 
  * month switcher as a compact pill on the other side. Replaces the navigator's
  * header bar plus a full-width month row, so the screen's main number starts higher.
  */
-export function ScreenHeader({ title, month = true, action, onHero = false, hijri: showHijri = true }: { title: string; month?: boolean; action?: ReactNode; onHero?: boolean; hijri?: boolean }) {
+export function ScreenHeader({ title, month = true, action, onHero = false, hijri: showHijri = true, large = false }: { title: string; month?: boolean; action?: ReactNode; onHero?: boolean; hijri?: boolean; /** D-217: the tabs' large title (28 bold, charcoal). */ large?: boolean }) {
   const st = useAppState();
   const { p } = useUi();
   const insets = useSafeAreaInsets();
@@ -47,7 +47,7 @@ export function ScreenHeader({ title, month = true, action, onHero = false, hijr
   return (
     <Row style={{ justifyContent: 'space-between', paddingTop: insets.top, minHeight: MIN_TAP + insets.top }}>
       <View style={{ flex: 1, minWidth: 0 }} accessibilityRole="header">
-        <T variant="headline" color={onHero ? p.onHero : undefined}>
+        <T variant="headline" fit={large} color={onHero ? p.onHero : undefined} style={large ? { fontFamily: Fonts.bold, fontSize: 28, lineHeight: 38 } : undefined}>
           {title}
         </T>
         {/* The Hijri month (D-055): many users live by it; nothing depends on it being there.
@@ -90,12 +90,12 @@ export function SectionHeader({ title, sub, action, testID }: { title: string; s
  * Five different card looks on one screen read as noise; two read as a rhythm.
  */
 export function Card({ title, action, children, style, testID, variant = 'surface' }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; variant?: 'surface' | 'tonal' }) {
-  // D-210: an opaque card. D-216: the detailed home's card everywhere — 24 pt corners, one tinted hairline, bold title.
+  // D-210: an opaque card. D-216/D-217: the same card as `Panel` — radius 20, one tinted line, no shadow, bold title.
   const { p } = useUi();
   const look = useGlassCard(variant);
   const edge = variant === 'surface' ? { borderWidth: 1, borderColor: richColors(p.dark).cardBorder } : null;
   return (
-    <View testID={testID} style={[{ borderRadius: 24, padding: Space.lg, gap: Space.md, ...look, ...edge }, style]}>
+    <View testID={testID} style={[{ borderRadius: Fin.radius, padding: Fin.pad, gap: Fin.gap, ...look, ...edge }, style]}>
       {title != null && (
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }} accessibilityRole="header">

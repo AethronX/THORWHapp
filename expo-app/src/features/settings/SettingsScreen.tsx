@@ -38,25 +38,15 @@ import { parseBackup } from "../../domain/backup";
 import { SCHEMA_VERSION } from "../../data/schema";
 import { showToast } from "../../ui/toast";
 import { haptic } from "../../ui/feedback";
-import { authenticate, canUseLock } from "../../ui/lock";
 import { IconSize, MIN_TAP, Space } from "../../ui/theme";
-import { NavRow, Segmented, ToggleRow } from "./settingsRows";
+import { NavRow, Segmented, ToggleRow, useLockToggle } from "./settingsRows";
 
 export default function Settings() {
   const st = useAppState();
   const c = useController();
   const { s, p, money } = useUi();
 
-  async function toggleLock(on: boolean) {
-    if (!(await canUseLock())) {
-      Alert.alert(s.appLock, s.lockUnavailable);
-      return;
-    }
-    // Confirm it's the owner — both to turn on and to turn off.
-    if (!(await authenticate(s.unlockPrompt, s.cancel))) return;
-    haptic.success();
-    await runGuarded(() => c.setAppLock(on), s.errGeneric);
-  }
+  const toggleLock = useLockToggle();
 
   /**
    * Restore (D-058): read → validate → show exactly what will replace what →

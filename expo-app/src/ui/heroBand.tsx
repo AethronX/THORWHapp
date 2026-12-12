@@ -1,23 +1,21 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { FADE, ScreenHeader, Wallpaper } from './components';
+import { ScreenHeader } from './components';
 import { Space } from './theme';
 
 export { FADE, Wallpaper } from './components';
 
 /**
- * D-092: the brand band on every main tab — the same deep green as home, so
- * the tabs read as one app and the first glass card sits on colour, where
- * glass actually shows. Expects to be the first child of a gutter-padded screen.
+ * A main screen's header. D-092 gave every tab the home's deep-green band; D-217 (the fintech design
+ * system) drops it: six identical green slabs read as a banking template and pushed the figures down.
+ * Now: the large title in charcoal on the canvas, the date selector as a neutral pill beside it. The
+ * home keeps its own green hero. `overlap` is still accepted from older call sites and has no effect.
  */
-export function HeroHeader({ title, month = true, action, children, overlap = true }: { title: string; month?: boolean; action?: ReactNode; children?: ReactNode; /** false when what follows is not a card (an empty state): the band then ends just below the title. */ overlap?: boolean }) {
-  const tail = overlap ? FADE : Space.xl;
+export function HeroHeader({ title, month = true, action, children }: { title: string; month?: boolean; action?: ReactNode; children?: ReactNode; overlap?: boolean }) {
   return (
-    <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: overlap ? -FADE + Space.sm : 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: tail, gap: Space.lg }}>
-      <Wallpaper />
-      {/* D-095: the Hijri line stays on home only; on the tabs it was one more line of small print. */}
-      <ScreenHeader title={title} month={month} action={action} hijri={false} onHero />
+    <View style={{ marginTop: -Space.sm, gap: Space.md }}>
+      <ScreenHeader title={title} month={month} action={action} hijri={false} large />
       {children}
     </View>
   );

@@ -6,7 +6,7 @@ import { categoryIcon } from '../format';
 import { useCountUp } from '../motion';
 import { IconName } from '../icons';
 import type { Category } from '../../domain/models';
-import { iconTone, IconSize, Radii, Space, type Palette } from '../theme';
+import { Fin, finColors, IconSize, Radii, Space, type Palette } from '../theme';
 import { Icon, T, Variant } from './Text';
 import { Row } from './Layout';
 
@@ -126,12 +126,13 @@ export function TotalRow({ label, value, testID }: { label: string; value: strin
 }
 
 /** Category icon in its own tinted badge (colour + icon, never colour alone). */
-export function CategoryBadge({ category, size = 40 }: { category: Category | undefined; size?: number }) {
+export function CategoryBadge({ category, size = Fin.badge }: { category: Category | undefined; size?: number }) {
   const { p } = useUi();
-  const tone = iconTone(p);
+  // D-217: the one row badge — 40 pt, radius 12, mint tint — same as every list's `RowBadge`.
+  const f = finColors(p.dark);
   return (
-    <View importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: Radii.sm, backgroundColor: tone.bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={category ? categoryIcon(category) : 'catOther'} size={Math.round(size * 0.55)} color={tone.fg} />
+    <View importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: Math.round((size * Fin.badgeRadius) / Fin.badge), backgroundColor: f.badgeBg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={category ? categoryIcon(category) : 'catOther'} size={Math.round(size * 0.5)} color={f.badgeInk} weight="duotone" />
     </View>
   );
 }

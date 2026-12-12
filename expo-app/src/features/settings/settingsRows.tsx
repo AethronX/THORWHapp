@@ -1,7 +1,9 @@
 /** Rows shared by the settings screens (moved from (tabs)/settings.tsx for the reminders screen, D-081). */
-import { Pressable, View } from 'react-native';
-import { useUi } from '../../ui/AppContext';
-import { Icon, type IconName, Row, T, Toggle } from '../../ui/components';
+import { Alert, Pressable, View } from 'react-native';
+import { useController, useUi } from '../../ui/AppContext';
+import { Icon, type IconName, Row, runGuarded, T, Toggle } from '../../ui/components';
+import { haptic } from '../../ui/feedback';
+import { authenticate, canUseLock } from '../../ui/lock';
 import { IconSize, MIN_TAP, Radii, Space, Fixed } from '../../ui/theme';
 import { RowBadge } from '../../ui/premium';
 
@@ -63,12 +65,12 @@ export function Segmented<V extends string>({ value, options, onChange, testID }
 }
 
 export function ToggleRow({ icon, label, hint, value, onChange, testID, disabled }: { icon: IconName; label: string; hint: string; value: boolean; onChange: (v: boolean) => void; testID: string; disabled?: boolean }) {
-  const { p } = useUi();
   return (
-    <Row style={{ alignItems: 'flex-start' }}>
-      <Icon name={icon} color={p.primary} />
+    <Row gap={Space.md}>
+      {/* D-217: the same badge as every list row, so a switch row lines up with a door row. */}
+      <RowBadge icon={icon} />
       <View style={{ flex: 1, gap: Space.xxs }}>
-        <T>{label}</T>
+        <T variant="subtitle">{label}</T>
         <T variant="small" muted>
           {hint}
         </T>
@@ -76,4 +78,22 @@ export function ToggleRow({ icon, label, hint, value, onChange, testID, disabled
       <Toggle testID={testID} value={value} onValueChange={onChange} accessibilityLabel={label} disabled={disabled} />
     </Row>
   );
+}
+
+/**
+ * Turns the app lock on or off, but only where the phone can lock and only once the owner
+ * proves it is them (both ways). Shared by Settings and the privacy group of «ملفك» (D-217).
+ */
+export function useLockToggle() {
+  const c = useController();
+  const { s } = useUi();
+  return async (on: boolean) => {
+    if (!(await canUseLock())) {
+      Alert.alert(s.appLock, s.lockUnavailable);
+      return;
+    }
+    if (!(await authenticate(s.unlockPrompt, s.cancel))) return;
+    haptic.success();
+    await runGuarded(() => c.setAppLock(on), s.errGeneric);
+  };
 }

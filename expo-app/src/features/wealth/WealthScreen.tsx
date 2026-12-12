@@ -3,22 +3,23 @@ import { cycleOf } from '../../core/cycle';
 import { netWorthChange } from '../../domain/netWorthHistory';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { addMonths, monthKey, monthOf, parseMonthKey } from '../../core/dates';
 import { minorPerMajor } from '../../core/currency';
 import type { AssetKind, Debt } from '../../domain/models';
 import { payoffPlan, suggestedExtra } from '../../domain/wealth';
-import { wealth } from '../../state/selectors';
+import { monthEndForecast, safeToSpend, wealth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Toggle, Button, Card, EmptyState, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Tag } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { HeroHeader } from '../../ui/heroBand';
-import { formatDateNear, formatMonth } from '../../ui/format';
+import { formatAxis, formatDateNear, formatMonth, formatMonthShort } from '../../ui/format';
+import { TrendChart } from '../../ui/lineChart';
 import { AmountEditor } from '../../ui/InlineEditor';
 import type { IconName } from '../../ui/icons';
-import { Panel, Pill, RowBadge, Ticker, toneColors, WatchRow } from '../../ui/premium';
-import { Fonts, Radii, Space } from '../../ui/theme';
+import { MetricTile, Panel, RowBadge, SectionLabel, Ticker, toneColors, WatchRow } from '../../ui/premium';
+import { Fin, Fonts, Radii, Space } from '../../ui/theme';
 
 const ASSET_ICONS: Record<AssetKind, IconName> = { cash: 'coins', bank: 'ciBank', investment: 'chartUp', gold: 'ciDiamond', property: 'home', vehicle: 'ciCarProfile', other: 'wallet' };
 
@@ -34,6 +35,10 @@ export default function Wealth() {
   const sinceLabel = change ? formatMonth(parseMonthKey(change.fromMonth), st.locale) : '';
   const good = toneColors(p.dark, 'good', p.onSurfaceMuted);
   const bad = toneColors(p.dark, 'bad', p.onSurfaceMuted);
+  const hist = [...st.netWorthHistory].sort((a, b) => a.m.localeCompare(b.m));
+  const [active, setActive] = useState<number | null>(null);
+  const safe = safeToSpend(st);
+  const forecast = monthEndForecast(st);
 
   return (
     <Screen testID="wealth">
@@ -45,23 +50,24 @@ export default function Wealth() {
         </View>
         {change && (
           <Row gap={Space.sm} style={{ flexWrap: 'wrap' }}>
-            {change.deltaMinor !== 0 && <Pill text={`${change.deltaMinor > 0 ? '▲' : '▼'} ${money(Math.abs(change.deltaMinor))}`} tone={change.deltaMinor > 0 ? 'good' : 'bad'} />}
-            <T variant="small" muted testID="wealth.change" style={{ flexShrink: 1 }}>
+            <T variant="small" muted={change.deltaMinor === 0} color={change.deltaMinor === 0 ? undefined : change.deltaMinor > 0 ? good.ink : bad.ink} testID="wealth.change" style={{ flexShrink: 1 }}>
               {change.deltaMinor === 0 ? s.nwSame(sinceLabel) : change.deltaMinor > 0 ? s.nwUp(money(change.deltaMinor), sinceLabel) : s.nwDown(money(-change.deltaMinor), sinceLabel)}
             </T>
           </Row>
         )}
-        <Row gap={Space.sm}>
-          <View style={{ flex: 1, backgroundColor: good.bg, borderRadius: 16, padding: Space.md, gap: 2 }}>
-            <T variant="small" color={good.ink}>
+        {/* D-217: own and owe as two plain columns split by a hairline — no tinted blocks. */}
+        <Row gap={0} style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="small" muted>
               {s.assetsTitle}
             </T>
             <T variant="amount" testID="wealth.assets" style={{ fontFamily: Fonts.bold }}>
               {money(w.assetsMinor)}
             </T>
           </View>
-          <View style={{ flex: 1, backgroundColor: bad.bg, borderRadius: 16, padding: Space.md, gap: 2 }}>
-            <T variant="small" color={bad.ink}>
+          <View style={{ width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: p.outline, marginHorizontal: Space.md }} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="small" muted>
               {s.debtsTitle}
             </T>
             <T variant="amount" testID="wealth.debts" style={{ fontFamily: Fonts.bold }}>
@@ -70,7 +76,7 @@ export default function Wealth() {
           </View>
         </Row>
         {w.assetsMinor > 0 && w.debtsMinor > 0 && (
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', height: 8, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', height: 6, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
             <View style={{ flex: w.assetsMinor, backgroundColor: good.ink }} />
             <View style={{ flex: w.debtsMinor, backgroundColor: bad.ink }} />
           </View>
@@ -84,6 +90,40 @@ export default function Wealth() {
           {s.wealthDefinition}
         </T>
       </Panel>
+
+      {/* D-217: history from the one figure stored per month (D-179) — never back-filled, never projected. */}
+      <SectionLabel title={s.wealthHistory} />
+      <Panel testID="wealth.history" pad={hist.length >= 2 ? 0 : Fin.pad} style={hist.length >= 2 ? { paddingVertical: Space.md } : undefined}>
+        {hist.length >= 2 ? (
+          <TrendChart
+            testID="wealth.chart"
+            values={hist.map((h) => h.minor)}
+            names={hist.map((h) => `${formatMonth(parseMonthKey(h.m), st.locale)}: ${money(h.minor)}`)}
+            edges={[formatMonthShort(parseMonthKey(hist[0].m), st.locale), formatMonthShort(parseMonthKey(hist[hist.length - 1].m), st.locale)]}
+            color={hist[hist.length - 1].minor >= hist[0].minor ? good.ink : bad.ink}
+            active={active}
+            onActive={setActive}
+            format={money}
+            label={say(`${s.wealthHistory}: ${hist.map((h) => `${formatMonth(parseMonthKey(h.m), st.locale)} ${money(h.minor)}`).join(s.listSep)}`)}
+            axis={(v) => formatAxis(v, st.currency)}
+            height={200}
+          />
+        ) : (
+          <T variant="small" muted>
+            {s.wealthHistoryEmpty}
+          </T>
+        )}
+      </Panel>
+
+      {(safe || forecast != null) && (
+        <>
+          <SectionLabel title={s.wealthOutlook} />
+          <Row gap={Space.sm} style={{ flexWrap: 'wrap', alignItems: 'stretch' }} testID="wealth.outlook">
+            {safe && <MetricTile label={s.safeTitle} value={money(safe.perDayMinor)} sub={safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)} tone={safe.perDayMinor > 0 ? 'neutral' : 'bad'} />}
+            {forecast != null && <MetricTile label={s.budForecast} value={money(forecast)} sub={s.budForecastSub} />}
+          </Row>
+        </>
+      )}
 
       {Features.investing && <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />}
 

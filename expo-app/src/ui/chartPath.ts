@@ -93,3 +93,18 @@ export function paddedDomain(values: readonly number[], extra: readonly number[]
   const span = hi - lo || Math.max(1, Math.abs(hi));
   return [lo - span * air, hi + span * air];
 }
+
+/**
+ * D-217: the value axis — up to four round values inside the domain (steps of 1, 2 or 5 × 10ⁿ),
+ * so the scale reads like a trading chart's without crowding a phone-sized plot.
+ */
+export function axisTicks([lo, hi]: readonly [number, number], want = 3): number[] {
+  const span = hi - lo;
+  if (!(span > 0) || !Number.isFinite(span)) return [];
+  const raw = span / want;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((x) => x >= raw) ?? 10 * mag;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi && out.length < 4; v += step) out.push(v);
+  return out;
+}

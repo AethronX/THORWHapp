@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { AccessibilityInfo, StyleSheet, type ViewStyle } from 'react-native';
 
 import { useUi } from './AppContext';
-import { Elevation, type Palette } from './theme';
+import { type Palette } from './theme';
 
 /*
  * D-210: content surfaces are OPAQUE. Glass (D-072 .. D-166) lives only in the bottom navigation bar (tabBar.tsx);
@@ -42,11 +42,12 @@ export function useReduceTransparency(): boolean {
   );
 }
 
-/** A card's surface: solid colour, a hairline, and one soft shadow in light mode. */
+/** A card's surface: solid colour and a hairline (D-217: no shadow). */
 export function glassCard(p: Palette, variant: 'surface' | 'tonal'): ViewStyle {
   return variant === 'tonal'
     ? { backgroundColor: p.primaryContainer }
-    : { backgroundColor: p.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, ...(p.dark ? null : Elevation.raised) };
+    : // D-217: flat — a line, no shadow (the fintech system's one card).
+      { backgroundColor: p.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline };
 }
 
 /** The card style for the current theme. */

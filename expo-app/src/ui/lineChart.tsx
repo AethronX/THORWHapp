@@ -11,11 +11,11 @@ import { Animated, PanResponder, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { useUi } from './AppContext';
-import { areaPath, nearestIndex, paddedDomain, placePoints, type Pt, smoothPath } from './chartPath';
+import { areaPath, axisTicks, nearestIndex, paddedDomain, placePoints, type Pt, smoothPath } from './chartPath';
 import { T } from './components';
 import { haptic } from './feedback';
 import { usePulse } from './motion';
-import { Fonts, withAlpha } from './theme';
+import { Fin, Fonts, richColors, withAlpha } from './theme';
 
 const flip = (pts: Pt[], w: number, rtl: boolean): Pt[] => (rtl ? pts.map(([x, y]) => [w - x, y] as const) : pts);
 
@@ -72,6 +72,7 @@ export function TrendChart({
   reference,
   marks = true,
   height = 250,
+  axis,
   testID,
 }: {
   values: readonly number[];
@@ -88,6 +89,8 @@ export function TrendChart({
   /** Mark the high and the low at rest (not for a running total, whose low is just its start). */
   marks?: boolean;
   height?: number;
+  /** D-217: a light value axis — gridlines at round values, labelled with this (short, no currency sign). */
+  axis?: (v: number) => string;
   testID?: string;
 }) {
   const { p, rtl } = useUi();
@@ -99,6 +102,7 @@ export function TrendChart({
   const domain = paddedDomain(values, reference?.values ?? []);
   const place = (v: readonly number[]) => (w > 0 && v.length > 0 ? flip(placePoints(v, inner, height, { top: TOP, bottom: BOTTOM, domain }).map(([x, y]) => [x + PADX, y] as const), w, rtl) : []);
   const pts = place(values);
+  const ticks = axis && n >= 2 && w > 0 ? axisTicks(domain).map((v) => ({ v, y: place([v, v])[0][1] })).filter((t) => t.y > TOP - 10 && t.y < height - BOTTOM + 4) : [];
   const ref = reference && reference.values.length === n && n >= 2 ? place(reference.values) : [];
   const sel = active === null ? null : Math.min(Math.max(0, active), n - 1);
   const at = sel === null ? null : pts[sel];
@@ -158,17 +162,20 @@ export function TrendChart({
               </ClipPath>
             )}
           </Defs>
-          {ref.length >= 2 && <Path d={smoothPath(ref)} stroke={p.onSurfaceMuted} strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="2 5" strokeLinecap="round" fill="none" />}
+          {ticks.map((t) => (
+            <Line key={t.v} x1={0} x2={w} y1={t.y} y2={t.y} stroke={p.outline} strokeWidth={Fin.axisStroke} />
+          ))}
+          {ref.length >= 2 && <Path d={smoothPath(ref)} stroke={p.onSurfaceMuted} strokeOpacity={0.55} strokeWidth={Fin.refStroke} strokeDasharray="2 5" strokeLinecap="round" fill="none" />}
           {pts.length >= 2 && (
             <>
               <G opacity={pastClip ? 0.3 : 1}>
                 <Path d={areaPath(pts, height)} fill={`url(#a${id})`} />
-                <Path d={smoothPath(pts)} stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                <Path d={smoothPath(pts)} stroke={color} strokeWidth={Fin.stroke} strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </G>
               {pastClip && (
                 <G clipPath={`url(#c${id})`}>
                   <Path d={areaPath(pts, height)} fill={`url(#a${id})`} />
-                  <Path d={smoothPath(pts)} stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  <Path d={smoothPath(pts)} stroke={color} strokeWidth={Fin.stroke} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 </G>
               )}
             </>
@@ -194,6 +201,15 @@ export function TrendChart({
           style={{ position: 'absolute', left: end[0] - 16, top: end[1] - 16, width: 32, height: 32, borderRadius: 16, backgroundColor: color, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }}
         />
       )}
+      {/* D-217: the axis labels sit at the reading start (right in Arabic), away from the latest point. */}
+      {ticks.map((t) => (
+        // On a chip of the card's own surface, so the line passing under a label never cuts through its digits.
+        <View key={t.v} pointerEvents="none" style={{ position: 'absolute', top: t.y - 7, [rtl ? 'right' : 'left']: 4, backgroundColor: richColors(p.dark).cardTop, borderRadius: 4, paddingHorizontal: 4 }}>
+          <T variant="small" color={p.onSurfaceMuted} numberOfLines={1} style={label10}>
+            {axis ? axis(t.v) : ''}
+          </T>
+        </View>
+      ))}
       {/* At rest: the high and the low, written at their points. */}
       {showMarks && pts[hi] && (
         <View pointerEvents="none" style={{ position: 'absolute', top: Math.max(0, pts[hi][1] - 22), left: clampX(pts[hi][0], 50), width: 100, alignItems: 'center' }}>
@@ -218,7 +234,7 @@ export function TrendChart({
         </View>
       )}
       {ref.length >= 2 && reference && sel === null && (
-        <View pointerEvents="none" style={{ position: 'absolute', top: Math.max(0, ref[0][1] - 17), [rtl ? 'right' : 'left']: PADX - 4, maxWidth: 160, backgroundColor: p.surface, borderRadius: 4, paddingHorizontal: 4 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: Math.max(0, ref[0][1] - 17), [rtl ? 'right' : 'left']: ticks.length > 0 ? 44 : PADX - 4, maxWidth: 160, backgroundColor: richColors(p.dark).cardTop, borderRadius: 4, paddingHorizontal: 4 }}>
           <T variant="small" color={p.onSurfaceMuted} numberOfLines={1} style={label10}>
             {reference.label}
           </T>

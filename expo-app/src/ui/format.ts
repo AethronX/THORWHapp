@@ -269,3 +269,9 @@ export function amountErrorText(e: AmountError | null, c: Currency, s: Strings):
 export function bidiIsolate(text: string): string {
   return `⁨${text}⁩`;
 }
+
+/** D-217: an axis label — whole units with grouping and no currency sign (one decimal under 10). */
+export function formatAxis(minor: number, c: Currency): string {
+  const major = minor / minorPerMajor(c);
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: Math.abs(major) < 10 && major !== 0 ? 1 : 0 }).format(major);
+}

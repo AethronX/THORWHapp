@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -22,14 +23,16 @@ import {
   weekdayHabit,
 } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { AnimatedAmount, Button, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, SectionHeader, T } from '../../ui/components';
+import { AnimatedAmount, Button, Card, CategoryBadge, EmptyState, Icon, LabeledProgress, Row, Screen, T } from '../../ui/components';
 import { Donut, HeatLegend, LegendRow, PairedBars, ScoreRing, SpendCalendar } from '../../ui/charts';
 import { HeroHeader } from '../../ui/heroBand';
-import { Ticker, toneColors } from '../../ui/premium';
+import { Panel, RangeTabs, SectionLabel, Ticker, toneColors } from '../../ui/premium';
+import { TrendChart } from '../../ui/lineChart';
+import { labelsFor, referenceFor, trendData, type TrendView, valuesFor, viewsFor } from '../../ui/trendData';
 import { Reveal } from '../../ui/motion';
-import { categoryLabel, formatMonth, formatPercent } from '../../ui/format';
+import { categoryLabel, formatAxis, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
-import { Elevation, IconSize, Palette, Radii, richColors, Space } from '../../ui/theme';
+import { Fin, finColors, IconSize, Palette, Radii, Space } from '../../ui/theme';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
   ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
@@ -61,8 +64,12 @@ export default function Analytics() {
   const st = useAppState();
   const c = useController();
   const { s, p, money, say } = useUi();
-  const k = richColors(p.dark);
+  const fin = finColors(p.dark);
   const [showHow, setShowHow] = useState(false);
+  // D-217: the spending trend, with the same time ranges as the trend page.
+  const td = trendData(st, 'spent');
+  const [view, setView] = useState<TrendView>(td.preferred);
+  const [active, setActive] = useState<number | null>(null);
   // D-201: remember this month's score (current month only) so next month can say why it moved.
   const h = health(st);
   const nowKey = monthKey(cycleOf(st.today, st.cycleStart));
@@ -122,6 +129,15 @@ export default function Analytics() {
     c.pct == null ? (c.deltaMinor === 0 ? s.changeSame : s.changeNew) : Math.abs(c.pct) < 0.02 ? s.changeSame : c.pct > 1 ? s.changeOverDouble : c.pct > 0 ? s.changeUp(formatPercent(c.pct)) : s.changeDown(formatPercent(-c.pct));
   const month = formatMonth(st.month, st.locale);
   const over = income > 0 && forecast != null && forecast > income;
+  const trendValues = valuesFor(td, view);
+  const { names: trendNames, edges: trendEdges } = labelsFor(td, view, st.locale, s.trendSoFar);
+  const trendRef = referenceFor(td, view, trendValues, { pace: s.trendLastPace, avg: s.trendAvgLine });
+  const trendAt = active ?? trendValues.length - 1;
+  const periodLabel = (v: TrendView) => (v === 'month' ? s.trendPeriodMonth : v === 'weeks' ? s.trendPeriodWeeks : s.trendPeriodMonths);
+  const chooseView = (v: TrendView) => {
+    setView(v);
+    setActive(null);
+  };
 
   return (
     <Screen testID="analytics">
@@ -132,10 +148,7 @@ export default function Analytics() {
         number), where the money went, how healthy the picture is, the patterns
         behind it, and the last six months.
       */}
-      <View
-        testID="analytics.month"
-        style={{ backgroundColor: k.cardTop, borderRadius: 24, borderWidth: 1, borderColor: k.cardBorder, padding: Space.lg, gap: Space.md, ...(p.dark ? null : Elevation.raised) }}
-      >
+      <Panel testID="analytics.month">
         {/* D-216: the figure as a trading app shows it; the pills under it carry the change. */}
         <View accessible accessibilityLabel={say(`${s.spentIn(month)}: ${money(spent)}`)}>
           <Ticker caption={s.spentIn(month)} minor={spent} icon="expense" tone="bad" />
@@ -143,7 +156,7 @@ export default function Analytics() {
         {/* Against last month (the same days of it, while the month is open). */}
         {prev && (prev.incomeMinor > 0 || prev.expensesMinor > 0) && (
           <View testID="analytics.compare" style={{ gap: Space.xs }}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.lg, rowGap: Space.xs }}>
               {(
                 [
                   ['expense', s.expenses, change(spent, prevSpent), false],
@@ -152,12 +165,10 @@ export default function Analytics() {
               ).map(([key, label, c, upIsGood]) => {
                 const same = c.pct == null ? c.deltaMinor === 0 : Math.abs(c.pct) < 0.02;
                 const good = same || c.deltaMinor > 0 === upIsGood;
-                // D-216: green when it is good news, red when not (ink on its own tint, AA); grey when the same.
-                const tone = toneColors(p.dark, same ? 'neutral' : good ? 'good' : 'bad', p.onSurfaceMuted);
-                const fg = tone.ink;
-                const bg = tone.bg;
+                // Green when it is good news, red when not, grey when the same. D-217: the colour is on the words only — no pill.
+                const fg = toneColors(p.dark, same ? 'neutral' : good ? 'good' : 'bad', p.onSurfaceMuted).ink;
                 return (
-                  <Row key={key} gap={Space.xs} style={{ backgroundColor: bg, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
+                  <Row key={key} gap={Space.xs}>
                     <Icon name={same ? 'remove' : c.deltaMinor > 0 ? 'trendUp' : 'trendDown'} size={IconSize.sm} weight="regular" color={fg} />
                     <T variant="label" color={fg}>{`${label}: ${changeText(c)}`}</T>
                   </Row>
@@ -177,7 +188,7 @@ export default function Analytics() {
         {safe && (
           <View testID="analytics.safe" style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
             <Row style={{ alignItems: 'flex-start' }}>
-              <Icon name="wallet" size={IconSize.lg} color={p.primary} />
+              <Icon name="wallet" size={IconSize.lg} color={p.onSurfaceMuted} />
               <View style={{ flex: 1, gap: Space.xxs }}>
                 <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <T variant="small" muted>
@@ -215,7 +226,7 @@ export default function Analytics() {
         {/* Month-end forecast (current month only). */}
         {forecast != null && (
           <Row testID="analytics.forecast" style={{ alignItems: 'flex-start', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
-            <Icon name={over ? 'warning' : 'chartUp'} size={IconSize.lg} color={over ? p.warning : p.info} />
+            <Icon name={over ? 'warning' : 'chartUp'} size={IconSize.lg} color={over ? p.warning : p.onSurfaceMuted} />
             <View style={{ flex: 1, gap: Space.xxs }}>
               <T>{s.projectionBody(money(forecast))}</T>
               {over && (
@@ -226,12 +237,71 @@ export default function Analytics() {
             </View>
           </Row>
         )}
-      </View>
+      </Panel>
+
+      {/* D-217: the spending trend as an investment app draws it — a time range, a value axis, a legend. */}
+      {trendValues.length > 0 && (
+        <>
+          <SectionLabel title={s.anTrend} action={s.trendPage} onAction={() => router.push({ pathname: '/trend', params: { kind: 'spent' } })} actionID="analytics.trend.open" />
+          <Panel testID="analytics.spendTrend" pad={0} style={{ paddingVertical: Fin.pad }}>
+            <View style={{ paddingHorizontal: Fin.pad }} accessible accessibilityLabel={say(`${trendNames[trendAt]}: ${money(trendValues[trendAt])}`)} accessibilityLiveRegion="polite" testID="analytics.trend.value">
+              <T variant="small" muted numberOfLines={1}>
+                {trendNames[trendAt]}
+              </T>
+              <T variant="title" style={{ fontVariant: ['tabular-nums'] }}>
+                {money(trendValues[trendAt])}
+              </T>
+            </View>
+            <TrendChart
+              testID="analytics.trend.chart"
+              values={trendValues}
+              names={trendNames}
+              edges={trendEdges}
+              color={fin.expense}
+              active={active}
+              onActive={setActive}
+              format={money}
+              reference={trendRef}
+              marks={view !== 'month'}
+              height={190}
+              axis={(v) => formatAxis(v, st.currency)}
+              label={say(`${s.anTrend}, ${periodLabel(view)}: ${trendValues.map((v, j) => `${trendNames[j]} ${money(v)}`).join(s.listSep)}`)}
+            />
+            {/* The legend: what the solid line and the dashed one are. */}
+            <Row gap={Space.lg} style={{ paddingHorizontal: Fin.pad, flexWrap: 'wrap' }} testID="analytics.trend.legend">
+              <Row gap={Space.xs}>
+                <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: fin.expense }} />
+                <T variant="small">{s.expenses}</T>
+              </Row>
+              {trendRef && (
+                <Row gap={Space.xs}>
+                  <Row gap={2}>
+                    {[0, 1, 2].map((j) => (
+                      <View key={j} style={{ width: 4, height: 2, backgroundColor: p.onSurfaceMuted }} />
+                    ))}
+                  </Row>
+                  <T variant="small" muted>
+                    {trendRef.label}
+                  </T>
+                </Row>
+              )}
+            </Row>
+            {view !== 'month' && trendValues.length < 2 ? (
+              <T variant="small" muted center style={{ paddingHorizontal: Fin.pad }}>
+                {s.trendNeedsHistory}
+              </T>
+            ) : null}
+            <View style={{ paddingHorizontal: Fin.pad }}>
+              <RangeTabs value={view} options={viewsFor('spent').map((v) => [v, periodLabel(v)] as const)} onChange={chooseView} testID="analytics.range" />
+            </View>
+          </Panel>
+        </>
+      )}
 
       {/* Where the money went: the first thing people look for here, so it comes first. */}
       {slices.length > 0 && (
         <>
-          <SectionHeader title={s.byCategory} />
+          <SectionLabel title={s.byCategory} />
           <Card testID="analytics.categories">
             <View style={{ alignItems: 'center' }}>
               <Donut
@@ -258,7 +328,7 @@ export default function Analytics() {
       <Button kind="text" label={all ? s.analyticsLess : s.analyticsMore} onPress={() => setAll((v) => !v)} testID="analytics.more" style={{ alignSelf: 'center' }} />
       {all && (
         <>
-      <SectionHeader title={s.secHealth} testID="analytics.sec.health" />
+      <SectionLabel title={s.secHealth} testID="analytics.sec.health" />
 
       {/* The score explains itself and ends in one step. */}
       <Card testID="analytics.health">
@@ -306,7 +376,7 @@ export default function Analytics() {
         </T>
       </Card>
 
-      {(big || rec.length > 0 || days.some((v) => v > 0)) && <SectionHeader title={s.secPatterns} testID="analytics.sec.patterns" />}
+      {(big || rec.length > 0 || days.some((v) => v > 0)) && <SectionLabel title={s.secPatterns} testID="analytics.sec.patterns" />}
 
       {/* Unusual expense — a nudge, not a judgement. */}
       {big && (
@@ -373,7 +443,7 @@ export default function Analytics() {
             </T>
             {habit && (
               <Row style={{ alignItems: 'flex-start' }}>
-                <Icon name="calendar" size={IconSize.md} color={p.info} />
+                <Icon name="calendar" size={IconSize.md} color={p.onSurfaceMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="small" testID="analytics.weekday">
                     {s.weekdayInsight(s.weekdays[habit.weekday], formatPercent(habit.share))}
@@ -388,7 +458,7 @@ export default function Analytics() {
       {/* Six-month trend: shown once two months have numbers, so a new user sees no row of empty bars (D-122). */}
       {activeMonths.length >= 2 && (
         <>
-        <SectionHeader title={s.trendTitle} />
+        <SectionLabel title={s.trendTitle} />
         <Card testID="analytics.trend">
           <PairedBars
             testID="analytics.bars"
@@ -398,17 +468,17 @@ export default function Analytics() {
               b: m.expensesMinor,
               highlight: i === st.trend.length - 1,
             }))}
-            colorA={p.income}
-            colorB={p.borderStrong}
+            colorA={fin.income}
+            colorB={fin.expense}
             label={st.trend.map((m) => `${SHORT_MONTHS[st.locale][m.month.month - 1]}: ${s.income} ${money(m.incomeMinor)}${s.listSep}${s.expenses} ${money(m.expensesMinor)}`).join('؛ ')}
           />
           <Row style={{ justifyContent: 'center' }} gap={Space.lg}>
             <Row gap={Space.xs}>
-              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.income }} />
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: fin.income }} />
               <T variant="small">{s.income}</T>
             </Row>
             <Row gap={Space.xs}>
-              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.borderStrong }} />
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: fin.expense }} />
               <T variant="small">{s.expenses}</T>
             </Row>
           </Row>

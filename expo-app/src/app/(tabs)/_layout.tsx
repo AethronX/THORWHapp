@@ -147,7 +147,7 @@ export default function TabsLayout() {
         />
         <Tabs.Screen
           name="accounts"
-          options={{ ...tab(s.accTitle, "ciBank"), headerShown: false }}
+          options={{ ...tab(s.navAccounts, "ciBank"), headerShown: false }}
         />
         <Tabs.Screen
           name="summary"

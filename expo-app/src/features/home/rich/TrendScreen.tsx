@@ -1,18 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { TrendKind } from '../../../domain/series';
 import { spends } from '../../../state/selectors';
 import { useAppState, useUi } from '../../../ui/AppContext';
 import { Icon, Row, Screen, T } from '../../../ui/components';
-import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort, formatMonth, formatMonthShort } from '../../../ui/format';
+import { bidiIsolate, categoryIcon, formatAxis, categoryLabel, formatMonth } from '../../../ui/format';
 import type { IconName } from '../../../ui/icons';
 import { TrendChart } from '../../../ui/lineChart';
-import { Fixed, Fonts, IconSize, Radii, richColors, Space } from '../../../ui/theme';
+import { Fin, Fonts, IconSize, richColors, Space } from '../../../ui/theme';
 import { pct1 } from './RichHero';
 import { RichCard } from './RichSections';
-import { kindColors, type TrendData, trendData, type TrendView, valuesFor, viewsFor } from '../../../ui/trendData';
+import { RangeTabs } from '../../../ui/premium';
+import { kindColors, labelsFor, referenceFor, type TrendData, trendData, type TrendView, valuesFor, viewsFor } from '../../../ui/trendData';
 
 const ICONS: Record<TrendKind, IconName> = { spent: 'expense', income: 'download', saved: 'handCoins' };
 
@@ -38,26 +39,13 @@ export default function TrendScreen() {
   const n = values.length;
   const loc = st.locale;
   // The running month is not finished: its name says so wherever it is compared with whole months.
-  const names =
-    view === 'months'
-      ? d.months.map((m, i) => `${formatMonth(m.month, loc)}${d.current && i === d.months.length - 1 ? ` (${s.trendSoFar})` : ''}`)
-      : view === 'weeks'
-        ? d.weeks.map((w) => `${formatDayShort(w.start, loc)} – ${formatDayShort(w.end, loc)}`)
-        : d.daily.map((x) => formatDayShort(x.day, loc));
-  const edges: [string, string] =
-    n === 0
-      ? ['', '']
-      : view === 'months'
-        ? [formatMonthShort(d.months[0].month, loc), formatMonthShort(d.months[n - 1].month, loc)]
-        : view === 'weeks'
-          ? [formatDayShort(d.weeks[0].start, loc), formatDayShort(d.weeks[n - 1].end, loc)]
-          : [formatDayShort(d.daily[0].day, loc), formatDayShort(d.daily[n - 1].day, loc)];
+  const { names, edges } = labelsFor(d, view, loc, s.trendSoFar);
   const choose = (v: TrendView) => {
     setView(v);
     setActive(null);
   };
   const avg = n > 0 ? Math.round(values.reduce((a, v) => a + v, 0) / n) : 0;
-  const reference = view === 'month' ? (d.lastPace ? { values: d.lastPace, label: s.trendLastPace } : null) : n >= 2 ? { values: values.map(() => avg), label: s.trendAvgLine } : null;
+  const reference = referenceFor(d, view, values, { pace: s.trendLastPace, avg: s.trendAvgLine });
 
   // Good news is green and bad news red, whichever way the number moved: more spending is bad, more income good.
   const tone = (up: boolean) => ((kind === 'spent' ? !up : up) ? k.inkIncome : k.inkExpense);
@@ -96,7 +84,7 @@ export default function TrendScreen() {
 
   return (
     <Screen testID="trend" title={title}>
-      <View style={{ backgroundColor: k.cardTop, borderRadius: 28, borderWidth: 1, borderColor: k.cardBorder, paddingVertical: Space.lg, gap: Space.sm, overflow: 'hidden', shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 3 }}>
+      <View style={{ backgroundColor: k.cardTop, borderRadius: Fin.radius, borderWidth: 1, borderColor: k.cardBorder, paddingVertical: Space.lg, gap: Space.sm, overflow: 'hidden' }}>
         {/* The headline: what the finger is on, or now. */}
         <View style={{ paddingHorizontal: Space.lg, gap: 2 }}>
           <Row gap={Space.sm}>
@@ -138,6 +126,7 @@ export default function TrendScreen() {
             format={money}
             reference={reference}
             marks={view !== 'month'}
+            axis={(v) => formatAxis(v, st.currency)}
             label={say(`${title}, ${periodLabel(view)}: ${values.map((v, j) => `${names[j]} ${money(v)}`).join(s.listSep)}`)}
           />
         ) : null}
@@ -147,19 +136,10 @@ export default function TrendScreen() {
           </T>
         ) : null}
 
-        {/* The period buttons, evenly spread under the chart. */}
-        <Row gap={Space.xs} style={{ paddingHorizontal: Space.md, justifyContent: 'space-around' }} testID="trend.periods">
-          {views.map((v) => {
-            const on = v === view;
-            return (
-              <Pressable key={v} testID={`trend.period.${v}`} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => choose(v)} hitSlop={6} style={{ flex: 1, maxWidth: 110, alignItems: 'center', paddingVertical: 7, borderRadius: Radii.pill, backgroundColor: on ? c.tile : k.cardTop }}>
-                <T variant="small" color={on ? c.ink : p.onSurfaceMuted} style={{ fontFamily: Fonts.bold }}>
-                  {periodLabel(v)}
-                </T>
-              </Pressable>
-            );
-          })}
-        </Row>
+        {/* The period buttons under the chart: the shared time-range control (D-217). */}
+        <View style={{ paddingHorizontal: Space.md }} testID="trend.periods">
+          <RangeTabs value={view} options={views.map((v) => [v, periodLabel(v)] as const)} onChange={choose} testID="trend.period" />
+        </View>
         <T variant="small" muted center style={{ fontSize: 11, lineHeight: 15, paddingHorizontal: Space.lg }}>
           {s.trendHold}
         </T>

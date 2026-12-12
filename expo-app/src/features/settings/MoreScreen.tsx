@@ -9,9 +9,10 @@ import { backupIsDue } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, Row, runGuarded, Screen, T } from '../../ui/components';
 import { HeroHeader } from '../../ui/heroBand';
+import { SectionLabel } from '../../ui/premium';
 import { MIN_TAP, Space } from '../../ui/theme';
 import { runJsonBackup } from './exportData';
-import { NavRow } from './settingsRows';
+import { NavRow, ToggleRow, useLockToggle } from './settingsRows';
 
 /**
  * «ملفك» (D-128): the fifth tab. Every page that is not a tab, in three
@@ -26,6 +27,7 @@ export default function More() {
   // D-169: five doors everyone needs; the rest sit behind one quiet row, so nobody meets a wall of options.
   const [more, setMore] = useState(false);
   const go = (to: Parameters<typeof router.push>[0]) => () => router.push(to);
+  const toggleLock = useLockToggle();
   return (
     <Screen testID="more">
       <HeroHeader title={s.navMore} month={false} overlap={false} />
@@ -37,6 +39,8 @@ export default function More() {
           <Button label={s.backupNow} icon="check" onPress={() => runGuarded(async () => void (await runJsonBackup(c, s.exportTitle)), s.errGeneric)} testID="more.backup.now" />
         </Card>
       )}
+      {/* D-217: four named groups — your money, tools, privacy & security, personalisation. */}
+      <SectionLabel title={s.profMoney} testID="more.group.money" />
       <Card>
         <NavRow icon="wallet" label={s.budgetsScreenTitle} onPress={go('/budgets')} testID="more.budgets" />
         <NavRow icon="goals" label={s.navGoals} onPress={go('/goals')} testID="more.goals" />
@@ -44,10 +48,21 @@ export default function More() {
         <NavRow icon="coins" label={s.wealthOpen} onPress={go('/wealth')} testID="more.wealth" />
         <NavRow icon="repeat" label={s.fixedTitle} onPress={go('/recurring')} testID="more.recurring" />
         <NavRow icon="calendar" label={s.commitTitle} hint={s.commitMoreHint} onPress={go('/commitments')} testID="more.commitments" />
+      </Card>
+      <SectionLabel title={s.profTools} testID="more.group.tools" />
+      <Card>
         <NavRow icon="sparkle" label={s.autoTitle} hint={s.autoMoreHint} onPress={go('/auto')} testID="more.auto" />
         <NavRow icon="message" label={s.askTitle} onPress={go('/ask')} testID="more.ask" />
         <NavRow icon="catOther" label={s.categories} hint={s.categoriesMoreHint} onPress={go('/categories')} testID="more.categories" />
-        <NavRow icon="settings" label={s.navSettings} hint={s.moreSettingsHint} onPress={go('/settings')} testID="more.settings" />
+      </Card>
+      <SectionLabel title={s.profPrivacy} testID="more.group.privacy" />
+      <Card>
+        <ToggleRow icon="eyeOff" label={s.hideAmounts} hint={s.hideAmountsHint} value={st.hideAmounts} onChange={(v) => runGuarded(() => c.setHideAmounts(v), s.errGeneric)} testID="more.hideAmounts" />
+        <ToggleRow icon="fingerprint" label={s.appLock} hint={s.appLockHint} value={st.appLock} onChange={toggleLock} testID="more.appLock" />
+      </Card>
+      <SectionLabel title={s.profPersonal} testID="more.group.personal" />
+      <Card>
+        <NavRow icon="settings" label={s.navSettings} hint={s.profPersonalHint} onPress={go('/settings')} testID="more.settings" />
       </Card>
       <Pressable testID="more.advanced" accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore((v) => !v)} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
         <Row gap={Space.xs} style={{ justifyContent: 'center' }}>

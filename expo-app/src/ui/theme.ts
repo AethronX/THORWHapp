@@ -563,3 +563,45 @@ export function richColors(isDark: boolean) {
         rowPill: '#F3F6F5', iconMint: '#DDF1E7', onIconMint: '#14694C',
       };
 }
+
+/**
+ * D-217: the fintech design system's measures. Every card, row, badge, figure and chart on the six main
+ * screens (Transactions, Budgets, Accounts, Wealth, Analytics, Profile) takes its size from here, so the
+ * screens line up when you swipe between them. Colours stay in the palette (`p`) and `finColors` below.
+ */
+export const Fin = {
+  /** One corner radius for every card. */
+  radius: 20,
+  /** Inner padding of every card. */
+  pad: 16,
+  /** Space between blocks inside a card, and between cards. */
+  gap: 12,
+  /** The icon badge at the start of every row. */
+  badge: 40,
+  badgeRadius: 12,
+  /** The screen's main figure. */
+  figure: 34,
+  figureLine: 44,
+  /** Line weights for charts: the data line, reference lines and the axis. */
+  stroke: 2.25,
+  refStroke: 1.25,
+  axisStroke: 1,
+} as const;
+
+/** D-217: the one semantic colour set (income/growth, expense/negative, warning, neutral), ink on its own tint — AA (colorSystem test). */
+export function finColors(isDark: boolean) {
+  const k = richColors(isDark);
+  return {
+    income: k.inkIncome,
+    incomeBg: k.tileIncome,
+    expense: k.inkExpense,
+    expenseBg: k.tileExpense,
+    warning: k.inkSaved,
+    warningBg: k.tileSaved,
+    neutralBg: k.rowPill,
+    surface: k.cardTop,
+    line: k.cardBorder,
+    badgeBg: k.iconMint,
+    badgeInk: k.onIconMint,
+  };
+}

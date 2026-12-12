@@ -4,13 +4,13 @@ import { View } from 'react-native';
 import { HeroHeader } from '../../ui/heroBand';
 
 import type { Category } from '../../domain/models';
-import { budgetOutlooks, cycleDate, spends, totalBudget } from '../../state/selectors';
+import { budgetOutlooks, cycleDate, incomeTotal, monthEndForecast, safeToSpend, spends, totalBudget, upcoming } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { ProgressBar, Row, runGuarded, Screen, T } from '../../ui/components';
+import { Icon, ProgressBar, Row, runGuarded, Screen, T } from '../../ui/components';
 import { categoryIcon, categoryLabel, formatDayShort } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
-import { Panel, pct1, Pill, RowBadge, Ticker, type Tone, toneColors, WatchRow } from '../../ui/premium';
-import { Space } from '../../ui/theme';
+import { MetricTile, Panel, pct1, RowBadge, SectionLabel, Ticker, type Tone, toneColors, WatchRow } from '../../ui/premium';
+import { IconSize, Space } from '../../ui/theme';
 
 /** Green under 80 % of the limit, gold from 80 %, red past it: the bar, the pill and the figure agree. */
 const toneOf = (used: number): Tone => (used > 1 ? 'bad' : used >= 0.8 ? 'gold' : 'good');
@@ -42,6 +42,10 @@ export default function Budgets() {
   const used = total > 0 ? spentLimited / total : 0;
   const tone = toneOf(used);
   const bad = toneColors(p.dark, 'bad', p.onSurfaceMuted).ink;
+  const forecast = monthEndForecast(st);
+  const safe = safeToSpend(st);
+  const income = incomeTotal(st);
+  const due = upcoming(st);
 
   const editor = (cat: Category, limit: number | undefined) => (
     <AmountEditor
@@ -72,10 +76,13 @@ export default function Budgets() {
             tone={tone}
             color={left < 0 ? bad : undefined}
             below={
-              <Row gap={Space.sm} style={{ flexWrap: 'wrap' }}>
-                <Pill text={pct1(used)} tone={tone} testID="budgets.used" />
-                <T variant="small" muted>
+              // Two texts, not one string: a percentage after two amounts reorders itself in Arabic.
+              <Row gap={Space.sm} style={{ justifyContent: 'space-between' }}>
+                <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
                   {s.budSpentOf(money(spentLimited), money(total))}
+                </T>
+                <T variant="label" muted testID="budgets.used">
+                  {pct1(used)}
                 </T>
               </Row>
             }
@@ -83,6 +90,14 @@ export default function Budgets() {
           <ProgressBar value={used} tone={barOf(tone)} label={`${s.monthlyLimit}: ${money(total)}`} />
         </Panel>
       )}
+      {/* D-217: the forecasts that already exist, where limits are managed: the month's end at today's pace, and what a day can take. */}
+      {(forecast != null || safe) && (
+        <Row gap={Space.sm} style={{ flexWrap: 'wrap', alignItems: 'stretch' }} testID="budgets.outlook">
+          {forecast != null && <MetricTile label={s.budForecast} value={money(forecast)} sub={s.budForecastSub} tone={income > 0 && forecast > income ? 'bad' : 'neutral'} testID="budgets.forecast" />}
+          {safe && <MetricTile label={s.safeTitle} value={money(safe.perDayMinor)} sub={safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)} tone={safe.perDayMinor > 0 ? 'neutral' : 'bad'} testID="budgets.safe" />}
+        </Row>
+      )}
+      {limited.length > 0 && <SectionLabel title={s.budLimits} />}
       {limited.length > 0 && (
         <Panel testID="budgets.list" style={{ gap: 0, paddingVertical: Space.xs }}>
           {limited.map((cat, i) => {
@@ -112,20 +127,22 @@ export default function Budgets() {
                   </T>
                 }
               >
-                <Row gap={Space.sm} style={{ justifyContent: 'space-between' }}>
-                  <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
-                    {s.budgetUsage(money(spent), money(limit))}
-                  </T>
-                  <Pill text={pct1(u)} tone={t} />
-                </Row>
+                {/* D-217: one bar and one quiet line — the bar's colour carries the state; no pill. */}
                 <ProgressBar value={u} tone={barOf(t)} height={6} />
+                <T variant="small" muted numberOfLines={1}>
+                  {s.budgetUsage(money(spent), money(limit))}
+                </T>
                 {o?.status === 'willExceed' && (
-                  <T variant="small" color={p.warning} testID={`budget.outlook.${cat.id}`}>
-                    {s.budgetRunout(formatDayShort(cycleDate(st, o.day), st.locale))}
-                  </T>
+                  // D-217: a small amber mark carries the alert; the sentence stays quiet.
+                  <Row gap={Space.xs}>
+                    <Icon name="warning" size={IconSize.sm} color={p.warning} />
+                    <T variant="small" muted testID={`budget.outlook.${cat.id}`} style={{ flexShrink: 1 }}>
+                      {s.budgetRunout(formatDayShort(cycleDate(st, o.day), st.locale))}
+                    </T>
+                  </Row>
                 )}
                 {o?.status === 'within' && (
-                  <T variant="small" color={p.positive} testID={`budget.outlook.${cat.id}`}>
+                  <T variant="small" muted testID={`budget.outlook.${cat.id}`}>
                     {s.budgetWithin(money(o.projectedMinor))}
                   </T>
                 )}
@@ -134,10 +151,36 @@ export default function Budgets() {
           })}
         </Panel>
       )}
+      {/* Upcoming payments (debt instalments and monthly repeats seen in the last 3 months, D-062): what the limits must still carry. */}
+      {due.length > 0 && (
+        <>
+          <SectionLabel title={s.budUpcoming} />
+          <Panel testID="budgets.upcoming" style={{ gap: 0, paddingVertical: Space.xs }}>
+            {due.map((u, i) => {
+              const cat = u.categoryId != null ? st.categoriesById.get(u.categoryId) : undefined;
+              return (
+                <WatchRow
+                  key={u.key}
+                  divider={i > 0}
+                  label={`${u.name}${s.listSep}${money(u.amountMinor)}${s.listSep}${s.inDays(u.inDays)}`}
+                  badge={<RowBadge icon={cat ? categoryIcon(cat) : 'calendar'} />}
+                  title={u.name}
+                  sub={
+                    <T variant="small" muted={u.inDays > 2} color={u.inDays <= 2 ? p.warning : undefined}>
+                      {`${s.inDays(u.inDays)} · ${formatDayShort(u.day, st.locale)}`}
+                    </T>
+                  }
+                  value={money(u.amountMinor)}
+                />
+              );
+            })}
+          </Panel>
+        </>
+      )}
       {open.length > 0 && limited.length > 0 && (
-        <T variant="label" muted testID="budgets.openHeader" style={{ marginTop: Space.sm }}>
-          {s.noLimit}
-        </T>
+        <View testID="budgets.openHeader">
+          <SectionLabel title={s.noLimit} />
+        </View>
       )}
       {open.length > 0 && (
         <Panel testID="budgets.open" style={{ gap: 0, paddingVertical: Space.xs }}>

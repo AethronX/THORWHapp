@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { type ErrorBoundaryProps, Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Appearance, AppState as RNAppState, View } from 'react-native';
@@ -59,6 +59,8 @@ export default function RootLayout() {
 
 function Root() {
   const st = useAppState();
+  // D-217: only the home opens on a green band now; the other tabs have a light header and need dark status-bar text.
+  const pathname = usePathname();
   const c = useController();
   const { s, p, rtl } = useUi();
   // App lock: asked on a cold start and after > 60 s in the background —
@@ -154,8 +156,8 @@ function Root() {
 
   return (
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: p.background }}>
-      {/* Light text over the green band every signed-in page now starts with (D-104). */}
-      <StatusBar style={p.dark || (st.onboarded && st.status === 'ready' && !(st.appLock && needsUnlock)) ? 'light' : 'dark'} />
+      {/* Light text over the home's green band (D-104); dark text on every other page's light header (D-217). */}
+      <StatusBar style={p.dark || (pathname === '/' && st.onboarded && st.status === 'ready' && !(st.appLock && needsUnlock)) ? 'light' : 'dark'} />
       {content}
       <Tour />
       <ToastHost />

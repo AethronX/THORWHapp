@@ -1051,3 +1051,55 @@ describe('7-day challenge with friends (D-200)', () => {
     expect(String(screen.getByTestId('challenge.record').props.children)).toContain('4');
   });
 });
+
+describe('one fintech system (D-217)', () => {
+  test('profile: four named groups; hiding amounts and the app lock switch from the privacy group', async () => {
+    await seed();
+    open('/more');
+    await screen.findByTestId('more');
+    for (const id of ['more.group.money', 'more.group.tools', 'more.group.privacy', 'more.group.personal']) expect(screen.getByTestId(id)).toBeTruthy();
+    expect(allText()).toContain(ar.profPrivacy);
+    expect(screen.getByTestId('more.hideAmounts').props.value).toBe(false);
+    fireEvent(screen.getByTestId('more.hideAmounts'), 'valueChange', true);
+    await waitFor(() => expect(screen.getByTestId('more.hideAmounts').props.value).toBe(true));
+    // The lock asks the phone first, exactly as on the settings page.
+    fireEvent(screen.getByTestId('more.appLock'), 'valueChange', true);
+    await waitFor(() => expect(screen.getByTestId('more.appLock').props.value).toBe(true));
+    press('more.settings');
+    await screen.findByTestId('settings');
+    expect(screen.getByTestId('settings.appLock').props.value).toBe(true);
+    expect(screen.getByTestId('settings.hideAmounts').props.value).toBe(true);
+  });
+
+  test('analytics: the spending trend switches its time range and says which one is on', async () => {
+    await seed({ prevIncome: 900, expenses: [['food', 40, 10, 5], ['food', 60, 11, 6], ['transport', 20, 12, 3], ['food', 12, 12, 8]] });
+    open('/analytics');
+    await screen.findByTestId('analytics.spendTrend');
+    const selected = () => ['month', 'weeks', 'months'].filter((v) => screen.getByTestId(`analytics.range.${v}`).props.accessibilityState?.selected);
+    expect(selected()).toHaveLength(1);
+    press('analytics.range.weeks');
+    await waitFor(() => expect(selected()).toEqual(['weeks']));
+    press('analytics.range.months');
+    await waitFor(() => expect(selected()).toEqual(['months']));
+    // Months: the last point is the running month, named so.
+    expect(screen.getByTestId('analytics.trend.value').props.accessibilityLabel).toContain(ar.trendSoFar);
+    expect(screen.getByTestId('analytics.trend.legend')).toBeTruthy();
+  });
+
+  test('budgets: the month-end forecast and the daily allowance sit under the summary', async () => {
+    await seed({ expenses: [['food', 30, 12, 2], ['food', 25, 12, 8]] });
+    open('/budgets');
+    await screen.findByTestId('budgets');
+    expect(screen.getByTestId('budgets.outlook')).toBeTruthy();
+    expect(screen.getByTestId('budgets.forecast')).toBeTruthy();
+    expect(screen.getByTestId('budgets.safe')).toBeTruthy();
+  });
+
+  test('wealth: with no recorded history the chart is not drawn and the page says why', async () => {
+    await seed();
+    open('/wealth');
+    await screen.findByTestId('wealth');
+    expect(screen.queryByTestId('wealth.chart')).toBeNull();
+    expect(allText()).toContain(ar.wealthHistoryEmpty);
+  });
+});

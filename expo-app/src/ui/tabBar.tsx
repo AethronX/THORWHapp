@@ -23,7 +23,7 @@ import {
 } from "../state/selectors";
 import { useAppState, useUi } from "./AppContext";
 import { haptic } from "./feedback";
-import { Icon, liquidGlass } from "./components";
+import { Icon } from "./components";
 import type { IconName } from "./icons";
 import { PressScale, useReducedMotion } from "./motion";
 import { TONE } from "./brandTone";
@@ -136,7 +136,8 @@ export function FloatingTabBar({
   if (keyboard) return null;
   const bottom = Nav.offset(insets.bottom);
 
-  const glass = liquidGlass();
+  // D-217: no glass by default — one opaque surface with a hairline, like every card. (`liquidGlass()` stays available.)
+  const glass = false;
   const shell: ViewStyle = glass
     ? { borderRadius: TAB_BAR_HEIGHT / 2, overflow: "hidden" }
     : {
@@ -411,17 +412,12 @@ function AddMenu({
           };
   const rest = items.filter((it) => it.key !== smart.key);
 
+  // D-217: opaque — no translucency or blur behind the menu.
   const glassPanel: ViewStyle = {
-    backgroundColor: withAlpha(
-      p.dark ? Fixed.navDark : Fixed.white,
-      p.dark ? 0.92 : 0.95,
-    ),
+    backgroundColor: p.dark ? Fixed.navDark : Fixed.white,
     borderWidth: 1,
     borderColor: p.dark ? withAlpha(Fixed.white, 0.1) : `rgba(${TONE.rgb},0.08)`,
     borderTopColor: p.dark ? withAlpha(Fixed.white, 0.24) : Fixed.white,
-    ...(Platform.OS === "web"
-      ? ({ backdropFilter: "blur(24px) saturate(1.3)" } as ViewStyle)
-      : null),
   };
   const rise = (i: number) => ({
     opacity: anim.interpolate({

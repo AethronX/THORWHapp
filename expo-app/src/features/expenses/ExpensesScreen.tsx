@@ -9,15 +9,14 @@ import { expenseTotal, incomeTotal } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
 import { Sparkline } from '../../ui/lineChart';
-import { Delta, Panel, Ticker } from '../../ui/premium';
+import { Delta, Panel, RowBadge, Ticker } from '../../ui/premium';
 import { trendData } from '../../ui/trendData';
-import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth, formatPercent } from '../../ui/format';
-import { Fonts, IconSize, MIN_TAP, Nav, Radii, richColors, Space } from '../../ui/theme';
+import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth } from '../../ui/format';
+import { Fin, Fonts, IconSize, MIN_TAP, Nav, Radii, richColors, Space } from '../../ui/theme';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { HeroHeader } from '../../ui/heroBand';
 
 /** Categories named in the summary bar; the rest share one "other" segment. */
-const BAR_TOP = 3;
 
 interface DaySection {
   key: string;
@@ -77,11 +76,6 @@ export default function Expenses() {
   const total = expenseTotal(st);
   const income = incomeTotal(st);
   const month = formatMonth(st.month, st.locale);
-  // D-093: colour by rank (byCat is sorted largest first), matching the analytics chart.
-  const toneOf = (id: number) => p.data[Math.min(Math.max(byCat.findIndex(([k]) => k === id), 0), p.data.length - 1)];
-  const top = byCat.slice(0, BAR_TOP);
-  const rest = byCat.slice(BAR_TOP).reduce((a, [, v]) => a + v, 0);
-  const segments = [...top.map(([id, v]) => ({ key: String(id), color: toneOf(id), amount: v, label: nameOf(id) })), ...(rest > 0 ? [{ key: 'other', color: p.dataOther, amount: rest, label: s.otherSlice }] : [])];
 
   /*
    * The rows are virtualised (performance review #23): a month with hundreds
@@ -111,7 +105,7 @@ export default function Expenses() {
                 testID="expenses.total"
                 accessibilityRole="button"
                 accessibilityHint={s.trendOpen}
-                accessibilityLabel={say(`${s.spentIn(month)}: ${money(total)}${s.listSep}${s.txCount(st.expenses.length)}${s.listSep}${segments.map((x) => `${x.label} ${formatPercent(x.amount / total)}`).join(s.listSep)}`)}
+                accessibilityLabel={say(`${s.spentIn(month)}: ${money(total)}${s.listSep}${s.txCount(st.expenses.length)}`)}
                 onPress={() => router.push({ pathname: '/trend', params: { kind: 'spent' } })}
                 style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}
               >
@@ -132,23 +126,7 @@ export default function Expenses() {
                     }
                   />
                   {trend.daily.length >= 2 && <Sparkline values={trend.daily.map((x) => x.value)} color={k.inkExpense} height={64} testID="expenses.spark" />}
-                  {/* Where it went, in one bar: the three biggest categories and the rest. */}
-                  {total > 0 && (
-                    <View style={{ flexDirection: 'row', height: 8, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
-                      {segments.map((x) => (
-                        <View key={x.key} style={{ flex: x.amount, backgroundColor: x.color }} />
-                      ))}
-                    </View>
-                  )}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.lg, rowGap: Space.xs }}>
-                    {total > 0 &&
-                      segments.map((x) => (
-                        <Row key={x.key} gap={Space.xs}>
-                          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: x.color }} />
-                          <T variant="small">{`${x.label} ${formatPercent(x.amount / total)}`}</T>
-                        </Row>
-                      ))}
-                  </View>
+                  {/* D-217: where it went lives on Analytics; this card keeps one figure, its change and its curve. */}
                   <Row style={{ justifyContent: 'space-between' }}>
                     <T variant="small" muted>
                       {trend.delta ? s.txCount(st.expenses.length) : ''}
@@ -167,12 +145,10 @@ export default function Expenses() {
               accessibilityRole="button"
               accessibilityLabel={say(income > 0 ? s.txIncomeRow(money(income)) : s.txIncomeNone)}
               onPress={() => router.push('/income')}
-              style={({ pressed }) => ({ minHeight: MIN_TAP + 8, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: 20, backgroundColor: pressed ? p.surfaceMuted : k.cardTop, borderWidth: 1, borderColor: k.cardBorder })}
+              style={({ pressed }) => ({ minHeight: MIN_TAP + 8, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: Fin.radius, backgroundColor: pressed ? p.surfaceMuted : k.cardTop, borderWidth: 1, borderColor: k.cardBorder })}
             >
               <Row>
-                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: k.circleIncome, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="download" size={IconSize.md} color={k.inkIncome} weight="duotone" />
-                </View>
+                <RowBadge icon="download" tone="good" />
                 <View style={{ flex: 1 }}>
                   <T>{income > 0 ? s.txIncomeRow(money(income)) : s.txIncomeNone}</T>
                 </View>
@@ -270,7 +246,7 @@ export default function Expenses() {
               onPress={() => router.push(`/expense/${e.id}`)}
               style={({ pressed }) => ({
                 minHeight: MIN_TAP,
-                paddingHorizontal: Space.lg,
+                paddingHorizontal: Fin.pad,
                 paddingVertical: Space.md,
                 // Glass rows (D-072): one frosted group per day.
                 backgroundColor: pressed ? p.surfaceMuted : k.cardTop,
@@ -279,13 +255,13 @@ export default function Expenses() {
                 borderRightWidth: StyleSheet.hairlineWidth,
                 borderTopWidth: first ? StyleSheet.hairlineWidth : 0,
                 borderBottomWidth: last ? StyleSheet.hairlineWidth : 0,
-                borderTopLeftRadius: first ? Radii.lg : 0,
-                borderTopRightRadius: first ? Radii.lg : 0,
-                borderBottomLeftRadius: last ? Radii.lg : 0,
-                borderBottomRightRadius: last ? Radii.lg : 0,
+                borderTopLeftRadius: first ? Fin.radius : 0,
+                borderTopRightRadius: first ? Fin.radius : 0,
+                borderBottomLeftRadius: last ? Fin.radius : 0,
+                borderBottomRightRadius: last ? Fin.radius : 0,
               })}
             >
-              {!first && <View style={{ position: 'absolute', top: 0, height: StyleSheet.hairlineWidth, backgroundColor: p.outline, ...(rtl ? { right: Space.lg + 40 + Space.sm, left: 0 } : { left: Space.lg + 40 + Space.sm, right: 0 }) }} />}
+              {!first && <View style={{ position: 'absolute', top: 0, height: StyleSheet.hairlineWidth, backgroundColor: p.outline, ...(rtl ? { right: Fin.pad + Fin.badge + Space.sm, left: 0 } : { left: Fin.pad + Fin.badge + Space.sm, right: 0 }) }} />}
               <Row>
                 <CategoryBadge category={cat} />
                 <View style={{ flex: 1 }}>
@@ -297,7 +273,8 @@ export default function Expenses() {
                     </T>
                   ) : null}
                 </View>
-                <T variant="amount" color={p.expense} style={{ fontFamily: Fonts.bold }}>
+                {/* D-217: charcoal, not red — every row here is spending; red is kept for what needs attention. */}
+                <T variant="amount" style={{ fontFamily: Fonts.bold }}>
                   {money(e.amountMinor)}
                 </T>
               </Row>

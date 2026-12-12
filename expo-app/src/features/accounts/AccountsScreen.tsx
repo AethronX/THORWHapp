@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { View } from "react-native";
 import { useEffect, useState } from "react";
 
 import { parseAmount } from "../../core/amountParser";
@@ -29,9 +30,9 @@ import {
   formatDayShort,
 } from "../../ui/format";
 import {
+  MetricTile,
   Panel,
-  pct1,
-  Pill,
+  SectionLabel,
   RowBadge,
   Ticker,
   toneColors,
@@ -54,6 +55,14 @@ export default function Accounts() {
   const c = useController();
   const { s, p, money } = useUi();
   const total = netBalance(st.accounts);
+  const owned = st.accounts.filter((a) => a.balanceMinor >= 0);
+  const owed = st.accounts.filter((a) => a.balanceMinor < 0);
+  const assets = owned.reduce((x, a) => x + a.balanceMinor, 0);
+  const liabilities = -owed.reduce((x, a) => x + a.balanceMinor, 0);
+  const groups = [
+    { key: "own", title: s.assetsTitle, items: owned },
+    { key: "owe", title: s.debtsTitle, items: owed },
+  ].filter((g) => g.items.length > 0);
   const bad = toneColors(p.dark, "bad", p.onSurfaceMuted).ink;
   const params = useLocalSearchParams<{ add?: string }>();
   const [mode, setMode] = useState<"none" | "add" | "move">(
@@ -74,6 +83,8 @@ export default function Accounts() {
   const [fromId, setFromId] = useState<number | null>(null);
   const [toId, setToId] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  // D-217: hide and delete wait behind one «تعديل», so the list reads as a list of balances.
+  const [managing, setManaging] = useState(false);
   const parsed = parseAmount(amount, st.currency);
   const blankOk = amount.trim() === "";
   const error =
@@ -199,74 +210,104 @@ export default function Accounts() {
       {st.accounts.length === 0 && mode === "none" && (
         <EmptyState icon="wallet" title={s.accEmpty} />
       )}
-      {st.accounts.length > 0 && (
-        <Panel style={{ gap: 0, paddingVertical: Space.xs }}>
-          {st.accounts.map((a, i) => (
-            <WatchRow
-              key={a.id}
-              testID={`accounts.item.${a.id}`}
-              divider={i > 0}
-              badge={
-                <RowBadge
-                  icon={KIND_ICONS[a.kind]}
-                  tone={a.balanceMinor < 0 ? "bad" : "neutral"}
-                />
-              }
-              title={a.name}
-              sub={
-                <Row gap={Space.sm}>
-                  <T variant="small" muted>
-                    {kindLabel(a.kind)}
-                  </T>
-                  {st.accounts.length > 1 && (
-                    <Button
-                      kind="text"
-                      size="sm"
-                      label={s.accHide}
-                      onPress={() => hide(a.id)}
-                      testID={`accounts.hide.${a.id}`}
-                    />
-                  )}
-                </Row>
-              }
-              value={money(a.balanceMinor)}
-              valueColor={a.balanceMinor < 0 ? bad : undefined}
-              under={
-                total > 0 && a.balanceMinor > 0 && st.accounts.length > 1 ? (
-                  <Pill text={pct1(a.balanceMinor / total)} tone="neutral" />
-                ) : undefined
-              }
-            />
-          ))}
-        </Panel>
+      {/* D-217: what you own and what you owe, then each group's accounts — the hierarchy a bank app shows. */}
+      {st.accounts.length > 1 && liabilities > 0 && (
+        <Row gap={Space.sm} style={{ flexWrap: "wrap" }}>
+          <MetricTile
+            label={s.assetsTitle}
+            value={money(assets)}
+            tone="good"
+            testID="accounts.assets"
+          />
+          <MetricTile
+            label={s.debtsTitle}
+            value={money(liabilities)}
+            tone="bad"
+            testID="accounts.liabilities"
+          />
+        </Row>
       )}
+      {groups.map((g, gi) => (
+        <View key={g.key} style={{ gap: Space.sm }}>
+          <SectionLabel
+            title={g.title}
+            action={
+              gi === 0 && (st.accounts.length > 1 || st.transfers.length > 0)
+                ? managing
+                  ? s.accDone
+                  : s.edit
+                : undefined
+            }
+            onAction={() => setManaging((v) => !v)}
+            actionID="accounts.manage"
+          />
+          <Panel style={{ gap: 0, paddingVertical: Space.xs }}>
+            {g.items.map((a, i) => (
+              <WatchRow
+                key={a.id}
+                testID={`accounts.item.${a.id}`}
+                divider={i > 0}
+                badge={
+                  <RowBadge
+                    icon={KIND_ICONS[a.kind]}
+                    tone={a.balanceMinor < 0 ? "bad" : "neutral"}
+                  />
+                }
+                title={a.name}
+                sub={
+                  <Row gap={Space.sm}>
+                    <T variant="small" muted>
+                      {kindLabel(a.kind)}
+                    </T>
+                    {managing && st.accounts.length > 1 && (
+                      <Button
+                        kind="text"
+                        size="sm"
+                        label={s.accHide}
+                        onPress={() => hide(a.id)}
+                        testID={`accounts.hide.${a.id}`}
+                      />
+                    )}
+                  </Row>
+                }
+                value={money(a.balanceMinor)}
+                valueColor={a.balanceMinor < 0 ? bad : undefined}
+              />
+            ))}
+          </Panel>
+        </View>
+      ))}
       {st.accounts.length > 0 && (
         <T variant="small" muted>
           {s.accHint}
         </T>
       )}
+      {st.transfers.length > 0 && <SectionLabel title={s.accRecent} />}
       {st.transfers.length > 0 && (
-        <Panel testID="accounts.transfers" style={{ gap: 0, paddingVertical: Space.xs }}>
-          <T variant="subtitle" style={{ paddingTop: Space.md }}>
-            {s.accRecent}
-          </T>
+        <Panel
+          testID="accounts.transfers"
+          style={{ gap: 0, paddingVertical: Space.xs }}
+        >
           {st.transfers.slice(0, 8).map((t, i) => (
             <WatchRow
               key={t.id}
               divider={i > 0}
               badge={<RowBadge icon="repeat" />}
               title={s.accMoved(nameOf(t.fromId), nameOf(t.toId))}
-              sub={`${formatDayShort(t.day, st.locale)} · ${money(t.amountMinor)}`}
+              sub={formatDayShort(t.day, st.locale)}
+              value={money(t.amountMinor)}
               under={
-                <Button
-                  kind="text"
-                  size="sm"
-                  label={s.delete}
-                  onPress={() =>
-                    runGuarded(() => c.deleteTransfer(t.id), s.errGeneric)
-                  }
-                  testID={`accounts.transfer.delete.${t.id}`}
-                />
+                managing ? (
+                  <Button
+                    kind="text"
+                    size="sm"
+                    label={s.delete}
+                    onPress={() =>
+                      runGuarded(() => c.deleteTransfer(t.id), s.errGeneric)
+                    }
+                    testID={`accounts.transfer.delete.${t.id}`}
+                  />
+                ) : undefined
               }
             />
           ))}
