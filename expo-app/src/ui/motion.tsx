@@ -129,3 +129,16 @@ export function PressScale({
     </Pressable>
   );
 }
+
+/** 0 → 1, over and over: the breathing halo on a chart's latest point (D-215). Still when motion is reduced. */
+export function usePulse(period = 1800): Animated.Value {
+  const reduced = useReducedMotion();
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduced || IN_TEST) return;
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: period, easing: Easing.out(Easing.quad), useNativeDriver: false }));
+    loop.start();
+    return () => loop.stop();
+  }, [reduced, period, v]);
+  return v;
+}

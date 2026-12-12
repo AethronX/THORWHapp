@@ -7,11 +7,12 @@ export type Pt = readonly [number, number];
  * without it the shape fills the height (a sparkline shows movement, not size).
  * A flat series sits on the middle line.
  */
-export function placePoints(values: readonly number[], w: number, h: number, { top = 0, bottom = 0, zero = false }: { top?: number; bottom?: number; zero?: boolean } = {}): Pt[] {
+export function placePoints(values: readonly number[], w: number, h: number, { top = 0, bottom = 0, zero = false, domain }: { top?: number; bottom?: number; zero?: boolean; domain?: readonly [number, number] } = {}): Pt[] {
   const n = values.length;
   if (n === 0) return [];
-  let lo = Math.min(...values);
-  let hi = Math.max(...values);
+  // `domain` fixes the range, so a second line (a reference) shares the main line's scale.
+  let lo = domain ? domain[0] : Math.min(...values);
+  let hi = domain ? domain[1] : Math.max(...values);
   if (zero) {
     lo = Math.min(0, lo);
     hi = Math.max(0, hi);
@@ -79,3 +80,16 @@ export function areaPath(pts: readonly Pt[], floor: number): string {
 
 /** Which point a touch at `x` is nearest to (points evenly spaced across `w`). */
 export const nearestIndex = (x: number, w: number, n: number) => (n <= 1 || w <= 0 ? 0 : Math.min(n - 1, Math.max(0, Math.round((x / w) * (n - 1)))));
+
+/**
+ * A trading-chart range: the data's low to high (plus any reference values) with a
+ * little air above and below, so the line uses the height and its ends are never clipped.
+ */
+export function paddedDomain(values: readonly number[], extra: readonly number[] = [], air = 0.12): [number, number] {
+  const all = [...values, ...extra];
+  if (all.length === 0) return [0, 1];
+  const lo = Math.min(...all);
+  const hi = Math.max(...all);
+  const span = hi - lo || Math.max(1, Math.abs(hi));
+  return [lo - span * air, hi + span * air];
+}

@@ -73,3 +73,28 @@ describe('curve geometry', () => {
     expect(nearestIndex(10, 300, 1)).toBe(0);
   });
 });
+
+describe('trading view helpers (D-215)', () => {
+  test('weekly totals end on the given day, oldest first, from the first record', () => {
+    const { weeklySeries } = require('../src/domain/series');
+    const ex = [
+      { id: 1, amountMinor: 10, categoryId: 1, date: day(1), note: '' },
+      { id: 2, amountMinor: 20, categoryId: 1, date: day(8), note: '' },
+      { id: 3, amountMinor: 5, categoryId: 1, date: day(14), note: '' },
+    ];
+    const w = weeklySeries(ex, day(14), 13);
+    expect(w.map((x: { value: number }) => x.value)).toEqual([10, 25]);
+    expect(w[1].start).toEqual(day(8));
+    expect(w[1].end).toEqual(day(14));
+    expect(weeklySeries([], day(14), 13)).toEqual([]);
+  });
+  test('the padded range holds the data and any reference line, with air around', () => {
+    const { paddedDomain } = require('../src/ui/chartPath');
+    const [lo, hi] = paddedDomain([100, 200], [50]);
+    expect(lo).toBeLessThan(50);
+    expect(hi).toBeGreaterThan(200);
+    const [a, b] = paddedDomain([7, 7]);
+    expect(a).toBeLessThan(7);
+    expect(b).toBeGreaterThan(7);
+  });
+});

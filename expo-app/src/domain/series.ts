@@ -43,3 +43,21 @@ export function daysSoFar(start: Day, today: Day, length: number): number {
   while (n < length && compareDays(addDays(start, n), today) <= 0) n++;
   return n;
 }
+
+/**
+ * Spending per week, oldest first, for the `weeks` weeks ending on `end` (each
+ * week ends on the same weekday as `end`); weeks before the first record are left out.
+ */
+export function weeklySeries(expenses: readonly Expense[], end: Day, weeks: number): { start: Day; end: Day; value: number }[] {
+  const out: { start: Day; end: Day; value: number }[] = [];
+  for (let i = weeks - 1; i >= 0; i--) {
+    const last = addDays(end, -7 * i);
+    const first = addDays(last, -6);
+    let value = 0;
+    for (const e of expenses) if (compareDays(e.date, first) >= 0 && compareDays(e.date, last) <= 0) value += e.amountMinor;
+    out.push({ start: first, end: last, value });
+  }
+  const firstRecord = expenses.reduce<Day | null>((a, e) => (a === null || compareDays(e.date, a) < 0 ? e.date : a), null);
+  if (firstRecord === null) return [];
+  return out.filter((w) => compareDays(w.end, firstRecord) >= 0);
+}

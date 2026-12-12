@@ -12,13 +12,15 @@ import { TrendChart } from '../../../ui/lineChart';
 import { Fixed, Fonts, IconSize, Radii, richColors, Space } from '../../../ui/theme';
 import { pct1 } from './RichHero';
 import { RichCard } from './RichSections';
-import { kindColors, trendData, type TrendView, valuesFor } from './trendData';
+import { kindColors, type TrendData, trendData, type TrendView, valuesFor, viewsFor } from './trendData';
 
 const ICONS: Record<TrendKind, IconName> = { spent: 'expense', income: 'download', saved: 'handCoins' };
 
 /**
- * D-214: a «ملخص الشهر» tile, opened — the chart big at the top (drag to read any
- * point), three plain numbers under it, then the records behind the figure.
+ * D-214/D-215: a «ملخص الشهر» tile, opened, laid out like a trading app — the figure
+ * big at the top and its change; the chart under it, full width, with no grid (press
+ * and drag: the headline follows the finger); the period buttons; a stats table; then
+ * the records behind the figure.
  */
 export default function TrendScreen() {
   const { kind: raw } = useLocalSearchParams<{ kind?: string }>();
@@ -28,123 +30,167 @@ export default function TrendScreen() {
   const k = richColors(p.dark);
   const c = kindColors(p.dark, kind);
   const d = trendData(st, kind);
+  const views = viewsFor(kind);
   const [view, setView] = useState<TrendView>(d.preferred);
-  const [picked, setPicked] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);
   const title = kind === 'spent' ? s.richSpent : kind === 'income' ? s.richIncome : s.richSaved;
-  const months = view === 'months';
   const values = valuesFor(d, view);
-  const labels = months ? d.months.map((m) => formatMonthShort(m.month, st.locale)) : d.daily.map((x) => String(x.day.day));
+  const n = values.length;
+  const loc = st.locale;
   // The running month is not finished: its name says so wherever it is compared with whole months.
-  const monthName = (i: number) => `${formatMonth(d.months[i].month, st.locale)}${d.current && i === d.months.length - 1 ? ` (${s.trendSoFar})` : ''}`;
-  const names = months ? d.months.map((_m, i) => monthName(i)) : d.daily.map((x) => formatDayShort(x.day, st.locale));
-  const selected = Math.min(picked ?? values.length - 1, values.length - 1);
+  const names =
+    view === 'months'
+      ? d.months.map((m, i) => `${formatMonth(m.month, loc)}${d.current && i === d.months.length - 1 ? ` (${s.trendSoFar})` : ''}`)
+      : view === 'weeks'
+        ? d.weeks.map((w) => `${formatDayShort(w.start, loc)} – ${formatDayShort(w.end, loc)}`)
+        : d.daily.map((x) => formatDayShort(x.day, loc));
+  const edges: [string, string] =
+    n === 0
+      ? ['', '']
+      : view === 'months'
+        ? [formatMonthShort(d.months[0].month, loc), formatMonthShort(d.months[n - 1].month, loc)]
+        : view === 'weeks'
+          ? [formatDayShort(d.weeks[0].start, loc), formatDayShort(d.weeks[n - 1].end, loc)]
+          : [formatDayShort(d.daily[0].day, loc), formatDayShort(d.daily[n - 1].day, loc)];
   const choose = (v: TrendView) => {
     setView(v);
-    setPicked(null);
+    setActive(null);
   };
+  const avg = n > 0 ? Math.round(values.reduce((a, v) => a + v, 0) / n) : 0;
+  const reference = view === 'month' ? (d.lastPace ? { values: d.lastPace, label: s.trendLastPace } : null) : n >= 2 ? { values: values.map(() => avg), label: s.trendAvgLine } : null;
 
-  // Three plain numbers under the chart: the months' average and extremes, or the month's days.
+  // Good news is green and bad news red, whichever way the number moved: more spending is bad, more income good.
+  const tone = (up: boolean) => ((kind === 'spent' ? !up : up) ? k.inkIncome : k.inkExpense);
+  const i = active;
+  const headline = i === null ? d.value : values[i];
+  const caption = i === null ? formatMonth(st.month, loc) : names[i];
+  let change: { text: string; color: string } | null = null;
+  if (i === null) {
+    if (d.delta) change = { text: `${d.delta.up ? '▲' : '▼'} ${pct1(d.delta.fraction)}  ${d.delta.ofIncome ? s.richOfMonthlyIncome : s.richVsLastShort}`, color: d.delta.ofIncome ? c.ink : tone(d.delta.up) };
+  } else if (view === 'month') {
+    const day = d.daily[i].spentMinor;
+    change = day > 0 ? { text: `${kind === 'spent' ? '+' : '−'} ${money(day)}  ${s.trendThatDay}`, color: kind === 'spent' ? k.inkExpense : k.inkSaved } : { text: s.trendNoSpendDay, color: k.inkIncome };
+  } else if (i > 0 && values[i - 1] !== 0) {
+    const f = (values[i] - values[i - 1]) / Math.abs(values[i - 1]);
+    change = { text: `${f >= 0 ? '▲' : '▼'} ${pct1(Math.abs(f))}  ${view === 'weeks' ? s.trendVsPrevWeek : s.trendVsPrevMonth}`, color: tone(f >= 0) };
+  }
+
+  // The stats table: the period's average and extremes, or the month's days.
   const stats: { label: string; value: string; sub?: string; testID: string }[] = [];
-  if (months && values.length > 0) {
+  if (view !== 'month' && n > 0) {
     const hi = values.indexOf(Math.max(...values));
     const lo = values.indexOf(Math.min(...values));
-    stats.push({ label: s.trendAvgMonth, value: money(Math.round(values.reduce((a, v) => a + v, 0) / values.length)), testID: 'trend.stat.avg' });
+    stats.push({ label: view === 'weeks' ? s.trendAvgWeek : s.trendAvgMonth, value: money(avg), testID: 'trend.stat.avg' });
     stats.push({ label: s.trendHigh, value: money(values[hi]), sub: names[hi], testID: 'trend.stat.high' });
     stats.push({ label: s.trendLow, value: money(values[lo]), sub: names[lo], testID: 'trend.stat.low' });
-  } else if (!months && d.daily.length > 0) {
+    stats.push({ label: s.trendStart, value: money(values[0]), sub: names[0], testID: 'trend.stat.start' });
+  } else if (view === 'month' && n > 0) {
     const per = d.daily.map((x) => x.spentMinor);
     const hi = per.indexOf(Math.max(...per));
-    stats.push({ label: s.trendAvgDay, value: money(Math.round(per.reduce((a, v) => a + v, 0) / per.length)), testID: 'trend.stat.avg' });
+    stats.push({ label: s.trendAvgDay, value: money(Math.round(per.reduce((a, v) => a + v, 0) / n)), testID: 'trend.stat.avg' });
     stats.push({ label: s.trendHighDay, value: money(per[hi]), sub: per[hi] > 0 ? names[hi] : undefined, testID: 'trend.stat.high' });
     stats.push({ label: s.trendNoSpendDays, value: s.trendDays(per.filter((v) => v === 0).length), testID: 'trend.stat.free' });
+    stats.push({ label: s.trendDaysCount, value: s.trendDays(n), testID: 'trend.stat.days' });
   }
+  const periodLabel = (v: TrendView) => (v === 'month' ? s.trendPeriodMonth : v === 'weeks' ? s.trendPeriodWeeks : s.trendPeriodMonths);
 
   return (
     <Screen testID="trend" title={title}>
-      {/* The chart card: the figure, its change, the period, and the curve. */}
-      <View style={{ backgroundColor: k.cardTop, borderRadius: 28, borderWidth: 1, borderColor: k.cardBorder, padding: Space.lg, gap: Space.md, shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 3 }}>
-        <Row gap={Space.sm}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.circle, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={ICONS[kind]} size={IconSize.md} color={c.ink} weight="duotone" />
+      <View style={{ backgroundColor: k.cardTop, borderRadius: 28, borderWidth: 1, borderColor: k.cardBorder, paddingVertical: Space.lg, gap: Space.sm, overflow: 'hidden', shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 3 }}>
+        {/* The headline: what the finger is on, or now. */}
+        <View style={{ paddingHorizontal: Space.lg, gap: 2 }}>
+          <Row gap={Space.sm}>
+            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.circle, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={ICONS[kind]} size={IconSize.sm} color={c.ink} weight="duotone" />
+            </View>
+            <T variant="small" muted numberOfLines={1} testID="trend.caption">
+              {caption}
+            </T>
+          </Row>
+          <View accessible accessibilityLabel={say(`${caption}: ${money(headline)}`)} accessibilityLiveRegion="polite" testID="trend.value">
+            <T variant="display" numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontSize: 38, lineHeight: 50, fontVariant: ['tabular-nums'] }}>
+              {money(headline)}
+            </T>
           </View>
-          {/* The page header already names the figure; the card names the month it is for. */}
-          <T variant="label" muted>
-            {formatMonth(st.month, st.locale)}
-          </T>
-        </Row>
-        <View accessible accessibilityLabel={say(`${title}: ${money(d.value)}`)} testID="trend.value">
-          <T variant="display" numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontSize: 34, lineHeight: 44, fontVariant: ['tabular-nums'] }}>
-            {money(d.value)}
-          </T>
+          <View style={{ minHeight: 20 }} testID="trend.delta">
+            {change ? (
+              <T variant="small" color={change.color} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+                {change.text}
+              </T>
+            ) : null}
+          </View>
         </View>
-        {d.delta ? (
-          <Row gap={Space.xs} style={{ alignSelf: 'flex-start', backgroundColor: c.tile, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: 4 }} testID="trend.delta">
-            <Icon name={d.delta.up ? 'arrowUp' : 'arrowDown'} size={13} color={c.ink} weight="regular" />
-            <T variant="small" color={c.ink} style={{ fontFamily: Fonts.bold }}>
-              {pct1(d.delta.fraction)}
-            </T>
-            <T variant="small" color={c.ink}>
-              {d.delta.ofIncome ? s.richOfMonthlyIncome : s.richVsLastShort}
-            </T>
-          </Row>
-        ) : null}
-        {kind !== 'income' && (
-          <Row gap={0} style={{ backgroundColor: k.rowPill, borderRadius: Radii.pill, padding: 3 }} testID="trend.view">
-            {(['months', 'month'] as const).map((v) => {
-              const on = v === view;
-              return (
-                <Pressable key={v} testID={`trend.view.${v}`} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => choose(v)} style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: Radii.pill, backgroundColor: on ? c.tile : k.rowPill }}>
-                  <T variant="small" color={on ? c.ink : p.onSurfaceMuted} style={{ fontFamily: on ? Fonts.bold : undefined }}>
-                    {v === 'months' ? s.trendMonths : s.trendThisMonth}
-                  </T>
-                </Pressable>
-              );
-            })}
-          </Row>
-        )}
-        {!months && kind === 'saved' ? (
-          <T variant="small" muted>
+
+        {!(view === 'month' && kind === 'saved') ? null : (
+          <T variant="small" muted style={{ paddingHorizontal: Space.lg }}>
             {s.trendLeft}
           </T>
-        ) : null}
-        {values.length > 0 ? (
+        )}
+        {n > 0 ? (
           <TrendChart
             testID="trend.chart"
             values={values}
-            labels={labels}
             names={names}
+            edges={edges}
             color={c.ink}
-            selected={selected}
-            onSelect={setPicked}
+            active={active}
+            onActive={setActive}
             format={money}
-            label={say(`${title}, ${months ? s.trendMonths : s.trendThisMonth}: ${values.map((v, i) => `${names[i]} ${money(v)}`).join(s.listSep)}`)}
+            reference={reference}
+            marks={view !== 'month'}
+            label={say(`${title}, ${periodLabel(view)}: ${values.map((v, j) => `${names[j]} ${money(v)}`).join(s.listSep)}`)}
           />
         ) : null}
-        {months && values.length < 2 ? (
-          <T variant="small" muted center testID="trend.needsHistory">
+        {view !== 'month' && n < 2 ? (
+          <T variant="small" muted center testID="trend.needsHistory" style={{ paddingHorizontal: Space.lg }}>
             {s.trendNeedsHistory}
           </T>
         ) : null}
+
+        {/* The period buttons, evenly spread under the chart. */}
+        <Row gap={Space.xs} style={{ paddingHorizontal: Space.md, justifyContent: 'space-around' }} testID="trend.periods">
+          {views.map((v) => {
+            const on = v === view;
+            return (
+              <Pressable key={v} testID={`trend.period.${v}`} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => choose(v)} hitSlop={6} style={{ flex: 1, maxWidth: 110, alignItems: 'center', paddingVertical: 7, borderRadius: Radii.pill, backgroundColor: on ? c.tile : k.cardTop }}>
+                <T variant="small" color={on ? c.ink : p.onSurfaceMuted} style={{ fontFamily: Fonts.bold }}>
+                  {periodLabel(v)}
+                </T>
+              </Pressable>
+            );
+          })}
+        </Row>
+        <T variant="small" muted center style={{ fontSize: 11, lineHeight: 15, paddingHorizontal: Space.lg }}>
+          {s.trendHold}
+        </T>
       </View>
 
       {stats.length > 0 && (
-        <Row gap={Space.sm} style={{ alignItems: 'stretch' }}>
-          {stats.map((x) => (
-            <View key={x.testID} testID={x.testID} accessible accessibilityLabel={say(`${x.label}: ${x.value}${x.sub ? `، ${x.sub}` : ''}`)} style={{ flex: 1, minWidth: 0, backgroundColor: k.cardTop, borderRadius: 18, borderWidth: 1, borderColor: k.cardBorder, padding: Space.md, gap: 2 }}>
-              <T variant="small" muted numberOfLines={1}>
-                {x.label}
-              </T>
-              <T variant="label" numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
-                {x.value}
-              </T>
-              {x.sub ? (
-                <T variant="small" muted numberOfLines={2} style={{ fontSize: 11, lineHeight: 15 }}>
-                  {x.sub}
+        <RichCard title={s.trendStats} icon="bars" testID="trend.stats">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {stats.map((x, j) => (
+              <View
+                key={x.testID}
+                testID={x.testID}
+                accessible
+                accessibilityLabel={say(`${x.label}: ${x.value}${x.sub ? `، ${x.sub}` : ''}`)}
+                style={{ width: '50%', paddingVertical: Space.sm, paddingHorizontal: Space.xs, gap: 2, borderTopWidth: j < 2 ? 0 : StyleSheet.hairlineWidth, borderTopColor: k.cardBorder }}
+              >
+                <T variant="small" muted numberOfLines={1}>
+                  {x.label}
                 </T>
-              ) : null}
-            </View>
-          ))}
-        </Row>
+                <T variant="label" numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+                  {x.value}
+                </T>
+                {x.sub ? (
+                  <T variant="small" muted numberOfLines={1} style={{ fontSize: 11, lineHeight: 15 }}>
+                    {x.sub}
+                  </T>
+                ) : null}
+              </View>
+            ))}
+          </View>
+        </RichCard>
       )}
 
       {kind === 'spent' && <SpentList />}
@@ -227,7 +273,7 @@ function IncomeList() {
   );
 }
 
-function MonthList({ history }: { history: ReturnType<typeof trendData>['history'] }) {
+function MonthList({ history }: { history: TrendData['history'] }) {
   const st = useAppState();
   const { s, p, money } = useUi();
   const k = richColors(p.dark);

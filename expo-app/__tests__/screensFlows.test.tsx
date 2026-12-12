@@ -315,11 +315,17 @@ describe('detailed home (D-212 trial)', () => {
     expect(screen.getByTestId('trend.stat.avg')).toBeTruthy();
     expect(screen.getByTestId('trend.list')).toBeTruthy();
     // One month of records: the month, day by day, is shown first; the months view explains itself.
-    expect(screen.getByTestId('trend.view.month').props.accessibilityState?.selected).toBe(true);
-    press('trend.view.months');
+    expect(screen.getByTestId('trend.period.month').props.accessibilityState?.selected).toBe(true);
+    // Reading a point (here via the screen reader's adjust action) moves the headline to it (D-215).
+    const before = screen.getByTestId('trend.caption').props.children;
+    fireEvent(screen.getByTestId('trend.chart'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+    await waitFor(() => expect(screen.getByTestId('trend.caption').props.children).not.toBe(before));
+    press('trend.period.months');
     await screen.findByTestId('trend.needsHistory');
+    expect(screen.getByTestId('trend.stats')).toBeTruthy();
     await act(async () => router.navigate({ pathname: '/trend', params: { kind: 'income' } }));
-    await waitFor(() => expect(screen.queryByTestId('trend.view')).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId('trend.period.month')).toBeNull());
+    expect(screen.getByTestId('trend.period.months')).toBeTruthy();
     expect(screen.getByTestId('trend.list')).toBeTruthy();
   });
 });
