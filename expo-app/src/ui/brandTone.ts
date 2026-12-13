@@ -31,6 +31,8 @@ export type Tone = {
 };
 
 export const TONES = {
+  /** D-223: the master brief's identity — Primary Green #087A5A on Soft Green #DFF3EA. */
+  brief: { main: '#087A5A', deep: '#065C44', top: '#0A8261', bottom: '#066649', container: '#DFF3EA', progress: '#087A5A', mid: '#3FA37E', rgb: '8,122,90', onHeroMuted: '#E3F7EE', gold: '#FFF1C9' },
   /** The original deep emerald. */
   classic: { main: '#0F513F', deep: '#0B3D2F', top: '#17694F', bottom: '#0B4334', container: '#E4EFEA', progress: '#1B825F', mid: '#419977', rgb: '15,81,63', onHeroMuted: '#D8F5E8', gold: '#D6B35F' },
   /** Lighter and less saturated than the old emerald, same hue family: calm and in control. */
@@ -45,5 +47,5 @@ export type ToneName = keyof typeof TONES;
 
 const FROM_ENV = process.env.EXPO_PUBLIC_BRAND_TONE;
 /** The shade the app ships with. */
-export const ACTIVE: ToneName = FROM_ENV && FROM_ENV in TONES ? (FROM_ENV as ToneName) : 'classic';
+export const ACTIVE: ToneName = FROM_ENV && FROM_ENV in TONES ? (FROM_ENV as ToneName) : 'brief';
 export const TONE: Tone = TONES[ACTIVE];

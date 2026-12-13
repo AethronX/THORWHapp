@@ -163,7 +163,7 @@ export const light: Palette = {
   // surfaceMuted, outline and textSubtle), same lightness — the canvas meets the green band as one family.
   // D-205: one step deeper on the brand hue (was #F3F5F4, 1.09:1 to a white card; now 1.12:1), so white surfaces
   // read as layers without borders or heavy shadows. Kept above the tinted container (1.05:1) and muted text at 4.9:1.
-  background: '#EFF3F2',
+  background: '#F5F7F6', // D-223: the brief's light background
   surface: '#FFFFFF',
   surfaceMuted: '#ECEEED',
   surfaceTonal: '#ECEEED',
@@ -171,7 +171,7 @@ export const light: Palette = {
   onHero: '#FFFFFF',
   onHeroMuted: TONE.onHeroMuted,
   heroAccent: TONE.gold, // brand gold, a hair lighter for 4.5:1 text on the hero
-  brandGold: '#D4AF57',
+  brandGold: '#E9CB7A', // D-223: one step lighter for 3:1 on the brighter brief hero
   progress: TONE.progress, // D-093: brand emerald, same hue as primary and the hero (was #2E7D68, H172 vs H165)
   cautionBar: '#944E00', // D-210: the warning bronze, so "careful" never shares a hex with gold (achievement)
   dangerBar: '#C94F4F', // brand red (non-text use, 3.7:1)
@@ -245,13 +245,13 @@ export const dark: Palette = {
   dark: true,
   // D-124: calm, not black. A deep green-grey night on the brand hue (H160), so the dark theme reads
   // as the same family as the light one. Was near-black #0A0B0B (D-085), which the owner disliked (D-101).
-  background: '#0B1210',
+  background: '#0D1915',
   // H6 (D-069): a card is one tonal step above the canvas, so it reads as a layer
   // without leaning on its outline (was #161B18, 1.08:1; now 1.14:1). Muted and
   // tonal move up with it and keep their distance from the card.
-  surface: '#18201D',
-  surfaceMuted: '#1E2723',
-  surfaceTonal: '#28332F',
+  surface: '#172923', // D-223: the brief's dark surface
+  surfaceMuted: '#1D312A',
+  surfaceTonal: '#263D35',
   hero: '#093F31', // v2: a step deeper than light's hero — same brand green without glare on near-black (white text 11.9:1)
   onHero: '#FFFFFF',
   onHeroMuted: S.emerald[100],
@@ -265,7 +265,7 @@ export const dark: Palette = {
   onSurfaceMuted: S.ink[300],
   textSubtle: S.ink[400],
 
-  outline: '#2B3632',
+  outline: '#2C433B',
   borderStrong: '#6B7773',
   focus: S.emerald[300],
 
@@ -597,7 +597,7 @@ export function richColors(isDark: boolean) {
         rowPill: '#1F2925', iconMint: '#1E3A2F', onIconMint: '#8AD3B7',
       }
     : {
-        heroTop: '#0F5A43', heroBottom: '#073A2B', swoosh: '#1C7656',
+        heroTop: '#087A5A', heroBottom: '#065C44', swoosh: '#14906C', // D-223: brief green
         ringFrom: '#A6E9C2', ringTo: '#2FA673', ringTrack: 'rgba(255,255,255,0.14)',
         daysPill: '#7FD6A4', onDaysPill: '#06301F',
         goldPill: '#E2BE6A', onGoldPill: '#3A2A05',
