@@ -80,6 +80,15 @@ export class AccountsRepository {
     return rows.map((r) => ({ id: r.id, fromId: r.from_id, toId: r.to_id, amountMinor: r.amount_minor, day: parseDayKey(r.day), note: r.note }));
   }
 
+  /** D-225: every transfer dated within [from, to] (the viewed month), newest first, for the unified list. */
+  async transfersIn(from: Day, to: Day): Promise<Transfer[]> {
+    const rows = await this.db.all<{ id: number; from_id: number; to_id: number; amount_minor: number; day: string; note: string }>(
+      'SELECT id, from_id, to_id, amount_minor, day, note FROM transfers WHERE day BETWEEN ? AND ? ORDER BY day DESC, id DESC',
+      [dayKey(from), dayKey(to)],
+    );
+    return rows.map((r) => ({ id: r.id, fromId: r.from_id, toId: r.to_id, amountMinor: r.amount_minor, day: parseDayKey(r.day), note: r.note }));
+  }
+
   async addTransfer(t: { fromId: number; toId: number; amountMinor: number; day: Day; note?: string }): Promise<number> {
     positive(t.amountMinor);
     if (t.fromId === t.toId) throw new ValidationError('Pick two different accounts');

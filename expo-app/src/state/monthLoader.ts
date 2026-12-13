@@ -15,7 +15,7 @@ import { FinanceRepository, SettingKeys } from '../data/repository';
 import { carriedIn } from '../domain/analytics';
 import { parseProfile } from '../domain/profile';
 import { parseCarryOverrides, parseDismissed, parseSalaryPlan } from './settingsParse';
-import { clampCycleStart, cycleOf, paceDay } from '../core/cycle';
+import { clampCycleStart, cycleEndDay, cycleOf, cycleStartDay, paceDay } from '../core/cycle';
 import { parseRecurringPlans } from '../domain/recurringPlans';
 import { logNetWorth } from './autoPlans';
 import type { AppState } from './appState';
@@ -30,7 +30,7 @@ export async function loadMonth(r: FinanceRepository, month: YearMonth, clock: (
   const isCurrentMonth = sameMonth(month, cycleOf(today, cs));
   // Independent reads run together: SQLite still serialises them, but the
   // awaits no longer queue one after another (performance review #16).
-  const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs, accounts, transfers, before] = await Promise.all([
+  const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs, accounts, transfers, before, monthTransfers] = await Promise.all([
     r.categories(true),
     r.incomesFor(month),
     r.expensesBetween(addMonths(month, -3), month),
@@ -46,6 +46,7 @@ export async function loadMonth(r: FinanceRepository, month: YearMonth, clock: (
     r.accounts.balances(),
     r.accounts.transfers(),
     r.totalsBefore(month),
+    r.accounts.transfersIn(cycleStartDay(month, cs), cycleEndDay(month, cs)),
   ]);
   const mk = monthKey(month);
   const settings = await r.loadSettings();
@@ -74,6 +75,7 @@ export async function loadMonth(r: FinanceRepository, month: YearMonth, clock: (
     netWorthHistory: nwHistory,
     accounts,
     transfers,
+    monthTransfers,
   };
 }
 

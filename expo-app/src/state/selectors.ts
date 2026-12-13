@@ -1,4 +1,5 @@
 import { focusOptions } from '../domain/quizFlow';
+import { buildTransactions } from '../domain/transactions';
 import { backupDue } from '../domain/backupReminder';
 import { cycleDaysLeft, cycleOf, cycleStartDay, paceDay } from '../core/cycle';
 import { addDays, Day, dayKey, dayToDate, daysInMonth, monthOf, sameMonth } from '../core/dates';
@@ -50,6 +51,10 @@ export const savingsRate = (s: AppState) => fe.savingsRate(incomeTotal(s), expen
 export const availableTotal = (s: AppState) => incomeTotal(s) + s.carryOverMinor;
 /** What is left of that after this month's spending (may be negative). */
 export const monthRemaining = (s: AppState) => availableTotal(s) - expenseTotal(s);
+/** D-225: the viewed month's expenses, refunds, income and transfers as one history, newest first. */
+export const transactions = (s: AppState) => buildTransactions({ expenses: s.expenses, incomes: s.incomes, transfers: s.monthTransfers, incomeDay: cycleStartDay(s.month, s.cycleStart) });
+/** Refunded so far against one expense (its linked refund rows), as a positive amount. */
+export const refundedOf = (s: AppState, expenseId: number) => s.history.filter((e) => e.kind === 'refund' && e.refundOf === expenseId).reduce((a, e) => a - e.amountMinor, 0);
 export const totalBudget = (s: AppState) => fe.sumMinor(s.budgets.values());
 export const isViewingCurrentMonth = (s: AppState) => sameMonth(s.month, cycleOf(s.today, s.cycleStart));
 

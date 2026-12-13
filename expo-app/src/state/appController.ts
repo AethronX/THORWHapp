@@ -435,6 +435,9 @@ export class AppController {
   deleteHoldingTx = (id: number) => this.mutate((r) => r.deleteHoldingTx(id));
   updateExpense = (e: Expense) => this.mutate((r) => r.updateExpense(e));
   deleteExpense = (id: number) => this.mutate((r) => r.deleteExpense(id));
+  /** D-225: money back for something bought — one refund row, linked to the expense when there is one. */
+  addRefund = (f: { amountMinor: number; note: string; date?: Day; refundOf?: number | null; categoryId?: number; accountId?: number | null }) =>
+    this.mutate((r) => r.addRefund({ ...f, date: f.date ?? dayFromDate(this.clock()) }));
   addIncome = (amountMinor: number, label = '') => this.mutate((r) => r.addIncome(this.state.month, amountMinor, label)).then(this.after('salary_setup_completed'));
   updateIncome = (e: IncomeEntry) => this.mutate((r) => r.updateIncome(e));
   deleteIncome = (id: number) => this.mutate((r) => r.deleteIncome(id));

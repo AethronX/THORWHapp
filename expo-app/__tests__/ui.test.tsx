@@ -229,7 +229,9 @@ test('full MVP journey in Arabic, persisting across restart', async () => {
   press('expense.row.1');
   await screen.findByTestId('expense.delete');
   press('expense.delete');
-  expect(await screen.findByText(ar.noExpenses)).toBeTruthy();
+  // D-225: the list is the month's whole history now — the expense is gone, the salary row stays.
+  await waitFor(() => expect(screen.queryByTestId('expense.row.1')).toBeNull());
+  expect(screen.getByTestId('tx.income.1')).toBeTruthy();
 
   // 11. Delete all data -> back to a clean onboarding.
   await nav((router) => router.push('/settings'));
@@ -631,7 +633,7 @@ test('expenses: Arabic-tolerant search, category filter, no-results state', asyn
   // «مستشفي» (ى written as ي) still finds «مستشفى».
   type('expenses.search', 'مستشفي');
   await waitFor(() => expect(rows()).toEqual([hosp]));
-  expect(screen.getByTestId('expenses.results').props.children).toBe(ar.resultsSummary(1, 3, '‎20.000‎ ر.ع.'));
+  expect(screen.getByTestId('expenses.results').props.children).toBe(ar.resultsSummary(1, 4, '‎20.000‎ ر.ع.')); // 3 expenses + the salary row (D-225)
   press('expenses.search.clear');
   await waitFor(() => expect(rows()).toHaveLength(3));
   expect(screen.getByTestId('expenses.total')).toBeTruthy();
@@ -640,7 +642,7 @@ test('expenses: Arabic-tolerant search, category filter, no-results state', asyn
   press('expenses.filterToggle');
   press(`expenses.filter.${cat.get('food')}`);
   await waitFor(() => expect(rows()).toEqual([lulu, rest]));
-  expect(screen.getByTestId('expenses.results').props.children).toBe(ar.resultsSummary(2, 3, '‎20.000‎ ر.ع.'));
+  expect(screen.getByTestId('expenses.results').props.children).toBe(ar.resultsSummary(2, 4, '‎20.000‎ ر.ع.'));
 
   // Nothing matches → clear state that offers a way out.
   type('expenses.search', 'كارفور');

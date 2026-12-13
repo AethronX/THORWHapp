@@ -3,11 +3,10 @@ import { useContext, useState } from 'react';
 import { Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 'react-native';
 
 import { addDays, compareDays, type Day, dayToDate } from '../../core/dates';
-import type { Expense } from '../../domain/models';
-import { filterExpenses, isFiltering } from '../../domain/search';
+import { filterTransactions, flowOf, isTxFiltering, type TxItem, type TxType, typesIn } from '../../domain/transactions';
 import { defaultAccountId } from '../../domain/accounts';
 import { ACCOUNT_KIND_ICONS } from '../../ui/accountKinds';
-import { expenseTotal, incomeTotal, isViewingCurrentMonth, unusual } from '../../state/selectors';
+import { expenseTotal, incomeTotal, isViewingCurrentMonth, transactions, unusual } from '../../state/selectors';
 import { Amount } from '../../ui/amount';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
@@ -25,8 +24,9 @@ import { Aurora, useGlassCard } from '../../ui/glass';
 interface DaySection {
   key: string;
   day: Day;
+  /** The day's spending net of refunds (income and transfers left out). */
   totalMinor: number;
-  data: Expense[];
+  data: TxItem[];
 }
 
 /**
@@ -44,6 +44,7 @@ export default function Expenses() {
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [accountId, setAccountId] = useState<number | null>(null);
+  const [txType, setTxType] = useState<TxType | null>(null);
   const [filters, setFilters] = useState(false);
   // D-218: today, this week (from Sunday, the Gulf work week) or the whole month — only for the month you are in.
   const [period, setPeriod] = useState<'day' | 'week' | 'month'>('month');
@@ -56,10 +57,14 @@ export default function Expenses() {
     const c = st.categoriesById.get(id);
     return c ? categoryLabel(c, s) : '';
   };
-  const filter = { query, categoryId, accountId, defaultAccountId: defaultAccountId(st.accounts) };
-  const filtering = isFiltering(filter) || from != null;
-  const shown = filterExpenses(st.expenses, filter, nameOf).filter((e) => from == null || compareDays(e.date, from) >= 0);
-  const shownTotal = shown.reduce((t, e) => t + e.amountMinor, 0);
+  // D-225: one history — spending, refunds, income and transfers — filtered by type, category, account, period and words.
+  const all = transactions(st);
+  const types = typesIn(all);
+  const accountName = (id: number | null) => st.accounts.find((a) => a.id === id)?.name ?? '';
+  const filter = { query, categoryId, accountId, defaultAccountId: defaultAccountId(st.accounts), type: txType, from };
+  const filtering = isTxFiltering(filter);
+  const shown = filterTransactions(all, filter, { category: nameOf, account: accountName, type: (t) => s.txTypeWord[t] });
+  const shownTotal = flowOf(shown).spentMinor;
   // Categories that have expenses this month, biggest first (chips and the summary bar).
   const byCat = [...st.expenses.reduce((m, e) => m.set(e.categoryId, (m.get(e.categoryId) ?? 0) + e.amountMinor), new Map<number, number>())].sort((a, b) => b[1] - a[1]);
   const used = byCat.map(([id]) => st.categoriesById.get(id)).filter((c): c is NonNullable<typeof c> => !!c);
@@ -67,18 +72,20 @@ export default function Expenses() {
     setQuery('');
     setCategoryId(null);
     setAccountId(null);
+    setTxType(null);
     setPeriod('month');
   };
 
   // Rows arrive newest first; consecutive rows of the same day form a section.
   const sections: DaySection[] = [];
-  for (const e of shown) {
+  const spendOf = (t: TxItem) => (t.type === 'expense' ? t.amountMinor : t.type === 'refund' ? -t.amountMinor : 0);
+  for (const t of shown) {
     const last = sections[sections.length - 1];
-    if (last && compareDays(last.day, e.date) === 0) {
-      last.data.push(e);
-      last.totalMinor += e.amountMinor;
+    if (last && compareDays(last.day, t.day) === 0) {
+      last.data.push(t);
+      last.totalMinor += spendOf(t);
     } else {
-      sections.push({ key: `${e.date.year}-${e.date.month}-${e.date.day}`, day: e.date, totalMinor: e.amountMinor, data: [e] });
+      sections.push({ key: `${t.day.year}-${t.day.month}-${t.day.day}`, day: t.day, totalMinor: spendOf(t), data: [t] });
     }
   }
   const dayTitle = (d: Day) => {
@@ -100,13 +107,13 @@ export default function Expenses() {
     <KeyboardAware>
       <View style={{ flex: 1, backgroundColor: p.background }}>
       <Aurora />
-      <SectionList<Expense, DaySection>
+      <SectionList<TxItem, DaySection>
         testID="expenses"
         style={{ backgroundColor: 'transparent' }}
         contentContainerStyle={{ padding: Space.gutter, paddingBottom: Nav.clearance(insets.bottom), width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
         sections={sections}
-        keyExtractor={(e) => String(e.id)}
+        keyExtractor={(t) => t.key}
         stickySectionHeadersEnabled={false}
         initialNumToRender={14}
         windowSize={7}
@@ -171,7 +178,7 @@ export default function Expenses() {
                 <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
               </Row>
             </Pressable>
-            {st.expenses.length > 0 && (
+            {all.length > 0 && (
               <View style={{ gap: Space.sm }}>
                 <Row gap={Space.xs} style={{ minHeight: MIN_TAP, borderRadius: Radii.md, backgroundColor: p.dark ? p.surface : p.surfaceMuted, paddingHorizontal: Space.md }}>
                   <Icon name="search" size={IconSize.lg} color={p.onSurfaceMuted} />
@@ -219,6 +226,22 @@ export default function Expenses() {
                     testID="expenses.period"
                   />
                 )}
+                {/* D-225: by type, once the month holds more than one kind of transaction. */}
+                {types.length > 1 && (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginHorizontal: -Space.gutter }}
+                    contentContainerStyle={{ gap: Space.xs, paddingHorizontal: Space.gutter }}
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel={s.txFilterType}
+                    testID="expenses.types"
+                  >
+                    {[null, ...types].map((ty) => (
+                      <Chip key={ty ?? 'all'} testID={`expenses.type.${ty ?? 'all'}`} label={ty ? s.txTypeLabel[ty] : s.filterAll} selected={ty === txType} onPress={() => setTxType(ty)} />
+                    ))}
+                  </ScrollView>
+                )}
                 {/* D-223: filter by account once there are two or more. */}
                 {(filters || accountId != null) && st.accounts.length > 1 ? (
                   <ScrollView
@@ -256,7 +279,7 @@ export default function Expenses() {
             )}
             {filtering && (
               <T variant="small" muted testID="expenses.results">
-                {s.resultsSummary(shown.length, st.expenses.length, money(shownTotal))}
+                {s.resultsSummary(shown.length, all.length, money(shownTotal))}
               </T>
             )}
           </View>
@@ -275,7 +298,7 @@ export default function Expenses() {
           </Row>
         )}
         ListEmptyComponent={
-          st.expenses.length === 0 ? (
+          all.length === 0 ? (
             <EmptyState icon="expenses" title={s.noExpenses} body={s.noExpensesBody} />
           ) : (
             <View style={{ paddingTop: Space.lg }}>
@@ -283,20 +306,39 @@ export default function Expenses() {
             </View>
           )
         }
-        renderItem={({ item: e, index, section }) => {
-          const cat = st.categoriesById.get(e.categoryId);
-          const name = cat ? categoryLabel(cat, s) : '';
-          const sub = [formatDate(e.date, st.locale), e.note].filter(Boolean).join(' · ');
+        renderItem={({ item: t, index, section }) => {
           const first = index === 0;
           const last = index === section.data.length - 1;
+          const isSpend = t.type === 'expense' || t.type === 'refund';
+          const e = isSpend ? t.expense : null;
+          const cat = e ? st.categoriesById.get(e.categoryId) : undefined;
+          const name = cat ? categoryLabel(cat, s) : '';
+          // What the row says, by type: the note leads when there is one; the category, the accounts or «income» under it.
+          const title =
+            t.type === 'income' ? t.income.label || s.txIncomeNote : t.type === 'transfer' ? t.transfer.note || s.txTypeWord.transfer : e!.note || name;
+          const subtitle =
+            t.type === 'income'
+              ? s.txTypeWord.income
+              : t.type === 'transfer'
+                ? s.accMoved(accountName(t.transfer.fromId), accountName(t.transfer.toId))
+                : e!.note
+                  ? name
+                  : '';
+          // Money in reads «+» in the gain colour; spending stays charcoal (D-217); a transfer is neither.
+          const sign = t.type === 'income' || t.type === 'refund' ? '+' : '';
+          const amountColor = t.type === 'income' || t.type === 'refund' ? p.positive : t.type === 'transfer' ? p.onSurfaceMuted : undefined;
+          const open = () =>
+            t.type === 'income' ? router.push('/income') : t.type === 'transfer' ? router.push('/accounts') : router.push(`/expense/${t.expense.id}`);
+          const testID = t.type === 'income' ? `tx.income.${t.income.id}` : t.type === 'transfer' ? `tx.transfer.${t.transfer.id}` : `expense.row.${t.expense.id}`;
+          const sub = [formatDate(t.day, st.locale), subtitle].filter(Boolean).join(' · ');
           // One rounded group per day; a hairline between rows, inset past the icon.
           return (
             <Pressable
-              testID={`expense.row.${e.id}`}
+              testID={testID}
               accessibilityRole="button"
-              accessibilityLabel={say(`${name}${s.listSep}${money(e.amountMinor)}${s.listSep}${sub}`)}
+              accessibilityLabel={say(`${t.type === 'expense' ? '' : `${s.txTypeWord[t.type]}${s.listSep}`}${title}${s.listSep}${sign}${money(t.amountMinor)}${s.listSep}${sub}`)}
               accessibilityHint={s.edit}
-              onPress={() => router.push(`/expense/${e.id}`)}
+              onPress={open}
               style={({ pressed }) => ({
                 minHeight: Fin.row,
                 justifyContent: 'center',
@@ -318,20 +360,19 @@ export default function Expenses() {
             >
               {!first && <View style={{ position: 'absolute', top: 0, height: StyleSheet.hairlineWidth, backgroundColor: p.outline, ...(rtl ? { right: Fin.pad + Fin.badge + Space.sm, left: 0 } : { left: Fin.pad + Fin.badge + Space.sm, right: 0 }) }} />}
               <Row>
-                <CategoryBadge category={cat} />
+                {isSpend ? <CategoryBadge category={cat} /> : <RowBadge icon={t.type === 'income' ? 'download' : 'swap'} tone={t.type === 'income' ? 'good' : 'neutral'} />}
                 <View style={{ flex: 1 }}>
-                  {/* What it was (the note) leads when there is one; the category sits under it. */}
-                  <T numberOfLines={1}>{e.note || name}</T>
-                  {e.note ? (
+                  <T numberOfLines={1}>{title}</T>
+                  {subtitle ? (
                     <T variant="small" muted numberOfLines={1}>
-                      {name}
+                      {subtitle}
                     </T>
                   ) : null}
+                  {t.type === 'refund' ? <StatusTag text={s.refundTag} tone="good" icon="download" testID={`expense.refundTag.${t.expense.id}`} /> : null}
                   {/* D-218: the one expense far above its usual amount gets a quiet mark, as the home card says. */}
-                  {odd?.expense.id === e.id ? <StatusTag text={s.unusualTag} tone="gold" icon="warning" testID="expense.unusual" /> : null}
+                  {e && odd?.expense.id === e.id ? <StatusTag text={s.unusualTag} tone="gold" icon="warning" testID="expense.unusual" /> : null}
                 </View>
-                {/* D-217: charcoal, not red — every row here is spending; red is kept for what needs attention. */}
-                <Amount text={money(e.amountMinor)} size="row" fit={false} />
+                <Amount text={`${sign}${money(t.amountMinor)}`} size="row" fit={false} color={amountColor} />
               </Row>
             </Pressable>
           );

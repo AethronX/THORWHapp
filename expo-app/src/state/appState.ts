@@ -78,6 +78,8 @@ export interface AppState {
   readonly pendingAuto: readonly PendingItem[]; // D-207
   readonly accounts: readonly AccountBalance[];
   readonly transfers: readonly Transfer[];
+  /** D-225: the viewed month's transfers (all of them), for the unified transaction list. */
+  readonly monthTransfers: readonly Transfer[];
   readonly previousMonthHasIncome: boolean;
   /** Left over from earlier months and rolled into the viewed one (D-082). */
   readonly carryOverMinor: number;
@@ -141,6 +143,7 @@ export function initialState(today: Day): AppState {
   healthHistory: [],
   pendingAuto: [],
   transfers: [],
+  monthTransfers: [],
   previousMonthHasIncome: false,
   carryOverMinor: 0,
   carryAutoMinor: 0,
