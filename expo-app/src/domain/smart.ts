@@ -6,6 +6,7 @@
  */
 import { Day, daysInMonth, dayToDate, YearMonth, monthOf, sameMonth, addMonths, compareDays } from '../core/dates';
 import type { Category, CategoryKey, Expense } from './models';
+import { isRefund } from './models';
 
 // -----------------------------------------------------------------------------
 // Text normalisation (Arabic + English)
@@ -270,7 +271,7 @@ export function detectRecurring(history: readonly Expense[], month: YearMonth, b
   // Without a note: cluster by category + amount within ±5 % of the first one.
   const clusters: { categoryId: number; ref: number; key: string }[] = [];
   for (const e of [...history].sort((x, y) => compareDays(x.date, y.date) || x.id - y.id)) {
-    if (!inWindow(e) && !sameMonth(monthOf(e.date), month)) continue;
+    if (isRefund(e) || (!inWindow(e) && !sameMonth(monthOf(e.date), month))) continue;
     const note = normalizeText(e.note);
     let key = `n:${e.categoryId}:${note}`;
     if (!note) {
@@ -369,6 +370,7 @@ export interface UnusualExpense {
  * are excluded by the caller. Null if none.
  */
 export function unusualExpense(history: readonly Expense[], month: YearMonth, excludeCategoryIds: ReadonlySet<number> = new Set()): UnusualExpense | null {
+  history = history.filter((e) => !isRefund(e)); // a refund is never an unusual purchase, nor part of the typical one
   const current = history.filter((e) => sameMonth(monthOf(e.date), month) && !excludeCategoryIds.has(e.categoryId)).sort((a, b) => compareDays(b.date, a.date) || b.id - a.id);
   for (const e of current) {
     const earlier = history.filter((x) => x.categoryId === e.categoryId && x.id !== e.id && compareDays(x.date, e.date) <= 0);

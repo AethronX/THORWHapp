@@ -1,6 +1,7 @@
 import { dayKey, Day, parseDayKey } from '../core/dates';
 import { ACCOUNT_KINDS, type AccountBalance, type AccountKind, MAX_ACCOUNTS, type Transfer } from '../domain/accounts';
 import type { Db } from './db';
+import { SIGNED_EXPENSE } from './schema';
 import { nonBlank, positive, ValidationError } from './validation';
 
 interface Row {
@@ -29,7 +30,7 @@ export class AccountsRepository {
     const rows = await this.db.all<Row>(
       `SELECT a.id, a.name, a.kind, a.opening_minor, a.opening_day,
         (SELECT COALESCE(SUM(i.amount_minor), 0) FROM incomes i WHERE (i.account_id = a.id OR (i.account_id IS NULL AND a.id = ?)) AND i.created_at > a.created_at) AS inc,
-        (SELECT COALESCE(SUM(e.amount_minor), 0) FROM expenses e WHERE (e.account_id = a.id OR (e.account_id IS NULL AND a.id = ?)) AND (e.day > a.opening_day OR (e.day = a.opening_day AND e.created_at > a.created_at))) AS exp,
+        (SELECT COALESCE(SUM(${SIGNED_EXPENSE('e.')}), 0) FROM expenses e WHERE (e.account_id = a.id OR (e.account_id IS NULL AND a.id = ?)) AND (e.day > a.opening_day OR (e.day = a.opening_day AND e.created_at > a.created_at))) AS exp,
         (SELECT COALESCE(SUM(t.amount_minor), 0) FROM transfers t WHERE t.to_id = a.id AND (t.day > a.opening_day OR (t.day = a.opening_day AND t.created_at > a.created_at))) AS t_in,
         (SELECT COALESCE(SUM(t.amount_minor), 0) FROM transfers t WHERE t.from_id = a.id AND (t.day > a.opening_day OR (t.day = a.opening_day AND t.created_at > a.created_at))) AS t_out
        FROM accounts a WHERE a.archived = 0 ORDER BY a.id`,

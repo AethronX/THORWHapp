@@ -10,6 +10,7 @@ import type { Asset, AssetKind, Budget, Category, Debt, Expense, IncomeEntry, Sa
 import { exportTables, restoreTables } from './backupTables';
 import type { Db, DbExecutor } from './db';
 import { toCategory, type CategoryRow } from './rows';
+import { SIGNED_EXPENSE } from './schema';
 import { SettingKeys } from './settingKeys';
 import { nonBlank, nonNegative, positive, validDebt, ValidationError } from './validation';
 
@@ -124,7 +125,7 @@ export class FinanceRepository {
   async expensesUntil(month: YearMonth, day: number): Promise<number> {
     const start = cycleStartDay(month, this.cycleStart);
     const last = Math.min(Math.max(1, day), cycleLength(month, this.cycleStart));
-    const row = await this.db.first<{ total: number | null }>('SELECT SUM(amount_minor) AS total FROM expenses WHERE day BETWEEN ? AND ?', [dayKey(start), dayKey(addDays(start, last - 1))]);
+    const row = await this.db.first<{ total: number | null }>(`SELECT SUM(${SIGNED_EXPENSE()}) AS total FROM expenses WHERE day BETWEEN ? AND ?`, [dayKey(start), dayKey(addDays(start, last - 1))]);
     return row?.total ?? 0;
   }
 
@@ -138,7 +139,7 @@ export class FinanceRepository {
     for (let i = count - 1; i >= 0; i--) months.push(addMonths(last, -i));
     const first = months[0];
     const exp = await this.db.all<{ m: string; total: number }>(
-      `SELECT ${this.cycleSql} AS m, SUM(amount_minor) AS total FROM expenses
+      `SELECT ${this.cycleSql} AS m, SUM(${SIGNED_EXPENSE()}) AS total FROM expenses
        WHERE day BETWEEN ? AND ? GROUP BY m`,
       [dayKey(cycleStartDay(first, this.cycleStart)), dayKey(cycleEndDay(last, this.cycleStart))],
     );
@@ -154,7 +155,7 @@ export class FinanceRepository {
 
   /** Income and expense totals of every month before `month` that has any data (oldest first). */
   async totalsBefore(month: YearMonth): Promise<MonthTotals[]> {
-    const exp = await this.db.all<{ m: string; total: number }>(`SELECT ${this.cycleSql} AS m, SUM(amount_minor) AS total FROM expenses WHERE day < ? GROUP BY m`, [dayKey(cycleStartDay(month, this.cycleStart))]);
+    const exp = await this.db.all<{ m: string; total: number }>(`SELECT ${this.cycleSql} AS m, SUM(${SIGNED_EXPENSE()}) AS total FROM expenses WHERE day < ? GROUP BY m`, [dayKey(cycleStartDay(month, this.cycleStart))]);
     const inc = await this.db.all<{ m: string; total: number }>('SELECT month AS m, SUM(amount_minor) AS total FROM incomes WHERE month < ? GROUP BY m', [monthKey(month)]);
     const e = new Map(exp.map((r) => [r.m, r.total]));
     const i = new Map(inc.map((r) => [r.m, r.total]));
@@ -224,8 +225,10 @@ export class FinanceRepository {
       note: string;
       created_at: number;
       account_id: number | null;
+      kind: string;
+      refund_of: number | null;
     }>(
-      `SELECT id, amount_minor, category_id, day, note, created_at, account_id FROM expenses
+      `SELECT id, amount_minor, category_id, day, note, created_at, account_id, kind, refund_of FROM expenses
        WHERE day BETWEEN ? AND ? ORDER BY day DESC, id DESC`,
       [dayKey(cycleStartDay(from, this.cycleStart)), dayKey(cycleEndDay(to, this.cycleStart))],
     );
@@ -237,6 +240,8 @@ export class FinanceRepository {
       note: r.note,
       loggedAt: r.created_at,
       accountId: r.account_id,
+      // D-225: a refund is read as negative spending, so every sum nets it out with no special case.
+      ...(r.kind === 'refund' ? { amountMinor: -r.amount_minor, kind: 'refund' as const, refundOf: r.refund_of } : null),
     }));
   }
 
@@ -252,13 +257,57 @@ export class FinanceRepository {
   }
 
   async updateExpense(e: Expense) {
-    positive(e.amountMinor);
-    await this.db.run(
-      // An edit that does not mention an account keeps the one it has (D-177).
-      `UPDATE expenses SET amount_minor = ?, category_id = ?, day = ?, note = ?, updated_at = ?${e.accountId === undefined ? '' : ', account_id = ?'}
-       WHERE id = ?`,
-      [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), this.nowUtc, ...(e.accountId === undefined ? [] : [e.accountId]), e.id],
-    );
+    // A refund arrives signed (negative); it is stored as a positive amount and keeps its kind (D-225).
+    const amount = e.kind === 'refund' ? -e.amountMinor : e.amountMinor;
+    positive(amount);
+    await this.db.transaction(async (tx) => {
+      const row = await tx.first<{ kind: string; refund_of: number | null }>('SELECT kind, refund_of FROM expenses WHERE id = ?', [e.id]);
+      if (row?.kind === 'refund' && row.refund_of != null) await this.checkRefundRoom(tx, row.refund_of, amount, e.id);
+      if (row?.kind === 'expense') {
+        const back = await tx.first<{ n: number | null }>("SELECT SUM(amount_minor) AS n FROM expenses WHERE kind = 'refund' AND refund_of = ?", [e.id]);
+        if ((back?.n ?? 0) > amount) throw new ValidationError('Amount is below what was already refunded');
+      }
+      await tx.run(
+        // An edit that does not mention an account keeps the one it has (D-177).
+        `UPDATE expenses SET amount_minor = ?, category_id = ?, day = ?, note = ?, updated_at = ?${e.accountId === undefined ? '' : ', account_id = ?'}
+         WHERE id = ?`,
+        [amount, e.categoryId, dayKey(e.date), e.note.trim(), this.nowUtc, ...(e.accountId === undefined ? [] : [e.accountId]), e.id],
+      );
+    });
+  }
+
+  /** Throws when `amount` more would refund an expense past what was paid for it. `except` = a refund being edited. */
+  private async checkRefundRoom(tx: DbExecutor, expenseId: number, amount: number, except = -1) {
+    const orig = await tx.first<{ amount_minor: number; kind: string }>('SELECT amount_minor, kind FROM expenses WHERE id = ?', [expenseId]);
+    if (!orig || orig.kind !== 'expense') throw new ValidationError('Unknown expense');
+    const done = await tx.first<{ n: number | null }>("SELECT SUM(amount_minor) AS n FROM expenses WHERE kind = 'refund' AND refund_of = ? AND id != ?", [expenseId, except]);
+    if ((done?.n ?? 0) + amount > orig.amount_minor) throw new ValidationError('Refund exceeds the amount paid');
+  }
+
+  /**
+   * D-225: money back for something bought. Stored once, as a refund row in its category and account;
+   * linked to the original expense when there is one (which also fills in category and account).
+   */
+  async addRefund(f: { amountMinor: number; date: Day; note: string; refundOf?: number | null; categoryId?: number; accountId?: number | null }): Promise<number> {
+    positive(f.amountMinor);
+    return this.db.transaction(async (tx) => {
+      let categoryId = f.categoryId;
+      let accountId = f.accountId ?? null;
+      if (f.refundOf != null) {
+        await this.checkRefundRoom(tx, f.refundOf, f.amountMinor);
+        const o = await tx.first<{ category_id: number; account_id: number | null }>('SELECT category_id, account_id FROM expenses WHERE id = ?', [f.refundOf]);
+        categoryId = categoryId ?? o!.category_id;
+        accountId = f.accountId === undefined ? o!.account_id : accountId;
+      }
+      if (categoryId == null) throw new ValidationError('Pick a category');
+      const now = this.nowUtc;
+      const r = await tx.run(
+        `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at, account_id, kind, refund_of)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'refund', ?)`,
+        [f.amountMinor, categoryId, dayKey(f.date), f.note.trim(), now, now, accountId, f.refundOf ?? null],
+      );
+      return r.lastInsertRowId;
+    });
   }
 
   async deleteExpense(id: number) {
@@ -268,7 +317,7 @@ export class FinanceRepository {
   // -- income ----------------------------------------------------------------
 
   async incomesFor(month: YearMonth): Promise<IncomeEntry[]> {
-    const rows = await this.db.all<{ id: number; month: string; amount_minor: number; label: string }>('SELECT id, month, amount_minor, label FROM incomes WHERE month = ? ORDER BY id', [
+    const rows = await this.db.all<{ id: number; month: string; amount_minor: number; label: string; account_id: number | null }>('SELECT id, month, amount_minor, label, account_id FROM incomes WHERE month = ? ORDER BY id', [
       monthKey(month),
     ]);
     return rows.map((r) => ({
@@ -276,6 +325,7 @@ export class FinanceRepository {
       month: parseMonthKey(r.month),
       amountMinor: r.amount_minor,
       label: r.label,
+      accountId: r.account_id,
     }));
   }
 

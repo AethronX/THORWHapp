@@ -1,120 +1,40 @@
-import { EMPTY_PREFS, type FeedPrefs, type FeedSignal, type FeedTopic, learn, parseFeedPrefs } from '../domain/feed';
+import { EMPTY_PREFS, type FeedSignal, type FeedTopic, learn } from '../domain/feed';
 import { weekendDays } from '../domain/persona';
-import { completeReview, EMPTY_LOG, parseReviewLog, type ReviewLog, serializeReviewLog } from '../domain/weeklyReview';
+import { completeReview, serializeReviewLog } from '../domain/weeklyReview';
 import { countryFromCode } from '../core/countries';
-import { DEFAULT_NOTIFY, type NotifyPrefs, parseNotifyPrefs } from '../domain/notifyPlan';
-import { markRestDay, parseRestDays } from '../domain/habit';
-import { type Challenge, parseChallenge } from '../domain/challenge';
-import { EMPTY_EVENTS, type EventLog, type EventName, parseEvents } from '../domain/events';
+import { type NotifyPrefs } from '../domain/notifyPlan';
+import { markRestDay } from '../domain/habit';
+import { type Challenge } from '../domain/challenge';
+import { type EventName } from '../domain/events';
 import { UsageLog } from './usageLog';
-import { netWorth } from '../domain/wealth';
-import { type NetWorthPoint, parseNetWorthHistory } from '../domain/netWorthHistory';
-import { type PendingItem, parsePending } from '../domain/autoInbox';
-import { type HealthPoint, parseHealthHistory, recordHealth } from '../domain/healthHistory';
-import type { AccountBalance, AccountKind, Transfer } from '../domain/accounts';
+import { type PendingItem } from '../domain/autoInbox';
+import { type HealthPoint, recordHealth } from '../domain/healthHistory';
+import type { AccountKind } from '../domain/accounts';
 import { parseBackup, type ParsedBackup } from '../domain/backup';
-import type { Holding, HoldingKind, LedgerTx } from '../domain/ledger';
-import { SCHEMA_VERSION , migrate } from '../data/schema';
-import { CLASSIC_SIGN_BY_DEFAULT, Currency, currencyFromCode, DEFAULT_CURRENCY } from '../core/currency';
+import type { HoldingKind, LedgerTx } from '../domain/ledger';
+import { SCHEMA_VERSION, migrate } from '../data/schema';
+import { Currency, DEFAULT_CURRENCY } from '../core/currency';
 import { addMonths, Day, dayFromDate, monthKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
 import { limitReached, TierRequiredError } from '../domain/entitlements';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
 import { FinanceRepository, SettingKeys } from '../data/repository';
-import { carriedIn, type MonthTotals } from '../domain/analytics';
-import type { Asset, AssetKind, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
-import { parseProfile, Profile } from '../domain/profile';
+import type { AssetKind, Expense, IncomeEntry } from '../domain/models';
+import { Profile } from '../domain/profile';
 import type { Day as DayT } from '../core/dates';
-import { parseCarryOverrides, parseDismissed, parseSalaryPlan, type SalaryPlan } from './settingsParse';
-import { clampCycleStart, cycleOf, paceDay } from '../core/cycle';
-import { canAddPlan, firstApplied, parseRecurringPlans, type RecurringPlan } from '../domain/recurringPlans';
-import { logNetWorth, runRecurring, runSalary } from './autoPlans';
+import { parseCarryOverrides, type SalaryPlan } from './settingsParse';
+import { clampCycleStart, cycleOf } from '../core/cycle';
+import { canAddPlan, firstApplied, type RecurringPlan } from '../domain/recurringPlans';
+import { runRecurring, runSalary } from './autoPlans';
+import { initialState, type AppState, type Locale, type ThemeMode } from './appState';
+import { loadMonth, readSettings } from './monthLoader';
 export type { SalaryPlan };
 
 /** Away at least this long before a return counts as a new visit. */
 const MIN_AWAY_MS = 30_000;
 
-export type LoadStatus = 'loading' | 'ready' | 'error';
-export type Locale = 'ar' | 'en';
-export type ThemeMode = 'system' | 'light' | 'dark';
-
-export interface AppState {
-  readonly status: LoadStatus;
-  readonly currency: Currency;
-  readonly locale: Locale;
-  readonly themeMode: ThemeMode;
-  /** D-212 trial: 'rich' draws the detailed home (hero ring, month summary, category donut). */
-  readonly homeStyle: 'simple' | 'rich';
-  readonly appLock: boolean;
-  readonly hideAmounts: boolean;
-  /** Show «ر.ع.»-style abbreviations instead of the new official signs. */
-  readonly classicSign: boolean;
-  /** ISO 3166-1 alpha-2, or null while the user has not chosen one. */
-  readonly country: string | null;
-  readonly haptics: boolean;
-  /** Tharwati+ entitlement confirmed by the store (this session). See domain/plus.ts. */
-  readonly plus: boolean;
-  readonly arabicDigits: boolean;
-  /** In-app text size multiplier: 1, 1.15 or 1.3 (D-167). */
-  readonly textScale: number;
-  /** Last full backup shared (epoch ms), D-174. */
-  readonly lastBackupAt: number | null;
-  /** Day of the month the financial month starts on (1 = calendar month, D-176). */
-  readonly cycleStart: number;
-  /** Guidance the user dismissed: id → month key "YYYY-MM". */
-  readonly dismissedGuidance: Readonly<Record<string, string>>;
-  /** What the «For you» card learned from this user's taps (domain/feed.ts). Device only. */
-  readonly feedPrefs: FeedPrefs;
-  /** The weekly review (domain/weeklyReview.ts, D-075). Device only. */
-  readonly reviewLog: ReviewLog;
-  /** On-device usage counts (domain/events.ts, D-081). Never leaves the device. */
-  readonly events: EventLog;
-  /** Local reminders the user turned on (domain/notifyPlan.ts, D-081). */
-  readonly notifyPrefs: NotifyPrefs;
-  /** Days the user said nothing was spent ("YYYY-MM-DD", sorted); they keep the logging streak (D-118). */
-  readonly restDays: readonly string[];
-  readonly tourDone: boolean; // first-run tour finished or skipped (D-182)
-  readonly onboarded: boolean;
-  /** The month being viewed. */
-  readonly month: YearMonth;
-  readonly today: Day;
-  readonly categories: readonly Category[];
-  /** Includes archived categories, for history. */
-  readonly categoriesById: ReadonlyMap<number, Category>;
-  readonly expenses: readonly Expense[];
-  readonly incomes: readonly IncomeEntry[];
-  readonly budgets: ReadonlyMap<number, number>;
-  readonly goals: readonly SavingsGoal[];
-  readonly debts: readonly Debt[];
-  readonly assets: readonly Asset[];
-  /** Investments ledger (D-059). */
-  readonly holdings: readonly Holding[];
-  readonly holdingTxs: readonly LedgerTx[];
-  readonly netWorthHistory: readonly NetWorthPoint[];
-  readonly healthHistory: readonly HealthPoint[]; // D-201
-  readonly pendingAuto: readonly PendingItem[]; // D-207
-  readonly accounts: readonly AccountBalance[];
-  readonly transfers: readonly Transfer[];
-  readonly previousMonthHasIncome: boolean;
-  /** Left over from earlier months and rolled into the viewed one (D-082). */
-  readonly carryOverMinor: number;
-  /** The automatic carry for the viewed month, and whether the user replaced it by hand (D-153). */
-  readonly carryAutoMinor: number;
-  /** Salary the app records by itself on payday (D-156); null = off. */
-  readonly salaryPlan: SalaryPlan | null;
-  readonly challenge: Challenge | null; // 7-day challenge with friends (D-200)
-  readonly recurringPlans: RecurringPlan[];
-  readonly carryManual: boolean;
-  /** Questionnaire answers; null if skipped. */
-  readonly profile: Profile | null;
-  /** 6 months of totals ending at the viewed month (oldest first). */
-  readonly trend: readonly MonthTotals[];
-  /** Last month's spending over days 1..today (current month only, else null). */
-  readonly previousSamePeriodExpensesMinor: number | null;
-  /** Expenses of the viewed month and the 3 before it (smart features). */
-  readonly history: readonly Expense[];
-}
+export type { AppState, LoadStatus, Locale, ThemeMode } from './appState';
 
 /** App state: screens read the immutable snapshot and call methods; money logic is in the domain. Every mutation: write -> reload the viewed month -> new snapshot. */
 export class AppController {
@@ -130,59 +50,7 @@ export class AppController {
   ) {
     const today = dayFromDate(this.clock());
     this.lastSeenCurrentMonth = monthOf(today);
-    this.state = {
-      status: 'loading',
-      currency: DEFAULT_CURRENCY,
-      locale: 'ar',
-      themeMode: 'light',
-      homeStyle: 'rich',
-      appLock: false,
-      hideAmounts: false,
-      classicSign: CLASSIC_SIGN_BY_DEFAULT,
-      country: null,
-      haptics: true,
-      plus: false,
-      arabicDigits: false,
-      textScale: 1,
-      lastBackupAt: null,
-      cycleStart: 1,
-      dismissedGuidance: {},
-      feedPrefs: EMPTY_PREFS,
-      reviewLog: EMPTY_LOG,
-      events: EMPTY_EVENTS,
-      notifyPrefs: DEFAULT_NOTIFY,
-      restDays: [],
-      tourDone: false,
-      onboarded: false,
-      month: monthOf(today),
-      today,
-      categories: [],
-      categoriesById: new Map(),
-      expenses: [],
-      incomes: [],
-      budgets: new Map(),
-      goals: [],
-      debts: [],
-      assets: [],
-      holdings: [],
-      holdingTxs: [],
-      accounts: [],
-      netWorthHistory: [],
-      healthHistory: [],
-      pendingAuto: [],
-      transfers: [],
-      previousMonthHasIncome: false,
-      carryOverMinor: 0,
-      carryAutoMinor: 0,
-      salaryPlan: null,
-      challenge: null,
-      recurringPlans: [],
-      carryManual: false,
-      profile: null,
-      trend: [],
-      previousSamePeriodExpensesMinor: null,
-      history: [],
-    };
+    this.state = initialState(today);
   }
 
   // -- store plumbing (useSyncExternalStore) --------------------------------
@@ -231,95 +99,12 @@ export class AppController {
     }
   }
 
-  private async load(month: YearMonth): Promise<Partial<AppState>> {
-    const r = this.r;
-    const today = dayFromDate(this.clock());
-    const cs = r.cycleStart;
-    const isCurrentMonth = sameMonth(month, cycleOf(today, cs));
-    // Independent reads run together: SQLite still serialises them, but the
-    // awaits no longer queue one after another (performance review #16).
-    const [all, incomes, history, budgets, goals, debts, assets, prevIncomes, trend, prevSamePeriod, holdings, holdingTxs, accounts, transfers, before] = await Promise.all([
-      r.categories(true),
-      r.incomesFor(month),
-      r.expensesBetween(addMonths(month, -3), month),
-      r.budgets(),
-      r.goals(),
-      r.debts(),
-      r.assets(),
-      r.incomesFor(addMonths(month, -1)),
-      r.monthlyTotals(month, 6),
-      isCurrentMonth ? r.expensesUntil(addMonths(month, -1), paceDay(today, cs).day) : Promise.resolve(null),
-      r.holdings(),
-      r.holdingTxs(),
-      r.accounts.balances(),
-      r.accounts.transfers(),
-      r.totalsBefore(month),
-    ]);
-    const mk = monthKey(month);
-    const settings = await r.loadSettings();
-    const overrides = parseCarryOverrides(settings[SettingKeys.carryOverrides]);
-    const nwHistory = await logNetWorth(r, parseNetWorthHistory(settings[SettingKeys.netWorthHistory]), monthKey(cycleOf(today, cs)), netWorth(assets, debts, accounts.map((a) => a.balanceMinor)).netMinor);
-    const carryManual = typeof overrides[mk] === 'number';
-    return {
-      month,
-      categories: all.filter((c) => !c.archived),
-      categoriesById: new Map(all.map((c) => [c.id, c])),
-      expenses: history.filter((e) => sameMonth(cycleOf(e.date, cs), month)),
-      history,
-      incomes,
-      budgets: new Map(budgets.map((b) => [b.categoryId, b.limitMinor])),
-      goals,
-      debts,
-      assets,
-      previousMonthHasIncome: incomes.length === 0 && prevIncomes.length > 0,
-      carryOverMinor: carryManual ? (overrides[mk] as number) : carriedIn(before),
-      carryAutoMinor: carriedIn(before),
-      carryManual,
-      trend,
-      previousSamePeriodExpensesMinor: prevSamePeriod,
-      holdings,
-      holdingTxs,
-      netWorthHistory: nwHistory,
-      accounts,
-      transfers,
-    };
+  private load(month: YearMonth): Promise<Partial<AppState>> {
+    return loadMonth(this.r, month, this.clock);
   }
 
-  /** Every stored setting, read into state shape (used by init and by restore). */
-  private async readSettings(): Promise<Partial<AppState>> {
-    const s = await this.r.loadSettings();
-    const theme = s[SettingKeys.themeMode];
-    const patch: Partial<AppState> = {
-      currency: currencyFromCode(s[SettingKeys.currency]),
-      locale: s[SettingKeys.locale] === 'en' ? 'en' : 'ar',
-      // Light is the default (D-020); dark/system only when the user chose it.
-      themeMode: theme === 'dark' || theme === 'system' ? theme : 'light',
-      homeStyle: s[SettingKeys.homeStyle] === 'simple' ? 'simple' : 'rich', // D-223: the dashboard is the home; the simple one stays a choice
-      onboarded: s[SettingKeys.onboarded] === '1',
-      tourDone: s[SettingKeys.tourDone] === '1',
-      profile: parseProfile(s[SettingKeys.profile]),
-      appLock: s[SettingKeys.appLock] === '1',
-      hideAmounts: s[SettingKeys.hideAmounts] === '1',
-      classicSign: s[SettingKeys.currencySign] ? s[SettingKeys.currencySign] === 'classic' : CLASSIC_SIGN_BY_DEFAULT,
-      country: countryFromCode(s[SettingKeys.country])?.code ?? null,
-      haptics: s[SettingKeys.haptics] !== '0',
-      arabicDigits: s[SettingKeys.digits] === 'arab',
-      cycleStart: clampCycleStart(Number(s[SettingKeys.cycleStart])),
-      lastBackupAt: Number(s[SettingKeys.lastBackup]) > 0 ? Number(s[SettingKeys.lastBackup]) : null,
-      textScale: s[SettingKeys.textScale] === '1.3' ? 1.3 : s[SettingKeys.textScale] === '1.15' ? 1.15 : 1,
-      dismissedGuidance: parseDismissed(s[SettingKeys.dismissedGuidance]),
-      feedPrefs: parseFeedPrefs(s[SettingKeys.feedPrefs]),
-      reviewLog: parseReviewLog(s[SettingKeys.weeklyReview]),
-      events: parseEvents(s[SettingKeys.events]),
-      notifyPrefs: parseNotifyPrefs(s[SettingKeys.notify]),
-      restDays: parseRestDays(s[SettingKeys.restDays]),
-      salaryPlan: parseSalaryPlan(s[SettingKeys.salaryPlan]),
-      challenge: parseChallenge(s[SettingKeys.challenge]),
-      healthHistory: parseHealthHistory(s[SettingKeys.healthHistory]),
-      pendingAuto: parsePending(s[SettingKeys.pendingAuto]),
-      recurringPlans: parseRecurringPlans(s[SettingKeys.recurringPlans]),
-    };
-    return patch;
+  private readSettings(): Promise<Partial<AppState>> {
+    return readSettings(this.r);
   }
 
   /** Replaces all data with a backup file (D-058): validated first, then written in one transaction, so a bad file never leaves half a database. */

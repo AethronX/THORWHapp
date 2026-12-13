@@ -19,6 +19,7 @@
  */
 import { addDays, type Day, dayFromDate, dayKey } from '../core/dates';
 import type { Category, Expense } from './models';
+import { isRefund } from './models';
 import { normalizeText } from './smart';
 
 // -- when the user usually logs ------------------------------------------------
@@ -79,7 +80,7 @@ export function rankShortcuts(history: readonly Expense[], candidates: readonly 
   const score = new Map<number, number>();
   const t0 = Date.UTC(today.year, today.month - 1, today.day);
   for (const e of history) {
-    if (!allowed.has(e.categoryId)) continue;
+    if (!allowed.has(e.categoryId) || isRefund(e)) continue;
     const age = Math.max(0, (t0 - Date.UTC(e.date.year, e.date.month - 1, e.date.day)) / 86400000);
     let w = Math.pow(0.5, age / SHORTCUT_HALF_LIFE_DAYS) * Math.max(1, e.amountMinor);
     if (e.loggedAt != null) {
@@ -105,7 +106,7 @@ export function usualAmount(note: string, history: readonly Expense[]): number |
   const key = normalizeText(note);
   if (!key) return null;
   const counts = new Map<number, number>();
-  for (const e of history) if (normalizeText(e.note) === key) counts.set(e.amountMinor, (counts.get(e.amountMinor) ?? 0) + 1);
+  for (const e of history) if (!isRefund(e) && normalizeText(e.note) === key) counts.set(e.amountMinor, (counts.get(e.amountMinor) ?? 0) + 1);
   const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   if (sorted.length === 0 || sorted[0][1] < USUAL_AMOUNT_MIN) return null;
   if (sorted.length > 1 && sorted[1][1] === sorted[0][1]) return null; // no single habit

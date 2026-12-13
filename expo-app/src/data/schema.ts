@@ -4,7 +4,7 @@ import type { Db, DbExecutor } from './db';
  * Schema versioning via `PRAGMA user_version`. Bump SCHEMA_VERSION and append
  * a step to MIGRATIONS for every change; never edit a shipped step.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** [key, iconCode, isEssential] — key is localised in the UI. */
 export const DEFAULT_CATEGORIES: readonly [string, number, boolean][] = [
@@ -197,7 +197,26 @@ async function v4(db: DbExecutor) {
   `);
 }
 
-const MIGRATIONS: Record<number, (db: DbExecutor) => Promise<void>> = { 1: v1, 2: v2, 3: v3, 4: v4 };
+/**
+ * v5 (D-225): refunds. Additive only — every existing row stays an expense, untouched.
+ * - expenses.kind: 'expense' (money out) or 'refund' (money back into an account for something bought).
+ *   The amount stays positive on disk; sums read it as negative, so a refund lowers its category's
+ *   spending and raises its account's balance — never counted as income, never stored twice.
+ * - expenses.refund_of: the expense it returns, when known. Refunds of one expense can never add up to
+ *   more than that expense (checked in the repository, in the same transaction as the write).
+ */
+async function v5(db: DbExecutor) {
+  await db.exec(`
+    ALTER TABLE expenses ADD COLUMN kind TEXT NOT NULL DEFAULT 'expense' CHECK (kind IN ('expense', 'refund'));
+    ALTER TABLE expenses ADD COLUMN refund_of INTEGER REFERENCES expenses(id) ON DELETE SET NULL;
+    CREATE INDEX idx_expenses_refund_of ON expenses(refund_of);
+  `);
+}
+
+const MIGRATIONS: Record<number, (db: DbExecutor) => Promise<void>> = { 1: v1, 2: v2, 3: v3, 4: v4, 5: v5 };
+
+/** SQL for an expense row's signed amount: a refund counts against spending (D-225). Column names are fixed. */
+export const SIGNED_EXPENSE = (alias = '') => `(CASE ${alias}kind WHEN 'refund' THEN -${alias}amount_minor ELSE ${alias}amount_minor END)`;
 
 export class NewerSchemaError extends Error {
   constructor(readonly found: number) {

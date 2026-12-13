@@ -26,13 +26,25 @@ export interface Expense {
   loggedAt?: number;
   /** Account it was paid from; absent/null = the default account (D-177). */
   accountId?: number | null;
+  /**
+   * D-225: 'refund' = money back for something bought. Its amountMinor is NEGATIVE in memory, so every
+   * total nets it out; absent = an ordinary expense. Never income.
+   */
+  kind?: 'expense' | 'refund';
+  /** The expense a refund returns, when known. */
+  refundOf?: number | null;
 }
+
+/** D-225: true for a refund row (money back), whose amount is negative in memory. */
+export const isRefund = (e: { kind?: string }) => e.kind === 'refund';
 
 export interface IncomeEntry {
   id: number;
   month: YearMonth;
   amountMinor: number;
   label: string;
+  /** Account it was paid into; absent/null = the default account (D-177). */
+  accountId?: number | null;
 }
 
 export interface Budget {
