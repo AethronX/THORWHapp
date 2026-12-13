@@ -8,7 +8,7 @@ import { Donut } from '../../../ui/charts';
 import { Icon, Row, T } from '../../../ui/components';
 import type { IconName } from '../../../ui/icons';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort } from '../../../ui/format';
-import { Fin, Fonts, IconSize, richColors, Space, withAlpha } from '../../../ui/theme';
+import { Fin, Fonts, IconSize, richColors, Space } from '../../../ui/theme';
 import { useGlassCard } from '../../../ui/glass';
 import { ACCOUNT_KIND_ICONS } from '../../../ui/accountKinds';
 import { pct1 } from './RichHero';
@@ -51,9 +51,10 @@ export function RichSummary() {
   const { s, p, money, say } = useUi();
   if (incomeTotal(st) === 0 && expenseTotal(st) === 0) return null;
   const tiles: { kind: TrendKind; icon: IconName; label: string }[] = [
-    { kind: 'saved', icon: 'handCoins', label: s.richSaved },
+    // D-224: in the order the sum reads — what came in, what went out, what stayed.
     { kind: 'income', icon: 'download', label: s.richIncome },
     { kind: 'spent', icon: 'expense', label: s.richSpent },
+    { kind: 'saved', icon: 'handCoins', label: s.richSaved },
   ];
   return (
     <RichCard title={s.richSummary} icon="bars" testID="rich.summary" link={s.richDetails} onLink={() => router.push('/summary')} linkID="rich.summary.more">
@@ -62,7 +63,8 @@ export function RichSummary() {
           const d = trendData(st, t.kind);
           const c = kindColors(p.dark, t.kind);
           const value = t.kind === 'saved' ? Math.max(0, d.value) : d.value;
-          const delta = d.delta ? { up: d.delta.up, text: pct1(d.delta.fraction) } : undefined;
+          // A share of income is a ratio, not a change: no arrow, and the calm brand ink rather than a warning colour.
+          const delta = d.delta ? { up: d.delta.up, text: pct1(d.delta.fraction), ratio: d.delta.ofIncome } : undefined;
           const sub = d.delta?.ofIncome ? s.richOfMonthlyIncome : s.richVsLastShort;
           return (
             <Tile
@@ -76,7 +78,7 @@ export function RichSummary() {
               sub={sub}
               spark={valuesFor(d, d.preferred)}
               onPress={() => router.push({ pathname: '/trend', params: { kind: t.kind } })}
-              a11y={say(`${t.label}: ${money(value)}${delta ? `. ${delta.up ? '↑' : '↓'} ${delta.text} ${sub}` : ''}`)}
+              a11y={say(`${t.label}: ${money(value)}${delta ? `. ${delta.ratio ? '' : delta.up ? '↑ ' : '↓ '}${delta.text} ${sub}` : ''}`)}
             />
           );
         })}
@@ -85,7 +87,7 @@ export function RichSummary() {
   );
 }
 
-function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPress, testID, a11y }: { icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; delta?: { up: boolean; text: string }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
+function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPress, testID, a11y }: { icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; delta?: { up: boolean; text: string; ratio: boolean }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
   const { p, s } = useUi();
   const k = richColors(p.dark);
   return (
@@ -103,8 +105,8 @@ function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPre
       {delta ? (
         <>
           <Row gap={2}>
-            <Icon name={delta.up ? 'arrowUp' : 'arrowDown'} size={12} color={ink} weight="regular" />
-            <T variant="small" color={ink} style={{ fontSize: 12, lineHeight: 16, fontFamily: Fonts.bold }}>
+            {delta.ratio ? null : <Icon name={delta.up ? 'arrowUp' : 'arrowDown'} size={12} color={ink} weight="regular" />}
+            <T variant="small" color={delta.ratio ? p.primary : ink} style={{ fontSize: 12, lineHeight: 16, fontFamily: Fonts.bold }}>
               {delta.text}
             </T>
           </Row>
@@ -120,7 +122,7 @@ function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPre
 /** «فئات الإنفاق»: the donut with the total in its middle, and the top three plus «أخرى» in soft pills beside it. */
 export function RichCategories() {
   const st = useAppState();
-  const { s, p, money, say } = useUi();
+  const { s, p, money, say, rtl } = useUi();
   const k = richColors(p.dark);
   const list = spends(st).filter((x) => x.spentMinor > 0);
   const total = list.reduce((a, x) => a + x.spentMinor, 0);
@@ -133,32 +135,35 @@ export function RichCategories() {
   ];
   return (
     <RichCard title={s.richCategories} icon="pie" testID="rich.categories" link={s.richDetails} onLink={() => router.push('/analytics')} linkID="rich.categories.more">
-      <Row gap={Space.md} style={{ alignItems: 'center' }}>
+      {/* D-224: the ring above, the rows full width under it — names never cut, and each row shows its amount as well as its share. */}
+      <View style={{ alignItems: 'center' }}>
         <Donut
-          size={140}
+          size={156}
           thickness={18}
           slices={rows.map((r) => ({ value: r.value, color: r.color }))}
-          caption={s.richTotal}
+          caption={s.richTotalShort}
           amount={money(total)}
-          label={say(`${s.richCategories}: ${rows.map((r) => `${r.label} ${pct1(r.value / total)}`).join(s.listSep)}`)}
+          label={say(`${s.richCategories}: ${rows.map((r) => `${r.label} ${money(r.value)} ${pct1(r.value / total)}`).join(s.listSep)}`)}
           testID="rich.donut"
         />
-        <View style={{ flex: 1, minWidth: 0, gap: Space.sm }}>
-          {rows.map((r) => (
-            <Row key={r.key} gap={Space.sm} testID={`rich.cat.${r.key}`} style={{ backgroundColor: k.rowPill, borderRadius: 14, paddingHorizontal: Space.sm, minHeight: 38 }}>
-              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: withAlpha(r.color, 0.18), alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={r.icon} size={15} color={r.color} weight="duotone" />
-              </View>
-              <T variant="small" numberOfLines={1} style={{ flex: 1 }}>
-                {r.label}
-              </T>
-              <T variant="label" style={{ fontFamily: Fonts.bold }}>
-                {pct1(r.value / total)}
-              </T>
-            </Row>
-          ))}
-        </View>
-      </Row>
+      </View>
+      <View style={{ gap: Space.xs }}>
+        {rows.map((r) => (
+          <Row key={r.key} gap={Space.sm} testID={`rich.cat.${r.key}`} style={{ backgroundColor: k.rowPill, borderRadius: 14, paddingHorizontal: Space.sm, minHeight: 44 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: r.color }} />
+            <Icon name={r.icon} size={16} color={p.onSurfaceMuted} weight="duotone" />
+            <T variant="small" numberOfLines={1} style={{ flex: 1 }}>
+              {r.label}
+            </T>
+            <T variant="small" style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+              {money(r.value)}
+            </T>
+            <T variant="small" muted style={{ minWidth: 48, textAlign: rtl ? 'left' : 'right', fontVariant: ['tabular-nums'] }}>
+              {pct1(r.value / total)}
+            </T>
+          </Row>
+        ))}
+      </View>
     </RichCard>
   );
 }

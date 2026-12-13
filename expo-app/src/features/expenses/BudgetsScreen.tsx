@@ -5,6 +5,7 @@ import { HeroHeader } from '../../ui/heroBand';
 
 import type { Category } from '../../domain/models';
 import { daysInMonth } from '../../core/dates';
+import { budgetPace } from '../../domain/analytics';
 import { paceDay } from '../../core/cycle';
 import { budgetOutlooks, cycleDate, incomeTotal, isViewingCurrentMonth, monthEndForecast, safeToSpend, spends, totalBudget, upcoming } from '../../state/selectors';
 import { Amount } from '../../ui/amount';
@@ -52,6 +53,7 @@ export default function Budgets() {
   // D-218: how far through the month today is — a fact, not a forecast — drawn as a mark on the bar.
   const pd = paceDay(st.today, st.cycleStart);
   const elapsed = isViewingCurrentMonth(st) ? Math.min(1, pd.day / daysInMonth(pd.year, pd.month)) : null;
+  const bp = total > 0 && elapsed != null && spentLimited > 0 ? budgetPace(total, spentLimited, pd) : null;
   const usedOf = (cat: Category) => {
     const limit = st.budgets.get(cat.id) ?? 0;
     const spent = spentBy.get(cat.id) ?? 0;
@@ -142,8 +144,18 @@ export default function Budgets() {
           </Row>
         </Panel>
       )}
-      {/* D-217: the forecasts that already exist, where limits are managed: the month's end at today's pace, and what a day can take. */}
-      {(forecast != null || safe) && (
+      {/*
+        D-224: with limits set, both tiles speak about the budget — what a day can take from what is left of it,
+        and where budgeted spending lands at today's pace against the limit. Income-based figures stay on Home.
+      */}
+      {bp && (
+        <Row gap={Space.sm} style={{ flexWrap: 'wrap', alignItems: 'stretch' }} testID="budgets.outlook">
+          <MetricTile label={s.budForecast} value={money(bp.projectedMinor)} sub={s.budForecastLimit(money(total))} tone={bp.projectedMinor > total ? 'bad' : 'neutral'} testID="budgets.forecast" />
+          <MetricTile label={s.budPerDay} value={money(bp.perDayMinor)} sub={s.safeUntilMonthEnd(bp.daysLeft)} tone={bp.perDayMinor > 0 ? 'neutral' : 'bad'} testID="budgets.safe" />
+        </Row>
+      )}
+      {/* No limits yet: the month's end at today's pace against income, and what a day can take of the month's money. */}
+      {!bp && (forecast != null || safe) && (
         <Row gap={Space.sm} style={{ flexWrap: 'wrap', alignItems: 'stretch' }} testID="budgets.outlook">
           {forecast != null && <MetricTile label={s.budForecast} value={money(forecast)} sub={income > 0 ? s.budForecastIncome(money(income)) : s.budForecastSub} tone={income > 0 && forecast > income ? 'bad' : 'neutral'} testID="budgets.forecast" />}
           {safe && <MetricTile label={s.safeTitle} value={money(safe.perDayMinor)} sub={safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)} tone={safe.perDayMinor > 0 ? 'neutral' : 'bad'} testID="budgets.safe" />}

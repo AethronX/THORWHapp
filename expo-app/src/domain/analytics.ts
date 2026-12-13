@@ -70,6 +70,22 @@ export function projectMonthEndSpending(variableMinor: number, today: Day, fixed
 }
 
 /**
+ * D-224: the budget's own outlook, so the Budgets screen never mixes in income. What is left of the
+ * limits spread over the days still to come (today included), and where spending on budgeted
+ * categories lands at today's pace. Integer minor units; nothing below zero per day.
+ */
+export function budgetPace(limitMinor: number, spentMinor: number, today: Day): { perDayMinor: number; projectedMinor: number; daysLeft: number } {
+  const days = daysInMonth(today.year, today.month);
+  const daysLeft = Math.max(1, days - today.day + 1);
+  const leftMinor = limitMinor - spentMinor;
+  return {
+    perDayMinor: leftMinor > 0 ? Math.floor(leftMinor / daysLeft) : 0,
+    projectedMinor: projectMonthEndSpending(spentMinor, today),
+    daysLeft,
+  };
+}
+
+/**
  * Days until the next payday (1..31). If payday falls after the last day of a
  * short month, it is paid on that month's last day. Payday today => 0.
  */

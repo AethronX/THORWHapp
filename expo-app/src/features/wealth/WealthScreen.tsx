@@ -10,7 +10,7 @@ import { addMonths, monthKey, monthOf, parseMonthKey } from '../../core/dates';
 import { minorPerMajor } from '../../core/currency';
 import type { AssetKind, Debt } from '../../domain/models';
 import { payoffPlan, suggestedExtra } from '../../domain/wealth';
-import { monthEndForecast, safeToSpend, wealth } from '../../state/selectors';
+import { wealth } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Toggle, Button, Card, EmptyState, Icon, IconButton, LabeledProgress, Row, runGuarded, Screen, T, Tag } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
@@ -19,7 +19,7 @@ import { formatAxis, formatDateNear, formatMonth, formatMonthShort } from '../..
 import { TrendChart } from '../../ui/lineChart';
 import { AmountEditor } from '../../ui/InlineEditor';
 import type { IconName } from '../../ui/icons';
-import { MetricTile, Panel, RangeTabs, RowBadge, SectionLabel, Ticker, toneColors, WatchRow } from '../../ui/premium';
+import { Panel, RangeTabs, RowBadge, Ticker, toneColors, WatchRow } from '../../ui/premium';
 import { Fin, IconSize, Radii, Space } from '../../ui/theme';
 
 const ASSET_ICONS: Record<AssetKind, IconName> = { cash: 'coins', bank: 'ciBank', investment: 'chartUp', gold: 'ciDiamond', property: 'home', vehicle: 'ciCarProfile', other: 'wallet' };
@@ -43,8 +43,6 @@ export default function Wealth() {
   const hist = span === 'all' ? allHist : allHist.slice(-Number(span));
   const ranges = ([['3', s.wealthRange3], ['6', s.wealthRange6], ['12', s.wealthRange12], ['all', s.wealthRangeAll]] as const).filter(([k]) => k === 'all' || allHist.length > Number(k));
   const [active, setActive] = useState<number | null>(null);
-  const safe = safeToSpend(st);
-  const forecast = monthEndForecast(st);
 
   return (
     <Screen testID="wealth">
@@ -140,16 +138,7 @@ export default function Wealth() {
         </Panel>
       )}
 
-      {(safe || forecast != null) && (
-        <>
-          <SectionLabel title={s.wealthOutlook} />
-          <Row gap={Space.sm} style={{ flexWrap: 'wrap', alignItems: 'stretch' }} testID="wealth.outlook">
-            {safe && <MetricTile label={s.safeTitle} value={money(safe.perDayMinor)} sub={safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)} tone={safe.perDayMinor > 0 ? 'neutral' : 'bad'} />}
-            {forecast != null && <MetricTile label={s.budForecast} value={money(forecast)} sub={s.budForecastSub} />}
-          </Row>
-        </>
-      )}
-
+      {/* D-224: the month's spending outlook lives on Budgets and Insights; this page is about what you own and owe. */}
       {Features.investing && <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />}
 
       {/* Assets */}

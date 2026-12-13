@@ -2568,3 +2568,18 @@ English mirrors them. Retaking the questionnaire changes the line.
 - **تقسيم `appController`.**
 
 ![D-223](docs/screens/d223-master.png)
+
+## D-224 — Final design refinement (2026-12-13)
+
+Refine, not redesign. Every change fixes a real reading problem found by comparing screenshots in light, dark, Arabic and English.
+
+- **Two "remaining" figures, one name (root cause).** Home's card «المتبقي لك» (income − spending) and Budgets' «المتبقي من ميزانيتك» looked like one figure. The home card is now «المتبقي هذا الشهر» with «باقي N يوماً» and opens «ليش هذا الرقم؟» rather than Budgets. Both mini cards always have a second line, so they are the same height. The accounts card says how many accounts it covers.
+- **The Budgets outlook mixed in income (logic fix).** With limits set, the screen showed «تقدر تصرفه يوميًا 100.786» from income next to a remaining budget of 28.950. A new domain function `budgetPace(limit, spent, today)` gives:
+  - the daily allowance from the budget: what is left of it ÷ days left, today included, never below zero;
+  - the month-end projection for budgeted spending, compared against the budget and shown red when it goes over.
+
+  Without limits, the old income-based tiles stay.
+- **Month summary:** tiles now read in the order of the sum: income, then spending, then saved. «82.4% من دخلك» is a ratio, so it has no arrow and uses the brand colour, not an amber warning.
+- **Category donut:** the centre caption is now «المجموع», which is no longer cut off. Category rows are full width under the ring, with the amount and the share, so names are no longer cut off.
+- **Wealth:** removed «النظرة القادمة», a copy of the spending forecasts. Spending outlook lives on Budgets and Insights.
+- **Hero equation:** "what you own" and "what you owe" now wrap as whole halves (the English version broke mid-phrase).

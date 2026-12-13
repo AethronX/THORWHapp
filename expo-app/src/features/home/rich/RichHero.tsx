@@ -110,9 +110,15 @@ export function RichHero() {
             <AnimatedAmount minor={headline} variant="display" color={p.onHero} fit style={{ textAlign: 'center', fontFamily: Fonts.bold, fontSize: 34, lineHeight: 44 }} />
           </Pressable>
           {hasWorth ? (
-            <T variant="small" color={p.onHeroMuted} testID="rich.equation">
-              {`${s.assetsTitle} ${money(w.assetsMinor)}  ·  ${s.debtsTitle} ${money(w.debtsMinor)}`}
-            </T>
+            // D-224: two whole halves that wrap as units, never mid-phrase.
+            <View testID="rich.equation" accessible accessibilityLabel={say(`${s.assetsTitle} ${money(w.assetsMinor)}. ${s.debtsTitle} ${money(w.debtsMinor)}`)} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Space.md, rowGap: 2 }}>
+              <T variant="small" color={p.onHeroMuted} numberOfLines={1}>
+                {`${s.assetsTitle} ${money(w.assetsMinor)}`}
+              </T>
+              <T variant="small" color={p.onHeroMuted} numberOfLines={1}>
+                {`${s.debtsTitle} ${money(w.debtsMinor)}`}
+              </T>
+            </View>
           ) : needsIncome ? (
             <Pressable accessibilityRole="link" onPress={() => router.push('/income')} testID="home.addIncome" style={{ backgroundColor: Fixed.white, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
               <T variant="label" color={k.onDaysPill}>
@@ -126,22 +132,25 @@ export function RichHero() {
       {/* Money in accounts, and what is left of the budget, riding up out of the band. */}
       <Row gap={Space.md} style={{ marginTop: -OVERLAP }}>
         {st.accounts.length > 0 ? (
-          <MiniCard icon="wallet" iconSide="label" label={s.navAccounts} value={money(inAccounts)} testID="rich.accounts" onPress={() => router.push('/accounts')} a11y={say(`${s.navAccounts}: ${money(inAccounts)}`)} />
+          <MiniCard icon="wallet" label={s.navAccounts} value={money(inAccounts)} sub={s.richAccountsIn(st.accounts.length)} testID="rich.accounts" onPress={() => router.push('/accounts')} a11y={say(`${s.navAccounts}: ${money(inAccounts)}. ${s.richAccountsIn(st.accounts.length)}`)} />
         ) : (
-          <MiniCard icon="calendar" iconSide="label" label={s.richTodayShort} value={safe ? money(safe.perDayMinor) : '—'} testID="rich.today" onPress={() => router.push('/why')} a11y={safe ? say(`${s.todayAvailable}: ${money(safe.perDayMinor)}`) : s.richTodayShort} />
+          <MiniCard icon="calendar" label={s.richTodayShort} value={safe ? money(safe.perDayMinor) : '—'} sub={s.richPerDayHint} testID="rich.today" onPress={() => router.push('/why')} a11y={safe ? say(`${s.todayAvailable}: ${money(safe.perDayMinor)}`) : s.richTodayShort} />
         )}
-        {/* The tour's «your number» step points here: what is left this month and how many days it lasts. */}
+        {/*
+          D-224: what is left of this month's money (income − spending), named apart from the budget's
+          «المتبقي من ميزانيتك» so the two figures never read as one. The tour's «your number» step points here.
+        */}
         <View ref={headlineRef} collapsable={false} style={{ flex: 1 }}>
-        <MiniCard
-          icon="pie"
-          iconSide="label"
-          label={s.heroLeft}
-          value={money(remaining)}
-          sub={safe ? s.richDays(safe.daysLeft) : undefined}
-          testID="rich.budgetLeft"
-          onPress={() => router.push('/budgets')}
-          a11y={say(`${s.heroLeft}: ${money(remaining)}${safe ? `. ${s.richDays(safe.daysLeft)}` : ''}`)}
-        />
+          <MiniCard
+            icon="hourglass"
+            label={s.richMonthLeft}
+            value={money(remaining)}
+            sub={safe ? s.richDaysLeft(safe.daysLeft) : ' '}
+            negative={remaining < 0}
+            testID="rich.budgetLeft"
+            onPress={() => router.push('/why')}
+            a11y={say(`${s.richMonthLeft}: ${money(remaining)}${safe ? `. ${s.richDaysLeft(safe.daysLeft)}` : ''}`)}
+          />
         </View>
       </Row>
     </View>
@@ -184,13 +193,13 @@ function Band({ top, bottom, swoosh }: { top: string; bottom: string; swoosh: st
   );
 }
 
-/** A soft white-to-mint card with a label, an icon and one figure. */
-function MiniCard({ icon, iconSide, label, value, sub, testID, onPress, a11y }: { icon: IconName; iconSide: 'label' | 'far'; label: string; value: string; sub?: string; testID: string; onPress: () => void; a11y: string }) {
+/** A soft white-to-mint card with a label, an icon, one figure and one quiet line under it (D-224: always two lines, so the pair stays level). */
+function MiniCard({ icon, label, value, sub, negative, testID, onPress, a11y }: { icon: IconName; label: string; value: string; sub: string; negative?: boolean; testID: string; onPress: () => void; a11y: string }) {
   const { p } = useUi();
   const k = richColors(p.dark);
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} testID={testID} onPress={onPress} style={{ flex: 1, borderRadius: 22, borderWidth: 1, borderColor: k.cardBorder, overflow: 'hidden', shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3, backgroundColor: k.cardTop }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={a11y} testID={testID} onPress={onPress} style={{ flex: 1, alignSelf: 'stretch', borderRadius: 22, borderWidth: 1, borderColor: k.cardBorder, overflow: 'hidden', shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3, backgroundColor: k.cardTop }}>
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
         <Defs>
           <LinearGradient id={`m${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -200,25 +209,20 @@ function MiniCard({ icon, iconSide, label, value, sub, testID, onPress, a11y }: 
         </Defs>
         <Rect x={0} y={0} width="100%" height="100%" fill={`url(#m${id})`} />
       </Svg>
-      <Row gap={Space.sm} style={{ paddingHorizontal: Space.md, paddingVertical: Space.md, alignItems: 'center' }}>
-        <View style={{ flex: 1, gap: 2, alignItems: 'center' }}>
-          <Row gap={Space.xs}>
-            {iconSide === 'label' && <Icon name={icon} size={IconSize.md} color={p.primary} weight="duotone" />}
-            <T variant="small" color={p.onSurface}>
-              {label}
-            </T>
-          </Row>
-          <T variant="subtitle" numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
-            {value}
+      <View style={{ paddingHorizontal: Space.md, paddingVertical: Space.md, gap: 2, alignItems: 'center' }}>
+        <Row gap={Space.xs}>
+          <Icon name={icon} size={IconSize.sm} color={p.primary} weight="duotone" />
+          <T variant="small" color={p.onSurfaceMuted} numberOfLines={1}>
+            {label}
           </T>
-          {sub ? (
-            <T variant="small" muted numberOfLines={1}>
-              {sub}
-            </T>
-          ) : null}
-        </View>
-        {iconSide === 'far' && <Icon name={icon} size={26} color={p.primary} weight="regular" />}
-      </Row>
+        </Row>
+        <T variant="subtitle" numberOfLines={1} fit color={negative ? p.negative : undefined} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+          {value}
+        </T>
+        <T variant="small" muted numberOfLines={1}>
+          {sub}
+        </T>
+      </View>
     </Pressable>
   );
 }

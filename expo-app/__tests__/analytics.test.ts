@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { currencyFromCode } from '../src/core/currency';
-import { averageSpending, categoryBreakdown, change, daysLeftInMonth, daysUntilPayday, daysToNextPayday, healthScore, projectMonthEndSpending, safeToSpendPerDay } from '../src/domain/analytics';
+import { averageSpending, budgetPace, categoryBreakdown, change, daysLeftInMonth, daysUntilPayday, daysToNextPayday, healthScore, projectMonthEndSpending, safeToSpendPerDay } from '../src/domain/analytics';
 import type { Category, CategorySpend } from '../src/domain/models';
 import { parseProfile, suggestPlan, DEFAULT_PROFILE } from '../src/domain/profile';
 
@@ -178,4 +178,20 @@ test('Arabic insights do not double the full stop after «ر.ع.»', () => {
   expect(STRINGS.ar.insightOverBudget('السكن', amount)).not.toMatch(/\.\.$/);
   expect(STRINGS.ar.payoffBase('35 شهرًا', 'سبتمبر 2029', amount)).not.toMatch(/\.\.$/);
   expect(STRINGS.ar.insightNearBudget('السكن', '‎10‎ د.إ')).toMatch(/د\.إ\.$/);
+});
+
+describe('budgetPace (D-224)', () => {
+  it('spreads what is left of the budget over the days still to come, today included', () => {
+    // 160.000 budget, 131.050 spent, 13 Dec (31 days) → 19 days left, 28.950 / 19 = 1.523 (floored).
+    const r = budgetPace(160000, 131050, d(2026, 12, 13));
+    expect(r.daysLeft).toBe(19);
+    expect(r.perDayMinor).toBe(1523);
+    expect(r.projectedMinor).toBe(Math.round((131050 / 13) * 31));
+  });
+  it('never goes below zero once the budget is spent', () => {
+    expect(budgetPace(100000, 120000, d(2026, 12, 13)).perDayMinor).toBe(0);
+  });
+  it('counts the last day of the month as one day left', () => {
+    expect(budgetPace(31000, 0, d(2026, 12, 31))).toEqual({ perDayMinor: 31000, projectedMinor: 0, daysLeft: 1 });
+  });
 });

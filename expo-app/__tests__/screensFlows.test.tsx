@@ -1115,6 +1115,19 @@ describe('one fintech system (D-217)', () => {
     expect(screen.getByTestId('budgets.safe')).toBeTruthy();
   });
 
+  test('D-224: with limits set, the budget tiles speak about the budget, not income', async () => {
+    const cat = await seed({ expenses: [['food', 80, 12, 2]] });
+    const db = await mockDriver.current.open();
+    await new FinanceRepository(db, NOW).setBudget(cat.get('food' as never)!, 100000);
+    await db.close();
+    open('/budgets');
+    await screen.findByTestId('budgets.summary');
+    const json = JSON.stringify(screen.toJSON());
+    expect(json).toContain(ar.budPerDay);
+    expect(json).toContain(ar.budForecastLimit('').trim());
+    expect(json).not.toContain(ar.budForecastIncome('').trim());
+  });
+
   test('wealth: with no recorded history the chart is not drawn and the page says why', async () => {
     await seed();
     open('/wealth');
