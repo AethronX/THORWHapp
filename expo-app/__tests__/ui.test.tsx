@@ -141,6 +141,9 @@ async function onboard(income?: string) {
   await screen.findByTestId('dashboard');
 }
 
+/** Text of a rendered node, however it is split into parts (Amount draws a figure and its sign separately). */
+const flat = (n: unknown): string => (Array.isArray(n) ? n.map(flat).join('') : n && typeof n === 'object' ? flat((n as { props?: { children?: unknown } }).props?.children) : n == null || typeof n === 'boolean' ? '' : String(n)).replace(/\u202F/g, '\u00A0');
+
 test('full MVP journey in Arabic, persisting across restart', async () => {
   const r = await app();
 
@@ -673,8 +676,8 @@ test('net worth: assets, an obligation with payoff plan, a payment logged as exp
 
   // Net worth = 3,300 − 4,800 = −1,500; 800 of it estimated.
   await waitFor(() => expect(screen.getByTestId('wealth.net').props.accessibilityLabel).toContain(m(-1500000).replace('‎-', '‎-')));
-  expect(screen.getByTestId('wealth.assets').props.children).toBe(m(3300000));
-  expect(screen.getByTestId('wealth.debts').props.children).toBe(m(4800000));
+  expect(flat(screen.getByTestId('wealth.assets').props.children)).toBe(m(3300000));
+  expect(flat(screen.getByTestId('wealth.debts').props.children)).toBe(m(4800000));
   expect(screen.getByTestId('wealth.estimated').props.children).toBe(ar.estimatedPart(m(800000)));
 
   // Payoff plan text uses the tested engine; "pay 15 more" scenario shown.
@@ -698,13 +701,13 @@ test('net worth: assets, an obligation with payoff plan, a payment logged as exp
   await waitFor(() => expect(screen.getByTestId('debt.plan.2').props.children).toBe(ar.payoffBaseNoInterest(ar.monthsCount(12), formatMonth(addMonths({ year: 2026, month: 10 }, 12), 'ar'))));
   const phoneExtra = debtPayoff({ balanceMinor: 240000, annualRatePercent: 0, monthlyPaymentMinor: 22000 });
   expect(screen.getByTestId('debt.extra.2').props.children).toBe(ar.payoffExtraNoInterest(m(2000), ar.monthsCount(12 - phoneExtra.months)));
-  await waitFor(() => expect(screen.getByTestId('wealth.debts').props.children).toBe(m(5040000)));
+  await waitFor(() => expect(flat(screen.getByTestId('wealth.debts').props.children)).toBe(m(5040000)));
 
   // Record this month's payment (prefilled 150), also logged as an expense.
   press(`debt.pay.${debtId}`);
   expect((await screen.findByTestId('payment.amount')).props.value).toBe('150');
   press('payment.save');
-  await waitFor(() => expect(screen.getByTestId('wealth.debts').props.children).toBe(m(4890000)));
+  await waitFor(() => expect(flat(screen.getByTestId('wealth.debts').props.children)).toBe(m(4890000)));
   await nav((router) => router.push('/summary'));
   await waitFor(() => expect(label('summary.expenses')).toContain('150.000'));
 

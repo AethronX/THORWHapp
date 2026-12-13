@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useEffect, useState } from "react";
 
 import { parseAmount } from "../../core/amountParser";
@@ -10,6 +10,7 @@ import {
   netBalance,
 } from "../../domain/accounts";
 import { limitReached } from "../../domain/entitlements";
+import { Amount } from "../../ui/amount";
 import { useAppState, useController, useUi } from "../../ui/AppContext";
 import {
   Button,
@@ -18,6 +19,7 @@ import {
   confirm,
   EmptyState,
   Field,
+  Icon,
   Row,
   runGuarded,
   Screen,
@@ -30,7 +32,6 @@ import {
   formatDayShort,
 } from "../../ui/format";
 import {
-  MetricTile,
   Panel,
   SectionLabel,
   RowBadge,
@@ -39,7 +40,7 @@ import {
   WatchRow,
 } from "../../ui/premium";
 import type { IconName } from "../../ui/icons";
-import { Space } from "../../ui/theme";
+import { IconSize, Space } from "../../ui/theme";
 
 const KIND_ICONS: Record<AccountKind, IconName> = {
   cash: "coins",
@@ -192,14 +193,48 @@ export default function Accounts() {
       />
       {/* D-216: the total first, big, as a trading app opens on the portfolio's value. */}
       {st.accounts.length > 0 && (
-        <Panel testID={st.accounts.length > 1 ? "accounts.total" : undefined}>
-          <Ticker
-            caption={s.accTotal}
-            minor={total}
-            icon="wallet"
-            tone={total < 0 ? "bad" : "good"}
-            color={total < 0 ? bad : undefined}
-          />
+        <Panel kind="hero" testID={st.accounts.length > 1 ? "accounts.total" : undefined}>
+          <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+            <View style={{ flex: 1 }}>
+              <Ticker
+                caption={s.accTotal}
+                minor={total}
+                icon="wallet"
+                tone={total < 0 ? "bad" : "good"}
+                color={total < 0 ? bad : undefined}
+              />
+            </View>
+            {/* D-218: one eye for every balance in the app (the same switch as in Profile). */}
+            <Pressable
+              testID="accounts.hideAmounts"
+              accessibilityRole="button"
+              accessibilityLabel={st.hideAmounts ? s.showAmounts : s.hideAmounts}
+              onPress={() => runGuarded(() => c.setHideAmounts(!st.hideAmounts), s.errGeneric)}
+              hitSlop={8}
+              style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+            >
+              <Icon name={st.hideAmounts ? "eyeOff" : "eye"} size={IconSize.xl} weight="regular" color={p.onSurfaceMuted} />
+            </Pressable>
+          </Row>
+          {/* D-218: what you own and what you owe, with the share of each — only when there is debt. */}
+          {st.accounts.length > 1 && liabilities > 0 && (
+            <>
+              <View style={{ flexDirection: "row", height: 6, borderRadius: 3, overflow: "hidden", gap: 2 }}>
+                <View style={{ flex: Math.max(assets, 1), backgroundColor: p.progress }} />
+                <View style={{ flex: Math.max(liabilities, 1), backgroundColor: p.dangerBar }} />
+              </View>
+              <Row style={{ alignItems: "stretch", borderTopWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingTop: Space.md }}>
+                <View testID="accounts.assets" style={{ flex: 1, gap: 2, alignItems: "center" }}>
+                  <T variant="small" muted>{s.assetsTitle}</T>
+                  <Amount text={money(assets)} size="small" />
+                </View>
+                <View testID="accounts.liabilities" style={{ flex: 1, gap: 2, alignItems: "center", borderStartWidth: StyleSheet.hairlineWidth, borderColor: p.outline }}>
+                  <T variant="small" muted>{s.debtsTitle}</T>
+                  <Amount text={money(liabilities)} size="small" color={bad} />
+                </View>
+              </Row>
+            </>
+          )}
         </Panel>
       )}
       {st.accounts.length === 0 && (
@@ -210,23 +245,7 @@ export default function Accounts() {
       {st.accounts.length === 0 && mode === "none" && (
         <EmptyState icon="wallet" title={s.accEmpty} />
       )}
-      {/* D-217: what you own and what you owe, then each group's accounts — the hierarchy a bank app shows. */}
-      {st.accounts.length > 1 && liabilities > 0 && (
-        <Row gap={Space.sm} style={{ flexWrap: "wrap" }}>
-          <MetricTile
-            label={s.assetsTitle}
-            value={money(assets)}
-            tone="good"
-            testID="accounts.assets"
-          />
-          <MetricTile
-            label={s.debtsTitle}
-            value={money(liabilities)}
-            tone="bad"
-            testID="accounts.liabilities"
-          />
-        </Row>
-      )}
+      {/* D-217/218: groups of accounts under the total. */}
       {groups.map((g, gi) => (
         <View key={g.key} style={{ gap: Space.sm }}>
           <SectionLabel
@@ -241,7 +260,7 @@ export default function Accounts() {
             onAction={() => setManaging((v) => !v)}
             actionID="accounts.manage"
           />
-          <Panel style={{ gap: 0, paddingVertical: Space.xs }}>
+          <Panel kind="list">
             {g.items.map((a, i) => (
               <WatchRow
                 key={a.id}
@@ -284,10 +303,7 @@ export default function Accounts() {
       )}
       {st.transfers.length > 0 && <SectionLabel title={s.accRecent} />}
       {st.transfers.length > 0 && (
-        <Panel
-          testID="accounts.transfers"
-          style={{ gap: 0, paddingVertical: Space.xs }}
-        >
+        <Panel kind="list" testID="accounts.transfers">
           {st.transfers.slice(0, 8).map((t, i) => (
             <WatchRow
               key={t.id}

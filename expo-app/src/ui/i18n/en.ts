@@ -216,6 +216,10 @@ export const en = {
   budOverCount: (n: number) => `Over limit: ${n}`,
   budForecastIncome: (income: string) => `vs income ${income}`,
   budLimits: "Spending limits",
+  wealthRange3: "3M",
+  wealthRange6: "6M",
+  wealthRange12: "1Y",
+  wealthRangeAll: "All",
   wealthHistory: "Net worth over time",
   wealthHistoryEmpty: "One figure is kept each month from when you recorded what you own and owe; the chart appears from the second month.",
   wealthOutlook: "Outlook",
@@ -1199,6 +1203,7 @@ export const en = {
   keyDecimal: "Decimal point",
   // App lock
   appLock: "App lock",
+  showAmounts: "Show amounts",
   hideAmounts: "Hide amounts",
   haptics: "Haptic feedback",
   hapticsHint: "A light tap when you press keys and save.",
