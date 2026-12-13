@@ -25,8 +25,11 @@ export function T({
   testID,
   numberOfLines,
   fit,
+  accessibilityLabel,
 }: {
   children: ReactNode;
+  /** What a screen reader says instead of the drawn text (D-218: an amount drawn in parts). */
+  accessibilityLabel?: string;
   variant?: Variant;
   color?: string;
   muted?: boolean;
@@ -45,7 +48,7 @@ export function T({
   return (
     <Text
       testID={testID}
-      accessibilityLabel={spoken}
+      accessibilityLabel={accessibilityLabel ?? spoken}
       numberOfLines={fit && Platform.OS !== 'web' ? 1 : numberOfLines}
       adjustsFontSizeToFit={fit}
       minimumFontScale={fit ? 0.5 : undefined}
@@ -73,7 +76,7 @@ export function T({
 /** Draw new currency signs (U+20C1 / U+20C3) with their bundled font; system fonts don't have them yet. */
 const SIGN_RE = new RegExp(`([${Object.keys(CURRENCY_SIGN_FONTS).join('')}])`);
 export const HERO_SIGN_SCALE = 0.7;
-function withCurrencySigns(c: ReactNode, weight: 'regular' | 'bold', size?: TextStyle): ReactNode {
+export function withCurrencySigns(c: ReactNode, weight: 'regular' | 'bold', size?: TextStyle): ReactNode {
   if (typeof c === 'string') {
     if (!SIGN_RE.test(c)) return c;
     return c.split(SIGN_RE).map((part, i) =>

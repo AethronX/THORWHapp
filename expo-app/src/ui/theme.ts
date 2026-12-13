@@ -572,6 +572,10 @@ export function richColors(isDark: boolean) {
 export const Fin = {
   /** One corner radius for every card. */
   radius: 20,
+  /** D-218: the inner padding of a screen's main card. */
+  heroPad: 20,
+  /** D-218: one row height in every list. */
+  row: 64,
   /** Inner padding of every card. */
   pad: 16,
   /** Space between blocks inside a card, and between cards. */

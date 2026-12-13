@@ -203,6 +203,18 @@ export const en = {
   budForecast: "Expected by month end",
   budForecastSub: "All spending at today's pace",
   budUpcoming: "Upcoming payments",
+  // D-218: budget/spent/left at a glance, a "today" mark on the bar, and a tag only where a limit needs you.
+  budStatBudget: "Budget",
+  budStatSpent: "Spent",
+  budStatLeft: "Left",
+  budStatOver: "Over",
+  budUsedPct: (pct: string) => `${pct} used`,
+  budPaceMark: (pct: string) => `${pct} of the month gone`,
+  budNearTag: "Near limit",
+  budOverTag: "Over limit",
+  budNearCount: (n: number) => `Near limit: ${n}`,
+  budOverCount: (n: number) => `Over limit: ${n}`,
+  budForecastIncome: (income: string) => `vs income ${income}`,
   budLimits: "Spending limits",
   wealthHistory: "Net worth over time",
   wealthHistoryEmpty: "One figure is kept each month from when you recorded what you own and owe; the chart appears from the second month.",
@@ -1746,6 +1758,12 @@ export const en = {
   // Search & filters
   searchPlaceholder: "Search notes or categories",
   searchScope: (month: string) => `Searching in ${month}`,
+  // D-218: one period at a time on the transactions list.
+  txPeriod: "Period",
+  txPeriodDay: "Today",
+  txPeriodWeek: "This week",
+  txPeriodMonth: "Month",
+  unusualTag: "Unusual",
   filterByCategory: "Filter by category",
   filterAll: "All",
   resultsSummary: (n: number, total: number, sum: string) =>

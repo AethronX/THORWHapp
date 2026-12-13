@@ -148,10 +148,10 @@ export function RichCategories() {
       <Row gap={Space.md} style={{ alignItems: 'center' }}>
         <Donut
           size={140}
-          thickness={16}
+          thickness={18}
           slices={rows.map((r) => ({ value: r.value, color: r.color }))}
-          centerTop={money(total)}
-          centerBottom={s.richTotal}
+          caption={s.richTotal}
+          amount={money(total)}
           label={say(`${s.richCategories}: ${rows.map((r) => `${r.label} ${pct1(r.value / total)}`).join(s.listSep)}`)}
           testID="rich.donut"
         />

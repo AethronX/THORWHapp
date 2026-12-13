@@ -32,7 +32,7 @@ import { labelsFor, referenceFor, trendData, type TrendView, valuesFor, viewsFor
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatAxis, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
-import { Fin, finColors, IconSize, Palette, Radii, Space } from '../../ui/theme';
+import { Fin, finColors, IconSize, Palette, Radii, richColors, Space } from '../../ui/theme';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
   ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
@@ -100,11 +100,12 @@ export default function Analytics() {
   // Current month: compare spending with the same days of last month.
   const prevSpent = st.previousSamePeriodExpensesMinor ?? prev?.expensesMinor ?? 0;
   const slices = categoryBreakdown(spends(st));
-  // D-093: colour by rank; the "rest" slice is a quiet neutral.
+  // D-093: colour by rank; the "rest" slice is a quiet neutral. D-218: the same five ring colours as the home donut.
+  const ringColors = richColors(p.dark).donut;
   const sliceColor = (id: number | null) => {
     if (id == null) return p.dataOther;
     const i = slices.findIndex((x) => x.categoryId === id);
-    return p.data[Math.min(Math.max(i, 0), p.data.length - 1)];
+    return ringColors[Math.min(Math.max(i, 0), ringColors.length - 1)];
   };
   const sliceLabel = (id: number | null) => {
     if (id == null) return s.otherSlice;
@@ -306,9 +307,10 @@ export default function Analytics() {
             <View style={{ alignItems: 'center' }}>
               <Donut
                 testID="analytics.donut"
+                size={216}
                 slices={slices.map((x) => ({ value: x.amountMinor, color: sliceColor(x.categoryId) }))}
-                centerTop={s.expenses}
-                centerBottom={money(spent)}
+                caption={s.expenses}
+                amount={money(spent)}
                 label={slices.map((x) => `${sliceLabel(x.categoryId)} ${formatPercent(x.share)}`).join(s.listSep)}
               />
             </View>

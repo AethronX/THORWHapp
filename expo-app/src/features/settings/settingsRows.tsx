@@ -4,24 +4,54 @@ import { useController, useUi } from '../../ui/AppContext';
 import { Icon, type IconName, Row, runGuarded, T, Toggle } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { authenticate, canUseLock } from '../../ui/lock';
-import { IconSize, MIN_TAP, Radii, Space, Fixed } from '../../ui/theme';
+import { Fin, IconSize, MIN_TAP, Radii, Space, Fixed } from '../../ui/theme';
 import { RowBadge } from '../../ui/premium';
 
-export function NavRow({ icon, label, hint, onPress, testID }: { icon: IconName; label: string; /** One quiet line under the label: what is behind the row. */ hint?: string; onPress: () => void; testID?: string }) {
+export function NavRow({
+  icon,
+  label,
+  hint,
+  value,
+  quiet,
+  onPress,
+  testID,
+}: {
+  icon: IconName;
+  label: string;
+  /** One line under the label: what is behind the row. */
+  hint?: string;
+  /** A short current value shown before the chevron (D-218), e.g. the last backup date. */
+  value?: string;
+  /** D-218: keep the hint for screen readers only, so a list of doors stays one line each. */
+  quiet?: boolean;
+  onPress: () => void;
+  testID?: string;
+}) {
   const { p, s } = useUi();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={hint ? `${label}${s.listSep}${hint}` : label} onPress={onPress} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={[label, value, hint].filter(Boolean).join(s.listSep)}
+      onPress={onPress}
+      style={{ minHeight: Fin.row, justifyContent: 'center' }}
+    >
       <Row gap={Space.md}>
         {/* D-216: the watchlist's mint badge, as on every list in the app. */}
         <RowBadge icon={icon} />
         <View style={{ flex: 1 }}>
           <T variant="subtitle">{label}</T>
-          {hint ? (
+          {hint && !quiet ? (
             <T variant="small" muted>
               {hint}
             </T>
           ) : null}
         </View>
+        {value ? (
+          <T variant="small" muted numberOfLines={1} style={{ maxWidth: '42%' }}>
+            {value}
+          </T>
+        ) : null}
         <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
       </Row>
     </Pressable>
@@ -64,18 +94,40 @@ export function Segmented<V extends string>({ value, options, onChange, testID }
   );
 }
 
-export function ToggleRow({ icon, label, hint, value, onChange, testID, disabled }: { icon: IconName; label: string; hint: string; value: boolean; onChange: (v: boolean) => void; testID: string; disabled?: boolean }) {
+export function ToggleRow({
+  icon,
+  label,
+  hint,
+  quiet,
+  value,
+  onChange,
+  testID,
+  disabled,
+}: {
+  icon: IconName;
+  label: string;
+  hint: string;
+  /** D-218: the hint is read out but not shown. */
+  quiet?: boolean;
+  value: boolean;
+  onChange: (v: boolean) => void;
+  testID: string;
+  disabled?: boolean;
+}) {
+  const { s } = useUi();
   return (
-    <Row gap={Space.md}>
+    <Row gap={Space.md} style={{ minHeight: Fin.row }}>
       {/* D-217: the same badge as every list row, so a switch row lines up with a door row. */}
       <RowBadge icon={icon} />
       <View style={{ flex: 1, gap: Space.xxs }}>
         <T variant="subtitle">{label}</T>
-        <T variant="small" muted>
-          {hint}
-        </T>
+        {quiet ? null : (
+          <T variant="small" muted>
+            {hint}
+          </T>
+        )}
       </View>
-      <Toggle testID={testID} value={value} onValueChange={onChange} accessibilityLabel={label} disabled={disabled} />
+      <Toggle testID={testID} value={value} onValueChange={onChange} accessibilityLabel={quiet ? `${label}${s.listSep}${hint}` : label} disabled={disabled} />
     </Row>
   );
 }

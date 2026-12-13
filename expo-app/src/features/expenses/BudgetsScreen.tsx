@@ -1,16 +1,19 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { HeroHeader } from '../../ui/heroBand';
 
 import type { Category } from '../../domain/models';
-import { budgetOutlooks, cycleDate, incomeTotal, monthEndForecast, safeToSpend, spends, totalBudget, upcoming } from '../../state/selectors';
+import { daysInMonth } from '../../core/dates';
+import { paceDay } from '../../core/cycle';
+import { budgetOutlooks, cycleDate, incomeTotal, isViewingCurrentMonth, monthEndForecast, safeToSpend, spends, totalBudget, upcoming } from '../../state/selectors';
+import { Amount } from '../../ui/amount';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { Icon, ProgressBar, Row, runGuarded, Screen, T } from '../../ui/components';
+import { ProgressBar, Row, runGuarded, Screen, T } from '../../ui/components';
 import { categoryIcon, categoryLabel, formatDayShort } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
-import { MetricTile, Panel, pct1, RowBadge, SectionLabel, Ticker, type Tone, toneColors, WatchRow } from '../../ui/premium';
-import { IconSize, Space } from '../../ui/theme';
+import { MetricTile, Panel, pct1, RowBadge, SectionLabel, StatusTag, Ticker, type Tone, toneColors, WatchRow } from '../../ui/premium';
+import { Space } from '../../ui/theme';
 
 /** Green under 80 % of the limit, gold from 80 %, red past it: the bar, the pill and the figure agree. */
 const toneOf = (used: number): Tone => (used > 1 ? 'bad' : used >= 0.8 ? 'gold' : 'good');
@@ -46,6 +49,20 @@ export default function Budgets() {
   const safe = safeToSpend(st);
   const income = incomeTotal(st);
   const due = upcoming(st);
+  // D-218: how far through the month today is — a fact, not a forecast — drawn as a mark on the bar.
+  const pd = paceDay(st.today, st.cycleStart);
+  const elapsed = isViewingCurrentMonth(st) ? Math.min(1, pd.day / daysInMonth(pd.year, pd.month)) : null;
+  const usedOf = (cat: Category) => {
+    const limit = st.budgets.get(cat.id) ?? 0;
+    const spent = spentBy.get(cat.id) ?? 0;
+    return limit > 0 ? spent / limit : spent > 0 ? 2 : 0;
+  };
+  const isOver = (cat: Category) => (spentBy.get(cat.id) ?? 0) > (st.budgets.get(cat.id) ?? 0);
+  const overN = limited.filter(isOver).length;
+  const nearN = limited.filter((x) => !isOver(x) && toneOf(usedOf(x)) === 'gold').length;
+  // Limits that need you come first: over, then near, then the rest in their usual order.
+  const rank = (cat: Category) => (isOver(cat) ? 0 : toneOf(usedOf(cat)) === 'gold' ? 1 : 2);
+  const ordered = [...limited].sort((a, b) => rank(a) - rank(b));
 
   const editor = (cat: Category, limit: number | undefined) => (
     <AmountEditor
@@ -68,7 +85,7 @@ export default function Budgets() {
       {/* D-128: a tab now, so it opens on the green band like every tab. */}
       <HeroHeader title={s.budgetsScreenTitle} overlap={st.budgets.size > 0} />
       {st.budgets.size > 0 && (
-        <Panel testID="budgets.summary">
+        <Panel kind="hero" testID="budgets.summary">
           <Ticker
             caption={left >= 0 ? s.budLeftCaption : s.budOverCaption}
             minor={Math.abs(left)}
@@ -76,31 +93,66 @@ export default function Budgets() {
             tone={tone}
             color={left < 0 ? bad : undefined}
             below={
-              // Two texts, not one string: a percentage after two amounts reorders itself in Arabic.
-              <Row gap={Space.sm} style={{ justifyContent: 'space-between' }}>
-                <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
-                  {s.budSpentOf(money(spentLimited), money(total))}
-                </T>
-                <T variant="label" muted testID="budgets.used">
-                  {pct1(used)}
-                </T>
-              </Row>
+              overN + nearN > 0 ? (
+                <Row gap={Space.xs} style={{ flexWrap: 'wrap' }} testID="budgets.status">
+                  {overN > 0 && <StatusTag text={s.budOverCount(overN)} tone="bad" icon="error" />}
+                  {nearN > 0 && <StatusTag text={s.budNearCount(nearN)} tone="gold" icon="warning" />}
+                </Row>
+              ) : undefined
             }
           />
-          <ProgressBar value={used} tone={barOf(tone)} label={`${s.monthlyLimit}: ${money(total)}`} />
+          <View style={{ gap: Space.xs }}>
+            <View>
+              <ProgressBar value={used} tone={barOf(tone)} label={`${s.monthlyLimit}: ${money(total)}`} />
+              {elapsed != null && (
+                <View
+                  testID="budgets.pace"
+                  accessible
+                  accessibilityLabel={s.budPaceMark(pct1(elapsed))}
+                  style={{ position: 'absolute', top: -3, bottom: -3, width: 2, borderRadius: 1, start: `${Math.round(elapsed * 1000) / 10}%`, backgroundColor: p.onSurface }}
+                />
+              )}
+            </View>
+            {/* Two texts, not one string: a percentage after words reorders itself in Arabic. */}
+            <Row gap={Space.sm} style={{ justifyContent: 'space-between' }}>
+              <T variant="small" muted testID="budgets.used">
+                {s.budUsedPct(pct1(used))}
+              </T>
+              {elapsed != null && (
+                <T variant="small" muted>
+                  {s.budPaceMark(pct1(elapsed))}
+                </T>
+              )}
+            </Row>
+          </View>
+          {/* Budget, spent, left: the three numbers people look for, in one row, split by hairlines. */}
+          <Row testID="budgets.stats" style={{ alignItems: 'stretch', borderTopWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingTop: Space.md }}>
+            {[
+              [s.budStatBudget, total, undefined],
+              [s.budStatSpent, spentLimited, undefined],
+              [left >= 0 ? s.budStatLeft : s.budStatOver, Math.abs(left), left < 0 ? bad : undefined],
+            ].map(([label, minor, color], i) => (
+              <View key={String(label)} style={{ flex: 1, gap: 2, alignItems: 'center', borderStartWidth: i > 0 ? StyleSheet.hairlineWidth : 0, borderColor: p.outline }}>
+                <T variant="small" muted numberOfLines={1}>
+                  {label as string}
+                </T>
+                <Amount text={money(minor as number)} size="small" color={color as string | undefined} />
+              </View>
+            ))}
+          </Row>
         </Panel>
       )}
       {/* D-217: the forecasts that already exist, where limits are managed: the month's end at today's pace, and what a day can take. */}
       {(forecast != null || safe) && (
         <Row gap={Space.sm} style={{ flexWrap: 'wrap', alignItems: 'stretch' }} testID="budgets.outlook">
-          {forecast != null && <MetricTile label={s.budForecast} value={money(forecast)} sub={s.budForecastSub} tone={income > 0 && forecast > income ? 'bad' : 'neutral'} testID="budgets.forecast" />}
+          {forecast != null && <MetricTile label={s.budForecast} value={money(forecast)} sub={income > 0 ? s.budForecastIncome(money(income)) : s.budForecastSub} tone={income > 0 && forecast > income ? 'bad' : 'neutral'} testID="budgets.forecast" />}
           {safe && <MetricTile label={s.safeTitle} value={money(safe.perDayMinor)} sub={safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)} tone={safe.perDayMinor > 0 ? 'neutral' : 'bad'} testID="budgets.safe" />}
         </Row>
       )}
       {limited.length > 0 && <SectionLabel title={s.budLimits} />}
       {limited.length > 0 && (
-        <Panel testID="budgets.list" style={{ gap: 0, paddingVertical: Space.xs }}>
-          {limited.map((cat, i) => {
+        <Panel kind="list" testID="budgets.list">
+          {ordered.map((cat, i) => {
             const limit = st.budgets.get(cat.id) ?? 0;
             if (editing === cat.id) return <View key={cat.id} style={{ paddingVertical: Space.sm }}>{editor(cat, limit)}</View>;
             const spent = spentBy.get(cat.id) ?? 0;
@@ -127,19 +179,23 @@ export default function Budgets() {
                   </T>
                 }
               >
-                {/* D-217: one bar and one quiet line — the bar's colour carries the state; no pill. */}
+                {/* D-217: one bar and one quiet line. D-218: a tag only where the limit needs you — near (80 %+) or over. */}
                 <ProgressBar value={u} tone={barOf(t)} height={6} />
-                <T variant="small" muted numberOfLines={1}>
-                  {s.budgetUsage(money(spent), money(limit))}
-                </T>
+                <Row gap={Space.sm} style={{ justifyContent: 'space-between' }}>
+                  <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
+                    {s.budgetUsage(money(spent), money(limit))}
+                  </T>
+                  {over ? (
+                    <StatusTag text={s.budOverTag} tone="bad" icon="error" testID={`budget.status.${cat.id}`} />
+                  ) : t === 'gold' ? (
+                    <StatusTag text={s.budNearTag} tone="gold" icon="warning" testID={`budget.status.${cat.id}`} />
+                  ) : null}
+                </Row>
                 {o?.status === 'willExceed' && (
-                  // D-217: a small amber mark carries the alert; the sentence stays quiet.
-                  <Row gap={Space.xs}>
-                    <Icon name="warning" size={IconSize.sm} color={p.warning} />
-                    <T variant="small" muted testID={`budget.outlook.${cat.id}`} style={{ flexShrink: 1 }}>
-                      {s.budgetRunout(formatDayShort(cycleDate(st, o.day), st.locale))}
-                    </T>
-                  </Row>
+                  // D-218: the tag above carries the alert; the run-out date stays one quiet sentence.
+                  <T variant="small" muted testID={`budget.outlook.${cat.id}`}>
+                    {s.budgetRunout(formatDayShort(cycleDate(st, o.day), st.locale))}
+                  </T>
                 )}
                 {o?.status === 'within' && (
                   <T variant="small" muted testID={`budget.outlook.${cat.id}`}>
@@ -155,7 +211,7 @@ export default function Budgets() {
       {due.length > 0 && (
         <>
           <SectionLabel title={s.budUpcoming} />
-          <Panel testID="budgets.upcoming" style={{ gap: 0, paddingVertical: Space.xs }}>
+          <Panel kind="list" testID="budgets.upcoming">
             {due.map((u, i) => {
               const cat = u.categoryId != null ? st.categoriesById.get(u.categoryId) : undefined;
               return (
@@ -183,7 +239,7 @@ export default function Budgets() {
         </View>
       )}
       {open.length > 0 && (
-        <Panel testID="budgets.open" style={{ gap: 0, paddingVertical: Space.xs }}>
+        <Panel kind="list" testID="budgets.open">
           {open.map((cat, i) =>
             editing === cat.id ? (
               <View key={cat.id} style={{ paddingVertical: Space.sm }}>

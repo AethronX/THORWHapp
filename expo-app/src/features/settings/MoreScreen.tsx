@@ -2,17 +2,19 @@ import { Features } from '../../domain/features';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { dayToDate } from '../../core/dates';
+import { dayFromDate, dayToDate } from '../../core/dates';
+import type { ThemeMode } from '../../state/appController';
 import { backupIsDue } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Button, Card, Row, runGuarded, Screen, T } from '../../ui/components';
+import { formatDate } from '../../ui/format';
 import { HeroHeader } from '../../ui/heroBand';
-import { SectionLabel } from '../../ui/premium';
-import { MIN_TAP, Space } from '../../ui/theme';
+import { Panel, RowBadge, SectionLabel } from '../../ui/premium';
+import { Fin, MIN_TAP, Space } from '../../ui/theme';
 import { runJsonBackup } from './exportData';
-import { NavRow, ToggleRow, useLockToggle } from './settingsRows';
+import { NavRow, Segmented, ToggleRow, useLockToggle } from './settingsRows';
 
 /**
  * «ملفك» (D-128): the fifth tab. Every page that is not a tab, in three
@@ -39,31 +41,58 @@ export default function More() {
           <Button label={s.backupNow} icon="check" onPress={() => runGuarded(async () => void (await runJsonBackup(c, s.exportTitle)), s.errGeneric)} testID="more.backup.now" />
         </Card>
       )}
-      {/* D-217: four named groups — your money, tools, privacy & security, personalisation. */}
+      {/* D-217: four named groups — your money, tools, privacy & security, personalisation.
+          D-218: one list card per group, every row the same height, hints read out instead of shown. */}
       <SectionLabel title={s.profMoney} testID="more.group.money" />
-      <Card>
+      <Panel kind="list">
         <NavRow icon="wallet" label={s.budgetsScreenTitle} onPress={go('/budgets')} testID="more.budgets" />
         <NavRow icon="goals" label={s.navGoals} onPress={go('/goals')} testID="more.goals" />
         <NavRow icon="summary" label={s.summaryTitle} onPress={go('/summary')} testID="more.summary" />
         <NavRow icon="coins" label={s.wealthOpen} onPress={go('/wealth')} testID="more.wealth" />
         <NavRow icon="repeat" label={s.fixedTitle} onPress={go('/recurring')} testID="more.recurring" />
-        <NavRow icon="calendar" label={s.commitTitle} hint={s.commitMoreHint} onPress={go('/commitments')} testID="more.commitments" />
-      </Card>
+        <NavRow icon="calendar" label={s.commitTitle} hint={s.commitMoreHint} quiet onPress={go('/commitments')} testID="more.commitments" />
+      </Panel>
       <SectionLabel title={s.profTools} testID="more.group.tools" />
-      <Card>
-        <NavRow icon="sparkle" label={s.autoTitle} hint={s.autoMoreHint} onPress={go('/auto')} testID="more.auto" />
+      <Panel kind="list">
+        <NavRow icon="sparkle" label={s.autoTitle} hint={s.autoMoreHint} quiet onPress={go('/auto')} testID="more.auto" />
         <NavRow icon="message" label={s.askTitle} onPress={go('/ask')} testID="more.ask" />
-        <NavRow icon="catOther" label={s.categories} hint={s.categoriesMoreHint} onPress={go('/categories')} testID="more.categories" />
-      </Card>
+        <NavRow icon="catOther" label={s.categories} hint={s.categoriesMoreHint} quiet onPress={go('/categories')} testID="more.categories" />
+      </Panel>
       <SectionLabel title={s.profPrivacy} testID="more.group.privacy" />
-      <Card>
-        <ToggleRow icon="eyeOff" label={s.hideAmounts} hint={s.hideAmountsHint} value={st.hideAmounts} onChange={(v) => runGuarded(() => c.setHideAmounts(v), s.errGeneric)} testID="more.hideAmounts" />
-        <ToggleRow icon="fingerprint" label={s.appLock} hint={s.appLockHint} value={st.appLock} onChange={toggleLock} testID="more.appLock" />
-      </Card>
+      <Panel kind="list">
+        <ToggleRow icon="eyeOff" label={s.hideAmounts} hint={s.hideAmountsHint} quiet value={st.hideAmounts} onChange={(v) => runGuarded(() => c.setHideAmounts(v), s.errGeneric)} testID="more.hideAmounts" />
+        <ToggleRow icon="fingerprint" label={s.appLock} hint={s.appLockHint} quiet value={st.appLock} onChange={toggleLock} testID="more.appLock" />
+        <NavRow
+          icon="download"
+          label={s.backupNow}
+          value={st.lastBackupAt ? formatDate(dayFromDate(new Date(st.lastBackupAt)), st.locale) : s.backupNever}
+          onPress={() => runGuarded(async () => void (await runJsonBackup(c, s.exportTitle)), s.errGeneric)}
+          testID="more.backupRow"
+        />
+      </Panel>
       <SectionLabel title={s.profPersonal} testID="more.group.personal" />
-      <Card>
-        <NavRow icon="settings" label={s.navSettings} hint={s.profPersonalHint} onPress={go('/settings')} testID="more.settings" />
-      </Card>
+      <Panel kind="list">
+        {/* D-218: appearance one tap away, the same control as in Settings. */}
+        <View style={{ minHeight: Fin.row, justifyContent: 'center', gap: Space.sm, paddingVertical: Space.sm }}>
+          <Row gap={Space.md}>
+            <RowBadge icon={p.dark ? 'moon' : 'sun'} />
+            <T variant="subtitle" style={{ flex: 1 }}>
+              {s.theme}
+            </T>
+          </Row>
+          <Segmented<ThemeMode>
+            testID="more.theme"
+            value={st.themeMode}
+            options={[
+              ['light', s.themeLight],
+              ['dark', s.themeDark],
+              ['system', s.themeSystem],
+            ]}
+            onChange={(m) => runGuarded(() => c.setThemeMode(m), s.errGeneric)}
+          />
+        </View>
+        <NavRow icon="settings" label={s.navSettings} hint={s.profPersonalHint} quiet onPress={go('/settings')} testID="more.settings" />
+      </Panel>
       <Pressable testID="more.advanced" accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore((v) => !v)} style={{ minHeight: MIN_TAP, justifyContent: 'center' }}>
         <Row gap={Space.xs} style={{ justifyContent: 'center' }}>
           <T variant="label" color={p.primary}>

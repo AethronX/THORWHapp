@@ -280,10 +280,13 @@ export function FloatingTabBar({
                   height: TAB_BAR_HEIGHT,
                   alignItems: "center",
                   justifyContent: "center",
+                  // D-218: the one filled circle on the bar — adding is the main action.
+                  backgroundColor: p.primary,
+                  borderColor: p.primary,
                 },
               ]}
             >
-              <Cross color={p.onSurface} open={false} />
+              <Cross color={p.onPrimary} open={false} />
             </Shape>
           </PressScale>
         </View>

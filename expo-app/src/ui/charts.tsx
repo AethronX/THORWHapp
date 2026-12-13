@@ -3,17 +3,19 @@
  * Rules (dataviz best practice + docs/DESIGN_SYSTEM.md):
  * - Every chart has a text equivalent (accessibilityLabel + visible legend
  *   with values) — colour is never the only carrier of meaning.
- * - Thin gaps between donut slices so adjacent colours never touch.
- * - Bars start at zero; no 3-D, no gradients, no decoration.
+ * - Clear gaps between donut slices so adjacent colours never touch.
+ * - Bars start at zero. The one exception to "no gradients": the donut's soft tube light (D-218, owner's
+ *   reference), which never changes a slice's hue.
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Animated, I18nManager, PanResponder, Pressable, View } from 'react-native';
-import Svg, { Circle, G, Line, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { Amount } from './amount';
 import { useUi } from './AppContext';
 import { T } from './components';
 import { useCountUp, useDrawIn, useReducedMotion } from './motion';
-import { heatFill, heatText, Radii, Space } from './theme';
+import { Fixed, heatFill, heatText, Radii, Space } from './theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -21,13 +23,39 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 // Donut
 // -----------------------------------------------------------------------------
 
+/**
+ * D-218: how much of the ring each slice gets. Slices keep their true share, except that one too small to
+ * see is raised to `minLen` (a round bead) and the others shrink in proportion to make room. The exact
+ * shares stay in the legend and the screen-reader label, so nothing is lost.
+ */
+export function ringLengths(values: number[], circumference: number, minLen: number): number[] {
+  const total = values.reduce((a, v) => a + Math.max(0, v), 0);
+  if (values.length === 0 || total <= 0) return [];
+  if (values.length * minLen >= circumference) return values.map(() => circumference / values.length);
+  const raised = new Set<number>();
+  let out = values.map((v) => (Math.max(0, v) / total) * circumference);
+  for (let pass = 0; pass < values.length; pass++) {
+    const small = out.map((l, i) => (l < minLen && !raised.has(i) ? i : -1)).filter((i) => i >= 0);
+    if (small.length === 0) break;
+    small.forEach((i) => raised.add(i));
+    const free = circumference - raised.size * minLen;
+    const freeTotal = values.reduce((a, v, i) => (raised.has(i) ? a : a + Math.max(0, v)), 0);
+    out = values.map((v, i) => (raised.has(i) ? minLen : freeTotal > 0 ? (Math.max(0, v) / freeTotal) * free : 0));
+  }
+  return out;
+}
+
+/**
+ * D-218 (owner's reference): a thick ring of rounded segments with clear gaps between them, each lit like
+ * a soft tube, and the total in the middle. A slice too small to draw as an arc becomes a round bead.
+ */
 export function Donut({
   slices,
-  size = 168,
-  thickness = 22,
+  size = 200,
+  thickness,
   label,
-  centerTop,
-  centerBottom,
+  caption,
+  amount,
   testID,
 }: {
   slices: { value: number; color: string }[];
@@ -35,68 +63,87 @@ export function Donut({
   thickness?: number;
   /** Full text description for screen readers. */
   label: string;
-  centerTop?: string;
-  centerBottom?: string;
+  /** Small muted line in the middle (what the total is). */
+  caption?: string;
+  /** The total, already formatted with `money()`. */
+  amount?: string;
   testID?: string;
 }) {
   const { p } = useUi();
-  const r = (size - thickness) / 2;
+  const t = thickness ?? Math.round(size * 0.13);
+  const r = (size - t) / 2;
   const c = 2 * Math.PI * r;
-  const total = slices.reduce((a, s) => a + s.value, 0);
-  const gap = slices.length > 1 ? 2.5 : 0; // px of circumference between slices
-  const draw = useDrawIn(800);
-  let offset = 0;
+  const mid = size / 2;
+  const parts = slices.filter((x) => x.value > 0);
+  const gap = parts.length > 1 ? Math.max(4, t * 0.42) : 0;
+  const lengths = parts.length > 1 ? ringLengths(parts.map((x) => x.value), c, t + gap) : parts.map(() => c);
+  // One id per ring so two rings on a screen never share a gradient.
+  const id = `tube${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const inner = (r - t / 2) / mid;
+  const draw = useDrawIn(700);
+  const whole = parts.length === 1;
+  const arcs = parts.map((x, i) => {
+    const start = lengths.slice(0, i).reduce((a, l) => a + l, 0);
+    // Round caps add t/2 at each end, so the dash is shorter by t (plus the gap); a tiny one is a bead.
+    const dash = whole ? c : Math.max(0.1, lengths[i] - gap - t);
+    const offset = whole ? 0 : start + gap / 2 + t / 2;
+    return { key: i, color: x.color, dash, offset };
+  });
+  const ring = (stroke: string, key: string) =>
+    arcs.map((a) => (
+      <Circle
+        key={`${key}${a.key}`}
+        cx={mid}
+        cy={mid}
+        r={r}
+        stroke={stroke === 'own' ? a.color : stroke}
+        strokeWidth={t}
+        fill="none"
+        strokeDasharray={`${a.dash} ${c - a.dash}`}
+        strokeDashoffset={-a.offset}
+        strokeLinecap={whole ? 'butt' : 'round'}
+      />
+    ));
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label} testID={testID} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={p.surfaceMuted} strokeWidth={thickness} fill="none" />
-          {total > 0 &&
-            slices.map((s, i) => {
-              const len = (s.value / total) * c;
-              const dash = Math.max(0, len - gap);
-              const el = (
-                <Circle
-                  key={i}
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={r}
-                  stroke={s.color}
-                  strokeWidth={thickness}
-                  fill="none"
-                  strokeDasharray={`${dash} ${c - dash}`}
-                  strokeDashoffset={-offset}
-                  strokeLinecap="butt"
-                />
-              );
-              offset += len;
-              return el;
-            })}
-          {/* Sweep-in: a cover in the card colour retreats clockwise. */}
-          <AnimatedCircle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            stroke={p.surface}
-            strokeWidth={thickness + 2}
-            fill="none"
-            strokeDasharray={`${c} ${c}`}
-            strokeDashoffset={draw.interpolate({ inputRange: [0, 1], outputRange: [0, -c] })}
-          />
-        </G>
-      </Svg>
-      {/* Craft audit: the label stays inside the hole — a large total shrinks (native) or wraps (web) instead of running over the ring. */}
-      <View style={{ maxWidth: (r - thickness / 2) * 2 * 0.86, alignItems: 'center' }}>
-        {centerTop ? (
-          <T variant="small" muted center>
-            {centerTop}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          opacity: draw,
+          transform: [{ rotate: draw.interpolate({ inputRange: [0, 1], outputRange: ['-24deg', '0deg'] }) }, { scale: draw.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }],
+        }}
+      >
+        <Svg width={size} height={size}>
+          <Defs>
+            {/* Across the band: a little darker at both edges and lighter just inside the middle, so each segment reads as raised. */}
+            <RadialGradient id={`${id}a`} cx={mid} cy={mid} r={mid} fx={mid} fy={mid} gradientUnits="userSpaceOnUse">
+              <Stop offset={inner} stopColor={Fixed.black} stopOpacity={p.dark ? 0.28 : 0.14} />
+              <Stop offset={inner + (1 - inner) * 0.42} stopColor={Fixed.white} stopOpacity={p.dark ? 0.2 : 0.26} />
+              <Stop offset={1} stopColor={Fixed.black} stopOpacity={p.dark ? 0.32 : 0.18} />
+            </RadialGradient>
+            {/* Light from above: the ring is turned -90°, so local +x points up on screen. */}
+            <LinearGradient id={`${id}b`} x1={size} y1={mid} x2={0} y2={mid} gradientUnits="userSpaceOnUse">
+              <Stop offset={0} stopColor={Fixed.white} stopOpacity={0.16} />
+              <Stop offset={0.55} stopColor={Fixed.white} stopOpacity={0} />
+              <Stop offset={1} stopColor={Fixed.black} stopOpacity={p.dark ? 0.18 : 0.1} />
+            </LinearGradient>
+          </Defs>
+          <G rotation={-90} origin={`${mid}, ${mid}`}>
+            {parts.length === 0 ? <Circle cx={mid} cy={mid} r={r} stroke={p.surfaceMuted} strokeWidth={t} fill="none" /> : null}
+            {ring('own', 'c')}
+            {ring(`url(#${id}a)`, 'a')}
+            {ring(`url(#${id}b)`, 'b')}
+          </G>
+        </Svg>
+      </Animated.View>
+      {/* The label stays inside the hole — a large total shrinks (native) or wraps (web) instead of running over the ring. */}
+      <View style={{ maxWidth: (r - t / 2) * 2 * 0.84, alignItems: 'center', gap: 2 }}>
+        {caption ? (
+          <T variant="small" muted center numberOfLines={1}>
+            {caption}
           </T>
         ) : null}
-        {centerBottom ? (
-          <T variant={centerBottom.length > 12 ? 'label' : 'amount'} center fit>
-            {centerBottom}
-          </T>
-        ) : null}
+        {amount ? <Amount text={amount} size={size >= 180 ? 'section' : 'row'} /> : null}
       </View>
     </View>
   );
@@ -233,7 +280,7 @@ export function LegendRow({ color, label, value, share }: { color: string; label
   return (
     <View style={{ gap: Space.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm }}>
-        <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: color }} />
+        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
         <View style={{ flex: 1 }}>
           <T>{label}</T>
         </View>

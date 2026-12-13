@@ -5,11 +5,12 @@ import { Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 
 import { addDays, compareDays, type Day, dayToDate } from '../../core/dates';
 import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
-import { expenseTotal, incomeTotal } from '../../state/selectors';
+import { expenseTotal, incomeTotal, isViewingCurrentMonth, unusual } from '../../state/selectors';
+import { Amount } from '../../ui/amount';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Button, CategoryBadge, Chip, EmptyState, Icon, KeyboardAware, READABLE_WIDTH, Row, T } from '../../ui/components';
 import { Sparkline } from '../../ui/lineChart';
-import { Delta, Panel, RowBadge, Ticker } from '../../ui/premium';
+import { Delta, Panel, RangeTabs, RowBadge, StatusTag, Ticker } from '../../ui/premium';
 import { trendData } from '../../ui/trendData';
 import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth } from '../../ui/format';
 import { Fin, Fonts, IconSize, MIN_TAP, Nav, Radii, richColors, Space } from '../../ui/theme';
@@ -39,14 +40,20 @@ export default function Expenses() {
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [filters, setFilters] = useState(false);
+  // D-218: today, this week (from Sunday, the Gulf work week) or the whole month — only for the month you are in.
+  const [period, setPeriod] = useState<'day' | 'week' | 'month'>('month');
+  const live = isViewingCurrentMonth(st);
+  const span = live ? period : 'month';
+  const from = span === 'day' ? st.today : span === 'week' ? addDays(st.today, -dayToDate(st.today).getDay()) : null;
+  const odd = unusual(st);
 
   const nameOf = (id: number) => {
     const c = st.categoriesById.get(id);
     return c ? categoryLabel(c, s) : '';
   };
   const filter = { query, categoryId };
-  const filtering = isFiltering(filter);
-  const shown = filterExpenses(st.expenses, filter, nameOf);
+  const filtering = isFiltering(filter) || from != null;
+  const shown = filterExpenses(st.expenses, filter, nameOf).filter((e) => from == null || compareDays(e.date, from) >= 0);
   const shownTotal = shown.reduce((t, e) => t + e.amountMinor, 0);
   // Categories that have expenses this month, biggest first (chips and the summary bar).
   const byCat = [...st.expenses.reduce((m, e) => m.set(e.categoryId, (m.get(e.categoryId) ?? 0) + e.amountMinor), new Map<number, number>())].sort((a, b) => b[1] - a[1]);
@@ -54,6 +61,7 @@ export default function Expenses() {
   const clear = () => {
     setQuery('');
     setCategoryId(null);
+    setPeriod('month');
   };
 
   // Rows arrive newest first; consecutive rows of the same day form a section.
@@ -178,11 +186,32 @@ export default function Expenses() {
                       <Icon name="clear" size={IconSize.lg} color={p.onSurfaceMuted} />
                     </Pressable>
                   )}
+                  {/* D-136: category filters wait behind one key; D-218: the key sits inside the search bar. */}
+                  <Pressable
+                    testID="expenses.filterToggle"
+                    accessibilityRole="button"
+                    accessibilityLabel={s.filterByCategory}
+                    accessibilityState={{ expanded: filters || categoryId != null }}
+                    onPress={() => setFilters((v) => !v || categoryId != null)}
+                    hitSlop={8}
+                    style={{ width: MIN_TAP - 8, height: MIN_TAP - 8, borderRadius: Radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: filters || categoryId != null ? k.iconMint : 'transparent' }}
+                  >
+                    <Icon name="catOther" size={IconSize.lg} weight="regular" color={filters || categoryId != null ? k.onIconMint : p.onSurfaceMuted} />
+                  </Pressable>
                 </Row>
-                {/* D-136: category filters wait behind one button; search stays in view. */}
-                {!filters && categoryId == null ? (
-                  <Button size="sm" kind="text" label={s.filterByCategory} onPress={() => setFilters(true)} testID="expenses.filterToggle" style={{ alignSelf: 'flex-start' }} />
-                ) : (
+                {live && (
+                  <RangeTabs
+                    value={period}
+                    options={[
+                      ['day', s.txPeriodDay],
+                      ['week', s.txPeriodWeek],
+                      ['month', s.txPeriodMonth],
+                    ]}
+                    onChange={setPeriod}
+                    testID="expenses.period"
+                  />
+                )}
+                {!filters && categoryId == null ? null : (
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -245,9 +274,10 @@ export default function Expenses() {
               accessibilityHint={s.edit}
               onPress={() => router.push(`/expense/${e.id}`)}
               style={({ pressed }) => ({
-                minHeight: MIN_TAP,
+                minHeight: Fin.row,
+                justifyContent: 'center',
                 paddingHorizontal: Fin.pad,
-                paddingVertical: Space.md,
+                paddingVertical: Space.sm,
                 // Glass rows (D-072): one frosted group per day.
                 backgroundColor: pressed ? p.surfaceMuted : k.cardTop,
                 borderColor: k.cardBorder,
@@ -272,11 +302,11 @@ export default function Expenses() {
                       {name}
                     </T>
                   ) : null}
+                  {/* D-218: the one expense far above its usual amount gets a quiet mark, as the home card says. */}
+                  {odd?.expense.id === e.id ? <StatusTag text={s.unusualTag} tone="gold" icon="warning" testID="expense.unusual" /> : null}
                 </View>
                 {/* D-217: charcoal, not red — every row here is spending; red is kept for what needs attention. */}
-                <T variant="amount" style={{ fontFamily: Fonts.bold }}>
-                  {money(e.amountMinor)}
-                </T>
+                <Amount text={money(e.amountMinor)} size="row" fit={false} />
               </Row>
             </Pressable>
           );

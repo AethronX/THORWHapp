@@ -11,7 +11,8 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useUi } from './AppContext';
-import { AnimatedAmount, Icon, Row, T } from './components';
+import { Amount, AnimatedFigure } from './amount';
+import { Icon, Row, T } from './components';
 import type { IconName } from './icons';
 import { Fin, Fonts, IconSize, Radii, richColors, Space } from './theme';
 
@@ -35,15 +36,39 @@ export function toneColors(isDark: boolean, tone: Tone, muted: string) {
   }
 }
 
-/** The card every screen is built from (D-217): white, radius 20, one hairline, no shadow, padding 16. */
-export function Panel({ children, testID, style, pad = Fin.pad }: { children: ReactNode; testID?: string; style?: StyleProp<ViewStyle>; pad?: number }) {
+/**
+ * D-218: the five kinds of card, one shape (white, radius 20, one hairline, no shadow) and
+ * different insides:
+ * - `hero`: a screen's main figure — more room around it.
+ * - `plain`: a block of content (the default).
+ * - `list`: rows edge to edge, each row bringing its own height.
+ * - `chart`: a chart running to the card's edges, its labels inset.
+ * A stat card is `MetricTile`; an alert is `AlertCard`.
+ */
+export type PanelKind = 'hero' | 'plain' | 'list' | 'chart';
+const PANEL: Record<PanelKind, ViewStyle> = {
+  hero: { padding: Fin.heroPad, gap: Fin.gap + 4 },
+  plain: { padding: Fin.pad, gap: Fin.gap },
+  list: { paddingHorizontal: Fin.pad, paddingVertical: Space.xs, gap: 0 },
+  chart: { paddingVertical: Fin.pad, paddingHorizontal: 0, gap: Fin.gap },
+};
+export function Panel({ children, testID, style, kind = 'plain', pad }: { children: ReactNode; testID?: string; style?: StyleProp<ViewStyle>; kind?: PanelKind; pad?: number }) {
   const { p } = useUi();
   const k = richColors(p.dark);
-  return <View testID={testID} style={[{ backgroundColor: k.cardTop, borderRadius: Fin.radius, borderWidth: 1, borderColor: k.cardBorder, padding: pad, gap: Fin.gap }, style]}>{children}</View>;
+  return <View testID={testID} style={[{ backgroundColor: k.cardTop, borderRadius: Fin.radius, borderWidth: 1, borderColor: k.cardBorder }, PANEL[kind], pad != null ? { padding: pad } : null, style]}>{children}</View>;
+}
+
+/** Inside a `chart` card: content (a figure, a legend, the range tabs) inset to the card's padding. */
+export function Inset({ children, style, testID }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
+  return (
+    <View testID={testID} style={[{ paddingHorizontal: Fin.pad }, style]}>
+      {children}
+    </View>
+  );
 }
 
 /** A group's name outside its card, with an optional link on the other side (D-217). */
-export function SectionLabel({ title, action, onAction, actionID, testID }: { title: string; action?: string; onAction?: () => void; actionID?: string; testID?: string }) {
+export function SectionLabel({ title, action, onAction, actionID, testID, value }: { title: string; action?: string; onAction?: () => void; actionID?: string; testID?: string; /** D-218: a group's total, on the other side. */ value?: string }) {
   const { p } = useUi();
   return (
     <Row style={{ justifyContent: 'space-between', marginTop: Space.sm }} testID={testID}>
@@ -52,6 +77,7 @@ export function SectionLabel({ title, action, onAction, actionID, testID }: { ti
           {title}
         </T>
       </View>
+      {value != null && !action ? <Amount text={value} size="small" muted /> : null}
       {action && onAction ? (
         <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10} testID={actionID}>
           <T variant="label" color={p.primary}>
@@ -76,9 +102,7 @@ export function MetricTile({ label, value, tone = 'neutral', sub, testID, valueI
       <T variant="small" muted numberOfLines={2}>
         {label}
       </T>
-      <T variant="amount" testID={valueID} color={tone === 'neutral' ? undefined : c.ink} style={{ fontFamily: Fonts.bold }} numberOfLines={1} fit>
-        {value}
-      </T>
+      <Amount text={value} size="section" testID={valueID} color={tone === 'neutral' ? undefined : c.ink} />
       {sub ? (
         <T variant="small" muted numberOfLines={2} style={{ fontSize: 13, lineHeight: 19 }}>
           {sub}
@@ -129,11 +153,18 @@ export function Pill({ text, tone, testID }: { text: string; tone: Tone; testID?
   );
 }
 
-/** «▲ 12.4%» in a pill and what it is measured against, muted beside it. */
+/**
+ * «▲ 12.4%» and what it is measured against. D-218: coloured words, no pill (Robinhood); the arrow
+ * says the direction, so the colour is never the only cue.
+ */
 export function Delta({ up, fraction, good, note, testID }: { up: boolean; fraction: number; good: boolean; note?: string; testID?: string }) {
+  const { p } = useUi();
+  const c = toneColors(p.dark, good ? 'good' : 'bad', p.onSurfaceMuted);
   return (
     <Row gap={Space.sm} testID={testID} style={{ flexWrap: 'wrap' }}>
-      <Pill text={`${up ? '▲' : '▼'} ${pct1(fraction)}`} tone={good ? 'good' : 'bad'} />
+      <T variant="label" color={c.ink} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+        {`${up ? '▲' : '▼'} ${pct1(fraction)}`}
+      </T>
       {note ? (
         <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
           {note}
@@ -154,7 +185,7 @@ export function Ticker({ caption, minor, below, color, testID }: { caption: stri
       <T variant="small" muted numberOfLines={1}>
         {caption}
       </T>
-      <AnimatedAmount minor={minor} variant="display" fit color={color} testID={testID} style={{ fontFamily: Fonts.bold, fontSize: Fin.figure, lineHeight: Fin.figureLine }} />
+      <AnimatedFigure minor={minor} size="hero" color={color} testID={testID} />
       {below ? <View style={{ minHeight: 22, justifyContent: 'center' }}>{below}</View> : null}
     </View>
   );
@@ -197,11 +228,7 @@ export function WatchRow({ badge, title, sub, value, valueColor, under, children
         </View>
         {value != null || under ? (
           <View style={{ alignItems: rtl ? 'flex-start' : 'flex-end', gap: 2, flexShrink: 0 }}>
-            {value != null ? (
-              <T variant="amount" color={valueColor} style={{ fontFamily: Fonts.bold }}>
-                {value}
-              </T>
-            ) : null}
+            {value != null ? <Amount text={value} size="row" color={valueColor} fit={false} /> : null}
             {under}
           </View>
         ) : null}
@@ -210,7 +237,8 @@ export function WatchRow({ badge, title, sub, value, valueColor, under, children
     </View>
   );
   const line = divider ? <View style={{ position: 'absolute', top: 0, height: StyleSheet.hairlineWidth, backgroundColor: p.outline, ...(rtl ? { right: Fin.badge + Space.md, left: 0 } : { left: Fin.badge + Space.md, right: 0 }) }} /> : null;
-  const pad = { paddingVertical: Space.md };
+  // D-218: one row height everywhere (64), however many lines the row has.
+  const pad = { paddingVertical: Space.md, minHeight: Fin.row, justifyContent: 'center' as const };
   if (!onPress)
     return (
       <View testID={testID} accessible={label != null} accessibilityLabel={label ? say(label) : undefined} style={pad}>
@@ -223,5 +251,42 @@ export function WatchRow({ badge, title, sub, value, valueColor, under, children
       {line}
       {body}
     </Pressable>
+  );
+}
+
+/**
+ * D-218: a state in words with its icon — «قريبة من الحد», «متجاوزة» — so a budget's state never
+ * rests on colour alone. Only states that need attention get one; a row that is fine has none.
+ */
+export function StatusTag({ text, tone, icon, testID }: { text: string; tone: Tone; icon: IconName; testID?: string }) {
+  const { p } = useUi();
+  const c = toneColors(p.dark, tone, p.onSurfaceMuted);
+  return (
+    <Row gap={4} testID={testID} style={{ backgroundColor: c.bg, borderRadius: Radii.pill, paddingHorizontal: Space.sm, paddingVertical: 2, alignSelf: 'flex-start' }}>
+      <Icon name={icon} size={IconSize.xs} color={c.ink} weight="regular" />
+      <T variant="small" color={c.ink} numberOfLines={1} style={{ fontFamily: Fonts.medium, fontSize: 13, lineHeight: 18 }}>
+        {text}
+      </T>
+    </Row>
+  );
+}
+
+/** D-218: the alert card — an icon on its tint, a title, one line, and an optional action under it. */
+export function AlertCard({ icon, tone, title, body, children, testID }: { icon: IconName; tone: Tone; title: string; body?: string; children?: ReactNode; testID?: string }) {
+  return (
+    <Panel testID={testID}>
+      <Row gap={Space.md} style={{ alignItems: 'flex-start' }}>
+        <RowBadge icon={icon} tone={tone} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T variant="subtitle">{title}</T>
+          {body ? (
+            <T variant="small" muted>
+              {body}
+            </T>
+          ) : null}
+        </View>
+      </Row>
+      {children}
+    </Panel>
   );
 }
