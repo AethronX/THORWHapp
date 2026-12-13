@@ -16,6 +16,7 @@ import { categoryIcon, categoryLabel, formatDate, formatDayShort, formatMonth } 
 import { Fin, Fonts, IconSize, MIN_TAP, Nav, Radii, richColors, Space } from '../../ui/theme';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { HeroHeader } from '../../ui/heroBand';
+import { Aurora, useGlassCard } from '../../ui/glass';
 
 /** Categories named in the summary bar; the rest share one "other" segment. */
 
@@ -36,6 +37,7 @@ export default function Expenses() {
   const { s, p, money, rtl, say } = useUi();
   const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0 }; // no provider in some tests
   const k = richColors(p.dark);
+  const pane = useGlassCard();
   const trend = trendData(st, 'spent');
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
@@ -92,9 +94,11 @@ export default function Expenses() {
    */
   return (
     <KeyboardAware>
+      <View style={{ flex: 1, backgroundColor: p.background }}>
+      <Aurora />
       <SectionList<Expense, DaySection>
         testID="expenses"
-        style={{ backgroundColor: p.background }}
+        style={{ backgroundColor: 'transparent' }}
         contentContainerStyle={{ padding: Space.gutter, paddingBottom: Nav.clearance(insets.bottom), width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
         sections={sections}
@@ -153,7 +157,7 @@ export default function Expenses() {
               accessibilityRole="button"
               accessibilityLabel={say(income > 0 ? s.txIncomeRow(money(income)) : s.txIncomeNone)}
               onPress={() => router.push('/income')}
-              style={({ pressed }) => ({ minHeight: MIN_TAP + 8, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: Fin.radius, backgroundColor: pressed ? p.surfaceMuted : k.cardTop, borderWidth: 1, borderColor: k.cardBorder })}
+              style={({ pressed }) => ({ minHeight: MIN_TAP + 8, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: Fin.radius, ...pane, ...(pressed ? { backgroundColor: p.surfaceMuted } : null) })}
             >
               <Row>
                 <RowBadge icon="download" tone="good" />
@@ -278,9 +282,10 @@ export default function Expenses() {
                 justifyContent: 'center',
                 paddingHorizontal: Fin.pad,
                 paddingVertical: Space.sm,
-                // Glass rows (D-072): one frosted group per day.
-                backgroundColor: pressed ? p.surfaceMuted : k.cardTop,
-                borderColor: k.cardBorder,
+                // D-221: one frosted pane per day; rows share its edge, the first carries the bright rim.
+                backgroundColor: pressed ? p.surfaceMuted : pane.backgroundColor,
+                borderColor: pane.borderColor,
+                borderTopColor: first ? pane.borderTopColor ?? pane.borderColor : pane.borderColor,
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderRightWidth: StyleSheet.hairlineWidth,
                 borderTopWidth: first ? StyleSheet.hairlineWidth : 0,
@@ -312,6 +317,7 @@ export default function Expenses() {
           );
         }}
       />
+      </View>
     </KeyboardAware>
   );
 }

@@ -9,6 +9,7 @@ import { Icon, Row, Screen, T } from '../../../ui/components';
 import { bidiIsolate, categoryIcon, formatAxis, categoryLabel, formatMonth } from '../../../ui/format';
 import type { IconName } from '../../../ui/icons';
 import { TrendChart } from '../../../ui/lineChart';
+import { useGlassCard } from '../../../ui/glass';
 import { Fin, Fonts, IconSize, richColors, Space } from '../../../ui/theme';
 import { pct1 } from './RichHero';
 import { RichCard } from './RichSections';
@@ -28,6 +29,7 @@ export default function TrendScreen() {
   const kind: TrendKind = raw === 'income' || raw === 'saved' ? raw : 'spent';
   const st = useAppState();
   const { s, p, money, say } = useUi();
+  const pane = useGlassCard();
   const k = richColors(p.dark);
   const c = kindColors(p.dark, kind);
   const d = trendData(st, kind);
@@ -84,7 +86,7 @@ export default function TrendScreen() {
 
   return (
     <Screen testID="trend" title={title}>
-      <View style={{ backgroundColor: k.cardTop, borderRadius: Fin.radius, borderWidth: 1, borderColor: k.cardBorder, paddingVertical: Space.lg, gap: Space.sm, overflow: 'hidden' }}>
+      <View style={{ ...pane, borderRadius: Fin.radius, paddingVertical: Space.lg, gap: Space.sm, overflow: 'hidden' }}>
         {/* The headline: what the finger is on, or now. */}
         <View style={{ paddingHorizontal: Space.lg, gap: 2 }}>
           <Row gap={Space.sm}>

@@ -14,6 +14,7 @@ import { useUi } from './AppContext';
 import { Amount, AnimatedFigure } from './amount';
 import { Icon, Row, T } from './components';
 import type { IconName } from './icons';
+import { useGlassCard } from './glass';
 import { Fin, Fonts, IconSize, Radii, richColors, Space } from './theme';
 
 /** A share as «12.4%», cut (not rounded) to one decimal, isolated so it reads the same in Arabic. */
@@ -53,9 +54,9 @@ const PANEL: Record<PanelKind, ViewStyle> = {
   chart: { paddingVertical: Fin.pad, paddingHorizontal: 0, gap: Fin.gap },
 };
 export function Panel({ children, testID, style, kind = 'plain', pad }: { children: ReactNode; testID?: string; style?: StyleProp<ViewStyle>; kind?: PanelKind; pad?: number }) {
-  const { p } = useUi();
-  const k = richColors(p.dark);
-  return <View testID={testID} style={[{ backgroundColor: k.cardTop, borderRadius: Fin.radius, borderWidth: 1, borderColor: k.cardBorder }, PANEL[kind], pad != null ? { padding: pad } : null, style]}>{children}</View>;
+  // D-221: every panel is a frosted pane (solid when the phone asks to reduce transparency).
+  const pane = useGlassCard();
+  return <View testID={testID} style={[pane, { borderRadius: Fin.radius }, PANEL[kind], pad != null ? { padding: pad } : null, style]}>{children}</View>;
 }
 
 /** Inside a `chart` card: content (a figure, a legend, the range tabs) inset to the card's padding. */
@@ -95,10 +96,10 @@ export function SectionLabel({ title, action, onAction, actionID, testID, value 
  */
 export function MetricTile({ label, value, tone = 'neutral', sub, testID, valueID }: { label: string; value: string; tone?: Tone; sub?: string; testID?: string; valueID?: string }) {
   const { p, say } = useUi();
-  const k = richColors(p.dark);
+  const pane = useGlassCard();
   const c = toneColors(p.dark, tone, p.onSurface);
   return (
-    <View testID={testID} accessible accessibilityLabel={say(`${label}: ${value}${sub ? `. ${sub}` : ''}`)} style={{ flex: 1, minWidth: 140, backgroundColor: k.cardTop, borderWidth: 1, borderColor: k.cardBorder, borderRadius: Fin.radius, padding: Fin.pad, gap: 2 }}>
+    <View testID={testID} accessible accessibilityLabel={say(`${label}: ${value}${sub ? `. ${sub}` : ''}`)} style={[pane, { flex: 1, minWidth: 140, borderRadius: Fin.radius, padding: Fin.pad, gap: 2 }]}>
       <T variant="small" muted numberOfLines={2}>
         {label}
       </T>

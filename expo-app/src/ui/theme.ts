@@ -453,6 +453,51 @@ export function composite(top: string, alpha: number, bottom: string): string {
   return `#${[0, 2, 4].map((i) => mix(i).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }
 
+/**
+ * D-221: maximum glass (owner: «عزز المظهر الزجاجي أقصى درجة»), on a clean canvas (owner: «لا اريد الوان
+ * متباينة بالخلف… نظيف، smooth»): one soft wash of the brand green, no other hues, sits behind every screen; cards are frosted panes over it with a bright top rim. The numbers are
+ * checked in __tests__/glass.test.tsx: text on a card, over the strongest point of the aurora, stays AA.
+ */
+export type AuroraBlob = { color: string; alpha: number; cx: number; cy: number; r: number };
+export type GlassTokens = {
+  /** Card pane: colour and opacity. */
+  pane: string;
+  paneAlpha: number;
+  /** Hairline round the pane, and the brighter rim along its top edge. */
+  edge: string;
+  edgeAlpha: number;
+  rim: string;
+  rimAlpha: number;
+  /** The coloured light behind the panes (centre and radius as fractions of the screen). */
+  aurora: readonly AuroraBlob[];
+  /** Tab bar pane where the system has no glass of its own. */
+  bar: string;
+  barAlpha: number;
+};
+export function glassTokens(isDark: boolean): GlassTokens {
+  return isDark
+    ? {
+        pane: '#1A2622', paneAlpha: 0.62,
+        edge: '#FFFFFF', edgeAlpha: 0.09,
+        rim: '#FFFFFF', rimAlpha: 0.22,
+        aurora: [
+          { color: '#1E8F66', alpha: 0.18, cx: 0.75, cy: 0.0, r: 1.2 },
+          { color: '#1E8F66', alpha: 0.08, cx: 0.2, cy: 1.0, r: 1.1 },
+        ],
+        bar: '#101A17', barAlpha: 0.72,
+      }
+    : {
+        pane: '#FFFFFF', paneAlpha: 0.6,
+        edge: '#FFFFFF', edgeAlpha: 0.75,
+        rim: '#FFFFFF', rimAlpha: 1,
+        aurora: [
+          { color: '#2FA673', alpha: 0.1, cx: 0.75, cy: 0.0, r: 1.2 },
+          { color: '#2FA673', alpha: 0.05, cx: 0.2, cy: 1.0, r: 1.1 },
+        ],
+        bar: '#FFFFFF', barAlpha: 0.66,
+      };
+}
+
 // -----------------------------------------------------------------------------
 // 6. Motion. Short and calm; respect the OS "reduce motion" setting.
 // -----------------------------------------------------------------------------

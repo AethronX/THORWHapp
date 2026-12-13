@@ -1,5 +1,8 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { GlassView } from "expo-glass-effect";
+import { BlurView } from "expo-blur";
+import { useReduceTransparency } from "./glass";
+import { liquidGlass } from "./components/Buttons";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import {
   Animated,
@@ -36,7 +39,10 @@ import {
   Nav,
   Radii,
   Space,
-  withAlpha, Fixed } from "./theme";
+  withAlpha,
+  glassTokens,
+  Fixed,
+} from "./theme";
 
 /**
  * The floating tab bar (D-079), after the owner's reference: a capsule that
@@ -102,12 +108,22 @@ function Shape({
   style: ViewStyle[];
   children: ReactNode;
 }) {
-  return glass ? (
-    <GlassView glassEffectStyle="regular" isInteractive style={style}>
+  const { p } = useUi();
+  if (!glass) return <View style={style}>{children}</View>;
+  // D-221: the system's Liquid Glass where it exists; elsewhere a real blur under a tinted pane with a bright rim.
+  if (liquidGlass())
+    return (
+      <GlassView glassEffectStyle="regular" isInteractive style={style}>
+        {children}
+      </GlassView>
+    );
+  const g = glassTokens(p.dark);
+  return (
+    <View style={[...style, { overflow: "hidden", borderWidth: 1, borderColor: withAlpha(g.edge, p.dark ? 0.14 : 0.9), borderTopColor: withAlpha(g.rim, p.dark ? 0.3 : 1) }]}>
+      <BlurView intensity={p.dark ? 50 : 60} tint={p.dark ? "dark" : "light"} experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(g.bar, g.barAlpha) }]} />
       {children}
-    </GlassView>
-  ) : (
-    <View style={style}>{children}</View>
+    </View>
   );
 }
 
@@ -130,16 +146,17 @@ export function FloatingTabBar({
 }: BottomTabBarProps & { add: TabBarAdd }) {
   const { p, s } = useUi();
   const keyboard = useKeyboardOpen();
+  const solidBars = useReduceTransparency();
   const [menuOpen, setMenuOpen] = useState(false);
   const tabsRef = useTourTarget("tabs");
   const addRef = useTourTarget("add");
   if (keyboard) return null;
   const bottom = Nav.offset(insets.bottom);
 
-  // D-217: no glass by default — one opaque surface with a hairline, like every card. (`liquidGlass()` stays available.)
-  const glass = false;
+  // D-221: the bar is glass (solid again when the phone asks to reduce transparency).
+  const glass = !solidBars;
   const shell: ViewStyle = glass
-    ? { borderRadius: TAB_BAR_HEIGHT / 2, overflow: "hidden" }
+    ? { borderRadius: TAB_BAR_HEIGHT / 2, overflow: "hidden", ...Elevation.overlay, shadowOpacity: p.dark ? 0.45 : 0.12 }
     : {
         borderRadius: TAB_BAR_HEIGHT / 2,
         backgroundColor: p.surface,
@@ -272,7 +289,7 @@ export function FloatingTabBar({
             outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
           >
             <Shape
-              glass={glass}
+              glass={false}
               style={[
                 shell,
                 {

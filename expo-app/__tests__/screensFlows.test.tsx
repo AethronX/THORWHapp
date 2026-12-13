@@ -973,7 +973,7 @@ describe('appearance (D-124)', () => {
     await seed();
     open('/settings');
     await screen.findByTestId('settings.theme.light');
-    const bg = () => JSON.stringify(screen.getByTestId('settings').props.style);
+    const bg = () => JSON.stringify(screen.getByTestId('settings.canvas').props.style);
     expect(bg()).toContain(light.background);
     press('settings.theme.dark');
     await waitFor(() => expect(bg()).toContain(dark.background));

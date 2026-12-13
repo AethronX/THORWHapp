@@ -15,6 +15,7 @@ import { MIN_TAP, Nav, Space, withAlpha, Fixed } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
 import { IconButton, liquidGlass } from './Buttons';
+import { Aurora } from '../glass';
 
 /** Widest a single column of text and amounts should ever get. */
 export const READABLE_WIDTH = 720;
@@ -39,10 +40,13 @@ export function Screen({ children, testID, onScroll, title, scrollRef }: { child
   };
   return (
     <KeyboardAware>
+    {/* D-221: the aurora stays put behind the glass while the page scrolls. */}
+    <View testID={testID ? `${testID}.canvas` : undefined} style={{ flex: 1, backgroundColor: p.background }}>
+    <Aurora />
     <ScrollView
       ref={scrollRef}
       testID={testID}
-      style={{ backgroundColor: p.background }}
+      style={{ backgroundColor: 'transparent' }}
       contentContainerStyle={{ padding: Space.gutter, paddingBottom: Nav.clearance(insets.bottom), gap: Space.lg, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}
       keyboardShouldPersistTaps="handled"
       stickyHeaderIndices={page ? [0] : undefined}
@@ -52,6 +56,7 @@ export function Screen({ children, testID, onScroll, title, scrollRef }: { child
       {page && <StackHero title={title ?? page.title(s)} modal={page.modal} raised={raised} guide={page.guide} />}
       {children}
     </ScrollView>
+    </View>
     </KeyboardAware>
   );
 }
