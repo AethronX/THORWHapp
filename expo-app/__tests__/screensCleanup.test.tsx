@@ -86,3 +86,21 @@ test('a jump from 1 to 50 reads "more than double", not a four-digit percentage'
   expect(screen.getByText(`${ar.expenses}: ${ar.changeOverDouble}`)).toBeTruthy();
   expect(screen.queryByText(/4900/)).toBeNull();
 });
+
+test('D-225 Insights report: income vs spending, categories vs the same days last month, budget performance', async () => {
+  await seed();
+  const db = await mockDriver.current.open();
+  const repo = new FinanceRepository(db, NOW);
+  const food = (await repo.categories()).find((c) => c.key === 'food')!.id;
+  await repo.setBudget(food, 60000);
+  await db.close();
+  renderRouter('./src/app', { initialUrl: '/analytics' });
+  await screen.findByTestId('analytics.flow');
+  // 1,000 in, 50 out → kept 95%.
+  expect(screen.getByTestId('analytics.flow.explain').props.children).toBe(ar.anKeptRate('‎95%‎'));
+  // Food: 50 now against 1 by the same day (9th) last month.
+  expect(screen.getByTestId(`analytics.catCompare.${food}`)).toBeTruthy();
+  expect(screen.getByTestId('analytics.catCompare.note').props.children).toBe(ar.anCatSameDays(9));
+  // 50 of 60 used → near the limit.
+  expect(screen.getByTestId('analytics.budgetPerf.counts').props.children).toBe(ar.anBudgetCounts(0, 1, 0));
+});

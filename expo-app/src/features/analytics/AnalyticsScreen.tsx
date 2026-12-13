@@ -30,6 +30,7 @@ import { Panel, RangeTabs, SectionLabel, Ticker, toneColors } from '../../ui/pre
 import { TrendChart } from '../../ui/lineChart';
 import { labelsFor, referenceFor, trendData, type TrendView, valuesFor, viewsFor } from '../../ui/trendData';
 import { Reveal } from '../../ui/motion';
+import { InsightsReport } from './InsightsReport';
 import { categoryLabel, formatAxis, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
 import { Fin, IconSize, Palette, Radii, richColors, Space } from '../../ui/theme';
@@ -238,6 +239,8 @@ export default function Analytics() {
           </Row>
         )}
       </Panel>
+
+      <InsightsReport st={st} />
 
       {/* D-217: the spending trend as an investment app draws it — a time range, a value axis, a legend. */}
       {trendValues.length > 0 && (

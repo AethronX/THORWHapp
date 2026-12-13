@@ -59,6 +59,11 @@ function requireNonNegative(field: string, v: number) {
   }
 }
 
+/** D-225: net spending may dip below zero in a month whose refunds outweigh its purchases. */
+function requireInteger(field: string, v: number) {
+  if (!Number.isInteger(v)) throw new FinanceInputError(field, 'must be an integer');
+}
+
 function requireMonths(months: number) {
   if (!Number.isInteger(months) || months < 0 || months > MAX_MONTHS) {
     throw new FinanceInputError('months', `must be in 0..${MAX_MONTHS}`);
@@ -90,14 +95,14 @@ export function sumMinor(amounts: Iterable<number>): number {
 /** income − expenses (may be negative). */
 export function netCashFlow(incomeMinor: number, expensesMinor: number): number {
   requireNonNegative('incomeMinor', incomeMinor);
-  requireNonNegative('expensesMinor', expensesMinor);
+  requireInteger('expensesMinor', expensesMinor);
   return incomeMinor - expensesMinor;
 }
 
 /** (income − expenses) / income; null when income is 0. */
 export function savingsRate(incomeMinor: number, expensesMinor: number): number | null {
   requireNonNegative('incomeMinor', incomeMinor);
-  requireNonNegative('expensesMinor', expensesMinor);
+  requireInteger('expensesMinor', expensesMinor);
   if (incomeMinor === 0) return null;
   return (incomeMinor - expensesMinor) / incomeMinor;
 }

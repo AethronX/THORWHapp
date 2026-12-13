@@ -38,7 +38,9 @@ describe('cash flow', () => {
     expect(netCashFlow(800000, 650500)).toBe(149500);
     expect(netCashFlow(500000, 600000)).toBe(-100000);
     expect(() => netCashFlow(-1, 0)).toThrow(FinanceInputError);
-    expect(() => netCashFlow(0, -1)).toThrow(FinanceInputError);
+    // D-225: net spending may be negative (refunds above purchases); a fraction is still refused.
+    expect(netCashFlow(0, -1)).toBe(1);
+    expect(() => netCashFlow(0, 0.5)).toThrow(FinanceInputError);
     expect(() => netCashFlow(1.5, 0)).toThrow(FinanceInputError);
   });
 

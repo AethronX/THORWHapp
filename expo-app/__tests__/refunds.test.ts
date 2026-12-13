@@ -4,7 +4,7 @@ import { currencyFromCode } from '../src/core/currency';
 import { FinanceRepository } from '../src/data/repository';
 import { migrate, migrateTo, SCHEMA_VERSION } from '../src/data/schema';
 import { AppController } from '../src/state/appController';
-import { expenseTotal, incomeTotal, refundedOf, spends, transactions, wealth } from '../src/state/selectors';
+import { expenseTotal, incomeTotal, netCashFlow, refundedOf, savingsRate, spends, transactions, wealth } from '../src/state/selectors';
 import { flowOf } from '../src/domain/transactions';
 import { SqlJsDriver } from './helpers/sqlJsDriver';
 
@@ -104,4 +104,13 @@ test('a refund with no expense behind it needs a category, and monthly SQL total
   const [m] = await r.monthlyTotals({ year: 2026, month: 11 }, 1);
   expect(m.expensesMinor).toBe(expenseTotal(s()));
   expect(m.expensesMinor).toBe(5500);
+});
+
+test('a month whose refunds outweigh its purchases shows negative net spending instead of crashing', async () => {
+  // A refund this month for something bought last month (no linked expense in view).
+  await app.addRefund({ amountMinor: 5000, note: 'old order', categoryId: cat('shopping'), date: day(20) });
+  expect(expenseTotal(s())).toBe(-5000);
+
+  expect(netCashFlow(s())).toBe(505000);
+  expect(savingsRate(s())).toBeCloseTo(1.01);
 });
