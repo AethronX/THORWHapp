@@ -180,7 +180,7 @@ describe('accounts (D-177)', () => {
     await seed();
     open('/more');
     await screen.findByTestId('more');
-    press('tab.accounts');
+    press('more.accounts');
     await screen.findByTestId('accounts');
     expect(allText()).toContain(ar.accEmpty);
     press('accounts.add');

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { GlassView } from "expo-glass-effect";
 import { BlurView } from "expo-blur";
 import { useReduceTransparency } from "./glass";
@@ -68,6 +68,8 @@ export const TAB_BAR_HEIGHT = Nav.height;
 const MAX_WIDTH = 560;
 /** Space between the capsule's edge and the highlight of the open tab. */
 const INSET = 4;
+/** D-223: the add circle inside the capsule. */
+const ADD_SIZE = TAB_BAR_HEIGHT - 2 * INSET;
 
 export type TabBarAddItem = {
   key: string;
@@ -132,9 +134,10 @@ export const BAR_TABS: readonly string[] = [
   "index",
   "expenses",
   "budgets",
-  "accounts",
-  "more",
+  "analytics",
 ];
+/** D-223: the add circle goes right before this tab, so it sits in the middle of the four. */
+const ADD_BEFORE = "budgets";
 
 export function FloatingTabBar({
   state,
@@ -172,6 +175,48 @@ export function FloatingTabBar({
     : p.dark
       ? p.surfaceTonal
       : p.surfaceMuted;
+
+  // D-223 (master brief): + sits in the middle of the bar — Home, Activity, [+], Budgets, Insights.
+  const addButton = (
+        <View ref={addRef} collapsable={false} style={{ marginHorizontal: Space.xs, alignSelf: "center" }}>
+          <PressScale
+            testID={add.testID}
+            accessibilityRole="button"
+            accessibilityLabel={add.menu ? s.addMenu : add.label}
+            accessibilityHint={add.menu ? s.addMenuHold(add.label) : undefined}
+            accessibilityActions={
+              add.menu ? [{ name: "longpress", label: add.label }] : undefined
+            }
+            onAccessibilityAction={(e) =>
+              e.nativeEvent.actionName === "longpress" && add.onPress()
+            }
+            /* A tap opens every way to add (D-091); a long press is the shortcut to the tab's own add. */
+            onPress={add.menu ? () => setMenuOpen(true) : add.onPress}
+            onLongPress={add.menu ? add.onPress : undefined}
+            scaleTo={0.92}
+            outerStyle={{ width: ADD_SIZE, height: ADD_SIZE }}
+          >
+            <Shape
+              glass={false}
+              style={[
+                shell,
+                {
+                  width: ADD_SIZE,
+                  height: ADD_SIZE,
+                  borderRadius: ADD_SIZE / 2,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  // D-218: the one filled circle on the bar — adding is the main action.
+                  backgroundColor: p.primary,
+                  borderColor: p.primary,
+                },
+              ]}
+            >
+              <Cross color={p.onPrimary} open={false} />
+            </Shape>
+          </PressScale>
+        </View>
+  );
 
   return (
     <View
@@ -226,8 +271,9 @@ export function FloatingTabBar({
                 if (!current && !e.defaultPrevented) navigateToTab(route.key);
               };
               return (
+                <Fragment key={route.key}>
+                {route.name === ADD_BEFORE && addButton}
                 <PressScale
-                  key={route.key}
                   testID={`tab.${route.name}`}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: focused }}
@@ -266,47 +312,11 @@ export function FloatingTabBar({
                     {title}
                   </Text>
                 </PressScale>
+                </Fragment>
               );
             })}
           </View>
         </Shape>
-        <View ref={addRef} collapsable={false}>
-          <PressScale
-            testID={add.testID}
-            accessibilityRole="button"
-            accessibilityLabel={add.menu ? s.addMenu : add.label}
-            accessibilityHint={add.menu ? s.addMenuHold(add.label) : undefined}
-            accessibilityActions={
-              add.menu ? [{ name: "longpress", label: add.label }] : undefined
-            }
-            onAccessibilityAction={(e) =>
-              e.nativeEvent.actionName === "longpress" && add.onPress()
-            }
-            /* A tap opens every way to add (D-091); a long press is the shortcut to the tab's own add. */
-            onPress={add.menu ? () => setMenuOpen(true) : add.onPress}
-            onLongPress={add.menu ? add.onPress : undefined}
-            scaleTo={0.92}
-            outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
-          >
-            <Shape
-              glass={false}
-              style={[
-                shell,
-                {
-                  width: TAB_BAR_HEIGHT,
-                  height: TAB_BAR_HEIGHT,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  // D-218: the one filled circle on the bar — adding is the main action.
-                  backgroundColor: p.primary,
-                  borderColor: p.primary,
-                },
-              ]}
-            >
-              <Cross color={p.onPrimary} open={false} />
-            </Shape>
-          </PressScale>
-        </View>
       </View>
       {add.menu && (
         <AddMenu

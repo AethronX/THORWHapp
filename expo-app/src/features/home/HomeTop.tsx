@@ -70,7 +70,17 @@ export function HomeTop() {
   return (
     <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, marginBottom: 0, paddingHorizontal: Space.gutter, paddingTop: Space.gutter, paddingBottom: Space.lg, gap: Space.sm }}>
       <Wallpaper />
-      <ScreenHeader title={s.appTitle} onHero hijri={false} />
+      <ScreenHeader
+        title={s.appTitle}
+        onHero
+        hijri={false}
+        action={
+          // D-223: «ملفك» left the bar; its door is the person at the top of home, as in most money apps.
+          <Pressable testID="home.profile" accessibilityRole="button" accessibilityLabel={s.navMore} hitSlop={8} onPress={() => router.push('/more')} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha(Fixed.white, 0.14) }}>
+            <Icon name="person" size={IconSize.md} weight="regular" color={p.onHero} />
+          </Pressable>
+        }
+      />
 
       {/*
        * The headline answers the question people open the app with — "how

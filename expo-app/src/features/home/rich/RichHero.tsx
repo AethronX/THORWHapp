@@ -66,6 +66,9 @@ export function RichHero() {
               {range}
             </T>
           </Row>
+          <Pressable testID="home.profile" accessibilityRole="button" accessibilityLabel={s.navMore} hitSlop={8} onPress={() => router.push('/more')} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: withAlpha(Fixed.white, 0.1), marginTop: Space.xxs }}>
+            <Icon name="person" size={IconSize.md} color={p.onHero} weight="regular" />
+          </Pressable>
           <Pressable testID="home.pending" accessibilityRole="button" accessibilityLabel={waiting > 0 ? s.autoHomeRow(waiting) : s.richNotifications} hitSlop={8} onPress={() => router.push('/auto')} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: withAlpha(Fixed.white, 0.1), marginTop: Space.xxs }}>
             <Icon name="bell" size={IconSize.md} color={p.onHero} weight="regular" />
             {waiting > 0 && (

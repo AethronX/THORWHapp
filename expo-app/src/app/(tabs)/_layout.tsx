@@ -142,6 +142,10 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
+          name="budgets"
+          options={{ ...tab(s.navBudget, "pie"), headerShown: false }}
+        />
+        <Tabs.Screen
           name="analytics"
           options={{ ...tab(s.navAnalytics, "bars"), headerShown: false }}
         />
@@ -158,10 +162,6 @@ export default function TabsLayout() {
           options={{ ...tab(s.navWealth, "coins"), headerShown: false }}
         />
         {/* D-185: the bar shows only BAR_TABS (ui/tabBar.tsx). Every other tab here is a real page reached from «ملفك» and from links; swapping a page into the bar is a one-line change in BAR_TABS. */}
-        <Tabs.Screen
-          name="budgets"
-          options={{ ...tab(s.navBudget, "pie"), headerShown: false }}
-        />
         <Tabs.Screen
           name="goals"
           options={{ ...tab(s.navGoals, "goals"), headerShown: false }}

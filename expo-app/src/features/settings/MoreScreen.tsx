@@ -45,7 +45,9 @@ export default function More() {
           D-218: one list card per group, every row the same height, hints read out instead of shown. */}
       <SectionLabel title={s.profMoney} testID="more.group.money" />
       <Panel kind="list">
-        <NavRow icon="wallet" label={s.budgetsScreenTitle} onPress={go('/budgets')} testID="more.budgets" />
+        {/* D-223: accounts left the bar (Home, Activity, +, Budgets, Insights); they open from here and from home. */}
+        <NavRow icon="wallet" label={s.navAccounts} onPress={go('/accounts')} testID="more.accounts" />
+        <NavRow icon="pie" label={s.budgetsScreenTitle} onPress={go('/budgets')} testID="more.budgets" />
         <NavRow icon="goals" label={s.navGoals} onPress={go('/goals')} testID="more.goals" />
         <NavRow icon="summary" label={s.summaryTitle} onPress={go('/summary')} testID="more.summary" />
         <NavRow icon="coins" label={s.wealthOpen} onPress={go('/wealth')} testID="more.wealth" />
