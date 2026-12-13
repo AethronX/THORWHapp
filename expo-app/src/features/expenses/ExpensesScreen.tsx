@@ -328,7 +328,7 @@ export default function Expenses() {
           const sign = t.type === 'income' || t.type === 'refund' ? '+' : '';
           const amountColor = t.type === 'income' || t.type === 'refund' ? p.positive : t.type === 'transfer' ? p.onSurfaceMuted : undefined;
           const open = () =>
-            t.type === 'income' ? router.push('/income') : t.type === 'transfer' ? router.push('/accounts') : router.push(`/expense/${t.expense.id}`);
+            t.type === 'income' ? router.push('/income') : t.type === 'transfer' ? router.push({ pathname: '/transfer/[id]', params: { id: String(t.transfer.id) } }) : router.push(`/expense/${t.expense.id}`);
           const testID = t.type === 'income' ? `tx.income.${t.income.id}` : t.type === 'transfer' ? `tx.transfer.${t.transfer.id}` : `expense.row.${t.expense.id}`;
           const sub = [formatDate(t.day, st.locale), subtitle].filter(Boolean).join(' · ');
           // One rounded group per day; a hairline between rows, inset past the icon.

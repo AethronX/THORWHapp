@@ -95,6 +95,7 @@ export const STACK_PAGES: Record<string, StackPage> = {
   'asset/[id]': { title: (s) => s.addAsset, modal: true },
   'quick-add': { title: (s) => s.quickAdd, modal: true },
   'goal/[id]': { title: (s) => s.addGoal, modal: true },
+  'transfer/[id]': { title: (s) => s.accEditTransfer, modal: true },
 };
 
 /** The stack page this screen is, or null on a tab, onboarding or outside a navigator. */

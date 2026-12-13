@@ -301,6 +301,8 @@ export default function Accounts() {
               title={s.accMoved(nameOf(t.fromId), nameOf(t.toId))}
               sub={formatDayShort(t.day, st.locale)}
               value={money(t.amountMinor)}
+              onPress={() => router.push({ pathname: "/transfer/[id]", params: { id: String(t.id) } })}
+              hint={s.edit}
               under={
                 managing ? (
                   <Button

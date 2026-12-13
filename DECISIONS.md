@@ -2600,8 +2600,9 @@ Full report: `docs/COMPLETION_REPORT_D225.md`. Figure definitions: `docs/FIGURES
 - **Controller split.** The state shape and month loading moved out of `appController` (699 → 487 lines).
 - **Signed amounts** go through `money(x, true)`, so the sign stays with the number in Arabic text.
 - **Three figures side by side** cut off money in English («800.0…»), so the report uses full-width rows. Money is never truncated.
+- **Follow-up (same day):**
+  - Transfers can be edited and deleted (with Undo) on their own screen, opened from Activity and from Accounts.
+  - A refund with no matching expense can be started from the + menu, or from a new expense with «هذا مبلغ رجع لي».
 - **Open:**
   - the official OMR SVG (needs the owner);
-  - real-device QA;
-  - a transfer edit screen;
-  - a visible entry for a refund with no matching expense.
+  - real-device QA.

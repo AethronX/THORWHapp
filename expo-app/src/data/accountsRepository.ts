@@ -89,11 +89,28 @@ export class AccountsRepository {
     return rows.map((r) => ({ id: r.id, fromId: r.from_id, toId: r.to_id, amountMinor: r.amount_minor, day: parseDayKey(r.day), note: r.note }));
   }
 
-  async addTransfer(t: { fromId: number; toId: number; amountMinor: number; day: Day; note?: string }): Promise<number> {
+  private async checkTransfer(t: { fromId: number; toId: number; amountMinor: number }) {
     positive(t.amountMinor);
     if (t.fromId === t.toId) throw new ValidationError('Pick two different accounts');
     const ok = await this.db.first<{ n: number }>('SELECT COUNT(*) AS n FROM accounts WHERE archived = 0 AND id IN (?, ?)', [t.fromId, t.toId]);
     if (ok?.n !== 2) throw new ValidationError('Unknown account');
+  }
+
+  /** D-225: one transfer by id (null when gone), for its edit screen. */
+  async transfer(id: number): Promise<Transfer | null> {
+    const r = await this.db.first<{ id: number; from_id: number; to_id: number; amount_minor: number; day: string; note: string }>('SELECT id, from_id, to_id, amount_minor, day, note FROM transfers WHERE id = ?', [id]);
+    return r ? { id: r.id, fromId: r.from_id, toId: r.to_id, amountMinor: r.amount_minor, day: parseDayKey(r.day), note: r.note } : null;
+  }
+
+  /** D-225: edit a transfer — same rules as adding one; the row keeps its id and creation time. */
+  async updateTransfer(t: { id: number; fromId: number; toId: number; amountMinor: number; day: Day; note?: string }) {
+    await this.checkTransfer(t);
+    const r = await this.db.run('UPDATE transfers SET from_id = ?, to_id = ?, amount_minor = ?, day = ?, note = ? WHERE id = ?', [t.fromId, t.toId, t.amountMinor, dayKey(t.day), (t.note ?? '').trim(), t.id]);
+    if (r.changes === 0) throw new ValidationError('Unknown transfer');
+  }
+
+  async addTransfer(t: { fromId: number; toId: number; amountMinor: number; day: Day; note?: string }): Promise<number> {
+    await this.checkTransfer(t);
     const r = await this.db.run('INSERT INTO transfers (from_id, to_id, amount_minor, day, note, created_at) VALUES (?, ?, ?, ?, ?, ?)', [t.fromId, t.toId, t.amountMinor, dayKey(t.day), (t.note ?? '').trim(), this.now()]);
     return r.lastInsertRowId;
   }

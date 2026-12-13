@@ -66,6 +66,13 @@ export default function TabsLayout() {
       onPress: () => router.push("/income"),
     },
     {
+      // D-225: money back with no recorded purchase behind it (one with a purchase starts from that expense).
+      key: "refund",
+      icon: "download",
+      label: s.refundNoExpense,
+      onPress: () => router.push({ pathname: "/expense/[id]", params: { id: "new", refund: "0" } }),
+    },
+    {
       key: "goal",
       icon: "target",
       label: s.addGoal,

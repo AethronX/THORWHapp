@@ -465,7 +465,9 @@ export class AppController {
   addAccount = (a: { name: string; kind: AccountKind; openingMinor: number }) => limitReached('accounts', this.state.accounts.length, this.state.plus) ? Promise.reject(new TierRequiredError('accounts')) : this.mutate((r) => r.accounts.add({ ...a, today: dayFromDate(this.clock()) }));
   renameAccount = (id: number, name: string) => this.mutate((r) => r.accounts.rename(id, name));
   archiveAccount = (id: number) => this.mutate((r) => r.accounts.archive(id));
-  addTransfer = (t: { fromId: number; toId: number; amountMinor: number; note?: string }) => this.mutate((r) => r.accounts.addTransfer({ ...t, day: dayFromDate(this.clock()) }));
+  addTransfer = (t: { fromId: number; toId: number; amountMinor: number; note?: string; day?: Day }) => this.mutate((r) => r.accounts.addTransfer({ ...t, day: t.day ?? dayFromDate(this.clock()) }));
+  /** D-225: edit a transfer (accounts, amount, day, note). */
+  updateTransfer = (t: { id: number; fromId: number; toId: number; amountMinor: number; day: Day; note?: string }) => this.mutate((r) => r.accounts.updateTransfer(t));
   deleteTransfer = (id: number) => this.mutate((r) => r.accounts.deleteTransfer(id));
 
   /** Raw tables for a manual export (read-only). */

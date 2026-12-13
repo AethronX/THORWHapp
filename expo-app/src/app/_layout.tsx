@@ -144,6 +144,7 @@ function Root() {
           <Stack.Screen name="commitments" options={{ title: s.commitTitle }} />
           <Stack.Screen name="plus" options={{ ...modal, title: s.plusTitle }} />
           <Stack.Screen name="debt/[id]" options={{ ...modal, title: s.addDebt }} />
+          <Stack.Screen name="transfer/[id]" options={{ ...modal, title: s.accEditTransfer }} />
           <Stack.Screen name="asset/[id]" options={{ ...modal, title: s.addAsset }} />
           <Stack.Screen name="quick-add" options={{ ...modal, title: s.quickAdd }} />
           <Stack.Screen name="goal/[id]" options={{ ...modal, title: s.addGoal }} />

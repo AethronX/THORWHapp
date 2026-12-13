@@ -151,6 +151,10 @@ export default function ExpenseForm() {
             {refundedHere < existing.amountMinor && <Button kind="tonal" icon="download" label={s.refundAdd} onPress={() => router.push({ pathname: '/expense/[id]', params: { id: 'new', refund: String(existing.id) } })} testID="expense.refund" />}
           </View>
         )}
+        {/* D-225: a new expense that is really money back switches to the refund form (no expense behind it). */}
+        {!existing && !refund && (
+          <Button kind="text" icon="download" label={s.refundIsThis} onPress={() => router.replace({ pathname: '/expense/[id]', params: { id: 'new', refund: '0', amount, note } })} testID="expense.asRefund" />
+        )}
         {existing && (
           <DangerZone>
             <Button kind="danger" icon="delete" label={s.delete} onPress={remove} disabled={busy} testID="expense.delete" />

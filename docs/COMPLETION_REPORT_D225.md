@@ -18,7 +18,7 @@ Branch `claude/great-brown-kz81yw`. Commits `d92cdad`, `69b4e4d`, `2ff4938`, plu
 
 - `npx tsc --noEmit`: clean.
 - `npx expo lint`: 0 errors, 0 warnings.
-- `npx jest`: 83 suites, **1075 tests passed** (1053 before D-225).
+- `npx jest`: 84 suites, **1082 tests passed** (1053 before D-225).
 - `npx expo export -p android`: bundles (1605 modules).
 - Web build: screenshots of Activity and Insights in light, dark and English, in `docs/screens/d225-*.png`.
 
@@ -107,6 +107,7 @@ Business logic is pure domain modules with no UI imports, enforced by `__tests__
 | `__tests__/reconciliation.test.ts` | 7 | balances from records; assets − liabilities = net worth; transfers neutral; monthly totals; Home vs Budgets definitions; zero and negative balances; currency precision |
 | `__tests__/monthReport.test.ts` | 4 | savings rate; same-days comparison; salary-day cycle; budget state rule |
 | `__tests__/screensCleanup.test.tsx` | +1 | Insights report renders the right figures |
+| `__tests__/transferEdit.test.tsx` | 7 | repository transfer edit (moves money once, keeps the id, same rules); edit from Activity; same-account refused; delete + Undo; missing transfer; new expense → refund; + menu refund entry |
 | `__tests__/analytics.test.ts` | (D-224) | `budgetPace` |
 | changed: `ui.test.tsx`, `financeEngine.test.ts` | — | the unified list includes income; a negative net month is allowed |
 
@@ -129,6 +130,8 @@ Business logic is pure domain modules with no UI imports, enforced by `__tests__
 1. **Official OMR SVG**: needs the file from the owner.
 2. **Real-device QA (P7) has not been done.** No iOS or Android device or simulator here. It covers RTL/LTR, light/dark, safe areas, keyboard, scrolling, long numbers and small screens. Checked only on the web build in a 390-px browser and by unit tests.
 3. **Income has no day.** Income entries belong to the month, so the unified list shows them on the first day of the cycle.
-4. **Transfers can't be edited.** A transfer row opens Accounts; there is no separate transfer edit screen.
-5. **Refunds with no matching expense** (for example, money back from a shop with no recorded purchase) can be stored and are tested. But the only way in is the route `/expense/new?refund=0`; no button leads there yet.
+4. ~~Transfers can't be edited~~ **Done (follow-up).** A transfer has its own screen (`/transfer/<id>`, `features/accounts/TransferFormScreen.tsx`). It opens from Activity and from the recent transfers on Accounts. You can change the amount, the two accounts, the date and the note, or delete it with Undo. The same rules as adding apply: two different accounts and an amount above zero. A deleted transfer shows a clear message.
+5. ~~No button for a refund with no matching expense~~ **Done (follow-up).** There are two ways in:
+   - the + menu (long press): «استرجاع بدون مصروف مسجّل» (refund with no recorded expense);
+   - on a new expense, «هذا مبلغ رجع لي (استرجاع)» (this is money back), which keeps the amount already typed.
 6. **Command methods** are still in `appController.ts` (see P5).
