@@ -25,7 +25,7 @@ const ADD_ID: Record<string, string> = {
 /**
  * Five tabs (D-128, replaces D-116's three): home, transactions, budget,
  * goals and «ملفك». Everything else is one tap away in «ملفك». Active tab: duotone icon
- * with a stronger fill; inactive: light line icon.
+ * D-220 (Apple HIG / Material 3): active = solid icon, inactive = outline icon.
  */
 export default function TabsLayout() {
   const { s, p, rtl } = useUi();
@@ -45,7 +45,7 @@ export default function TabsLayout() {
         name={icon}
         size={size}
         color={String(color)}
-        weight="solid"
+        weight={focused ? "solid" : "regular"}
         fillOpacity={0.28}
         rtl={rtl}
       />
