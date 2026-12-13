@@ -9,7 +9,7 @@ import json, re
 
 SRC = 'node_modules/phosphor-react-native/src/defs/'
 NAMES = {
-    'home': 'House', 'expenses': 'Receipt', 'analytics': 'ChartPieSlice', 'goals': 'Target',
+    'home': 'House', 'swap': 'ArrowsLeftRight', 'more': 'DotsThree', 'filter': 'Funnel', 'expenses': 'Receipt', 'analytics': 'ChartPieSlice', 'goals': 'Target',
     'settings': 'GearSix', 'plan': 'Calculator', 'add': 'Plus', 'remove': 'Minus',
     'edit': 'PencilSimple', 'delete': 'Trash', 'close': 'X', 'check': 'Check',
     'forward': 'CaretRight', 'back': 'CaretLeft', 'success': 'CheckCircle', 'warning': 'Warning',

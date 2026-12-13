@@ -196,7 +196,7 @@ export default function Expenses() {
                     hitSlop={8}
                     style={{ width: MIN_TAP - 8, height: MIN_TAP - 8, borderRadius: Radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: filters || categoryId != null ? k.iconMint : 'transparent' }}
                   >
-                    <Icon name="catOther" size={IconSize.lg} weight="regular" color={filters || categoryId != null ? k.onIconMint : p.onSurfaceMuted} />
+                    <Icon name="filter" size={IconSize.lg} weight="regular" color={filters || categoryId != null ? k.onIconMint : p.onSurfaceMuted} />
                   </Pressable>
                 </Row>
                 {live && (

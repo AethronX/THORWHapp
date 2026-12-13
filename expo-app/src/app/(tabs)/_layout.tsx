@@ -73,13 +73,13 @@ export default function TabsLayout() {
     },
     {
       key: "budget",
-      icon: "wallet",
+      icon: "pie",
       label: s.addBudget,
       onPress: () => router.push("/budgets"),
     },
     {
       key: "account",
-      icon: "ciBank",
+      icon: "wallet",
       label: s.accAdd,
       onPress: () => router.push("/accounts?add=1"),
     },
@@ -137,17 +137,17 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="expenses"
           options={{
-            ...tab(s.navTransactions, "expenses"),
+            ...tab(s.navTransactions, "swap"),
             headerShown: false,
           }}
         />
         <Tabs.Screen
           name="analytics"
-          options={{ ...tab(s.navAnalytics, "analytics"), headerShown: false }}
+          options={{ ...tab(s.navAnalytics, "bars"), headerShown: false }}
         />
         <Tabs.Screen
           name="accounts"
-          options={{ ...tab(s.navAccounts, "ciBank"), headerShown: false }}
+          options={{ ...tab(s.navAccounts, "wallet"), headerShown: false }}
         />
         <Tabs.Screen
           name="summary"
@@ -160,7 +160,7 @@ export default function TabsLayout() {
         {/* D-185: the bar shows only BAR_TABS (ui/tabBar.tsx). Every other tab here is a real page reached from «ملفك» and from links; swapping a page into the bar is a one-line change in BAR_TABS. */}
         <Tabs.Screen
           name="budgets"
-          options={{ ...tab(s.navBudget, "wallet"), headerShown: false }}
+          options={{ ...tab(s.navBudget, "pie"), headerShown: false }}
         />
         <Tabs.Screen
           name="goals"
@@ -168,7 +168,7 @@ export default function TabsLayout() {
         />
         <Tabs.Screen
           name="more"
-          options={{ ...tab(s.navMore, "profile"), headerShown: false }}
+          options={{ ...tab(s.navMore, "more"), headerShown: false }}
         />
       </Tabs>
     </>

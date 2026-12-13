@@ -308,7 +308,7 @@ export default function Accounts() {
             <WatchRow
               key={t.id}
               divider={i > 0}
-              badge={<RowBadge icon="repeat" />}
+              badge={<RowBadge icon="swap" />}
               title={s.accMoved(nameOf(t.fromId), nameOf(t.toId))}
               sub={formatDayShort(t.day, st.locale)}
               value={money(t.amountMinor)}
