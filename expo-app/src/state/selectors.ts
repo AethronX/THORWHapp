@@ -290,7 +290,7 @@ export const weekReviewExtras = (s: AppState): WeekExtras =>
 
 // -- wealth (src/domain/wealth.ts) -------------------------------------------------
 
-export const wealth = (s: AppState): NetWorth => netWorth(s.assets, s.debts);
+export const wealth = (s: AppState): NetWorth => netWorth(s.assets, s.debts, s.accounts.map((a) => a.balanceMinor));
 
 // -- quick bar (home) ------------------------------------------------------------
 

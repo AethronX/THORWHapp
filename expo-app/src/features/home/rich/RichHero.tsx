@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { cycleEndDay, cycleStartDay } from '../../../core/cycle';
-import { netBalance } from '../../../domain/accounts';
 import { availableTotal, expenseTotal, incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend, totalBudget, wealth } from '../../../state/selectors';
 import { useAppState, useController, useUi } from '../../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, T } from '../../../ui/components';
@@ -42,7 +41,7 @@ export function RichHero() {
   const used = base > 0 ? spent / base : 0;
   const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   const w = wealth(st);
-  const total = netBalance(st.accounts) + w.netMinor;
+  const total = w.netMinor;
   const range = `${formatDayShort(cycleStartDay(st.month, st.cycleStart), st.locale)} – ${formatDayShort(cycleEndDay(st.month, st.cycleStart), st.locale)}`;
   const waiting = st.pendingAuto.length;
 

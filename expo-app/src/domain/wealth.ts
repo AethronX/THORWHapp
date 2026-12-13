@@ -1,7 +1,7 @@
 /**
  * Net worth and debt payoff — pure, tested (__tests__/wealth.test.ts).
  *
- * Net worth = recorded assets − remaining recorded debts. Nothing else:
+ * Net worth = (recorded assets + money in accounts) − (remaining debts + amounts owed on accounts). Nothing else:
  * monthly income is a flow, not an asset, and goal savings are NOT added
  * (the money already sits in an account the user may list as an asset —
  * adding both would count it twice).
@@ -15,16 +15,28 @@ export interface NetWorth {
   netMinor: number;
   /** Part of assets the user marked as an estimate. */
   estimatedMinor: number;
+  /** D-223: the part of assets held in accounts, and the part of liabilities owed on accounts. */
+  accountsInMinor: number;
+  accountsOwedMinor: number;
 }
 
-export function netWorth(assets: readonly Asset[], debts: readonly Debt[]): NetWorth {
-  const assetsMinor = assets.reduce((t, a) => t + a.valueMinor, 0);
-  const debtsMinor = debts.reduce((t, d) => t + d.remainingMinor, 0);
+/**
+ * D-223: Net worth = total assets − total liabilities, with the account balances inside both sides —
+ * money in an account is an asset, a balance owed on a card is a liability. One definition for every
+ * screen (home, wealth, history). `accountBalances` are signed minor units (negative = owed).
+ */
+export function netWorth(assets: readonly Asset[], debts: readonly Debt[], accountBalances: readonly number[] = []): NetWorth {
+  const accountsInMinor = accountBalances.reduce((t, b) => t + Math.max(0, b), 0);
+  const accountsOwedMinor = accountBalances.reduce((t, b) => t + Math.max(0, -b), 0);
+  const assetsMinor = assets.reduce((t, a) => t + a.valueMinor, 0) + accountsInMinor;
+  const debtsMinor = debts.reduce((t, d) => t + d.remainingMinor, 0) + accountsOwedMinor;
   return {
     assetsMinor,
     debtsMinor,
     netMinor: assetsMinor - debtsMinor,
     estimatedMinor: assets.filter((a) => a.isEstimate).reduce((t, a) => t + a.valueMinor, 0),
+    accountsInMinor,
+    accountsOwedMinor,
   };
 }
 

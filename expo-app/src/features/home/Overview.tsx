@@ -94,7 +94,7 @@ export function Overview({ noBudgets }: { noBudgets: boolean }) {
       to: '/money',
     });
 
-    const hasWealth = st.assets.length > 0 || st.debts.length > 0;
+    const hasWealth = st.assets.length > 0 || st.debts.length > 0 || st.accounts.length > 0;
     tiles.push({
       testID: 'home.wealth',
       icon: 'coins',

@@ -1798,6 +1798,8 @@ export const en = {
   noDebts: "No obligations recorded.",
   estimateTag: "Estimate",
   estimatedPart: (amount: string) => `${amount} of it is an estimate`,
+  wealthInAccounts: (amount: string) => `${amount} of it in your accounts`,
+  wealthOwedAccounts: (amount: string) => `${amount} of it on your accounts`,
   valueAsOf: (date: string) => `Value as of ${date}`,
   assetKind: {
     cash: "Cash",

@@ -258,7 +258,7 @@ export class AppController {
     const mk = monthKey(month);
     const settings = await r.loadSettings();
     const overrides = parseCarryOverrides(settings[SettingKeys.carryOverrides]);
-    const nwHistory = await logNetWorth(r, parseNetWorthHistory(settings[SettingKeys.netWorthHistory]), monthKey(cycleOf(today, cs)), netWorth(assets, debts).netMinor);
+    const nwHistory = await logNetWorth(r, parseNetWorthHistory(settings[SettingKeys.netWorthHistory]), monthKey(cycleOf(today, cs)), netWorth(assets, debts, accounts.map((a) => a.balanceMinor)).netMinor);
     const carryManual = typeof overrides[mk] === 'number';
     return {
       month,

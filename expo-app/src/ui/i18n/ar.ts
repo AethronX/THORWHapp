@@ -1750,6 +1750,8 @@ export const ar: Strings = {
   noDebts: "ما فيه التزامات مسجّلة.",
   estimateTag: "تقديري",
   estimatedPart: (amount) => `منها ${amount} قيمة تقديرية`,
+  wealthInAccounts: (amount) => `منها ${amount} في حساباتك`,
+  wealthOwedAccounts: (amount) => `منها ${amount} على حساباتك`,
   valueAsOf: (date) => `القيمة بتاريخ ${date}`,
   assetKind: {
     cash: "نقد",

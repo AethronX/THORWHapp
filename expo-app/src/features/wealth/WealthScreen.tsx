@@ -100,6 +100,11 @@ export default function Wealth() {
               {s.assetsTitle}
             </T>
             <Amount text={money(w.assetsMinor)} size="small" testID="wealth.assets" />
+            {w.accountsInMinor > 0 && (
+              <T variant="small" muted center testID="wealth.inAccounts">
+                {s.wealthInAccounts(money(w.accountsInMinor))}
+              </T>
+            )}
           </View>
           <View style={{ width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: p.outline }} />
           <View style={{ flex: 1, gap: 2, alignItems: 'center' }}>
@@ -107,6 +112,11 @@ export default function Wealth() {
               {s.debtsTitle}
             </T>
             <Amount text={money(w.debtsMinor)} size="small" color={w.debtsMinor > 0 ? bad.ink : undefined} testID="wealth.debts" />
+            {w.accountsOwedMinor > 0 && (
+              <T variant="small" muted center testID="wealth.owedAccounts">
+                {s.wealthOwedAccounts(money(w.accountsOwedMinor))}
+              </T>
+            )}
           </View>
         </Row>
         {w.assetsMinor > 0 && w.debtsMinor > 0 && (
