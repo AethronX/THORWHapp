@@ -14,8 +14,16 @@ import { DateField } from '../../ui/DateField';
 import { amountErrorText, categoryIcon, categoryLabel, currencySymbol } from '../../ui/format';
 import { Space } from '../../ui/theme';
 
-/** Add (`/expense/new`) or edit (`/expense/<id>`) an expense. */
+/**
+ * Add (`/expense/new`) or edit (`/expense/<id>`) an expense. Keyed by the record so moving from one
+ * record to another (same route, new params) always starts from that record's values, never stale ones.
+ */
 export default function ExpenseForm() {
+  const { id, refund } = useLocalSearchParams<{ id: string; refund?: string }>();
+  return <ExpenseFormBody key={`${id}:${refund ?? ''}`} />;
+}
+
+function ExpenseFormBody() {
   const { id, amount: amountParam, note: noteParam, cat: catParam, date: dateParam, refund: refundParam } = useLocalSearchParams<{ id: string; amount?: string; note?: string; cat?: string; date?: string; refund?: string }>();
   const st = useAppState();
   const c = useController();

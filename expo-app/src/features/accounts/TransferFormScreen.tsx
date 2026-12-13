@@ -18,6 +18,11 @@ import { Space } from '../../ui/theme';
  */
 export default function TransferForm() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <TransferFormBody key={id} />;
+}
+
+function TransferFormBody() {
+  const { id } = useLocalSearchParams<{ id: string }>();
   const st = useAppState();
   const c = useController();
   const { s, p } = useUi();
