@@ -475,6 +475,7 @@ export const ar: Strings = {
     `نزل صافي ثروتك ${amount} منذ ${since}`,
   nwSame: (since: string) => `صافي ثروتك كما هو منذ ${since}`,
   /** The tab's short name (D-217): one word fits the bar in every language. */
+  allAccounts: "كل الحسابات",
   navAccounts: "حساباتك",
   accDone: "تم",
   accTitle: "حساباتك",

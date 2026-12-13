@@ -5,6 +5,8 @@ import { Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 
 import { addDays, compareDays, type Day, dayToDate } from '../../core/dates';
 import type { Expense } from '../../domain/models';
 import { filterExpenses, isFiltering } from '../../domain/search';
+import { defaultAccountId } from '../../domain/accounts';
+import { ACCOUNT_KIND_ICONS } from '../../ui/accountKinds';
 import { expenseTotal, incomeTotal, isViewingCurrentMonth, unusual } from '../../state/selectors';
 import { Amount } from '../../ui/amount';
 import { useAppState, useUi } from '../../ui/AppContext';
@@ -41,6 +43,7 @@ export default function Expenses() {
   const trend = trendData(st, 'spent');
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [accountId, setAccountId] = useState<number | null>(null);
   const [filters, setFilters] = useState(false);
   // D-218: today, this week (from Sunday, the Gulf work week) or the whole month — only for the month you are in.
   const [period, setPeriod] = useState<'day' | 'week' | 'month'>('month');
@@ -53,7 +56,7 @@ export default function Expenses() {
     const c = st.categoriesById.get(id);
     return c ? categoryLabel(c, s) : '';
   };
-  const filter = { query, categoryId };
+  const filter = { query, categoryId, accountId, defaultAccountId: defaultAccountId(st.accounts) };
   const filtering = isFiltering(filter) || from != null;
   const shown = filterExpenses(st.expenses, filter, nameOf).filter((e) => from == null || compareDays(e.date, from) >= 0);
   const shownTotal = shown.reduce((t, e) => t + e.amountMinor, 0);
@@ -63,6 +66,7 @@ export default function Expenses() {
   const clear = () => {
     setQuery('');
     setCategoryId(null);
+    setAccountId(null);
     setPeriod('month');
   };
 
@@ -196,7 +200,7 @@ export default function Expenses() {
                     accessibilityRole="button"
                     accessibilityLabel={s.filterByCategory}
                     accessibilityState={{ expanded: filters || categoryId != null }}
-                    onPress={() => setFilters((v) => !v || categoryId != null)}
+                    onPress={() => setFilters((v) => !v || categoryId != null || accountId != null)}
                     hitSlop={8}
                     style={{ width: MIN_TAP - 8, height: MIN_TAP - 8, borderRadius: Radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: filters || categoryId != null ? k.iconMint : 'transparent' }}
                   >
@@ -215,6 +219,22 @@ export default function Expenses() {
                     testID="expenses.period"
                   />
                 )}
+                {/* D-223: filter by account once there are two or more. */}
+                {(filters || accountId != null) && st.accounts.length > 1 ? (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginHorizontal: -Space.gutter }}
+                    contentContainerStyle={{ gap: Space.xs, paddingHorizontal: Space.gutter }}
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel={s.navAccounts}
+                    testID="expenses.accounts"
+                  >
+                    {[null, ...st.accounts].map((a) => (
+                      <Chip key={a?.id ?? 'all'} testID={`expenses.account.${a?.id ?? 'all'}`} label={a ? a.name : s.allAccounts} icon={a ? ACCOUNT_KIND_ICONS[a.kind] : undefined} selected={(a?.id ?? null) === accountId} onPress={() => setAccountId(a?.id ?? null)} />
+                    ))}
+                  </ScrollView>
+                ) : null}
                 {!filters && categoryId == null ? null : (
                 <ScrollView
                   horizontal

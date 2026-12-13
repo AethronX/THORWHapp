@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { cycleEndDay, cycleStartDay } from '../../../core/cycle';
 import { netBalance } from '../../../domain/accounts';
 import { incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend, wealth } from '../../../state/selectors';
 import { useAppState, useController, useUi } from '../../../ui/AppContext';
@@ -12,7 +11,6 @@ import { AnimatedAmount, Icon, Row, runGuarded, T } from '../../../ui/components
 import { haptic } from '../../../ui/feedback';
 import { useTourTarget } from '../../../ui/tour';
 import type { IconName } from '../../../ui/icons';
-import { formatDayShort } from '../../../ui/format';
 import { Fixed, Fonts, IconSize, Radii, richColors, Space, withAlpha } from '../../../ui/theme';
 import { pct1 } from '../../../ui/premium';
 
@@ -44,7 +42,6 @@ export function RichHero() {
   const hasWorth = st.accounts.length > 0 || st.assets.length > 0 || st.debts.length > 0;
   const headline = hasWorth ? w.netMinor : remaining;
   const inAccounts = netBalance(st.accounts);
-  const range = `${formatDayShort(cycleStartDay(st.month, st.cycleStart), st.locale)} – ${formatDayShort(cycleEndDay(st.month, st.cycleStart), st.locale)}`;
   const waiting = st.pendingAuto.length;
 
   return (
@@ -62,12 +59,6 @@ export function RichHero() {
               </T>
             </Row>
           </View>
-          <Row gap={Space.sm} style={{ borderRadius: Radii.pill, borderWidth: 1, borderColor: withAlpha(Fixed.white, 0.28), backgroundColor: withAlpha(Fixed.white, 0.06), paddingHorizontal: Space.md, paddingVertical: Space.xs, marginTop: Space.xs }} testID="rich.range">
-            <Icon name="calendar" size={IconSize.sm} color={p.onHero} weight="regular" />
-            <T variant="small" color={p.onHero}>
-              {range}
-            </T>
-          </Row>
           <Pressable testID="home.profile" accessibilityRole="button" accessibilityLabel={s.navMore} hitSlop={8} onPress={() => router.push('/more')} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: withAlpha(Fixed.white, 0.1), marginTop: Space.xxs }}>
             <Icon name="person" size={IconSize.md} color={p.onHero} weight="regular" />
           </Pressable>

@@ -413,6 +413,7 @@ export const en = {
     `Your net worth is down ${amount} since ${since}`,
   nwSame: (since: string) => `Your net worth is unchanged since ${since}`,
   /** The tab's short name (D-217): one word fits the bar in every language. */
+  allAccounts: "All accounts",
   navAccounts: "Accounts",
   accDone: "Done",
   accTitle: "Your accounts",
