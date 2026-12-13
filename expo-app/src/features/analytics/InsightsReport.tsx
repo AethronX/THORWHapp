@@ -12,7 +12,7 @@ import { expenseTotal, incomeTotal, isViewingCurrentMonth, spends } from '../../
 import { useUi } from '../../ui/AppContext';
 import { ProgressBar, Row, T } from '../../ui/components';
 import { categoryIcon, categoryLabel, formatPercent } from '../../ui/format';
-import { MetricTile, Panel, RowBadge, SectionLabel, type Tone, toneColors } from '../../ui/premium';
+import { Panel, RowBadge, SectionLabel, type Tone, toneColors } from '../../ui/premium';
 import { Space } from '../../ui/theme';
 
 const TONE: Record<BudgetState, Tone> = { over: 'bad', near: 'gold', within: 'good' };
@@ -37,17 +37,20 @@ export function InsightsReport({ st }: { st: AppState }) {
       <SectionLabel title={s.anReport} testID="analytics.sec.report" />
       <Panel testID="analytics.flow">
         <T variant="label">{s.anIncomeVsSpent}</T>
-        <Row gap={Space.sm}>
-          <View style={{ flex: 1 }}>
-            <MetricTile label={s.income} value={money(flow.incomeMinor)} tone="good" testID="analytics.flow.income" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <MetricTile label={s.expenses} value={money(flow.spentMinor)} tone="bad" testID="analytics.flow.spent" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <MetricTile label={s.anDiff} value={money(flow.savedMinor)} tone={flow.savedMinor < 0 ? 'bad' : 'neutral'} testID="analytics.flow.diff" />
-          </View>
-        </Row>
+        {(
+          [
+            ['income', s.income, flow.incomeMinor, 'good'],
+            ['spent', s.expenses, flow.spentMinor, 'bad'],
+            ['diff', s.anDiff, flow.savedMinor, flow.savedMinor < 0 ? 'bad' : 'neutral'],
+          ] as const
+        ).map(([k, label, minor, tone], i) => (
+          <Row key={k} testID={`analytics.flow.${k}`} style={[{ justifyContent: 'space-between' }, i === 2 ? sep : null]}>
+            <T muted={i < 2}>{label}</T>
+            <T variant="label" color={toneColors(p.dark, tone, p.onSurface).ink}>
+              {money(minor)}
+            </T>
+          </Row>
+        ))}
         <T variant="small" muted testID="analytics.flow.explain">
           {flow.rate == null ? s.anNoIncomeRate : flow.savedMinor < 0 ? s.anOverspent(money(-flow.savedMinor)) : s.anKeptRate(formatPercent(flow.rate))}
         </T>
@@ -71,7 +74,7 @@ export function InsightsReport({ st }: { st: AppState }) {
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: Space.xxs }}>
                   <T variant="label">{money(c.nowMinor)}</T>
-                  <T variant="small" color={ink}>{`${up ? '+' : '−'}${money(Math.abs(c.deltaMinor))}`}</T>
+                  <T variant="small" color={ink}>{money(c.deltaMinor, true)}</T>
                 </View>
               </Row>
             );

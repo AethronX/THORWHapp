@@ -2583,3 +2583,25 @@ Refine, not redesign. Every change fixes a real reading problem found by compari
 - **Category donut:** the centre caption is now «المجموع», which is no longer cut off. Category rows are full width under the ring, with the amount and the share, so names are no longer cut off.
 - **Wealth:** removed «النظرة القادمة», a copy of the spending forecasts. Spending outlook lives on Budgets and Insights.
 - **Hero equation:** "what you own" and "what you owe" now wrap as whole halves (the English version broke mid-phrase).
+
+## D-225 — Final product completion (2026-12-13)
+
+Full report: `docs/COMPLETION_REPORT_D225.md`. Figure definitions: `docs/FIGURES.md`.
+
+- **Refunds as a real type (schema v5).**
+  - Adds `expenses.kind` ('expense'|'refund') and `expenses.refund_of`.
+  - Amounts stay positive on disk; every SUM uses `SIGNED_EXPENSE()`.
+  - A refund is capped at what is left to refund, goes back to the original account and category, and is never income.
+  - Deleting the original keeps the refund (unlinked).
+- **One history.** Activity lists income, expenses, refunds and transfers together (`domain/transactions.ts`), with a type filter added to the existing ones. Transfers are neither income nor spending.
+- **Insights month report.** Income vs spending with the savings rate (none without income), categories vs the same days of last month, and budget performance. Only from records.
+- **One "near the limit" rule.** `NEAR_AT` = 80%, shared by Budgets and Insights.
+- **Home vs Budgets "remaining".** Two questions with two definitions, both correct (`docs/FIGURES.md`, reconciliation tests).
+- **Controller split.** The state shape and month loading moved out of `appController` (699 → 487 lines).
+- **Signed amounts** go through `money(x, true)`, so the sign stays with the number in Arabic text.
+- **Three figures side by side** cut off money in English («800.0…»), so the report uses full-width rows. Money is never truncated.
+- **Open:**
+  - the official OMR SVG (needs the owner);
+  - real-device QA;
+  - a transfer edit screen;
+  - a visible entry for a refund with no matching expense.

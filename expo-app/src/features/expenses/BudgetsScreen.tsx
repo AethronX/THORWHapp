@@ -6,6 +6,7 @@ import { HeroHeader } from '../../ui/heroBand';
 import type { Category } from '../../domain/models';
 import { daysInMonth } from '../../core/dates';
 import { budgetPace } from '../../domain/analytics';
+import { NEAR_AT } from '../../domain/monthReport';
 import { paceDay } from '../../core/cycle';
 import { budgetOutlooks, cycleDate, incomeTotal, isViewingCurrentMonth, monthEndForecast, safeToSpend, spends, totalBudget, upcoming } from '../../state/selectors';
 import { Amount } from '../../ui/amount';
@@ -17,7 +18,7 @@ import { MetricTile, Panel, pct1, RowBadge, SectionLabel, StatusTag, Ticker, typ
 import { Space } from '../../ui/theme';
 
 /** Green under 80 % of the limit, gold from 80 %, red past it: the bar, the pill and the figure agree. */
-const toneOf = (used: number): Tone => (used > 1 ? 'bad' : used >= 0.8 ? 'gold' : 'good');
+const toneOf = (used: number): Tone => (used > 1 ? 'bad' : used >= NEAR_AT ? 'gold' : 'good');
 const barOf = (t: Tone) => (t === 'bad' ? 'danger' : t === 'gold' ? 'caution' : 'progress');
 
 /**
