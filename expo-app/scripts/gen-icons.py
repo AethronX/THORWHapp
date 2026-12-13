@@ -37,6 +37,7 @@ def section(txt, weight):
     return txt[i: j if j > 0 else len(txt)]
 
 
+TAB_SOLID = {'home', 'swap', 'pie', 'wallet', 'bars', 'goals', 'summary', 'coins', 'profile', 'analytics', 'expenses'}
 out = {}
 for key, ph in NAMES.items():
     t = open(SRC + ph + '.tsx').read()
@@ -44,6 +45,10 @@ for key, ph in NAMES.items():
     paths = re.findall(r'<Path\s+d="([^"]+)"(\s+opacity=\{duotoneOpacity\})?', section(t, 'duotone'))
     out[key] = {'r': regular, 'f': [d for d, o in paths if o], 'l': [d for d, o in paths if not o]}
     assert out[key]['r'] and out[key]['l'], key
+    # D-219: solid (fill) drawing for the tab bar only, so the file stays small.
+    if key in TAB_SOLID:
+        out[key]['x'] = re.findall(r'<Path\s+d="([^"]+)"', section(t, 'fill'))
+        assert out[key]['x'], key
 
 # Custom drawings that replace a library icon (bank-vault door for savings: scripts/vault-icon/build.py).
 out['savings'] = json.load(open('scripts/custom-icons-savings.json'))
@@ -55,6 +60,6 @@ lines = [
     'export const ICON_PATHS = {',
 ]
 lines += [f'  {k}: {json.dumps(v, separators=(",", ":"))},' for k, v in out.items()]
-lines.append('} satisfies Record<string, { r: string[]; f: string[]; l: string[] }>;')
+lines.append('} satisfies Record<string, { r: string[]; f: string[]; l: string[]; x?: string[] }>;')
 open('src/ui/iconPaths.ts', 'w').write('\n'.join(lines) + '\n')
 print(f'{len(out)} icons written')

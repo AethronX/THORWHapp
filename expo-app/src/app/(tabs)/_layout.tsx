@@ -45,7 +45,7 @@ export default function TabsLayout() {
         name={icon}
         size={size}
         color={String(color)}
-        weight={focused ? "duotone" : "regular"}
+        weight="solid"
         fillOpacity={0.28}
         rtl={rtl}
       />

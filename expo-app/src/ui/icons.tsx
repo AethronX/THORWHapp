@@ -15,7 +15,7 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 import { ICON_PATHS } from './iconPaths';
 
 export type IconName = keyof typeof ICON_PATHS;
-export type IconWeight = 'duotone' | 'regular';
+export type IconWeight = 'duotone' | 'regular' | 'solid';
 
 /** Icons that point along the reading direction and must flip in RTL. */
 const DIRECTIONAL: ReadonlySet<IconName> = new Set<IconName>(['forward', 'back', 'income', 'expense']);
@@ -82,7 +82,9 @@ export function PhIcon({
       importantForAccessibility="no"
     >
       <G fill={color}>
-        {weight === 'duotone' ? (
+        {weight === 'solid' && 'x' in icon && icon.x ? (
+          icon.x.map((d, i) => <Path key={`x${i}`} d={d} />)
+        ) : weight === 'duotone' ? (
           <>
             {icon.f.map((d, i) => (
               <Path key={`f${i}`} d={d} opacity={fillOpacity} />
@@ -92,6 +94,7 @@ export function PhIcon({
             ))}
           </>
         ) : (
+          // 'regular', or 'solid' for an icon with no solid drawing (it stays a line icon).
           icon.r.map((d, i) => <Path key={i} d={d} />)
         )}
       </G>
