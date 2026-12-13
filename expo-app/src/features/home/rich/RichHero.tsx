@@ -14,7 +14,6 @@ import type { IconName } from '../../../ui/icons';
 import { formatDayShort } from '../../../ui/format';
 import { Fixed, Fonts, IconSize, Radii, richColors, Space, withAlpha } from '../../../ui/theme';
 import { pct1 } from '../../../ui/premium';
-import { WalletArt } from './WalletArt';
 
 /** How far the two cards ride up into the green band. */
 const OVERLAP = 56;
@@ -61,9 +60,6 @@ export function RichHero() {
                 {s.appTitle}
               </T>
             </Row>
-            <T variant="small" color={p.onHeroMuted}>
-              {s.richTagline}
-            </T>
           </View>
           <Row gap={Space.sm} style={{ borderRadius: Radii.pill, borderWidth: 1, borderColor: withAlpha(Fixed.white, 0.28), backgroundColor: withAlpha(Fixed.white, 0.06), paddingHorizontal: Space.md, paddingVertical: Space.xs, marginTop: Space.xs }} testID="rich.range">
             <Icon name="calendar" size={IconSize.sm} color={p.onHero} weight="regular" />
@@ -85,14 +81,11 @@ export function RichHero() {
 
         {/* Wallet · the number · ring */}
         <Row gap={Space.sm} style={{ alignItems: 'center' }} testID="rich.hero">
-          <WalletArt size={84} />
           <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: Space.xs }}>
             <Row gap={Space.xs}>
-              <View style={{ backgroundColor: k.goldPill, borderRadius: Radii.pill, paddingHorizontal: Space.lg, paddingVertical: 3 }}>
-                <T variant="label" color={k.onGoldPill}>
-                  {s.heroLeft}
-                </T>
-              </View>
+              <T variant="label" color={p.onHeroMuted}>
+                {s.heroLeft}
+              </T>
               <Pressable
                 testID="dashboard.hideAmounts"
                 accessibilityRole="switch"

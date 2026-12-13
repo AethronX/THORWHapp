@@ -32,7 +32,7 @@ import { labelsFor, referenceFor, trendData, type TrendView, valuesFor, viewsFor
 import { Reveal } from '../../ui/motion';
 import { categoryLabel, formatAxis, formatMonth, formatPercent } from '../../ui/format';
 import type { Strings } from '../../ui/i18n';
-import { Fin, finColors, IconSize, Palette, Radii, richColors, Space } from '../../ui/theme';
+import { Fin, IconSize, Palette, Radii, richColors, Space } from '../../ui/theme';
 
 const SHORT_MONTHS: Record<'ar' | 'en', string[]> = {
   ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
@@ -64,7 +64,6 @@ export default function Analytics() {
   const st = useAppState();
   const c = useController();
   const { s, p, money, say } = useUi();
-  const fin = finColors(p.dark);
   const [showHow, setShowHow] = useState(false);
   // D-217: the spending trend, with the same time ranges as the trend page.
   const td = trendData(st, 'spent');
@@ -258,7 +257,7 @@ export default function Analytics() {
               values={trendValues}
               names={trendNames}
               edges={trendEdges}
-              color={fin.expense}
+              color={p.primary}
               active={active}
               onActive={setActive}
               format={money}
@@ -271,7 +270,7 @@ export default function Analytics() {
             {/* The legend: what the solid line and the dashed one are. */}
             <Row gap={Space.lg} style={{ paddingHorizontal: Fin.pad, flexWrap: 'wrap' }} testID="analytics.trend.legend">
               <Row gap={Space.xs}>
-                <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: fin.expense }} />
+                <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: p.primary }} />
                 <T variant="small">{s.expenses}</T>
               </Row>
               {trendRef && (
@@ -470,17 +469,17 @@ export default function Analytics() {
               b: m.expensesMinor,
               highlight: i === st.trend.length - 1,
             }))}
-            colorA={fin.income}
-            colorB={fin.expense}
+            colorA={p.primary}
+            colorB={p.onSurfaceMuted}
             label={st.trend.map((m) => `${SHORT_MONTHS[st.locale][m.month.month - 1]}: ${s.income} ${money(m.incomeMinor)}${s.listSep}${s.expenses} ${money(m.expensesMinor)}`).join('؛ ')}
           />
           <Row style={{ justifyContent: 'center' }} gap={Space.lg}>
             <Row gap={Space.xs}>
-              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: fin.income }} />
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.primary }} />
               <T variant="small">{s.income}</T>
             </Row>
             <Row gap={Space.xs}>
-              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: fin.expense }} />
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: p.onSurfaceMuted }} />
               <T variant="small">{s.expenses}</T>
             </Row>
           </Row>

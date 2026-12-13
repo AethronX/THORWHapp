@@ -111,8 +111,8 @@ export default function Wealth() {
         </Row>
         {w.assetsMinor > 0 && w.debtsMinor > 0 && (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', height: 6, gap: 2, borderRadius: Radii.pill, overflow: 'hidden' }}>
-            <View style={{ flex: w.assetsMinor, backgroundColor: good.ink }} />
-            <View style={{ flex: w.debtsMinor, backgroundColor: bad.ink }} />
+            <View style={{ flex: w.assetsMinor, backgroundColor: p.primary }} />
+            <View style={{ flex: w.debtsMinor, backgroundColor: p.outline }} />
           </View>
         )}
         {w.estimatedMinor > 0 && (
@@ -120,9 +120,6 @@ export default function Wealth() {
             {s.estimatedPart(money(w.estimatedMinor))}
           </T>
         )}
-        <T variant="small" muted>
-          {s.wealthDefinition}
-        </T>
       </Panel>
 
       {allHist.length < 2 && (

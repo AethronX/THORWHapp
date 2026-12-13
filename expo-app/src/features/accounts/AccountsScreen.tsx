@@ -221,7 +221,7 @@ export default function Accounts() {
             <>
               <View style={{ flexDirection: "row", height: 6, borderRadius: 3, overflow: "hidden", gap: 2 }}>
                 <View style={{ flex: Math.max(assets, 1), backgroundColor: p.progress }} />
-                <View style={{ flex: Math.max(liabilities, 1), backgroundColor: p.dangerBar }} />
+                <View style={{ flex: Math.max(liabilities, 1), backgroundColor: p.outline }} />
               </View>
               <Row style={{ alignItems: "stretch", borderTopWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingTop: Space.md }}>
                 <View testID="accounts.assets" style={{ flex: 1, gap: 2, alignItems: "center" }}>
@@ -296,11 +296,6 @@ export default function Accounts() {
           </Panel>
         </View>
       ))}
-      {st.accounts.length > 0 && (
-        <T variant="small" muted>
-          {s.accHint}
-        </T>
-      )}
       {st.transfers.length > 0 && <SectionLabel title={s.accRecent} />}
       {st.transfers.length > 0 && (
         <Panel kind="list" testID="accounts.transfers">

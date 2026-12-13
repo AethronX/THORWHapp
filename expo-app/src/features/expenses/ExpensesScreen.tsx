@@ -137,7 +137,7 @@ export default function Expenses() {
                       )
                     }
                   />
-                  {trend.daily.length >= 2 && <Sparkline values={trend.daily.map((x) => x.value)} color={k.inkExpense} height={64} testID="expenses.spark" />}
+                  {trend.daily.length >= 2 && <Sparkline values={trend.daily.map((x) => x.value)} color={p.primary} height={64} testID="expenses.spark" />}
                   {/* D-217: where it went lives on Analytics; this card keeps one figure, its change and its curve. */}
                   <Row style={{ justifyContent: 'space-between' }}>
                     <T variant="small" muted>

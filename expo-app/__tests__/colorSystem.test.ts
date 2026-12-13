@@ -134,7 +134,7 @@ describe.each([['light', false, light], ['dark', true, dark]] as const)('%s — 
     expect(contrast(p.onSurface, k.rowPill)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(p.onSurface, k.cardBottom)).toBeGreaterThanOrEqual(4.5);
   });
-  // Light slices keep the mock-up's orange (2.08:1 on white): an intentional exception, since colour is
+  // D-222: greens and greys only. Light slices may go down to 2:1 on white: an intentional exception, since colour is
   // never the only cue there — each slice has its own row with an icon, the name and its percentage.
   it('donut slices stand apart and off the card', () => {
     for (let i = 0; i < k.donut.length; i++) {

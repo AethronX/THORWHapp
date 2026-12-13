@@ -1,26 +1,25 @@
 import { router } from 'expo-router';
-import { useId } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { TrendKind } from '../../../domain/series';
 import { expenseTotal, incomeTotal, spends } from '../../../state/selectors';
 import { useAppState, useUi } from '../../../ui/AppContext';
 import { Donut } from '../../../ui/charts';
-import { Sparkline } from '../../../ui/lineChart';
 import { Icon, Row, T } from '../../../ui/components';
 import type { IconName } from '../../../ui/icons';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort } from '../../../ui/format';
-import { Fixed, Fonts, IconSize, richColors, Space, withAlpha } from '../../../ui/theme';
+import { Fin, Fonts, IconSize, richColors, Space, withAlpha } from '../../../ui/theme';
+import { useGlassCard } from '../../../ui/glass';
 import { pct1 } from './RichHero';
 import { kindColors, trendData, valuesFor } from '../../../ui/trendData';
 
 /** A white card with a soft shadow and a title row (icon + words, optional link). */
 export function RichCard({ title, icon, link, onLink, linkID, testID, children }: { title: string; icon: IconName; link?: string; onLink?: () => void; linkID?: string; testID: string; children: React.ReactNode }) {
   const { p } = useUi();
-  const k = richColors(p.dark);
+  // D-222: the same glass pane as every other screen's cards.
+  const pane = useGlassCard();
   return (
-    <View testID={testID} style={{ backgroundColor: k.cardTop, borderRadius: 24, borderWidth: 1, borderColor: k.cardBorder, padding: Space.lg, gap: Space.md, shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
+    <View testID={testID} style={{ ...pane, borderRadius: Fin.radius, padding: Space.lg, gap: Space.md }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <View accessible accessibilityRole="header" accessibilityLabel={title} style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm }}>
           <Icon name={icon} size={IconSize.md} color={p.primary} weight="duotone" />
@@ -87,20 +86,12 @@ export function RichSummary() {
 
 function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPress, testID, a11y }: { icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; delta?: { up: boolean; text: string }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
   const { p, s } = useUi();
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const k = richColors(p.dark);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} accessibilityHint={s.trendOpen} testID={testID} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, borderRadius: 18, overflow: 'hidden', backgroundColor: tile, paddingTop: Space.md, alignItems: 'center', gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 160" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id={`t${id}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={p.dark ? tile : Fixed.white} stopOpacity={p.dark ? 1 : 0.55} />
-            <Stop offset="1" stopColor={tile} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={100} height={160} fill={`url(#t${id})`} />
-      </Svg>
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: circle, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={IconSize.md} color={ink} weight="duotone" />
+    <Pressable accessibilityRole="button" accessibilityLabel={a11y} accessibilityHint={s.trendOpen} testID={testID} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, borderRadius: 18, backgroundColor: k.rowPill, paddingVertical: Space.md, alignItems: 'center', gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+      {/* D-222: neutral tiles, one green icon — colour is kept for the change line only. */}
+      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: k.iconMint, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={IconSize.md} color={k.onIconMint} weight="duotone" />
       </View>
       <T variant="small" center numberOfLines={1} color={p.onSurface} style={{ fontFamily: Fonts.bold, paddingHorizontal: Space.xs }}>
         {label}
@@ -121,10 +112,6 @@ function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPre
           </T>
         </>
       ) : null}
-      {/* D-214: the mock-up's wave is a real curve of this figure, flush with the tile's bottom edge. */}
-      <View style={{ alignSelf: 'stretch', marginTop: 'auto', paddingTop: Space.sm }}>
-        <Sparkline values={spark} color={ink} height={38} testID={`${testID}.spark`} />
-      </View>
     </Pressable>
   );
 }

@@ -592,7 +592,8 @@ export function richColors(isDark: boolean) {
         tileExpense: '#2C1A1C', tileIncome: '#14281E', tileSaved: '#2B2414',
         inkExpense: '#FF8F96', inkIncome: '#6FD39C', inkSaved: '#E9C46A',
         circleExpense: '#4A2328', circleIncome: '#1D4330', circleSaved: '#4A3B17',
-        donut: ['#3FB487', '#6AAEF0', '#F7B460', '#C9A6F2', '#F07A72'] as readonly string[],
+        // D-222: one hue, five steps — categories read by rank, not by a rainbow.
+        donut: ['#3FB487', '#8ADBB0', '#D4EFE0', '#A8B8B1', '#6F807A'] as readonly string[],
         rowPill: '#1F2925', iconMint: '#1E3A2F', onIconMint: '#8AD3B7',
       }
     : {
@@ -604,7 +605,8 @@ export function richColors(isDark: boolean) {
         tileExpense: '#FDEBED', tileIncome: '#E4F5EC', tileSaved: '#FBF0DA',
         inkExpense: '#C8323E', inkIncome: '#127A49', inkSaved: '#94650A',
         circleExpense: '#FAD3D7', circleIncome: '#C9EDD9', circleSaved: '#F4DDAA',
-        donut: ['#1E7A5A', '#3D8FE0', '#F6A13A', '#B98BE6', '#E5534B'] as readonly string[],
+        // D-222: one hue, five steps — categories read by rank, not by a rainbow.
+        donut: ['#0B4A37', '#2FA673', '#6DBE95', '#6B7570', '#A9B3AE'] as readonly string[],
         rowPill: '#F3F6F5', iconMint: '#DDF1E7', onIconMint: '#14694C',
       };
 }
