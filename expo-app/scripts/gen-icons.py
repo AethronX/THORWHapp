@@ -9,7 +9,7 @@ import json, re
 
 SRC = 'node_modules/phosphor-react-native/src/defs/'
 NAMES = {
-    'home': 'House', 'swap': 'ArrowsLeftRight', 'more': 'DotsThree', 'filter': 'Funnel', 'expenses': 'Receipt', 'analytics': 'ChartPieSlice', 'goals': 'Target',
+    'home': 'House', 'person': 'User', 'swap': 'ArrowsLeftRight', 'more': 'DotsThree', 'filter': 'Funnel', 'expenses': 'Receipt', 'analytics': 'ChartPieSlice', 'goals': 'Target',
     'settings': 'GearSix', 'plan': 'Calculator', 'add': 'Plus', 'remove': 'Minus',
     'edit': 'PencilSimple', 'delete': 'Trash', 'close': 'X', 'check': 'Check',
     'forward': 'CaretRight', 'back': 'CaretLeft', 'success': 'CheckCircle', 'warning': 'Warning',
@@ -37,7 +37,7 @@ def section(txt, weight):
     return txt[i: j if j > 0 else len(txt)]
 
 
-TAB_SOLID = {'home', 'swap', 'pie', 'wallet', 'bars', 'goals', 'summary', 'coins', 'profile', 'analytics', 'expenses'}
+TAB_SOLID = {'home', 'person', 'swap', 'pie', 'wallet', 'bars', 'goals', 'summary', 'coins', 'profile', 'analytics', 'expenses'}
 out = {}
 for key, ph in NAMES.items():
     t = open(SRC + ph + '.tsx').read()

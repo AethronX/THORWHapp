@@ -168,7 +168,7 @@ export default function TabsLayout() {
         />
         <Tabs.Screen
           name="more"
-          options={{ ...tab(s.navMore, "more"), headerShown: false }}
+          options={{ ...tab(s.navMore, "person"), headerShown: false }}
         />
       </Tabs>
     </>
