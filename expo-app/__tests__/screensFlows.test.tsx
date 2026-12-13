@@ -91,6 +91,8 @@ async function seed(opts: { income?: number | null; prevIncome?: number; expense
   const repo = new FinanceRepository(db, NOW);
   const income = opts.income === undefined ? 1000 : opts.income;
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 12 }, incomeMinor: (income ?? 0) * 1000, incomeLabel: 'راتب' });
+  // D-223: the dashboard is the default home; these flows exercise the simple home, which stays a choice.
+  await repo.setSetting('home_style', 'simple');
   if (income === null) for (const i of await repo.incomesFor({ year: 2026, month: 12 })) await repo.deleteIncome(i.id);
   if (opts.prevIncome) await repo.addIncome({ year: 2026, month: 11 }, opts.prevIncome * 1000, 'راتب');
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
@@ -291,12 +293,31 @@ describe('detailed home (D-212 trial)', () => {
     await screen.findByTestId('rich.hero');
     expect(screen.getByTestId('rich.summary')).toBeTruthy();
     expect(screen.getByTestId('rich.categories')).toBeTruthy();
-    expect(screen.getByTestId('rich.ring')).toBeTruthy();
+    expect(screen.getByTestId('rich.budgetLeft')).toBeTruthy();
     expect(screen.queryByTestId('summary.todayNote')).toBeNull();
     await act(async () => router.navigate('/settings'));
     press('settings.homeStyle.simple');
     await act(async () => router.navigate('/'));
     await screen.findByTestId('summary.todayNote');
+  });
+
+  test('D-223: a fresh install opens on the dashboard — net worth first, accounts in it, then the month', async () => {
+    const db = await mockDriver.current.open();
+    await migrate(db);
+    const repo = new FinanceRepository(db, NOW);
+    await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 12 }, incomeMinor: 1_000_000, incomeLabel: 'راتب' });
+    await repo.accounts.add({ name: 'بنك', kind: 'bank', openingMinor: 500_000, today: { year: 2026, month: 12, day: 1 } });
+    await repo.addDebt({ name: 'قرض', remainingMinor: 200_000, annualRatePercent: 0, monthlyPaymentMinor: 0, dueDay: null });
+    await db.close();
+    open('/');
+    await screen.findByTestId('rich.net');
+    // 500 in the bank (+ the month's income recorded after the account) − 200 owed: the same figure the wealth screen shows.
+    expect(screen.getByTestId('rich.equation')).toBeTruthy();
+    expect(screen.getByTestId('rich.accounts')).toBeTruthy();
+    expect(screen.getByTestId('rich.budgetLeft')).toBeTruthy();
+    expect(screen.getByTestId('home.accounts')).toBeTruthy();
+    press('home.profile');
+    await screen.findByTestId('more');
   });
 
   test('a summary tile is calm (no decorative curve, D-222) and opens its trend page (D-214)', async () => {

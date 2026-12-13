@@ -141,6 +141,15 @@ async function onboard(income?: string) {
   await screen.findByTestId('dashboard');
 }
 
+/** D-223: the dashboard is the default home; tests of the simple home switch to it in Settings, as a user would. */
+async function useSimpleHome() {
+  await nav((router) => router.push('/settings'));
+  await screen.findByTestId('settings');
+  press('settings.homeStyle.simple');
+  await nav((router) => router.navigate('/'));
+  await screen.findByTestId('summary.today');
+}
+
 /** Text of a rendered node, however it is split into parts (Amount draws a figure and its sign separately). */
 const flat = (n: unknown): string => (Array.isArray(n) ? n.map(flat).join('') : n && typeof n === 'object' ? flat((n as { props?: { children?: unknown } }).props?.children) : n == null || typeof n === 'boolean' ? '' : String(n)).replace(/\u202F/g, '\u00A0');
 
@@ -445,6 +454,7 @@ test('D-201: health says why it moved since last month, and leaves missing parts
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   await repo.addExpense({ amountMinor: 300000, categoryId: cat.get('housing')!, date: { year: 2026, month: 10, day: 1 }, note: '' });
   // Last month's snapshot (scores only): savings was 20 of 40.
@@ -480,6 +490,7 @@ test('smart analytics: recurring payments, unusual expense, calendar and the for
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   const add = (key: string, amountMinor: number, month: number, day: number, note = '') => repo.addExpense({ amountMinor, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note });
   for (const m of [7, 8, 9]) {
@@ -529,6 +540,7 @@ test('smart analytics: recurring payments, unusual expense, calendar and the for
 test('home: net cash flow is named, dated and defined — never presented as a bank balance', async () => {
   app();
   await onboard('800');
+  await useSimpleHome();
   // The basis of today's figure is one tap away, not a paragraph on the hero (D-064).
   expect(await screen.findByTestId('summary.why')).toBeTruthy();
   expect(screen.getByTestId('summary.todayNote')).toBeTruthy();
@@ -546,6 +558,7 @@ test('guidance: rising category → set a limit (prefilled), emergency fund → 
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   const add = (key: string, amountMinor: number, month: number, day: number) => repo.addExpense({ amountMinor, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note: '' });
   for (const m of [7, 8, 9]) await add('housing', 300000, m, 1); // essentials: 300 a month
@@ -601,6 +614,7 @@ test('expenses: Arabic-tolerant search, category filter, no-results state', asyn
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 800000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   const add = (key: string, amountMinor: number, day: number, note: string) => repo.addExpense({ amountMinor, categoryId: cat.get(key as never)!, date: { year: 2026, month: 10, day }, note });
   const lulu = await add('food', 12000, 2, 'لولو');
@@ -761,6 +775,7 @@ test('export: full JSON backup and an Excel-ready CSV, via the share sheet', asy
 test('beat the locals: one-tap shortcuts, "قهوة 500 بيسة" text entry, Arabic-Indic digits', async () => {
   app();
   await onboard('800');
+  await useSimpleHome();
   await screen.findByTestId('quickBar');
   // Default shortcuts before any history: food first.
   press('quickBar.2');
@@ -816,6 +831,7 @@ test('investing: readiness from own data, holdings, cost of waiting on the user�
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   await repo.addDebt({ name: 'بطاقة', remainingMinor: 600000, annualRatePercent: 18, monthlyPaymentMinor: 50000, dueDay: null });
   await repo.addAsset({ name: 'توفير', kind: 'bank', valueMinor: 2400000, isEstimate: false, today: { year: 2026, month: 10, day: 9 } });
   await repo.addAsset({ name: 'ذهب', kind: 'gold', valueMinor: 600000, isEstimate: true, today: { year: 2026, month: 10, day: 9 } });
@@ -863,6 +879,7 @@ test('review fixes: a double tap records a goal contribution once; current-month
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const gid = await repo.addGoal({ name: 'سفر', targetMinor: 1000000, targetDate: { year: 2027, month: 10, day: 1 }, today: { year: 2026, month: 10, day: 9 } });
   await db.close();
 
@@ -928,6 +945,7 @@ test('week chart: last 7 days, tap a day to read its total and entries', async (
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   await repo.addExpense({ amountMinor: 2500, categoryId: cat.get('food')!, date: { year: 2026, month: 10, day: 7 }, note: '' });
   await repo.addExpense({ amountMinor: 1500, categoryId: cat.get('food')!, date: { year: 2026, month: 10, day: 7 }, note: '' });
@@ -943,6 +961,7 @@ test('investments ledger: add a holding, buy, an over-sale is refused, sell, pri
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   await db.close();
   const omr = (v: string) => `‎${v}‎ ر.ع.`;
   app();
@@ -998,6 +1017,7 @@ test('learning calculators: empty until the user types, results phrased as arith
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   await db.close();
   app();
   await screen.findByTestId('dashboard');
@@ -1023,6 +1043,7 @@ test('learning calculators: empty until the user types, results phrased as arith
 test('"why this number?": the home headline taken apart line by line, from the same selector (F-21)', async () => {
   app();
   await onboard('800');
+  await useSimpleHome();
   await screen.findByTestId('summary.today');
   const headline = label('summary.today');
   press('summary.why');
@@ -1046,6 +1067,7 @@ test('money machine: a subscription and a habit priced over a year; half of one 
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   const add = (key: string, amountMinor: number, month: number, day: number, note = '') => repo.addExpense({ amountMinor, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note });
   for (const m of [8, 9]) {
@@ -1083,6 +1105,7 @@ test('Ask Tharwati: a question in dialect is answered from the user’s own reco
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   for (const d of [2, 5, 8]) await repo.addExpense({ amountMinor: 1500, categoryId: cat.get('food' as never)!, date: { year: 2026, month: 10, day: d }, note: 'قهوة' });
   await repo.addExpense({ amountMinor: 12000, categoryId: cat.get('transport' as never)!, date: { year: 2026, month: 10, day: 4 }, note: 'بنزين' });
@@ -1121,6 +1144,7 @@ test('«For you»: urgent first, each line says why, "less like this" and openin
   await migrate(db);
   const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
   const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
   const food = cat.get('food' as never)!;
   // 30.000 of food by the 9th against a 50.000 limit: at 3.333 a day it runs out on the 15th.
@@ -1178,6 +1202,7 @@ test('Tharwati+ switched on: money machine shows the total and one line; the pay
     await migrate(db);
     const repo = new FinanceRepository(db, () => new Date(2026, 9, 9, 10));
     await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 1000000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_style', 'simple'); // D-223: these exercise the simple home
     const cat = new Map((await repo.categories()).map((c) => [c.key, c.id]));
     const add = (key: string, amountMinor: number, month: number, day: number, note = '') => repo.addExpense({ amountMinor, categoryId: cat.get(key as never)!, date: { year: 2026, month, day }, note });
     for (const m of [8, 9]) await add('entertainment', 4500, m, 12, 'نتفليكس');

@@ -10,6 +10,7 @@ import type { IconName } from '../../../ui/icons';
 import { bidiIsolate, categoryIcon, categoryLabel, formatDayShort } from '../../../ui/format';
 import { Fin, Fonts, IconSize, richColors, Space, withAlpha } from '../../../ui/theme';
 import { useGlassCard } from '../../../ui/glass';
+import { ACCOUNT_KIND_ICONS } from '../../../ui/accountKinds';
 import { pct1 } from './RichHero';
 import { kindColors, trendData, valuesFor } from '../../../ui/trendData';
 
@@ -88,7 +89,7 @@ function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPre
   const { p, s } = useUi();
   const k = richColors(p.dark);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} accessibilityHint={s.trendOpen} testID={testID} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, borderRadius: 18, backgroundColor: k.rowPill, paddingVertical: Space.md, alignItems: 'center', gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={a11y} accessibilityHint={s.trendOpen} testID={testID} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 44, borderRadius: 18, backgroundColor: k.rowPill, paddingVertical: Space.md, alignItems: 'center', gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
       {/* D-222: neutral tiles, one green icon — colour is kept for the change line only. */}
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: k.iconMint, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={IconSize.md} color={k.onIconMint} weight="duotone" />
@@ -203,6 +204,50 @@ export function RichRecent() {
             </Pressable>
           );
         })}
+      </View>
+    </RichCard>
+  );
+}
+
+/**
+ * D-223 «حساباتك» on the dashboard: up to four accounts with their balances, owed balances in the
+ * liability colour, and a link to all of them. Nothing at all until an account exists.
+ */
+export function RichAccounts() {
+  const st = useAppState();
+  const { s, p, money, say } = useUi();
+  const k = richColors(p.dark);
+  if (st.accounts.length === 0) return null;
+  const shown = [...st.accounts].sort((a, b) => Math.abs(b.balanceMinor) - Math.abs(a.balanceMinor)).slice(0, 4);
+  const kindName = (kind: string) => (s as unknown as Record<string, string>)[`accKind_${kind}`] ?? '';
+  return (
+    <RichCard title={s.navAccounts} icon="wallet" testID="home.accounts" link={s.richSeeAll} onLink={() => router.push('/accounts')} linkID="home.accounts.all">
+      <View>
+        {shown.map((a, i) => (
+          <Pressable
+            key={a.id}
+            testID={`home.account.${a.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={say(`${a.name}${s.listSep}${kindName(a.kind)}${s.listSep}${money(a.balanceMinor)}`)}
+            onPress={() => router.push('/accounts')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 56, borderTopWidth: i === 0 ? 0 : StyleSheet.hairlineWidth, borderTopColor: k.cardBorder }}
+          >
+            <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: k.iconMint }}>
+              <Icon name={ACCOUNT_KIND_ICONS[a.kind]} size={IconSize.md} color={k.onIconMint} weight="duotone" />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T numberOfLines={1} style={{ fontFamily: Fonts.bold }}>
+                {bidiIsolate(a.name)}
+              </T>
+              <T variant="small" muted numberOfLines={1}>
+                {kindName(a.kind)}
+              </T>
+            </View>
+            <T variant="amount" color={a.balanceMinor < 0 ? p.negative : undefined} style={{ fontFamily: Fonts.bold }}>
+              {money(a.balanceMinor)}
+            </T>
+          </Pressable>
+        ))}
       </View>
     </RichCard>
   );

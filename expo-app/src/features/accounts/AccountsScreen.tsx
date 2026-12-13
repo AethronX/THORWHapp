@@ -1,3 +1,4 @@
+import { ACCOUNT_KIND_ICONS } from "../../ui/accountKinds";
 import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useEffect, useState } from "react";
@@ -39,16 +40,9 @@ import {
   toneColors,
   WatchRow,
 } from "../../ui/premium";
-import type { IconName } from "../../ui/icons";
 import { IconSize, Space } from "../../ui/theme";
 
-const KIND_ICONS: Record<AccountKind, IconName> = {
-  cash: "coins",
-  bank: "ciBank",
-  savings: "savings",
-  card: "ciCardholder",
-  other: "wallet",
-};
+const KIND_ICONS = ACCOUNT_KIND_ICONS;
 
 /** D-177: where the money sits, and moving it between places (a transfer is neither income nor spending). */
 export default function Accounts() {

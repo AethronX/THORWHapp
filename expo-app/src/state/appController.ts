@@ -135,7 +135,7 @@ export class AppController {
       currency: DEFAULT_CURRENCY,
       locale: 'ar',
       themeMode: 'light',
-      homeStyle: 'simple',
+      homeStyle: 'rich',
       appLock: false,
       hideAmounts: false,
       classicSign: CLASSIC_SIGN_BY_DEFAULT,
@@ -294,7 +294,7 @@ export class AppController {
       locale: s[SettingKeys.locale] === 'en' ? 'en' : 'ar',
       // Light is the default (D-020); dark/system only when the user chose it.
       themeMode: theme === 'dark' || theme === 'system' ? theme : 'light',
-      homeStyle: s[SettingKeys.homeStyle] === 'rich' ? 'rich' : 'simple',
+      homeStyle: s[SettingKeys.homeStyle] === 'simple' ? 'simple' : 'rich', // D-223: the dashboard is the home; the simple one stays a choice
       onboarded: s[SettingKeys.onboarded] === '1',
       tourDone: s[SettingKeys.tourDone] === '1',
       profile: parseProfile(s[SettingKeys.profile]),

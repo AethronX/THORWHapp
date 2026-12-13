@@ -2,13 +2,15 @@ import { router } from 'expo-router';
 import { useId, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { cycleEndDay, cycleStartDay } from '../../../core/cycle';
-import { availableTotal, expenseTotal, incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend, totalBudget, wealth } from '../../../state/selectors';
+import { netBalance } from '../../../domain/accounts';
+import { incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend, wealth } from '../../../state/selectors';
 import { useAppState, useController, useUi } from '../../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, T } from '../../../ui/components';
 import { haptic } from '../../../ui/feedback';
+import { useTourTarget } from '../../../ui/tour';
 import type { IconName } from '../../../ui/icons';
 import { formatDayShort } from '../../../ui/format';
 import { Fixed, Fonts, IconSize, Radii, richColors, Space, withAlpha } from '../../../ui/theme';
@@ -35,13 +37,13 @@ export function RichHero() {
   const insets = useSafeAreaInsets();
   const safe = safeToSpend(st);
   const remaining = monthRemaining(st);
-  const spent = expenseTotal(st);
-  const budget = totalBudget(st);
-  const base = budget > 0 ? budget : availableTotal(st);
-  const used = base > 0 ? spent / base : 0;
   const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   const w = wealth(st);
-  const total = w.netMinor;
+  const headlineRef = useTourTarget('headline');
+  const eyeRef = useTourTarget('eye');
+  const hasWorth = st.accounts.length > 0 || st.assets.length > 0 || st.debts.length > 0;
+  const headline = hasWorth ? w.netMinor : remaining;
+  const inAccounts = netBalance(st.accounts);
   const range = `${formatDayShort(cycleStartDay(st.month, st.cycleStart), st.locale)} – ${formatDayShort(cycleEndDay(st.month, st.cycleStart), st.locale)}`;
   const waiting = st.pendingAuto.length;
 
@@ -81,62 +83,75 @@ export function RichHero() {
           </Pressable>
         </Row>
 
-        {/* Wallet · the number · ring */}
-        <Row gap={Space.sm} style={{ alignItems: 'center' }} testID="rich.hero">
-          <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: Space.xs }}>
-            <Row gap={Space.xs}>
-              <T variant="label" color={p.onHeroMuted}>
-                {s.heroLeft}
+        {/*
+          D-223 (master brief): the dashboard leads with net worth — what you own minus what you owe, accounts
+          included — then the money in your accounts and what is left of the budget. Someone with nothing
+          recorded yet sees what is left this month instead of a zero.
+        */}
+        <View style={{ alignItems: 'center', gap: Space.xs }} testID="rich.hero">
+          <Row gap={Space.xs}>
+            <T variant="label" color={p.onHeroMuted}>
+              {hasWorth ? s.wealthTitle : s.heroLeft}
+            </T>
+            <Pressable
+              ref={eyeRef}
+              testID="dashboard.hideAmounts"
+              accessibilityRole="switch"
+              accessibilityState={{ checked: st.hideAmounts }}
+              accessibilityLabel={s.hideAmounts}
+              hitSlop={10}
+              onPress={() => {
+                haptic.tick();
+                runGuarded(() => c.setHideAmounts(!st.hideAmounts), s.errGeneric);
+              }}
+              style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Icon name={st.hideAmounts ? 'eyeOff' : 'eye'} size={IconSize.sm} weight="regular" color={p.onHeroMuted} />
+            </Pressable>
+          </Row>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={say(`${hasWorth ? s.wealthTitle : s.heroLeft}: ${money(headline)}`)}
+            testID={hasWorth ? 'rich.net' : 'rich.left'}
+            onPress={() => router.push(hasWorth ? '/wealth' : '/why')}
+            style={{ alignSelf: 'stretch', alignItems: 'center' }}
+          >
+            <AnimatedAmount minor={headline} variant="display" color={p.onHero} fit style={{ textAlign: 'center', fontFamily: Fonts.bold, fontSize: 34, lineHeight: 44 }} />
+          </Pressable>
+          {hasWorth ? (
+            <T variant="small" color={p.onHeroMuted} testID="rich.equation">
+              {`${s.assetsTitle} ${money(w.assetsMinor)}  ·  ${s.debtsTitle} ${money(w.debtsMinor)}`}
+            </T>
+          ) : needsIncome ? (
+            <Pressable accessibilityRole="link" onPress={() => router.push('/income')} testID="home.addIncome" style={{ backgroundColor: Fixed.white, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
+              <T variant="label" color={k.onDaysPill}>
+                {s.addIncome}
               </T>
-              <Pressable
-                testID="dashboard.hideAmounts"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: st.hideAmounts }}
-                accessibilityLabel={s.hideAmounts}
-                hitSlop={10}
-                onPress={() => {
-                  haptic.tick();
-                  runGuarded(() => c.setHideAmounts(!st.hideAmounts), s.errGeneric);
-                }}
-                style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}
-              >
-                <Icon name={st.hideAmounts ? 'eyeOff' : 'eye'} size={IconSize.sm} weight="regular" color={p.onHeroMuted} />
-              </Pressable>
-            </Row>
-            <View accessible accessibilityLabel={say(`${s.heroLeft}: ${money(remaining)}`)} testID="rich.left" style={{ alignSelf: 'stretch', alignItems: 'center' }}>
-              <AnimatedAmount minor={remaining} variant="display" color={p.onHero} fit style={{ textAlign: 'center', fontFamily: Fonts.bold, fontSize: 30, lineHeight: 40 }} />
-            </View>
-            {safe ? (
-              <View testID="rich.days" accessible accessibilityLabel={`${safe.untilPayday ? s.richLastsPayday : s.richLastsMonth} ${s.richDays(safe.daysLeft)}`}>
-              <Row gap={Space.xs}>
-                <Icon name="calendar" size={IconSize.sm} color={p.onHero} weight="regular" />
-                <T variant="small" color={p.onHero} numberOfLines={2} style={{ fontSize: 12, lineHeight: 16, flexShrink: 1 }}>
-                  {safe.untilPayday ? s.richLastsPayday : s.richLastsMonth}
-                </T>
-                <View style={{ backgroundColor: k.daysPill, borderRadius: Radii.pill, paddingHorizontal: Space.sm, paddingVertical: 1 }}>
-                  <T variant="label" color={k.onDaysPill} style={{ fontSize: 13, lineHeight: 19 }}>
-                    {s.richDays(safe.daysLeft)}
-                  </T>
-                </View>
-              </Row>
-              </View>
-            ) : needsIncome ? (
-              <Pressable accessibilityRole="link" onPress={() => router.push('/income')} testID="home.addIncome" style={{ backgroundColor: Fixed.white, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
-                <T variant="label" color={k.onDaysPill}>
-                  {s.addIncome}
-                </T>
-              </Pressable>
-            ) : null}
-          </View>
-          <View style={{ width: StyleSheet.hairlineWidth * 2, alignSelf: 'stretch', marginVertical: Space.md, backgroundColor: withAlpha(Fixed.white, 0.3) }} />
-          <BudgetRing value={used} text={pct1(Math.min(used, 9.99))} caption={s.richOfBudget} from={k.ringFrom} to={k.ringTo} track={k.ringTrack} />
-        </Row>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
-      {/* The two cards riding up out of the band. */}
+      {/* Money in accounts, and what is left of the budget, riding up out of the band. */}
       <Row gap={Space.md} style={{ marginTop: -OVERLAP }}>
-        <MiniCard icon="bars" iconSide="label" label={s.richWealth} value={money(total)} testID="rich.wealth" onPress={() => router.push('/wealth')} a11y={say(`${s.richWealth}: ${money(total)}`)} />
-        <MiniCard icon="calendar" iconSide="far" label={s.richTodayShort} value={safe ? money(safe.perDayMinor) : '—'} testID="rich.today" onPress={() => router.push('/why')} a11y={safe ? say(`${s.todayAvailable}: ${money(safe.perDayMinor)}`) : s.richTodayShort} />
+        {st.accounts.length > 0 ? (
+          <MiniCard icon="wallet" iconSide="label" label={s.navAccounts} value={money(inAccounts)} testID="rich.accounts" onPress={() => router.push('/accounts')} a11y={say(`${s.navAccounts}: ${money(inAccounts)}`)} />
+        ) : (
+          <MiniCard icon="calendar" iconSide="label" label={s.richTodayShort} value={safe ? money(safe.perDayMinor) : '—'} testID="rich.today" onPress={() => router.push('/why')} a11y={safe ? say(`${s.todayAvailable}: ${money(safe.perDayMinor)}`) : s.richTodayShort} />
+        )}
+        {/* The tour's «your number» step points here: what is left this month and how many days it lasts. */}
+        <View ref={headlineRef} collapsable={false} style={{ flex: 1 }}>
+        <MiniCard
+          icon="pie"
+          iconSide="label"
+          label={s.heroLeft}
+          value={money(remaining)}
+          sub={safe ? s.richDays(safe.daysLeft) : undefined}
+          testID="rich.budgetLeft"
+          onPress={() => router.push('/budgets')}
+          a11y={say(`${s.heroLeft}: ${money(remaining)}${safe ? `. ${s.richDays(safe.daysLeft)}` : ''}`)}
+        />
+        </View>
       </Row>
     </View>
   );
@@ -179,7 +194,7 @@ function Band({ top, bottom, swoosh }: { top: string; bottom: string; swoosh: st
 }
 
 /** A soft white-to-mint card with a label, an icon and one figure. */
-function MiniCard({ icon, iconSide, label, value, testID, onPress, a11y }: { icon: IconName; iconSide: 'label' | 'far'; label: string; value: string; testID: string; onPress: () => void; a11y: string }) {
+function MiniCard({ icon, iconSide, label, value, sub, testID, onPress, a11y }: { icon: IconName; iconSide: 'label' | 'far'; label: string; value: string; sub?: string; testID: string; onPress: () => void; a11y: string }) {
   const { p } = useUi();
   const k = richColors(p.dark);
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -205,43 +220,14 @@ function MiniCard({ icon, iconSide, label, value, testID, onPress, a11y }: { ico
           <T variant="subtitle" numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
             {value}
           </T>
+          {sub ? (
+            <T variant="small" muted numberOfLines={1}>
+              {sub}
+            </T>
+          ) : null}
         </View>
         {iconSide === 'far' && <Icon name={icon} size={26} color={p.primary} weight="regular" />}
       </Row>
     </Pressable>
-  );
-}
-
-/** The share of the budget spent: a light-to-deep green ring with a wallet and the percentage inside. */
-function BudgetRing({ value, text, caption, from, to, track }: { value: number; text: string; caption: string; from: string; to: string; track: string }) {
-  const { p } = useUi();
-  const size = 100;
-  const th = 9;
-  const r = (size - th) / 2;
-  const circ = 2 * Math.PI * r;
-  const len = Math.min(1, Math.max(0, value)) * circ;
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  return (
-    <View accessible accessibilityRole="image" accessibilityLabel={`${text} ${caption}`} testID="rich.ring" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Defs>
-          <LinearGradient id={`r${id}`} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={from} />
-            <Stop offset="1" stopColor={to} />
-          </LinearGradient>
-        </Defs>
-        <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={th} fill="none" />
-          {len > 0 && <Circle cx={size / 2} cy={size / 2} r={r} stroke={value > 1 ? p.dangerBar : `url(#r${id})`} strokeWidth={th} fill="none" strokeDasharray={`${len} ${circ}`} strokeLinecap="round" />}
-        </G>
-      </Svg>
-      <Icon name="wallet" size={22} color={from} weight="duotone" />
-      <T variant="subtitle" color={p.onHero} style={{ fontFamily: Fonts.bold, fontSize: 17, lineHeight: 22 }}>
-        {text}
-      </T>
-      <T variant="small" color={p.onHeroMuted} style={{ fontSize: 11, lineHeight: 15 }}>
-        {caption}
-      </T>
-    </View>
   );
 }

@@ -61,7 +61,8 @@ test('walks the steps with Next, then offers the first expense and never returns
   const s = STRINGS.ar;
   await waitFor(() => expect(screen.getByTestId('tour.title')).toBeTruthy());
   expect(screen.getByTestId('tour.title').props.children).toBe(s.tourHeadlineTitle);
-  for (let i = 0; i < 4; i++) {
+  // D-223: the dashboard (default home) has no shortcut row, so the «quick» step is skipped: headline → eye → add → tabs.
+  for (let i = 0; i < 3; i++) {
     fireEvent.press(screen.getByTestId('tour.next'));
     await settle();
   }

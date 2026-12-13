@@ -10,7 +10,7 @@ import { WeekStamps } from './WeekStamps';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
 import { RichHero } from './rich/RichHero';
-import { RichCategories, RichRecent, RichSummary } from './rich/RichSections';
+import { RichAccounts, RichCategories, RichRecent, RichSummary } from './rich/RichSections';
 
 /*
  * Home (D-129, replaces D-125's opt-in sections). One fixed order that answers
@@ -30,14 +30,21 @@ export default function Dashboard() {
       <View style={{ flex: 1 }}>
         <Screen testID="dashboard">
           <RichHero />
+          {/* D-223 order: net worth → accounts money → budget left (hero), the month, accounts, categories, latest, alerts. */}
           <Reveal index={1}>
             <RichSummary />
           </Reveal>
           <Reveal index={2}>
-            <RichCategories />
+            <RichAccounts />
           </Reveal>
           <Reveal index={3}>
+            <RichCategories />
+          </Reveal>
+          <Reveal index={4}>
             <RichRecent />
+          </Reveal>
+          <Reveal index={5}>
+            <Attention />
           </Reveal>
         </Screen>
       </View>
