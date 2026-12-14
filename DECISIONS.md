@@ -2689,3 +2689,12 @@ The new official symbol is mandatory and replaces the unofficial redrawn font. S
 6. **Tests.** `omrSymbol.test.tsx` (17): geometry byte-identical to the official file, ratio, theme and direction consistency, placement, 3-decimals, no leftover references; `ui.test.tsx` updated.
 7. **Visual check.** Web render (Chromium), Arabic light/dark and English, compared with the CBO's PNG: `docs/screens/d230/`. **Not verified:** real iOS and Android devices (none here); only the web render and the Android bundle export were checked.
 8. **Open.** Terms of use of the symbol for commercial distribution are not stated on the CBO page; the owner should confirm with the CBO.
+
+## D-231 — Premium glass design system
+One system instead of per-screen transparency. Details: `docs/GLASS_DESIGN_SYSTEM.md`.
+1. **Tokens.** `ui/glass/tokens.ts` holds opacity, blur, shadow and radius per level; colours stay in `theme.ts` (`glassTokens`). Cards, inputs, buttons and chips are translucent without a blur layer; only hero, stat, header, bar and modal blur.
+2. **Components.** `GlassSurface/Card/Header/Navigation/BottomBar/FloatingActionButton/StatCard/Button/Input/Modal`. `Card`, `Panel`, `MetricTile`, `Field`, outlined `Button`, `Fab`, `StackHero`, the tab bar and the date sheet now use them; `expo-blur` is imported only inside `ui/glass`.
+3. **Readability.** Light hero/stat panes were raised to .74 so body and muted text pass AA even over the dark hero band. Figures and the OMR symbol are never on their own blur layer.
+4. **Fallbacks.** Reduce transparency → solid surface. Android → opaque frost except the bar's blur.
+5. **Tests.** `glassSystem.test.tsx` (30). Full suite: 92 suites / 1166 tests pass; tsc and lint clean; Android export bundled (1613 modules).
+6. **Not verified:** real devices (Android blur, Liquid Glass, list scroll speed). Visual check is the web render only: `docs/screens/d231-glass/`.
