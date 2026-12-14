@@ -15,8 +15,9 @@ import {
   MonthTotals,
   FIXED_CATEGORY_KEYS,
   projectMonthEndSpending,
-  safeToSpendPerDay,
 } from '../domain/analytics';
+import { hasSpendableAccount, spendableBalance } from '../domain/accounts';
+import { safeToSpendEngine } from '../domain/safeToSpendEngine';
 import { buildGuidance, Guidance, withoutDismissed } from '../domain/guidance';
 import { nextSeason, SeasonKey } from '../domain/seasons';
 import { essentialMonthTotals, evaluatePrinciples, liquidSavings, PrincipleResult } from '../domain/principles';
@@ -105,7 +106,12 @@ export function health(s: AppState): HealthScore {
 }
 
 export interface SafeToSpend {
+  /** D-240: min(budget ceiling, cash ceiling). */
   perDayMinor: number;
+  budgetPerDayMinor: number;
+  /** null when the owner has no cash/bank account. */
+  cashPerDayMinor: number | null;
+  binding: 'budget' | 'cash' | 'equal';
   daysLeft: number;
   untilPayday: boolean;
   plannedSavingMinor: number;
@@ -137,8 +143,13 @@ function safeToSpendRaw(s: AppState): SafeToSpend | null {
   const plannedSavingMinor = s.profile ? suggestPlan(s.profile, income, s.currency).monthlySavingMinor : 0;
   const reserved = dueBeforePayday(s, daysLeft);
   const reservedMinor = reserved.reduce((a, r) => a + r.amountMinor, 0);
+  // D-240: the lower of the budget ceiling and the cash ceiling (cash + bank accounts only).
+  const engine = safeToSpendEngine({ availableMinor: available, spentMinor: expenseTotal(s), plannedSavingMinor, reservedMinor, daysLeft, liquidMinor: hasSpendableAccount(s.accounts) ? spendableBalance(s.accounts) : null });
   return {
-    perDayMinor: safeToSpendPerDay({ incomeMinor: available, spentMinor: expenseTotal(s), plannedSavingMinor, daysLeft, reservedMinor }),
+    perDayMinor: engine.perDayMinor,
+    budgetPerDayMinor: engine.budgetPerDayMinor,
+    cashPerDayMinor: engine.cashPerDayMinor,
+    binding: engine.binding,
     daysLeft,
     untilPayday: payday != null,
     plannedSavingMinor,
@@ -531,13 +542,15 @@ function todayAllowanceRaw(s: AppState): TodayAllowance | null {
   if (!safe) return null;
   const todayKey = dayKey(s.today);
   const spentTodayMinor = s.expenses.reduce((a, e) => (dayKey(e.date) === todayKey ? a + e.amountMinor : a), 0);
-  const allowanceMinor = safeToSpendPerDay({
-    incomeMinor: safe.availableMinor,
-    spentMinor: safe.spentMinor - spentTodayMinor,
+  const allowanceMinor = safeToSpendEngine({
+    availableMinor: safe.availableMinor,
+    spentMinor: safe.spentMinor,
     plannedSavingMinor: safe.plannedSavingMinor,
-    daysLeft: safe.daysLeft,
     reservedMinor: safe.reservedMinor,
-  });
+    daysLeft: safe.daysLeft,
+    liquidMinor: hasSpendableAccount(s.accounts) ? spendableBalance(s.accounts) : null,
+    spentTodayMinor,
+  }).perDayMinor;
   return { allowanceMinor, spentTodayMinor, remainingMinor: allowanceMinor - spentTodayMinor, monthSpentMinor: safe.spentMinor };
 }
 
