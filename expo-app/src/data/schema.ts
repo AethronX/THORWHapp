@@ -4,7 +4,7 @@ import type { Db, DbExecutor } from './db';
  * Schema versioning via `PRAGMA user_version`. Bump SCHEMA_VERSION and append
  * a step to MIGRATIONS for every change; never edit a shipped step.
  */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /** [key, iconCode, isEssential] — key is localised in the UI. */
 export const DEFAULT_CATEGORIES: readonly [string, number, boolean][] = [
@@ -213,7 +213,22 @@ async function v5(db: DbExecutor) {
   `);
 }
 
-const MIGRATIONS: Record<number, (db: DbExecutor) => Promise<void>> = { 1: v1, 2: v2, 3: v3, 4: v4, 5: v5 };
+/**
+ * v6 (D-240): transaction provenance. Additive only — no row is touched, moved or deleted.
+ * - expenses.source / incomes.source: how the row came to exist — 'manual' (typed or tapped by the owner),
+ *   'sms' (a pasted bank message the owner confirmed), 'recurring' (posted by a fixed payment or salary plan),
+ *   'import' (CSV import), 'unknown'.
+ * - Every row that exists before this migration is 'unknown' (the app never recorded it, so it will not guess);
+ *   every row written after it names its source explicitly. A restore of an older backup keeps 'unknown'.
+ */
+async function v6(db: DbExecutor) {
+  await db.exec(`
+    ALTER TABLE expenses ADD COLUMN source TEXT NOT NULL DEFAULT 'unknown' CHECK (source IN ('manual', 'sms', 'recurring', 'import', 'unknown'));
+    ALTER TABLE incomes ADD COLUMN source TEXT NOT NULL DEFAULT 'unknown' CHECK (source IN ('manual', 'sms', 'recurring', 'import', 'unknown'));
+  `);
+}
+
+const MIGRATIONS: Record<number, (db: DbExecutor) => Promise<void>> = { 1: v1, 2: v2, 3: v3, 4: v4, 5: v5, 6: v6 };
 
 /** SQL for an expense row's signed amount: a refund counts against spending (D-225). Column names are fixed. */
 export const SIGNED_EXPENSE = (alias = '') => `(CASE ${alias}kind WHEN 'refund' THEN -${alias}amount_minor ELSE ${alias}amount_minor END)`;

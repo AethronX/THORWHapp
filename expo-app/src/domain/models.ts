@@ -16,6 +16,10 @@ export interface Category {
   archived: boolean;
 }
 
+/** D-240: how a transaction came to exist. Rows from before the field existed are 'unknown' — never guessed. */
+export const TRANSACTION_SOURCES = ['manual', 'sms', 'recurring', 'import', 'unknown'] as const;
+export type TransactionSource = (typeof TRANSACTION_SOURCES)[number];
+
 export interface Expense {
   id: number;
   amountMinor: number;
@@ -33,6 +37,8 @@ export interface Expense {
   kind?: 'expense' | 'refund';
   /** The expense a refund returns, when known. */
   refundOf?: number | null;
+  /** D-240: provenance. Absent on input = 'manual'. */
+  source?: TransactionSource;
 }
 
 /** D-225: true for a refund row (money back), whose amount is negative in memory. */
@@ -43,6 +49,8 @@ export interface IncomeEntry {
   month: YearMonth;
   amountMinor: number;
   label: string;
+  /** D-240: provenance. */
+  source?: TransactionSource;
   /** Account it was paid into; absent/null = the default account (D-177). */
   accountId?: number | null;
 }

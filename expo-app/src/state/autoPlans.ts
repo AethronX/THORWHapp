@@ -19,7 +19,7 @@ export async function runSalary(r: FinanceRepository, plan: SalaryPlan, today: D
   const pm = plan.day >= cs ? m : addMonths(m, 1);
   const payday: Day = { year: pm.year, month: pm.month, day: Math.min(plan.day, daysInMonth(pm.year, pm.month)) };
   if (compareDays(today, payday) < 0) return false;
-  if ((await r.incomesFor(m)).length === 0) await r.addIncome(m, plan.amountMinor, plan.label);
+  if ((await r.incomesFor(m)).length === 0) await r.addIncome(m, plan.amountMinor, plan.label, 'recurring');
   await r.setSetting(SettingKeys.salaryApplied, key);
   return true;
 }
@@ -30,7 +30,7 @@ export async function runSalary(r: FinanceRepository, plan: SalaryPlan, today: D
  */
 export async function runRecurring(r: FinanceRepository, plans: RecurringPlan[], today: Day, categoryIds: ReadonlySet<number>): Promise<{ plans: RecurringPlan[]; recorded: number }> {
   const next = plans.map((p) => ({ ...p, appliedThrough: appliedAfter(p, today) }));
-  const todo = plans.flatMap((p) => (categoryIds.has(p.categoryId) ? dueOccurrences(p, today).map((date) => ({ amountMinor: p.amountMinor, categoryId: p.categoryId, date, note: p.note })) : []));
+  const todo = plans.flatMap((p) => (categoryIds.has(p.categoryId) ? dueOccurrences(p, today).map((date) => ({ amountMinor: p.amountMinor, categoryId: p.categoryId, date, note: p.note, source: 'recurring' as const })) : []));
   if (todo.length === 0 && next.every((p, i) => p.appliedThrough === plans[i].appliedThrough)) return { plans, recorded: 0 };
   // One transaction: the payments and "settled through" are saved together, so a crash can never record twice.
   await r.atomically(async (tx) => {

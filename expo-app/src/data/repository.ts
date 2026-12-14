@@ -5,14 +5,18 @@ import type { LedgerTx } from '../domain/ledger';
 import { AccountsRepository } from './accountsRepository';
 import { LedgerRepository } from './ledgerRepository';
 import type { MonthTotals } from '../domain/analytics';
-import { ASSET_KINDS } from '../domain/models';
-import type { Asset, AssetKind, Budget, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '../domain/models';
+import { ASSET_KINDS, TRANSACTION_SOURCES } from '../domain/models';
+import type { Asset, AssetKind, Budget, Category, Debt, Expense, IncomeEntry, SavingsGoal, TransactionSource } from '../domain/models';
+
 import { exportTables, restoreTables } from './backupTables';
 import type { Db, DbExecutor } from './db';
 import { toCategory, type CategoryRow } from './rows';
 import { SIGNED_EXPENSE } from './schema';
 import { SettingKeys } from './settingKeys';
 import { nonBlank, nonNegative, positive, validDebt, ValidationError } from './validation';
+
+/** A stored provenance value, or 'unknown' for anything this app version does not recognise. */
+const toSource = (v: string): TransactionSource => ((TRANSACTION_SOURCES as readonly string[]).includes(v) ? (v as TransactionSource) : 'unknown');
 
 export { SettingKeys } from './settingKeys';
 export { ValidationError } from './validation';
@@ -82,7 +86,7 @@ export class FinanceRepository {
         const existing = await tx.first<{ n: number }>('SELECT COUNT(*) AS n FROM incomes WHERE month = ?', [monthKey(args.month)]);
         if ((existing?.n ?? 0) === 0) {
           const now = this.nowUtc;
-          await tx.run('INSERT INTO incomes (month, amount_minor, label, created_at, updated_at) VALUES (?, ?, ?, ?, ?)', [
+          await tx.run("INSERT INTO incomes (month, amount_minor, label, created_at, updated_at, source) VALUES (?, ?, ?, ?, ?, 'manual')", [
             monthKey(args.month),
             args.incomeMinor,
             (args.incomeLabel ?? '').trim(),
@@ -227,8 +231,9 @@ export class FinanceRepository {
       account_id: number | null;
       kind: string;
       refund_of: number | null;
+      source: string;
     }>(
-      `SELECT id, amount_minor, category_id, day, note, created_at, account_id, kind, refund_of FROM expenses
+      `SELECT id, amount_minor, category_id, day, note, created_at, account_id, kind, refund_of, source FROM expenses
        WHERE day BETWEEN ? AND ? ORDER BY day DESC, id DESC`,
       [dayKey(cycleStartDay(from, this.cycleStart)), dayKey(cycleEndDay(to, this.cycleStart))],
     );
@@ -240,6 +245,7 @@ export class FinanceRepository {
       note: r.note,
       loggedAt: r.created_at,
       accountId: r.account_id,
+      source: toSource(r.source),
       // D-225: a refund is read as negative spending, so every sum nets it out with no special case.
       ...(r.kind === 'refund' ? { amountMinor: -r.amount_minor, kind: 'refund' as const, refundOf: r.refund_of } : null),
     }));
@@ -249,9 +255,9 @@ export class FinanceRepository {
     positive(e.amountMinor);
     const now = this.nowUtc;
     const r = await tx.run(
-      `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at, account_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), now, now, e.accountId ?? null],
+      `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at, account_id, source)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [e.amountMinor, e.categoryId, dayKey(e.date), e.note.trim(), now, now, e.accountId ?? null, e.source && e.source !== 'unknown' ? e.source : 'manual'],
     );
     return r.lastInsertRowId;
   }
@@ -302,8 +308,8 @@ export class FinanceRepository {
       if (categoryId == null) throw new ValidationError('Pick a category');
       const now = this.nowUtc;
       const r = await tx.run(
-        `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at, account_id, kind, refund_of)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'refund', ?)`,
+        `INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at, account_id, kind, refund_of, source)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'refund', ?, 'manual')`,
         [f.amountMinor, categoryId, dayKey(f.date), f.note.trim(), now, now, accountId, f.refundOf ?? null],
       );
       return r.lastInsertRowId;
@@ -317,7 +323,7 @@ export class FinanceRepository {
   // -- income ----------------------------------------------------------------
 
   async incomesFor(month: YearMonth): Promise<IncomeEntry[]> {
-    const rows = await this.db.all<{ id: number; month: string; amount_minor: number; label: string; account_id: number | null }>('SELECT id, month, amount_minor, label, account_id FROM incomes WHERE month = ? ORDER BY id', [
+    const rows = await this.db.all<{ id: number; month: string; amount_minor: number; label: string; account_id: number | null; source: string }>('SELECT id, month, amount_minor, label, account_id, source FROM incomes WHERE month = ? ORDER BY id', [
       monthKey(month),
     ]);
     return rows.map((r) => ({
@@ -326,13 +332,14 @@ export class FinanceRepository {
       amountMinor: r.amount_minor,
       label: r.label,
       accountId: r.account_id,
+      source: toSource(r.source),
     }));
   }
 
-  async addIncome(month: YearMonth, amountMinor: number, label = ''): Promise<number> {
+  async addIncome(month: YearMonth, amountMinor: number, label = '', source: TransactionSource = 'manual'): Promise<number> {
     positive(amountMinor);
     const now = this.nowUtc;
-    const r = await this.db.run('INSERT INTO incomes (month, amount_minor, label, created_at, updated_at) VALUES (?, ?, ?, ?, ?)', [monthKey(month), amountMinor, label.trim(), now, now]);
+    const r = await this.db.run('INSERT INTO incomes (month, amount_minor, label, created_at, updated_at, source) VALUES (?, ?, ?, ?, ?, ?)', [monthKey(month), amountMinor, label.trim(), now, now, source === 'unknown' ? 'manual' : source]);
     return r.lastInsertRowId;
   }
 
@@ -353,7 +360,7 @@ export class FinanceRepository {
       const rows = await tx.all<{ amount_minor: number; label: string }>('SELECT amount_minor, label FROM incomes WHERE month = ? ORDER BY id', [monthKey(from)]);
       const now = this.nowUtc;
       for (const r of rows) {
-        await tx.run('INSERT INTO incomes (month, amount_minor, label, created_at, updated_at) VALUES (?, ?, ?, ?, ?)', [monthKey(to), r.amount_minor, r.label, now, now]);
+        await tx.run("INSERT INTO incomes (month, amount_minor, label, created_at, updated_at, source) VALUES (?, ?, ?, ?, ?, 'manual')", [monthKey(to), r.amount_minor, r.label, now, now]);
       }
       return rows.length;
     });
@@ -503,7 +510,7 @@ export class FinanceRepository {
       if (args.alsoExpense) {
         const cat = await tx.first<{ id: number }>("SELECT id FROM categories WHERE key = 'debt'");
         if (!cat) throw new ValidationError('Debt category missing');
-        await tx.run('INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)', [
+        await tx.run("INSERT INTO expenses (amount_minor, category_id, day, note, created_at, updated_at, source) VALUES (?, ?, ?, ?, ?, ?, 'manual')", [
           args.amountMinor,
           cat.id,
           dayKey(args.date),

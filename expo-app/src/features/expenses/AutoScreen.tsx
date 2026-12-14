@@ -61,7 +61,7 @@ export default function AutoScreen() {
   const save = async (it: PendingItem, categoryId: number) => {
     let id: number | null = null;
     const ok = await runGuarded(async () => {
-      id = await c.addExpense({ amountMinor: it.amountMinor, categoryId, date: st.today, note: it.merchant ?? '' });
+      id = await c.addExpense({ amountMinor: it.amountMinor, categoryId, date: st.today, note: it.merchant ?? '', source: 'sms' });
       await c.setPendingAuto(removePending(latest.current, it.id));
     }, s.errGeneric);
     if (!ok) return;
