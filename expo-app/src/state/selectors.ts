@@ -1,7 +1,9 @@
 import { focusOptions } from '../domain/quizFlow';
 import { buildTransactions } from '../domain/transactions';
 import { backupDue } from '../domain/backupReminder';
-import { cycleDaysLeft, cycleOf, cycleStartDay, paceDay } from '../core/cycle';
+import { cycleDaysLeft, cycleLength, cycleOf, cycleStartDay, paceDay } from '../core/cycle';
+import { weekPlan as planWeek, type WeekPlan } from '../domain/weekPlan';
+import { spendStats, type SpendStats } from '../domain/monthReport';
 import { addDays, Day, dayKey, dayToDate, daysInMonth, monthOf, sameMonth } from '../core/dates';
 import * as fe from '../domain/financeEngine';
 import {
@@ -501,4 +503,35 @@ export function notifyFacts(s: AppState, now: Date): NotifyFacts {
   const reviewDays = [...(dayKey(opens) === dayKey(today) && reviewDue(today, s.reviewLog, weekend) ? [today] : []), addDays(opens, 7)];
   const loggedToday = s.history.some((e) => dayKey(e.date) === dayKey(today)) || s.restDays.includes(dayKey(today));
   return { today, nowMinutes: now.getHours() * 60 + now.getMinutes(), dueDays, paydays, reviewDays, logMinute: usualLogMinute(s.history, today), loggedToday };
+}
+
+// -- D-226: today, the week, setup and quick stats ---------------------------------
+
+/** The week's share of the safe daily amount (domain/weekPlan.ts); null when there is no safe amount. */
+export function weekPlan(s: AppState): WeekPlan | null {
+  const safe = safeToSpend(s);
+  if (!safe) return null;
+  return planWeek({ today: s.today, perDayMinor: safe.perDayMinor, cycleDaysLeft: safe.daysLeft, weekend: weekendDays(s.country, s.currency.code), expenses: s.history });
+}
+
+export type SetupStepKey = 'income' | 'expense' | 'budget' | 'account';
+export interface SetupStep {
+  readonly key: SetupStepKey;
+  readonly done: boolean;
+}
+
+/** «أكمل الإعداد»: the four first steps that make every figure real, in the order they help. */
+export function setupSteps(s: AppState): SetupStep[] {
+  return [
+    { key: 'income', done: s.incomes.length > 0 || s.carryOverMinor > 0 },
+    { key: 'expense', done: s.history.length > 0 },
+    { key: 'budget', done: s.budgets.size > 0 },
+    { key: 'account', done: s.accounts.length > 0 },
+  ];
+}
+
+/** Count, daily average and biggest purchase of the viewed month. */
+export function monthSpendStats(s: AppState): SpendStats | null {
+  const days = isViewingCurrentMonth(s) ? paceDay(s.today, s.cycleStart).day : cycleLength(s.month, s.cycleStart);
+  return spendStats(s.expenses, days);
 }

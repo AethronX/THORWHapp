@@ -92,3 +92,35 @@ export function budgetPerformance(spends: readonly CategorySpend[]): BudgetPerfo
     items,
   };
 }
+
+/** D-226: three quick figures under the month's spending. */
+export interface SpendStats {
+  /** Purchases (refunds not counted). */
+  readonly count: number;
+  /** Net spending ÷ days so far in the cycle. */
+  readonly perDayMinor: number;
+  /** The single biggest purchase, or null with none. */
+  readonly biggest: Expense | null;
+}
+
+export function spendStats(expenses: readonly Expense[], daysSoFar: number): SpendStats | null {
+  const buys = expenses.filter((e) => e.amountMinor > 0);
+  if (buys.length === 0) return null;
+  const net = expenses.reduce((a, e) => a + e.amountMinor, 0);
+  const biggest = buys.reduce((m, e) => (e.amountMinor > m.amountMinor ? e : m));
+  return { count: buys.length, perDayMinor: Math.round(Math.max(0, net) / Math.max(1, daysSoFar)), biggest };
+}
+
+/** Above this many whole units a limit is checked with the user when there is no income to compare with. */
+export const HUGE_LIMIT_UNITS = 100_000;
+
+/**
+ * D-226: a category limit that cannot be meant — more than the whole month's
+ * income, or (with no income yet) an amount that looks like extra zeros. The
+ * app asks before saving; it never refuses, the user may know better.
+ */
+export function budgetSanity(limitMinor: number, incomeMinor: number, exponent: number): 'ok' | 'overIncome' | 'huge' {
+  if (limitMinor <= 0) return 'ok';
+  if (incomeMinor > 0) return limitMinor > incomeMinor ? 'overIncome' : 'ok';
+  return limitMinor >= HUGE_LIMIT_UNITS * 10 ** exponent ? 'huge' : 'ok';
+}

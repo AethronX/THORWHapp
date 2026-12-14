@@ -6,12 +6,12 @@ import { HeroHeader } from '../../ui/heroBand';
 import type { Category } from '../../domain/models';
 import { daysInMonth } from '../../core/dates';
 import { budgetPace } from '../../domain/analytics';
-import { NEAR_AT } from '../../domain/monthReport';
+import { budgetSanity, NEAR_AT } from '../../domain/monthReport';
 import { paceDay } from '../../core/cycle';
 import { budgetOutlooks, cycleDate, incomeTotal, isViewingCurrentMonth, monthEndForecast, safeToSpend, spends, totalBudget, upcoming } from '../../state/selectors';
 import { Amount } from '../../ui/amount';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
-import { ProgressBar, Row, runGuarded, Screen, T } from '../../ui/components';
+import { confirm, ProgressBar, Row, runGuarded, Screen, T } from '../../ui/components';
 import { categoryIcon, categoryLabel, formatDayShort } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
 import { MetricTile, Panel, pct1, RowBadge, SectionLabel, StatusTag, Ticker, type Tone, toneColors, WatchRow } from '../../ui/premium';
@@ -78,6 +78,12 @@ export default function Budgets() {
       onDelete={limit != null ? () => runGuarded(() => c.setBudget(cat.id, null), s.errGeneric).then((ok) => ok && setEditing(null)) : undefined}
       deleteLabel={s.noLimit}
       onSave={async (minor) => {
+        // D-226: a limit above the month's whole income, or one that looks like extra zeros, is checked first.
+        const check = minor == null ? 'ok' : budgetSanity(minor, incomeTotal(st), st.currency.exponent);
+        if (check !== 'ok' && minor != null) {
+          const body = check === 'overIncome' ? s.budgetBigIncome(money(minor), money(incomeTotal(st))) : s.budgetBigHuge(money(minor));
+          if (!(await confirm({ title: s.budgetBigTitle, body, confirmLabel: s.budgetBigSave, cancelLabel: s.budgetBigFix }))) return;
+        }
         if (await runGuarded(() => c.setBudget(cat.id, minor), s.errGeneric)) setEditing(null);
       }}
     />

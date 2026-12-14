@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { netBalance } from '../../../domain/accounts';
-import { incomeTotal, isViewingCurrentMonth, monthRemaining, safeToSpend, wealth } from '../../../state/selectors';
+import { expenseTotal, incomeTotal, isViewingCurrentMonth, monthRemaining, monthSpendStats, safeToSpend, wealth } from '../../../state/selectors';
 import { useAppState, useController, useUi } from '../../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, T } from '../../../ui/components';
 import { haptic } from '../../../ui/feedback';
@@ -43,6 +43,7 @@ export function RichHero() {
   const headline = hasWorth ? w.netMinor : remaining;
   const inAccounts = netBalance(st.accounts);
   const waiting = st.pendingAuto.length;
+  const stats = monthSpendStats(st);
 
   return (
     <View>
@@ -134,7 +135,8 @@ export function RichHero() {
         {st.accounts.length > 0 ? (
           <MiniCard icon="wallet" label={s.navAccounts} value={money(inAccounts)} sub={s.richAccountsIn(st.accounts.length)} testID="rich.accounts" onPress={() => router.push('/accounts')} a11y={say(`${s.navAccounts}: ${money(inAccounts)}. ${s.richAccountsIn(st.accounts.length)}`)} />
         ) : (
-          <MiniCard icon="calendar" label={s.richTodayShort} value={safe ? money(safe.perDayMinor) : '—'} sub={s.richPerDayHint} testID="rich.today" onPress={() => router.push('/why')} a11y={safe ? say(`${s.todayAvailable}: ${money(safe.perDayMinor)}`) : s.richTodayShort} />
+          // D-226: «تقدر تصرف اليوم» has its own card below now, so this one shows the month's spending and its daily average.
+          <MiniCard icon="expense" label={s.richSpent} value={money(expenseTotal(st))} sub={stats ? `${s.statsPerDay} ${money(stats.perDayMinor)}` : ' '} testID="rich.monthSpent" onPress={() => router.push('/analytics')} a11y={say(`${s.richSpent}: ${money(expenseTotal(st))}${stats ? `. ${s.statsPerDay} ${money(stats.perDayMinor)}` : ''}`)} />
         )}
         {/*
           D-224: what is left of this month's money (income − spending), named apart from the budget's

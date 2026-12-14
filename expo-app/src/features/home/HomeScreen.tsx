@@ -10,6 +10,7 @@ import { WeekStamps } from './WeekStamps';
 import { QuickBar } from './QuickBar';
 import { RecentCard } from './RecentCard';
 import { RichHero } from './rich/RichHero';
+import { SetupCard, TodayCard } from './TodayCard';
 import { RichAccounts, RichCategories, RichRecent, RichSummary } from './rich/RichSections';
 
 /*
@@ -30,6 +31,13 @@ export default function Dashboard() {
       <View style={{ flex: 1 }}>
         <Screen testID="dashboard">
           <RichHero />
+          {/* D-226: unfinished setup first, then what can be spent today and this week. */}
+          <Reveal index={1}>
+            <SetupCard />
+          </Reveal>
+          <Reveal index={1}>
+            <TodayCard />
+          </Reveal>
           {/* D-223 order: net worth → accounts money → budget left (hero), the month, accounts, categories, latest, alerts. */}
           <Reveal index={1}>
             <RichSummary />
@@ -53,6 +61,12 @@ export default function Dashboard() {
     <View style={{ flex: 1 }}>
       <Screen testID="dashboard">
         <HomeTop />
+        <Reveal index={1}>
+          <SetupCard />
+        </Reveal>
+        <Reveal index={1}>
+          <TodayCard />
+        </Reveal>
         {/* D-206: the simplest home — the number, one-tap logging, the one thing to watch, the latest records, a small streak strip. */}
         {current && (
           <Reveal index={1}>

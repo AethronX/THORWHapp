@@ -2606,3 +2606,17 @@ Full report: `docs/COMPLETION_REPORT_D225.md`. Figure definitions: `docs/FIGURES
 - **Open:**
   - the official OMR SVG (needs the owner);
   - real-device QA.
+
+## D-226 — Raise every scoring criterion (2026-12-14)
+Against the owner's comparison with two other apps (Tharwati 80, Fulus 70, Surra 51), each criterion was lifted with something real, not with wording:
+- **Today first.** A «تقدر تصرف اليوم» card on Home (rich and simple) shows the safe daily amount large, what was spent today, and a link to how it is worked out.
+- **Weekly limit** (`domain/weekPlan.ts`).
+  - The week ends on the last day of the country's weekend (Saturday in the Gulf).
+  - Left this week = safe daily amount × days to the week's end, today included, never past the cycle's end.
+  - The week's limit = left + spent since the week began. Refunds lower spending.
+- **«أكمل الإعداد · N من 4».** Four steps: income, first expense, one budget limit, one account. Each step links to its screen; the card is gone once all four are done, and can be hidden for the month.
+- **Budget amount check** (`budgetSanity`). A limit above the month's whole income, or (without income) 100,000 units or more, is asked about before saving. The app never refuses.
+- **Quick stats on Insights.** Number of purchases (refunds not counted), daily average (net ÷ days so far) and the biggest expense with its category. Full-width rows, so amounts are never cut.
+- **No duplicate on Home.** The hero's second card (when there are no accounts) now shows the month's spending and its daily average instead of repeating today's amount.
+- **Tests.** `weekPlan.test.ts` (8) and `todayWeek.test.tsx` (5), on the real routes.
+- **Open:** real-device QA (nothing here was tried on a phone).

@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 import { paceDay } from '../../core/cycle';
 import { budgetPerformance, categoryComparison, incomeVsSpending, type BudgetState } from '../../domain/monthReport';
 import type { AppState } from '../../state/appState';
-import { expenseTotal, incomeTotal, isViewingCurrentMonth, spends } from '../../state/selectors';
+import { expenseTotal, incomeTotal, isViewingCurrentMonth, monthSpendStats, spends } from '../../state/selectors';
 import { useUi } from '../../ui/AppContext';
 import { ProgressBar, Row, T } from '../../ui/components';
 import { categoryIcon, categoryLabel, formatPercent } from '../../ui/format';
@@ -26,6 +26,7 @@ export function InsightsReport({ st }: { st: AppState }) {
   const throughDay = isViewingCurrentMonth(st) ? paceDay(st.today, st.cycleStart).day : null;
   const cats = categoryComparison(st.history, st.month, st.cycleStart, throughDay).filter((c) => c.deltaMinor !== 0).slice(0, TOP);
   const perf = budgetPerformance(spends(st));
+  const stats = monthSpendStats(st);
   const name = (id: number) => {
     const c = st.categoriesById.get(id);
     return c ? categoryLabel(c, s) : s.otherSlice;
@@ -55,6 +56,31 @@ export function InsightsReport({ st }: { st: AppState }) {
           {flow.rate == null ? s.anNoIncomeRate : flow.savedMinor < 0 ? s.anOverspent(money(-flow.savedMinor)) : s.anKeptRate(formatPercent(flow.rate))}
         </T>
       </Panel>
+
+      {/* D-226: three quick figures under the month's spending, full-width rows so long amounts never cut. */}
+      {stats && (
+        <Panel testID="analytics.stats">
+          {(
+            [
+              ['count', s.statsCount, String(stats.count), null],
+              ['perDay', s.statsPerDay, money(stats.perDayMinor), null],
+              ['biggest', s.statsBiggest, stats.biggest ? money(stats.biggest.amountMinor) : '—', stats.biggest ? name(stats.biggest.categoryId) : null],
+            ] as const
+          ).map(([k, label, value, sub], i) => (
+            <Row key={k} testID={`analytics.stats.${k}`} style={[{ justifyContent: 'space-between', gap: Space.md }, i > 0 ? sep : null]}>
+              <View style={{ flex: 1, gap: Space.xxs }}>
+                <T muted>{label}</T>
+                {sub ? (
+                  <T variant="small" muted numberOfLines={1}>
+                    {sub}
+                  </T>
+                ) : null}
+              </View>
+              <T variant="label">{value}</T>
+            </Row>
+          ))}
+        </Panel>
+      )}
 
       {cats.length > 0 && (
         <Panel testID="analytics.catCompare">
