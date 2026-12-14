@@ -102,14 +102,17 @@ export function HomeTop() {
         {safe ? (
           <View
             accessible
-            accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
+            accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}${safe.perDayMinor > 0 ? '' : `. ${s.safeZero}`}`)}
             testID="summary.today"
             style={{ alignItems: 'center', gap: Space.xxs, alignSelf: 'stretch' }}
           >
             <AnimatedAmount minor={remaining} variant="hero" color={p.onHero} fit style={HEADLINE} />
-            <T variant="small" center color={p.onHeroMuted} testID="summary.todayNote">
-              {safe.perDayMinor > 0 ? `${s.todayAvailable}: ${money(safe.perDayMinor)} · ${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}` : s.safeZero}
-            </T>
+            {/* The day's figure lives in the Today card (D-236); the hero only speaks when nothing is left to spend. */}
+            {safe.perDayMinor <= 0 && (
+              <T variant="small" center color={p.onHeroMuted} testID="summary.todayNote">
+                {s.safeZero}
+              </T>
+            )}
           </View>
         ) : (
           <View accessible accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${s.heroSumDef}`)} testID="summary.net" style={{ alignItems: 'center', gap: Space.xs, alignSelf: 'stretch' }}>

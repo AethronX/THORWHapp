@@ -548,7 +548,8 @@ test('home: net cash flow is named, dated and defined — never presented as a b
   await useSimpleHome();
   // The basis of today's figure is one tap away, not a paragraph on the hero (D-064).
   expect(await screen.findByTestId('summary.why')).toBeTruthy();
-  expect(screen.getByTestId('summary.todayNote')).toBeTruthy();
+  // D-236: the day's figure is the Today card's limit; the hero adds a line only when nothing is left to spend.
+  expect(screen.queryByTestId('summary.todayNote')).toBeNull();
   await toSummary();
   await waitFor(() => expect(label('summary.net')).toContain('800.000'));
   // D-051: the headline is today's figure; the month's net flow keeps its name,

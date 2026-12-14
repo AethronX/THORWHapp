@@ -355,11 +355,10 @@ describe('detailed home (D-212 trial)', () => {
     expect(screen.getByTestId('rich.categories')).toBeTruthy();
     // D-226: with nothing owned recorded, the headline is the month's remaining, so the card beside it shows income.
     expect(screen.getByTestId('rich.monthIncome')).toBeTruthy();
-    expect(screen.queryByTestId('summary.todayNote')).toBeNull();
     await act(async () => router.navigate('/settings'));
     press('settings.homeStyle.simple');
     await act(async () => router.navigate('/'));
-    await screen.findByTestId('summary.todayNote');
+    await screen.findByTestId('summary.today');
   });
 
   test('D-223: a fresh install opens on the dashboard — net worth first, accounts in it, then the month', async () => {
