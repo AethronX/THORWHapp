@@ -31,6 +31,7 @@ beforeEach(async () => {
   await migrate(db);
   const repo = new FinanceRepository(db, NOW);
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 12 }, incomeMinor: 1_000_000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_layout', JSON.stringify({ hidden: [], compact: false })); // D-234: these tests read the full home
   await db.close();
 });
 afterEach(() => jest.useRealTimers());

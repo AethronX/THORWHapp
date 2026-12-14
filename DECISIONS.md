@@ -2715,3 +2715,11 @@ Owner request: the headline must be what is left with him (e.g. salary lands →
 3. Nothing else changes: same selectors, same 3-decimal OMR figures. Test updated (`rich.inAccounts`, `rich.netWorth`).
 4. **Open:** with several accounts the headline is their total (savings included). A «spendable accounts only» choice would need a per-account flag — ask the owner if wanted.
 5. Web render only: `docs/screens/d233/`; not verified on a device.
+
+## D-234 — A calm home by default (the key numbers, not a cockpit)
+Owner feedback: the home shows too many figures; only the most important ones.
+1. **Default layout** (`BALANCED_HOME`, `domain/homeLayout.ts`): the headline («المتبقي في حساباتك»), «مصروفك اليوم» (what is left today + the week's left in one line), the one item needing attention, and the latest records (+ setup steps for a new user). Off by default: the two hero cards, the month tiles, accounts, categories, the week strip.
+2. **«Less detail» is on by default** and now also trims «مصروفك اليوم»: the day's limit / spent today / spent this month tiles, the week bar and its caption go; the «كيف انحسب؟» link explains the figure.
+3. **Nothing is removed.** «تخصيص الرئيسية» → «كاملة» restores everything (previous default). A stored choice is never overridden; only people who never chose get the calm home.
+4. Tests: `homeLayout.test.ts` rewritten; the tests that read the full home now store the full layout. Full suite green, tsc and lint clean.
+5. Web render only: `docs/screens/d234/` (left: before, middle/right: after, light/dark). Not verified on a device.

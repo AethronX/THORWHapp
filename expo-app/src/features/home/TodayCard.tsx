@@ -46,6 +46,8 @@ export function TodayCard() {
   const until = `${weekday} ${formatDayShort(week.ends, st.locale)}`;
   const used = week.limitMinor > 0 ? week.spentMinor / week.limitMinor : 0;
   const over = week.spentMinor > week.limitMinor || (week.leftMinor === 0 && week.spentMinor > 0);
+  // D-234: «less detail» keeps the one figure that matters today and the week's left; the breakdown stays one tap away (the «how» link).
+  const compact = st.homeLayout.compact;
   const dayOver = day.remainingMinor < 0;
   const big = dayOver ? -day.remainingMinor : day.remainingMinor;
   const facts: { key: string; label: string; minor: number }[] = [
@@ -62,6 +64,7 @@ export function TodayCard() {
         </T>
         <AnimatedAmount minor={big} variant="headline" testID="today.amount" color={dayOver ? p.negative : undefined} style={{ fontFamily: Fonts.bold, fontSize: 26, lineHeight: 36, textAlign: rtl ? 'right' : 'left' }} />
       </View>
+      {!compact && (
       <Row gap={Space.xs} style={{ alignItems: 'stretch' }}>
         {facts.map((f) => (
           <View key={f.key} testID={`today.${f.key}`} style={{ flex: 1, minWidth: 0, backgroundColor: k.rowPill, borderRadius: 12, paddingVertical: Space.sm, paddingHorizontal: Space.sm, gap: Space.xxs }}>
@@ -74,6 +77,7 @@ export function TodayCard() {
           </View>
         ))}
       </Row>
+      )}
       <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingTop: Space.md, gap: Space.xs }}>
         <Row style={{ justifyContent: 'space-between', gap: Space.md }} testID="today.week">
           <T variant="label" color={p.onSurfaceMuted} style={{ flexShrink: 1 }}>
@@ -83,11 +87,13 @@ export function TodayCard() {
             {money(week.leftMinor)}
           </T>
         </Row>
-        <ProgressBar value={Math.min(1, used)} height={6} tone={over ? 'danger' : used >= 0.8 ? 'caution' : 'progress'} label={s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))} />
-        <T variant="small" color={over ? p.negative : p.onSurfaceMuted} testID="today.weekSpent">
-          {s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))}
-          {over ? `\n${s.weekOver}` : ''}
-        </T>
+        {!compact && <ProgressBar value={Math.min(1, used)} height={6} tone={over ? 'danger' : used >= 0.8 ? 'caution' : 'progress'} label={s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))} />}
+        {!compact && (
+          <T variant="small" color={over ? p.negative : p.onSurfaceMuted} testID="today.weekSpent">
+            {s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))}
+            {over ? `\n${s.weekOver}` : ''}
+          </T>
+        )}
       </View>
     </RichCard>
   );

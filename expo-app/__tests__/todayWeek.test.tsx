@@ -59,6 +59,7 @@ async function seed(withExpense = true) {
   await migrate(db);
   const repo = new FinanceRepository(db, NOW);
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 500000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_layout', JSON.stringify({ hidden: [], compact: false })); // D-234: these tests read the full home
   const cats = await repo.categories();
   if (withExpense) {
     await repo.addExpense({ amountMinor: 12000, categoryId: cats[1].id, date: { year: 2026, month: 10, day: 20 }, note: '' });
@@ -153,6 +154,7 @@ test('Home: a brand-new user sees no Today card until there is money to plan wit
   await migrate(db);
   const repo = new FinanceRepository(db, NOW);
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 0, incomeLabel: '' });
+  await repo.setSetting('home_layout', JSON.stringify({ hidden: [], compact: false })); // D-234: these tests read the full home
   await db.close();
   renderRouter('./src/app', { initialUrl: '/' });
   await screen.findByTestId('setup.card');

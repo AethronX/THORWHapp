@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { currencyFromCode } from '../src/core/currency';
+import { DEFAULT_HOME_LAYOUT } from '../src/domain/homeLayout';
 import { AppController } from '../src/state/appController';
 import { expenseTotal, incomeTotal, insights, monthEndForecast, netCashFlow } from '../src/state/selectors';
 import { SqlJsDriver } from './helpers/sqlJsDriver';
@@ -227,7 +228,8 @@ test('upcoming payments: due in the next days, soonest first, short months clamp
 });
 
 test('D-232: the home layout is saved, survives a restart, and two quick changes both land', async () => {
-  expect(s().homeLayout).toEqual({ hidden: [], compact: false });
+  expect(s().homeLayout).toEqual(DEFAULT_HOME_LAYOUT);
+  await app.setHomeLayout({ hidden: [], compact: false });
   const a = app.setHomeLayout((cur) => ({ ...cur, hidden: [...cur.hidden, 'month'] }));
   const b = app.setHomeLayout((cur) => ({ ...cur, compact: true }));
   await Promise.all([a, b]);

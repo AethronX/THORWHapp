@@ -91,6 +91,7 @@ async function seed(opts: { income?: number | null; prevIncome?: number; expense
   const repo = new FinanceRepository(db, NOW);
   const income = opts.income === undefined ? 1000 : opts.income;
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 12 }, incomeMinor: (income ?? 0) * 1000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_layout', JSON.stringify({ hidden: [], compact: false })); // D-234: these tests read the full home
   // D-223: the dashboard is the default home; these flows exercise the simple home, which stays a choice.
   await repo.setSetting('home_style', 'simple');
   if (income === null) for (const i of await repo.incomesFor({ year: 2026, month: 12 })) await repo.deleteIncome(i.id);
@@ -366,6 +367,7 @@ describe('detailed home (D-212 trial)', () => {
     await migrate(db);
     const repo = new FinanceRepository(db, NOW);
     await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 12 }, incomeMinor: 1_000_000, incomeLabel: 'راتب' });
+    await repo.setSetting('home_layout', JSON.stringify({ hidden: [], compact: false })); // D-234: these tests read the full home
     await repo.accounts.add({ name: 'بنك', kind: 'bank', openingMinor: 500_000, today: { year: 2026, month: 12, day: 1 } });
     await repo.addDebt({ name: 'قرض', remainingMinor: 200_000, annualRatePercent: 0, monthlyPaymentMinor: 0, dueDay: null });
     await db.close();

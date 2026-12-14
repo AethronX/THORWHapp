@@ -56,6 +56,7 @@ async function seed(locale: 'ar' | 'en' = 'ar', withTransfer = true) {
   await migrate(db);
   const repo = new FinanceRepository(db, NOW);
   await repo.completeOnboarding({ currencyCode: 'OMR', month: { year: 2026, month: 10 }, incomeMinor: 500000, incomeLabel: 'راتب' });
+  await repo.setSetting('home_layout', JSON.stringify({ hidden: [], compact: false })); // D-234: these tests read the full home
   if (locale === 'en') await repo.setSetting('locale', 'en');
   const cats = await repo.categories();
   for (const [i, amount] of [
