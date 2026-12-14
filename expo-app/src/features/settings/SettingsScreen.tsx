@@ -321,6 +321,10 @@ export default function Settings() {
                 )
               : s.backupNever}
           </T>
+          {/* D-229: the file is plain text — say so where the user makes it. */}
+          <T variant="small" muted testID="settings.backupPlain">
+            {s.backupPlainNote}
+          </T>
           <Row style={{ flexWrap: "wrap" }} gap={Space.sm}>
             <Button
               kind="tonal"

@@ -1983,6 +1983,7 @@ export const en = {
   exportTitle: "Export your data",
   exportBody:
     "The file is created on this phone and you choose where to send it (Files, email, Drive…). Nothing is uploaded by Tharwati.",
+  backupPlainNote: "The backup file is not encrypted: anyone who gets it can read it. Keep it somewhere you trust and do not send it to anyone.",
   exportJson: "Full backup (JSON)",
   exportCsv: "Expenses for Excel (CSV)",
   exportRestoreNote:

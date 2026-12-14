@@ -1929,6 +1929,7 @@ export const ar: Strings = {
   backupNever: "ما حفظت نسخة بعد",
   exportBody:
     "يُنشأ الملف على هاتفك وتختار أنت أين ترسله (الملفات، البريد، Drive…). ثروتي لا يرفع أي شيء.",
+  backupPlainNote: "ملف النسخة غير مشفّر: يقدر يقرأه أي شخص يوصل له. احفظه في مكان تثق فيه، ولا ترسله لأحد.",
   exportJson: "نسخة احتياطية كاملة (JSON)",
   exportCsv: "المصروفات بصيغة Excel (CSV)",
   exportRestoreNote:

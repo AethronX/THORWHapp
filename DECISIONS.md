@@ -2672,3 +2672,9 @@ Refinement of the Home screen only. Identity, cards, order and navigation are un
 6. **Loan.** The attention card for an instalment shows the loan's name, «المتبقي من القرض», «القسط الجاي» and «موعده». Each comes from the saved loan, and a figure that doesn't exist is not shown.
 7. **Tests:** `homePolish.test.tsx` (9), plus updates to `weekPlan`, `fcProperties`, `todayWeek` and `ask`. 89 suites / 1113 tests pass. tsc and lint are clean, and the Android export succeeded.
 8. **Before and after:** `docs/screens/d228/` (ar light, ar dark, en; 3×; height = the content's height).
+
+## D-229 — Release gate (honest status)
+The final-release directive was run as an audit with targeted fixes. Result: `docs/RELEASE_GATE_D229.md`, status **NOT READY** (unverified: real devices, legal review, OMR sign provenance, encrypted backup).
+- Added `integrity.test.ts` (migration chain v1→v5 with data, atomic rollback, refund cap, transfers excluded, 3-decimal/leap-day/month-boundary).
+- A plain-text backup warning was added to Settings.
+- Considered and reverted: blocking deletion of a purchase that has refunds. D-225 deliberately keeps the refund as money that came back (tested in `refunds.test.ts`); it is an open owner decision, not a defect.
