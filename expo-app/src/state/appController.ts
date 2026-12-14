@@ -11,7 +11,7 @@ import { UsageLog } from './usageLog';
 import { type PendingItem } from '../domain/autoInbox';
 import { type HealthPoint, recordHealth } from '../domain/healthHistory';
 import type { AccountKind } from '../domain/accounts';
-import { parseBackup, type ParsedBackup } from '../domain/backup';
+import { buildBackup, parseBackup, type ParsedBackup } from '../domain/backup';
 import type { HoldingKind, LedgerTx } from '../domain/ledger';
 import { SCHEMA_VERSION, migrate } from '../data/schema';
 import { Currency, DEFAULT_CURRENCY } from '../core/currency';
@@ -109,9 +109,14 @@ export class AppController {
   }
 
   /** Replaces all data with a backup file (D-058): validated first, then written in one transaction, so a bad file never leaves half a database. */
-  async restoreBackup(text: string): Promise<ParsedBackup> {
+  async restoreBackup(text: string, opts: { beforeReplace?: (currentBackupJson: string) => Promise<void> } = {}): Promise<ParsedBackup> {
     const parsed = parseBackup(text, SCHEMA_VERSION);
     if (!parsed.ok) return parsed;
+    // D-240: a safety copy of what is on the device NOW, written before anything is replaced. If it cannot be
+    // written the restore does not start (the error propagates; nothing was touched).
+    if (opts.beforeReplace) {
+      await opts.beforeReplace(JSON.stringify(buildBackup({ schemaVersion: SCHEMA_VERSION, now: this.clock(), tables: await this.r.exportTables() })));
+    }
     await this.r.restoreTables(parsed.tables);
     const patch = await this.readSettings();
     this.useCycle(patch.cycleStart ?? 1);
