@@ -45,8 +45,8 @@ function cycleView(s: AppState): { today: Day; history: readonly Expense[] } {
   return { today: paceDay(s.today, s.cycleStart), history: s.history.map((e) => ({ ...e, date: paceDay(e.date, s.cycleStart) })) };
 }
 
-export const incomeTotal = (s: AppState) => fe.sumMinor(s.incomes.map((i) => i.amountMinor));
-export const expenseTotal = (s: AppState) => fe.sumMinor(s.expenses.map((e) => e.amountMinor));
+const incomeTotalRaw = (s: AppState) => fe.sumMinor(s.incomes.map((i) => i.amountMinor));
+const expenseTotalRaw = (s: AppState) => fe.sumMinor(s.expenses.map((e) => e.amountMinor));
 export const netCashFlow = (s: AppState) => fe.netCashFlow(incomeTotal(s), expenseTotal(s));
 export const savingsRate = (s: AppState) => fe.savingsRate(incomeTotal(s), expenseTotal(s));
 /** What this month has to live on: its income plus what earlier months left over (D-082). */
@@ -54,14 +54,14 @@ export const availableTotal = (s: AppState) => incomeTotal(s) + s.carryOverMinor
 /** What is left of that after this month's spending (may be negative). */
 export const monthRemaining = (s: AppState) => availableTotal(s) - expenseTotal(s);
 /** D-225: the viewed month's expenses, refunds, income and transfers as one history, newest first. */
-export const transactions = (s: AppState) => buildTransactions({ expenses: s.expenses, incomes: s.incomes, transfers: s.monthTransfers, incomeDay: cycleStartDay(s.month, s.cycleStart) });
+const transactionsRaw = (s: AppState) => buildTransactions({ expenses: s.expenses, incomes: s.incomes, transfers: s.monthTransfers, incomeDay: cycleStartDay(s.month, s.cycleStart) });
 /** Refunded so far against one expense (its linked refund rows), as a positive amount. */
 export const refundedOf = (s: AppState, expenseId: number) => s.history.filter((e) => e.kind === 'refund' && e.refundOf === expenseId).reduce((a, e) => a - e.amountMinor, 0);
-export const totalBudget = (s: AppState) => fe.sumMinor(s.budgets.values());
+const totalBudgetRaw = (s: AppState) => fe.sumMinor(s.budgets.values());
 export const isViewingCurrentMonth = (s: AppState) => sameMonth(s.month, cycleOf(s.today, s.cycleStart));
 
 /** Per-category spend incl. budgeted-but-unspent categories, largest first. */
-export function spends(s: AppState): CategorySpend[] {
+function spendsRaw(s: AppState): CategorySpend[] {
   const byCat = new Map<number, number>();
   for (const e of s.expenses) byCat.set(e.categoryId, (byCat.get(e.categoryId) ?? 0) + e.amountMinor);
   for (const id of s.budgets.keys()) if (!byCat.has(id)) byCat.set(id, 0);
@@ -127,7 +127,7 @@ export interface SafeToSpend {
  * this month or money left over from earlier months (D-082). Uses the payday from the
  * questionnaire when set, otherwise the days left in the month.
  */
-export function safeToSpend(s: AppState): SafeToSpend | null {
+function safeToSpendRaw(s: AppState): SafeToSpend | null {
   const income = incomeTotal(s);
   const available = availableTotal(s);
   if (!isViewingCurrentMonth(s) || available <= 0) return null;
@@ -153,7 +153,7 @@ export function safeToSpend(s: AppState): SafeToSpend | null {
 }
 
 /** Month-end spending forecast (current month only, once spending exists). */
-export function monthEndForecast(s: AppState): number | null {
+function monthEndForecastRaw(s: AppState): number | null {
   const spent = expenseTotal(s);
   if (!isViewingCurrentMonth(s) || spent === 0) return null;
   const fixed = spends(s)
@@ -165,16 +165,16 @@ export function monthEndForecast(s: AppState): number | null {
 // -- smart (src/domain/smart.ts) -----------------------------------------------
 
 /** Ids of the categories paid about once a month (rent, bills, instalments). */
-export function fixedCategoryIds(s: AppState): Set<number> {
+function fixedCategoryIdsRaw(s: AppState): Set<number> {
   const keys = FIXED_CATEGORY_KEYS as readonly string[];
   return new Set([...s.categoriesById.values()].filter((c) => c.key != null && keys.includes(c.key)).map((c) => c.id));
 }
 
 /** Recurring payments seen in the 3 months before the viewed month. */
-export const recurring = (s: AppState): RecurringPayment[] => detectRecurring(cycleView(s).history, s.month, fixedCategoryIds(s));
+const recurringRaw = (s: AppState): RecurringPayment[] => detectRecurring(cycleView(s).history, s.month, fixedCategoryIds(s));
 
 /** Everyday-spending weekday habit over the loaded history (fixed bills excluded). */
-export const weekdayHabit = (s: AppState): WeekdayPattern | null => weekdayPattern(s.history, fixedCategoryIds(s));
+const weekdayHabitRaw = (s: AppState): WeekdayPattern | null => weekdayPattern(s.history, fixedCategoryIds(s));
 
 /** Latest unusually large everyday expense of the viewed month. */
 export const unusual = (s: AppState): UnusualExpense | null => unusualExpense(cycleView(s).history, s.month, fixedCategoryIds(s));
@@ -237,7 +237,7 @@ export function principles(s: AppState): PrincipleResult[] {
 }
 
 /** How the user actually spends (src/domain/persona.ts, D-045). */
-export function persona(s: AppState): Persona {
+function personaRaw(s: AppState): Persona {
   return readPersona({ history: s.history, categories: [...s.categoriesById.values()], currencyCode: s.currency.code, countryCode: s.country, payday: s.profile?.payday ?? null });
 }
 
@@ -297,12 +297,12 @@ export const weekReviewExtras = (s: AppState): WeekExtras =>
 
 // -- wealth (src/domain/wealth.ts) -------------------------------------------------
 
-export const wealth = (s: AppState): NetWorth => netWorth(s.assets, s.debts, s.accounts.map((a) => a.balanceMinor));
+const wealthRaw = (s: AppState): NetWorth => netWorth(s.assets, s.debts, s.accounts.map((a) => a.balanceMinor));
 
 // -- quick bar (home) ------------------------------------------------------------
 
 /** Spent today and over the last 7 days (today included), from the loaded history. */
-export function recentSpending(s: AppState): { todayMinor: number; weekMinor: number } {
+function recentSpendingRaw(s: AppState): { todayMinor: number; weekMinor: number } {
   // Calendar days, not 24-hour blocks: millisecond stepping moves a day across
   // a daylight-saving transition (D-054).
   const week = new Map(Array.from({ length: 7 }, (_, i) => [dayKey(addDays(s.today, -i)), i]));
@@ -318,7 +318,7 @@ export function recentSpending(s: AppState): { todayMinor: number; weekMinor: nu
 }
 
 /** Spending per day for the last 7 days, oldest first (today last). */
-export function lastSevenDays(s: AppState): { day: Day; totalMinor: number; count: number }[] {
+function lastSevenDaysRaw(s: AppState): { day: Day; totalMinor: number; count: number }[] {
   const out = Array.from({ length: 7 }, (_, i) => ({ day: addDays(s.today, i - 6), totalMinor: 0, count: 0 }));
   const index = new Map(out.map((x, i) => [dayKey(x.day), i]));
   for (const e of s.history) {
@@ -445,7 +445,7 @@ export function upcoming(s: AppState, withinDays = 10): UpcomingPayment[] {
  * this month. Home offers each as a one-tap entry, so a known bill never has
  * to be typed. Debt instalments have their own flow (wealth); current month only.
  */
-export function dueToRecord(s: AppState): RecurringPayment[] {
+function dueToRecordRaw(s: AppState): RecurringPayment[] {
   if (!isViewingCurrentMonth(s)) return [];
   const debtCat = s.debts.some((d) => d.dueDay != null && d.remainingMinor > 0) ? [...s.categoriesById.values()].find((c) => c.key === 'debt')?.id : undefined;
   const last = daysInMonth(s.today.year, s.today.month);
@@ -461,7 +461,7 @@ export function dueToRecord(s: AppState): RecurringPayment[] {
  * (rent, utilities…) are paid once, so a daily pace means nothing for them:
  * they get no outlook.
  */
-export function budgetOutlooks(s: AppState): Map<number, BudgetOutlook> {
+function budgetOutlooksRaw(s: AppState): Map<number, BudgetOutlook> {
   const out = new Map<number, BudgetOutlook>();
   if (!isViewingCurrentMonth(s)) return out;
   const fixed = fixedCategoryIds(s);
@@ -508,7 +508,7 @@ export function notifyFacts(s: AppState, now: Date): NotifyFacts {
 // -- D-226: today, the week, setup and quick stats ---------------------------------
 
 /** The week's share of the safe daily amount (domain/weekPlan.ts); null when there is no safe amount. */
-export function weekPlan(s: AppState): WeekPlan | null {
+function weekPlanRaw(s: AppState): WeekPlan | null {
   const safe = safeToSpend(s);
   if (!safe) return null;
   return planWeek({ today: s.today, perDayMinor: safe.perDayMinor, cycleDaysLeft: safe.daysLeft, weekend: weekendDays(s.country, s.currency.code), expenses: s.history });
@@ -521,7 +521,7 @@ export interface SetupStep {
 }
 
 /** «أكمل الإعداد»: the four first steps that make every figure real, in the order they help. */
-export function setupSteps(s: AppState): SetupStep[] {
+function setupStepsRaw(s: AppState): SetupStep[] {
   return [
     { key: 'income', done: s.incomes.length > 0 || s.carryOverMinor > 0 },
     { key: 'expense', done: s.history.length > 0 },
@@ -531,7 +531,44 @@ export function setupSteps(s: AppState): SetupStep[] {
 }
 
 /** Count, daily average and biggest purchase of the viewed month. */
-export function monthSpendStats(s: AppState): SpendStats | null {
+function monthSpendStatsRaw(s: AppState): SpendStats | null {
   const days = isViewingCurrentMonth(s) ? paceDay(s.today, s.cycleStart).day : cycleLength(s.month, s.cycleStart);
   return spendStats(s.expenses, days);
 }
+
+// -- D-227: one computation per state -------------------------------------------------
+/*
+ * The state is immutable: every change makes a new object (appController.set). So a selector's result can be
+ * kept per state object, and every card that asks again in the same render gets it for free. A WeakMap lets an
+ * old state and its results be collected together; nothing here can go stale.
+ */
+function memoState<R>(fn: (s: AppState) => R): (s: AppState) => R {
+  const cache = new WeakMap<AppState, R>();
+  return (s) => {
+    if (cache.has(s)) return cache.get(s) as R;
+    const r = fn(s);
+    // Shared between cards now, so nobody may change it in place: in development a change throws at once.
+    if (__DEV__ && r !== null && typeof r === 'object' && !(r instanceof Map) && !(r instanceof Set)) Object.freeze(r);
+    cache.set(s, r);
+    return r;
+  };
+}
+export const incomeTotal = memoState(incomeTotalRaw);
+export const expenseTotal = memoState(expenseTotalRaw);
+export const transactions = memoState(transactionsRaw);
+export const totalBudget = memoState(totalBudgetRaw);
+export const recurring = memoState(recurringRaw);
+export const weekdayHabit = memoState(weekdayHabitRaw);
+export const wealth = memoState(wealthRaw);
+export const spends = memoState(spendsRaw);
+export const safeToSpend = memoState(safeToSpendRaw);
+export const monthEndForecast = memoState(monthEndForecastRaw);
+export const fixedCategoryIds = memoState(fixedCategoryIdsRaw);
+export const persona = memoState(personaRaw);
+export const recentSpending = memoState(recentSpendingRaw);
+export const lastSevenDays = memoState(lastSevenDaysRaw);
+export const dueToRecord = memoState(dueToRecordRaw);
+export const budgetOutlooks = memoState(budgetOutlooksRaw);
+export const weekPlan = memoState(weekPlanRaw);
+export const setupSteps = memoState(setupStepsRaw);
+export const monthSpendStats = memoState(monthSpendStatsRaw);

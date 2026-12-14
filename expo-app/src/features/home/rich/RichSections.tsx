@@ -87,7 +87,7 @@ export function RichSummary() {
   );
 }
 
-function Tile({ icon, tile, ink, circle, label, amount, delta, sub, spark, onPress, testID, a11y }: { icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; delta?: { up: boolean; text: string; ratio: boolean }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
+function Tile({ icon, ink, label, amount, delta, sub, onPress, testID, a11y }: { icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; delta?: { up: boolean; text: string; ratio: boolean }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
   const { p, s } = useUi();
   const k = richColors(p.dark);
   return (

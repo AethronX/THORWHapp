@@ -26,7 +26,10 @@ function wrap(db: SQLite.SQLiteDatabase): DbExecutor {
 export const expoDbDriver: DbDriver = {
   async open(): Promise<Db> {
     const db = await SQLite.openDatabaseAsync(DATABASE_NAME);
-    await db.execAsync('PRAGMA foreign_keys = ON;');
+    // D-227: write-ahead log (the expo-sqlite recommendation): reads don't wait for writes, and a commit is one
+    // append instead of a rewrite. NORMAL sync is crash-safe in WAL mode. Backups export rows, never the .db file,
+    // so the WAL side file never matters for a copy.
+    await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;');
     return {
       ...wrap(db),
       async transaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T> {

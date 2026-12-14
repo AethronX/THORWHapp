@@ -1801,7 +1801,7 @@ export const en = {
   personaProgressDays: (have: number, need: number) =>
     `Days covered: ${have} of ${need}`,
   personaProvisional: "Early reading",
-  personaProvisionalNote: (days: number, need: number) =>
+  personaProvisionalNote: (days: number, _need: number) =>
     `Read from ${days} days. It settles after three weeks, and can change until then.`,
   traitTitle: {
     paydayRush: "Right after the salary",

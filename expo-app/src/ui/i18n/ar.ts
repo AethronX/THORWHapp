@@ -1760,7 +1760,7 @@ export const ar: Strings = {
   personaProgressExpenses: (have, need) => `مصروفات يومية: ${have} من ${need}`,
   personaProgressDays: (have, need) => `أيام مغطّاة: ${have} من ${need}`,
   personaProvisional: "قراءة مبدئية",
-  personaProvisionalNote: (days, need) =>
+  personaProvisionalNote: (days, _need) =>
     `مقروءة من ${arPlural(days, { zero: "٠ يوم", one: "يوم واحد", two: "يومين", few: `${days} أيام`, many: `${days} يومًا`, other: `${days} يوم` })}. تستقر بعد ثلاثة أسابيع، وقد تتغيّر قبلها.`,
   traitTitle: {
     paydayRush: "بعد الراتب مباشرة",

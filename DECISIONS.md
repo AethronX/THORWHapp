@@ -2626,3 +2626,18 @@ Against the owner's comparison with two other apps (Tharwati 80, Fulus 70, Surra
   4. the setup card comes after it and shows only the next step with a thin bar, not four rows.
   - With nothing owned recorded, the headline already shows what is left this month, so the card beside it shows the month's income instead of the same figure again.
 - **Open:** real-device QA (nothing here was tried on a phone).
+
+## D-227 — Engineering upgrades inside the current stack (2026-12-14)
+The owner asked for "advanced languages and technologies". The stack is already current: TypeScript 6, React 19 with the React Compiler, React Native 0.88 on the New Architecture, Expo SDK 58, Reanimated 4 worklets, expo-sqlite. Rewriting in another language would add risk and no benefit. Instead, four measured upgrades:
+- **Selector cache per state.**
+  - The state is immutable, so every selector result is kept in a `WeakMap` keyed by the state object (`memoState` in `state/selectors.ts`).
+  - Benchmark (`selectorsMemo.test.ts`, 5,000 records, one Home render's reads): **86 ms → 13 ms**.
+  - In development, cached results are frozen, so changing a shared result in place throws at once. Grep found no such change; all 1104 tests pass.
+- **SQLite WAL** (`journal_mode = WAL`, `synchronous = NORMAL`), as the expo-sqlite guidance recommends. Backups export rows, not the `.db` file, so the WAL side file is never left out of a copy.
+- **Property tests with fast-check** (`fcProperties.test.ts`):
+  - 7 rules, 2,000 generated cases each, with shrinking to the smallest failing input;
+  - covered: amount round trips (Western and Arabic-Indic digits, 6 currencies), display = stored value with the right sign, the safe daily amount never promising more than is left, every week-plan rule, quick stats, and that the budget check is monotonic;
+  - this sits alongside the seeded property tests of D-103.
+- **Stricter TypeScript:** `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`. 7 dead variables were removed.
+  - Not turned on: `noUncheckedIndexedAccess` (435 sites) and `exactOptionalPropertyTypes` (89). Each would be a large separate change.
+- **Not verified:** real-device speed. The benchmark ran in Node, not on a phone.

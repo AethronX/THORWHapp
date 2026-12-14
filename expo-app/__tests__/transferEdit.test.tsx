@@ -8,7 +8,6 @@ import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-li
 
 import { FinanceRepository } from '../src/data/repository';
 import { migrate } from '../src/data/schema';
-import { countryName } from '../src/ui/format';
 import { STRINGS } from '../src/ui/i18n';
 import { SqlJsDriver } from './helpers/sqlJsDriver';
 

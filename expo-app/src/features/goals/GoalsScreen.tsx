@@ -78,7 +78,7 @@ function GoalsSummary() {
   );
 }
 
-function GoalCard({ goal, nearest = false }: { goal: SavingsGoal; nearest?: boolean }) {
+function GoalCard({ goal }: { goal: SavingsGoal; nearest?: boolean }) {
   const st = useAppState();
   const c = useController();
   const { s, p, money } = useUi();
