@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { netBalance } from '../../../domain/accounts';
+import { hasSpendableAccount, spendableBalance } from '../../../domain/accounts';
 import { expenseTotal, incomeTotal, isViewingCurrentMonth, monthRemaining, monthSpendStats, safeToSpend, wealth } from '../../../state/selectors';
 import { useAppState, useController, useUi } from '../../../ui/AppContext';
 import { AnimatedAmount, Icon, Row, runGuarded, T } from '../../../ui/components';
@@ -41,11 +41,10 @@ export function RichHero() {
   const headlineRef = useTourTarget('headline');
   const eyeRef = useTourTarget('eye');
   const hasWorth = st.accounts.length > 0 || st.assets.length > 0 || st.debts.length > 0;
-  const inAccounts = netBalance(st.accounts);
-  // D-233: the biggest figure is what is left with the owner — the money in their accounts once any exist,
-  // otherwise what is left of this month's income. Net worth moves to its own card below.
-  const hasAccounts = st.accounts.length > 0;
-  const headline = hasAccounts ? inAccounts : remaining;
+  // D-233/D-239: the biggest figure is the money the owner can spend now — cash and bank accounts once any exist
+  // (savings and card debt are not in it), otherwise what is left of this month's income. Net worth is its own card.
+  const hasAccounts = hasSpendableAccount(st.accounts);
+  const headline = hasAccounts ? spendableBalance(st.accounts) : remaining;
   const waiting = st.pendingAuto.length;
   const stats = monthSpendStats(st);
   // D-232: the two cards riding up out of the band, and the small secondary lines, can be turned off.
@@ -90,7 +89,7 @@ export function RichHero() {
         <View style={{ alignItems: 'center', gap: Space.xs }} testID="rich.hero">
           <Row gap={Space.xs}>
             <T variant="label" color={p.onHeroMuted}>
-              {hasAccounts ? s.heroInAccounts : s.heroLeft}
+              {hasAccounts ? s.heroSpendable : s.heroLeft}
             </T>
             <Pressable
               ref={eyeRef}
@@ -110,7 +109,7 @@ export function RichHero() {
           </Row>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={say(`${hasAccounts ? s.heroInAccounts : s.heroLeft}: ${money(headline)}`)}
+            accessibilityLabel={say(`${hasAccounts ? s.heroSpendable : s.heroLeft}: ${money(headline)}`)}
             testID={hasAccounts ? 'rich.inAccounts' : 'rich.left'}
             onPress={() => router.push(hasAccounts ? '/accounts' : '/why')}
             style={{ alignSelf: 'stretch', alignItems: 'center' }}

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { netBalance } from '../../domain/accounts';
+import { hasSpendableAccount, spendableBalance } from '../../domain/accounts';
 import { useTrack } from '../../ui/useTrack';
 import { Wallpaper } from '../../ui/heroBand';
 import { Pressable, View } from 'react-native';
@@ -23,9 +23,9 @@ export function HomeTop() {
   const c = useController();
   const { s, p, money, say } = useUi();
   const safe = safeToSpend(st);
-  // D-233: the big number is what is left in the accounts (as in the rich home); with no accounts it is the month's remainder.
-  const hasAccounts = st.accounts.length > 0;
-  const remaining = hasAccounts ? netBalance(st.accounts) : monthRemaining(st);
+  // D-233/D-239: the big number is the money available to spend (cash + bank, as in the rich home); with no such account it is the month's remainder.
+  const hasAccounts = hasSpendableAccount(st.accounts);
+  const remaining = hasAccounts ? spendableBalance(st.accounts) : monthRemaining(st);
   const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const month = formatMonth(st.month, st.locale);
@@ -94,7 +94,7 @@ export function HomeTop() {
       <View ref={headlineRef} collapsable={false} style={{ alignItems: 'center', gap: Space.xs }}>
         <Row gap={Space.sm}>
           <T variant="small" color={p.heroAccent}>
-            {hasAccounts ? s.heroInAccounts : s.heroLeft}
+            {hasAccounts ? s.heroSpendable : s.heroLeft}
           </T>
           {eye}
           {pendingBadge}

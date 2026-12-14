@@ -2748,3 +2748,6 @@ Owner switched the home to the simple style and could not find settings, so coul
 
 ## D-238 — Every stack page has a way out
 Owner: some pages cannot be left. Cause: the navigator draws no header; the back button comes from `STACK_PAGES` (Screen.tsx), and «تخصيص الرئيسية» (D-232) was never added there. Fixed, and `__tests__/backEverywhere.test.ts` now fails if any `Stack.Screen` in the root layout is neither listed nor one of the pages with their own header (tabs, onboarding, profile).
+
+## D-239 — Product excellence program, first pass
+Owner program (10 phases). Done with tests: the home headline is now **available to spend** (cash + bank), not the sum of every account; savings and card debt are classified apart (`domain/accounts.ts`: `spendableBalance`, `savingsBalance`, `owedOnCards`; `spendable.test.ts`, 6 tests). Versions aligned (0.9.0, test). Documents: `docs/PRODUCT_AUDIT_D239.md`, `docs/FINANCIAL_DEFINITIONS.md`, `docs/RELEASE_READINESS_D239.md` (gates, blocker register, tiers), `docs/REAL_DEVICE_TEST_PROTOCOL.md`. Deliberately NOT changed: the daily-limit formula (income-flow based) pending an owner decision and regression analysis (B-01). Verdict: not ready for a store release; 11 open blockers.

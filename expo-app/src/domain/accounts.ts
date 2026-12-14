@@ -43,5 +43,18 @@ export const canAddAccount = (count: number) => count < MAX_ACCOUNTS;
 /** Sum of balances. A card's balance is negative when money is owed, so the total is a net figure. */
 export const netBalance = (accounts: readonly AccountBalance[]): number => accounts.reduce((t, a) => t + a.balanceMinor, 0);
 
+/**
+ * D-239: the money the owner can spend now. Only everyday accounts count — cash and bank. Savings are set aside,
+ * a card's balance is a debt (it is in `owedOnCards`), and «other» is unclassified, so none of those inflate the headline.
+ * May be negative (an overdrawn bank account). Recorded balances, not bank-verified ones.
+ */
+export const SPENDABLE_KINDS: readonly AccountKind[] = ['cash', 'bank'];
+export const hasSpendableAccount = (accounts: readonly AccountBalance[]): boolean => accounts.some((a) => SPENDABLE_KINDS.includes(a.kind));
+export const spendableBalance = (accounts: readonly AccountBalance[]): number => accounts.reduce((t, a) => (SPENDABLE_KINDS.includes(a.kind) ? t + a.balanceMinor : t), 0);
+/** Set aside, not for daily spending. */
+export const savingsBalance = (accounts: readonly AccountBalance[]): number => accounts.reduce((t, a) => (a.kind === 'savings' ? t + a.balanceMinor : t), 0);
+/** What is owed on cards (a positive amount). A card in credit does not offset another card's debt. */
+export const owedOnCards = (accounts: readonly AccountBalance[]): number => accounts.reduce((t, a) => (a.kind === 'card' && a.balanceMinor < 0 ? t - a.balanceMinor : t), 0);
+
 /** The account an unassigned row belongs to: the oldest one. */
 export const defaultAccountId = (accounts: readonly { id: number }[]): number | null => (accounts.length ? Math.min(...accounts.map((a) => a.id)) : null);

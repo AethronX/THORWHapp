@@ -375,7 +375,7 @@ describe('detailed home (D-212 trial)', () => {
     // D-233: the headline is the money left in the accounts; net worth (500 + the month's income − 200 owed, as on the wealth screen) is its own card.
     expect(screen.getByTestId('rich.netWorth')).toBeTruthy();
     expect(screen.queryByTestId('rich.equation')).toBeNull();
-    expect(String(screen.getByTestId('rich.inAccounts').props.accessibilityLabel)).toContain(ar.heroInAccounts);
+    expect(String(screen.getByTestId('rich.inAccounts').props.accessibilityLabel)).toContain(ar.heroSpendable);
     expect(screen.getByTestId('rich.budgetLeft')).toBeTruthy();
     expect(screen.getByTestId('home.accounts')).toBeTruthy();
     press('home.profile');
@@ -385,7 +385,7 @@ describe('detailed home (D-212 trial)', () => {
     press('settings.homeStyle.simple');
     await act(async () => router.navigate('/'));
     await screen.findByTestId('summary.today');
-    expect(screen.getAllByText(ar.heroInAccounts).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(ar.heroSpendable).length).toBeGreaterThan(0);
     expect(screen.queryByTestId('summary.why')).toBeNull();
     // D-237: the simple home keeps its door to «ملفك» / settings, so the style can always be switched back.
     expect(screen.getByTestId('home.profile')).toBeTruthy();

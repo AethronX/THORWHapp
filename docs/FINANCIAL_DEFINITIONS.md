@@ -1,0 +1,24 @@
+# Financial definitions — one meaning per figure (D-239)
+
+Rules for every figure: money is **integer minor units** (OMR: 1 rial = 1000 baisa; never a float at rest); amounts are **recorded by the owner**, not verified by a bank; a figure is shown with its one label; two figures with overlapping meaning are never shown side by side without saying how they differ.
+
+Status column: **Tested** = automated test exists in this repo; **Spec only** = defined here, behaviour not yet covered by a dedicated test (see the release-blocker register).
+
+| # | Figure | Definition | Calculation (code) | Includes | Excludes | Edge cases | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | **Total account balances** (Accounts screen total) | The net of every recorded account. | `netBalance(accounts)` = Σ `balanceMinor` (`domain/accounts.ts`). `balanceMinor` = opening + income − spending + transfers in − transfers out, from the account's opening day (`data/accountsRepository.ts`). | all kinds: cash, bank, savings, card, other | assets and debts outside accounts | card balance is negative when money is owed, so the total is net | Tested (`accounts.test.ts`) |
+| 2 | **Available to spend** (home headline, D-239) | Money the owner can spend now. | `spendableBalance(accounts)` = Σ `balanceMinor` over kinds `cash` and `bank` (`domain/accounts.ts`). With no cash/bank account the headline falls back to figure 7. | cash, bank | savings (set aside), card (a debt, see `owedOnCards`), other (unclassified) | may be negative (overdrawn) and is shown as such; a card in credit does not offset another card's debt | Tested (`spendable.test.ts`) |
+| 3 | **Net worth** | Everything owned minus everything owed. | `netWorth(assets, debts, accountBalances)` (`domain/wealth.ts`, `state/selectors.ts` `wealth`). One selector feeds every screen (M2). | assets, all account balances (savings included, card debt included), minus debts | investments (feature hidden) | estimate: values are what the owner typed | Tested (wealth/selector tests) |
+| 4 | **Daily safe-to-spend** (spoken label, «Why this number») | What can be spent per remaining day without touching the savings plan or instalments already due. | `safeToSpendPerDay` = ⌊(available − spent − plannedSaving − reserved) ÷ max(1, daysLeft)⌋, never negative (`domain/analytics.ts`); `available` = month income + carry-over. | month income, carry-over, expenses, planned saving, debt instalments due before payday | account balances | current month only; `null` when available ≤ 0 or viewing a past month | Tested |
+| 5 | **Daily spending target** («حد اليوم», Today card) | Today's allowance: figure 4 recomputed with today's own spending taken out of "spent", so spending today does not shrink today's limit; left today = limit − spent today. | `todayAllowance` (`state/selectors.ts`) | as figure 4 | — | may be negative (over today's limit) | Tested |
+| 6 | **Monthly budget remaining** | Per category: limit − spent in the cycle; total: Σ limits − Σ spent in budgeted categories. | `totalBudget`, `budgetOutlooks` (`state/selectors.ts`) | categories with a limit | categories without a limit | run-out date only when the pace will exceed the limit | Tested |
+| 7 | **Salary-cycle remaining** (fallback headline, «المتبقي هذا الشهر») | What is left of this cycle's income plus carry-over after its spending. | `monthRemaining` = income + carry-over − expenses (`state/selectors.ts`). Cycle = from `cycleStart` day (salary day) to the day before the next. | cycle income, carry-over, cycle expenses | transfers between own accounts, account balances | may be negative | Tested |
+| 8 | **Upcoming obligations** | Debt instalments with a due day and repeats predicted from the owner's own months, within 10 days. | `upcoming(s, 10)`, `upcomingPayments`, `dueBeforePayday` (`state/selectors.ts`) | unpaid instalments (≤ remaining debt), expected repeats | already paid this month; past months | due day clamps to month length | Tested |
+
+## Known definitional gap (release blocker B-01)
+
+Figures 4–5 are **income-flow based** (this cycle's income and spending), while figure 2 is **account-balance based**. They can legitimately differ (e.g. 580.400 in cash and bank but 2 167.450 left of the cycle's income). They are labelled differently and answer different questions, but the owner has not yet decided whether the daily target should be derived from figure 2. No calculation was changed in D-239 (no regression analysis yet). Options and the migration analysis needed are in `PRODUCT_AUDIT_D239.md` §F-01.
+
+## What changed in D-239
+
+Before: the home headline was `netBalance` of all accounts (savings and card debt included) under the label «المتبقي في حساباتك». After: `spendableBalance` (cash + bank) under «المتاح للصرف». Net worth and the account-total screen are unchanged.

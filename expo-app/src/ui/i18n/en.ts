@@ -1529,7 +1529,7 @@ export const en = {
   homeNetWorthTitle: "What you own",
   heroSumDef: "Income plus carried over, minus what you spent",
   heroLeft: "Left for you",
-  heroInAccounts: "Left in your accounts",
+  heroSpendable: "Available to spend",
   homeMonthTitle: "This month",
   homeIncome: "Income",
   homeSpent: "Spent",
