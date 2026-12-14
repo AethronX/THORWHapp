@@ -143,16 +143,29 @@ export function RichHero() {
           «المتبقي من ميزانيتك» so the two figures never read as one. The tour's «your number» step points here.
         */}
         <View ref={headlineRef} collapsable={false} style={{ flex: 1 }}>
-          <MiniCard
-            icon="hourglass"
-            label={s.richMonthLeft}
-            value={money(remaining)}
-            sub={safe ? s.richDaysLeft(safe.daysLeft) : ' '}
-            negative={remaining < 0}
-            testID="rich.budgetLeft"
-            onPress={() => router.push('/why')}
-            a11y={say(`${s.richMonthLeft}: ${money(remaining)}${safe ? `. ${s.richDaysLeft(safe.daysLeft)}` : ''}`)}
-          />
+          {hasWorth ? (
+            <MiniCard
+              icon="hourglass"
+              label={s.richMonthLeft}
+              value={money(remaining)}
+              sub={safe ? s.richDaysLeft(safe.daysLeft) : ' '}
+              negative={remaining < 0}
+              testID="rich.budgetLeft"
+              onPress={() => router.push('/why')}
+              a11y={say(`${s.richMonthLeft}: ${money(remaining)}${safe ? `. ${s.richDaysLeft(safe.daysLeft)}` : ''}`)}
+            />
+          ) : (
+            // D-226 hierarchy: the headline already says what is left this month, so this card says what came in.
+            <MiniCard
+              icon="download"
+              label={s.richIncome}
+              value={money(incomeTotal(st))}
+              sub={safe ? s.richDaysLeft(safe.daysLeft) : ' '}
+              testID="rich.monthIncome"
+              onPress={() => router.push('/income')}
+              a11y={say(`${s.richIncome}: ${money(incomeTotal(st))}`)}
+            />
+          )}
         </View>
       </Row>
     </View>

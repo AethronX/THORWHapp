@@ -380,6 +380,8 @@ export const en = {
   weekLeftUntil: (day: string) => `Left until ${day}`,
   weekLimit: "This week's limit",
   weekSpent: "Spent this week",
+  weekSpentOf: (spent: string, limit: string) => `Spent ${spent} of ${limit}`,
+  setupNextStep: "Next step",
   weekOver: "This week's spending has reached the limit. Ease off until the new week starts.",
   setupCardTitle: "Finish setting up",
   setupCount: (done: number, total: number) => `${done} of ${total}`,

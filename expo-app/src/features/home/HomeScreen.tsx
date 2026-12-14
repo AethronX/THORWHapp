@@ -31,12 +31,12 @@ export default function Dashboard() {
       <View style={{ flex: 1 }}>
         <Screen testID="dashboard">
           <RichHero />
-          {/* D-226: unfinished setup first, then what can be spent today and this week. */}
-          <Reveal index={1}>
-            <SetupCard />
-          </Reveal>
+          {/* D-226: one headline (the hero), then today and the week, then the one next setup step. */}
           <Reveal index={1}>
             <TodayCard />
+          </Reveal>
+          <Reveal index={1}>
+            <SetupCard />
           </Reveal>
           {/* D-223 order: net worth → accounts money → budget left (hero), the month, accounts, categories, latest, alerts. */}
           <Reveal index={1}>
@@ -62,10 +62,10 @@ export default function Dashboard() {
       <Screen testID="dashboard">
         <HomeTop />
         <Reveal index={1}>
-          <SetupCard />
+          <TodayCard />
         </Reveal>
         <Reveal index={1}>
-          <TodayCard />
+          <SetupCard />
         </Reveal>
         {/* D-206: the simplest home — the number, one-tap logging, the one thing to watch, the latest records, a small streak strip. */}
         {current && (

@@ -2619,4 +2619,10 @@ Against the owner's comparison with two other apps (Tharwati 80, Fulus 70, Surra
 - **Quick stats on Insights.** Number of purchases (refunds not counted), daily average (net ÷ days so far) and the biggest expense with its category. Full-width rows, so amounts are never cut.
 - **No duplicate on Home.** The hero's second card (when there are no accounts) now shows the month's spending and its daily average instead of repeating today's amount.
 - **Tests.** `weekPlan.test.ts` (8) and `todayWeek.test.tsx` (5), on the real routes.
+- **Visual hierarchy (owner's note, same day).** One number per level, so nothing competes with the headline:
+  1. the hero headline (34 bold) is the only big number;
+  2. «تقدر تصرف اليوم» is second (26 bold);
+  3. the week is a single quiet block: one line with what is left, a thin bar, and «صرفت X من Y»;
+  4. the setup card comes after it and shows only the next step with a thin bar, not four rows.
+  - With nothing owned recorded, the headline already shows what is left this month, so the card beside it shows the month's income instead of the same figure again.
 - **Open:** real-device QA (nothing here was tried on a phone).

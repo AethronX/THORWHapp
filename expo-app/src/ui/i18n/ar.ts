@@ -444,6 +444,8 @@ export const ar: Strings = {
   weekLeftUntil: (day: string) => `باقي لين ${day}`,
   weekLimit: "حد هالأسبوع",
   weekSpent: "صرفت هالأسبوع",
+  weekSpentOf: (spent: string, limit: string) => `صرفت ${spent} من ${limit}`,
+  setupNextStep: "خطوتك الجاية",
   weekOver: "صرفك هالأسبوع وصل الحد. خفّف لين يبدأ أسبوع جديد.",
   setupCardTitle: "أكمل الإعداد",
   setupCount: (done: number, total: number) => `${done} من ${total}`,

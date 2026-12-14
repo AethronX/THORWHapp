@@ -41,35 +41,26 @@ export function TodayCard() {
   const over = week.leftMinor === 0 && week.spentMinor > 0;
   return (
     <RichCard title={s.todayTitle} icon="calendar" testID="today.card" link={s.todayHow} onLink={() => router.push('/why')} linkID="today.why">
+      {/* D-226 hierarchy: the hero keeps the one big number; this is the second level (26), the week the third. */}
       <View accessible accessibilityLabel={say(`${s.todayTitle}: ${money(safe.perDayMinor)}. ${r.todayMinor > 0 ? s.todaySpent(money(r.todayMinor)) : s.todayNothing}`)} style={{ gap: Space.xxs }}>
-        <AnimatedAmount minor={safe.perDayMinor} variant="display" fit testID="today.amount" style={{ fontFamily: Fonts.bold, textAlign: rtl ? 'right' : 'left' }} />
+        <AnimatedAmount minor={safe.perDayMinor} variant="headline" testID="today.amount" style={{ fontFamily: Fonts.bold, fontSize: 26, lineHeight: 36, textAlign: rtl ? 'right' : 'left' }} />
         <T variant="small" color={p.onSurfaceMuted}>
           {r.todayMinor > 0 ? s.todaySpent(money(r.todayMinor)) : s.todayNothing}
         </T>
       </View>
-      <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingTop: Space.md, gap: Space.sm }}>
-        <Row style={{ justifyContent: 'space-between' }} testID="today.week">
+      <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingTop: Space.md, gap: Space.xs }}>
+        <Row style={{ justifyContent: 'space-between', gap: Space.md }} testID="today.week">
           <T variant="label" color={p.onSurfaceMuted} style={{ flexShrink: 1 }}>
             {s.weekLeftUntil(until)}
           </T>
-          <T variant="subtitle" style={{ fontFamily: Fonts.bold }} testID="today.weekLeft">
+          <T variant="label" style={{ fontFamily: Fonts.bold }} testID="today.weekLeft">
             {money(week.leftMinor)}
           </T>
         </Row>
-        <ProgressBar value={used} tone={over ? 'danger' : used >= 0.8 ? 'caution' : 'progress'} label={`${s.weekSpent}: ${money(week.spentMinor)} / ${money(week.limitMinor)}`} />
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T variant="small" color={p.onSurfaceMuted} testID="today.weekSpent">
-            {`${s.weekSpent} ${money(week.spentMinor)}`}
-          </T>
-          <T variant="small" color={p.onSurfaceMuted} testID="today.weekLimit">
-            {`${s.weekLimit} ${money(week.limitMinor)}`}
-          </T>
-        </Row>
-        {over && (
-          <T variant="small" color={p.negative}>
-            {s.weekOver}
-          </T>
-        )}
+        <ProgressBar value={used} height={6} tone={over ? 'danger' : used >= 0.8 ? 'caution' : 'progress'} label={s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))} />
+        <T variant="small" color={over ? p.negative : p.onSurfaceMuted} testID="today.weekSpent">
+          {over ? s.weekOver : s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))}
+        </T>
       </View>
     </RichCard>
   );
@@ -90,30 +81,30 @@ export function SetupCard() {
   const steps = setupSteps(st);
   const done = steps.filter((x) => x.done).length;
   if (done === steps.length || st.dismissedGuidance.setup) return null;
+  const next = steps.find((x) => !x.done) ?? steps[0];
   const label: Record<SetupStepKey, string> = { income: s.setupIncome, expense: s.setupExpense, budget: s.setupBudget, account: s.setupAccount };
   return (
     <RichCard title={`${s.setupCardTitle} · ${s.setupCount(done, steps.length)}`} icon="check" testID="setup.card" link={s.setupHide} onLink={() => void runGuarded(() => c.dismissGuidance('setup'), s.errGeneric)} linkID="setup.hide">
-      <ProgressBar value={done / steps.length} label={s.setupCount(done, steps.length)} />
-      <View style={{ gap: Space.xxs }}>
-        {steps.map((x) => (
-          <Pressable
-            key={x.key}
-            testID={`setup.${x.key}`}
-            accessibilityRole="button"
-            accessibilityState={{ checked: x.done, disabled: x.done }}
-            accessibilityLabel={label[x.key]}
-            disabled={x.done}
-            onPress={STEP[x.key].go}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: MIN_TAP }}
-          >
-            <Icon name={x.done ? 'check' : STEP[x.key].icon} size={IconSize.sm} color={x.done ? p.positive : p.primary} weight={x.done ? 'regular' : 'duotone'} />
-            <T variant="body" color={x.done ? p.onSurfaceMuted : p.onSurface} style={{ flex: 1, textDecorationLine: x.done ? 'line-through' : 'none' }}>
-              {label[x.key]}
-            </T>
-            {!x.done && <Icon name="forward" size={IconSize.xs} color={p.primary} weight="regular" />}
-          </Pressable>
-        ))}
-      </View>
+      {/* D-226 hierarchy: a thin bar and only the next step, so setup never outweighs the figures above it. */}
+      <ProgressBar value={done / steps.length} height={6} label={s.setupCount(done, steps.length)} />
+      <Pressable
+        testID={`setup.${next.key}`}
+        accessibilityRole="button"
+        accessibilityLabel={`${s.setupNextStep}: ${label[next.key]}`}
+        onPress={STEP[next.key].go}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: MIN_TAP }}
+      >
+        <Icon name={STEP[next.key].icon} size={IconSize.sm} color={p.primary} weight="duotone" />
+        <View style={{ flex: 1 }}>
+          <T variant="small" color={p.onSurfaceMuted}>
+            {s.setupNextStep}
+          </T>
+          <T variant="body" color={p.primary}>
+            {label[next.key]}
+          </T>
+        </View>
+        <Icon name="forward" size={IconSize.xs} color={p.primary} weight="regular" />
+      </Pressable>
     </RichCard>
   );
 }

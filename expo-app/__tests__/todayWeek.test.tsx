@@ -3,7 +3,8 @@
  * Home, the «finish setup» card, the budget amount check, and the quick stats on Insights. Synthetic amounts.
  */
 import { Alert } from 'react-native';
-import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { router } from 'expo-router';
 
 import { FinanceRepository } from '../src/data/repository';
 import { migrate } from '../src/data/schema';
@@ -86,8 +87,13 @@ test('Home: the setup card counts steps, links each one, and hides for the month
   await screen.findByTestId('setup.card');
   // Income and an expense are in; no budget, no account yet → 2 of 4.
   expect(screen.getByText(new RegExp(ar.setupCount(2, 4)))).toBeTruthy();
-  expect(screen.getByTestId('setup.income').props.accessibilityState).toMatchObject({ checked: true });
-  expect(screen.getByTestId('setup.budget').props.accessibilityState).toMatchObject({ checked: false });
+  // Only the next step is shown: the budget (income and the first expense are done).
+  expect(screen.queryByTestId('setup.income')).toBeNull();
+  expect(screen.getByTestId('setup.budget')).toBeTruthy();
+  press('setup.budget');
+  await screen.findByTestId('budgets');
+  await act(async () => router.navigate('/'));
+  await screen.findByTestId('setup.card');
   press('setup.hide');
   await waitFor(() => expect(screen.queryByTestId('setup.card')).toBeNull());
 });

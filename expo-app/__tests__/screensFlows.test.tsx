@@ -293,7 +293,8 @@ describe('detailed home (D-212 trial)', () => {
     await screen.findByTestId('rich.hero');
     expect(screen.getByTestId('rich.summary')).toBeTruthy();
     expect(screen.getByTestId('rich.categories')).toBeTruthy();
-    expect(screen.getByTestId('rich.budgetLeft')).toBeTruthy();
+    // D-226: with nothing owned recorded, the headline is the month's remaining, so the card beside it shows income.
+    expect(screen.getByTestId('rich.monthIncome')).toBeTruthy();
     expect(screen.queryByTestId('summary.todayNote')).toBeNull();
     await act(async () => router.navigate('/settings'));
     press('settings.homeStyle.simple');
