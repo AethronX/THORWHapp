@@ -74,6 +74,7 @@ export function RichSummary() {
           return (
             <Tile
               key={t.kind}
+              compact={st.homeLayout.compact}
               testID={`rich.${t.kind}`}
               icon={t.icon}
               label={t.label}
@@ -94,7 +95,7 @@ export function RichSummary() {
   );
 }
 
-function Tile({ icon, ink, label, amount, amountColor, delta, sub, onPress, testID, a11y }: { icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; amountColor?: string; delta?: { up: boolean; text: string; ratio: boolean }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
+function Tile({ compact = false, icon, ink, label, amount, amountColor, delta, sub, onPress, testID, a11y }: { compact?: boolean; icon: IconName; tile: string; ink: string; circle: string; label: string; amount: string; amountColor?: string; delta?: { up: boolean; text: string; ratio: boolean }; sub: string; spark: readonly number[]; onPress: () => void; testID: string; a11y: string }) {
   const { p, s } = useUi();
   const k = richColors(p.dark);
   return (
@@ -110,6 +111,8 @@ function Tile({ icon, ink, label, amount, amountColor, delta, sub, onPress, test
         {amount}
       </T>
       {/* D-228: every tile keeps the same two lines, so the three figures sit on one baseline. */}
+      {!compact && (
+      <>
       <Row gap={2} testID={`${testID}.delta`}>
         {delta && !delta.ratio ? <Icon name={delta.up ? 'arrowUp' : 'arrowDown'} size={12} color={ink} weight="regular" /> : null}
         <T variant="small" color={!delta ? p.onSurfaceMuted : delta.ratio ? p.primary : ink} style={{ fontSize: 12, lineHeight: 16, fontFamily: Fonts.bold }}>
@@ -119,6 +122,8 @@ function Tile({ icon, ink, label, amount, amountColor, delta, sub, onPress, test
       <T variant="small" center color={p.onSurfaceMuted} style={{ fontSize: 11, lineHeight: 15, paddingHorizontal: Space.xs }}>
         {sub}
       </T>
+      </>
+      )}
     </Pressable>
   );
 }

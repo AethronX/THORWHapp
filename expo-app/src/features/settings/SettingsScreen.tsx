@@ -164,6 +164,7 @@ export default function Settings() {
             onChange={(v) => runGuarded(() => c.setHomeStyle(v), s.errGeneric)}
           />
         </Opt>
+        <NavRow icon="home" label={s.customizeHome} hint={s.customizeHomeHint} quiet onPress={() => router.push("/customize-home")} testID="settings.customizeHome" />
         <Opt title={s.textSizeTitle}>
           <Segmented<string>
             testID="settings.textScale"

@@ -2698,3 +2698,12 @@ One system instead of per-screen transparency. Details: `docs/GLASS_DESIGN_SYSTE
 4. **Fallbacks.** Reduce transparency → solid surface. Android → opaque frost except the bar's blur.
 5. **Tests.** `glassSystem.test.tsx` (30). Full suite: 92 suites / 1166 tests pass; tsc and lint clean; Android export bundled (1613 modules).
 6. **Not verified:** real devices (Android blur, Liquid Glass, list scroll speed). Visual check is the web render only: `docs/screens/d231-glass/`.
+
+## D-232 — Customize home (how much the home shows)
+Owner request: reduce detail and control how much information the home carries.
+1. **Where.** Settings → «تخصيص الرئيسية» (`/customize-home`, `features/settings/CustomizeHomeScreen.tsx`).
+2. **What.** A detail level (minimal / balanced / full, «custom» once tuned by hand), one switch per section the chosen home style draws (rich: hero cards, today, setup, month summary, accounts, categories, latest, attention; simple: today, setup, quick add, attention, latest, week), «less detail» (drops the small lines under figures: month tiles' change and caption, the hero's assets/debts line and its cards' captions) and «restore default».
+3. **Default unchanged.** No section hidden, not compact: existing users see exactly what they saw. Stored as one JSON setting (`home_layout`, device only); damaged data falls back to the full home.
+4. **Safe by design.** No preset hides «what needs your attention». Figures come from the same selectors; hiding a section only skips drawing it. Two quick taps on different switches both land (functional update in `AppController.setHomeLayout`).
+5. **Tests.** `homeLayout.test.ts` (6), three flow tests in `screensFlows.test.tsx`, a restart test in `appController.test.ts`. Full suite: 93 suites / 1176 tests; tsc, lint clean.
+6. **Not verified:** real devices (web render only): `docs/screens/d232/`. Offered later: reorder sections.

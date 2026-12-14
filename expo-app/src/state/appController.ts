@@ -1,3 +1,4 @@
+import { serializeHomeLayout, type HomeLayout } from '../domain/homeLayout';
 import { EMPTY_PREFS, type FeedSignal, type FeedTopic, learn } from '../domain/feed';
 import { weekendDays } from '../domain/persona';
 import { completeReview, serializeReviewLog } from '../domain/weeklyReview';
@@ -328,6 +329,13 @@ export class AppController {
   setLocale = (locale: Locale) => this.pref(SettingKeys.locale, locale, { locale });
   setThemeMode = (themeMode: ThemeMode) => this.pref(SettingKeys.themeMode, themeMode, { themeMode });
   setHomeStyle = (homeStyle: 'simple' | 'rich') => this.pref(SettingKeys.homeStyle, homeStyle, { homeStyle });
+  /** D-232: a function receives the latest layout, so two quick taps on different switches both land. */
+  setHomeLayout = (change: HomeLayout | ((cur: HomeLayout) => HomeLayout)) => {
+    const homeLayout = typeof change === 'function' ? change(this.state.homeLayout) : change;
+    // Show it at once, then save: the screen never waits on the database to follow a tap.
+    this.set({ homeLayout });
+    return this.r.setSetting(SettingKeys.homeLayout, serializeHomeLayout(homeLayout));
+  };
   setAppLock = (appLock: boolean) => this.pref(SettingKeys.appLock, appLock ? '1' : '0', { appLock });
   async setCountry(country: string) {
     const c = countryFromCode(country);

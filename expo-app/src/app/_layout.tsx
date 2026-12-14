@@ -133,6 +133,7 @@ function Root() {
           <Stack.Screen name="review" options={{ title: s.reviewTitle }} />
           <Stack.Screen name="notifications" options={{ title: s.notifyTitle }} />
           <Stack.Screen name="country" options={{ title: s.countryTitle }} />
+          <Stack.Screen name="customize-home" options={{ title: s.customizeHome }} />
           <Stack.Screen name="holding/[id]" options={{ title: s.ledgerTitle }} />
           <Stack.Screen name="plan" options={{ title: s.planTitle }} />
           <Stack.Screen name="why" options={{ title: s.whyTitle }} />

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { isShown } from '../../../domain/homeLayout';
 import { useId, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,10 +45,13 @@ export function RichHero() {
   const inAccounts = netBalance(st.accounts);
   const waiting = st.pendingAuto.length;
   const stats = monthSpendStats(st);
+  // D-232: the two cards riding up out of the band, and the small secondary lines, can be turned off.
+  const showCards = isShown(st.homeLayout, 'heroCards');
+  const compact = st.homeLayout.compact;
 
   return (
     <View>
-      <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, paddingHorizontal: Space.gutter, paddingTop: insets.top + Space.md, paddingBottom: OVERLAP + Space.lg, gap: Space.lg }}>
+      <View style={{ marginHorizontal: -Space.gutter, marginTop: -Space.gutter, paddingHorizontal: Space.gutter, paddingTop: insets.top + Space.md, paddingBottom: (showCards ? OVERLAP : 0) + Space.lg, gap: Space.lg }}>
         <Band top={k.heroTop} bottom={k.heroBottom} swoosh={k.swoosh} />
 
         {/* Title · dates · bell */}
@@ -110,7 +114,7 @@ export function RichHero() {
           >
             <AnimatedAmount minor={headline} variant="display" color={p.onHero} fit style={{ textAlign: 'center', fontFamily: Fonts.bold, fontSize: 34, lineHeight: 44 }} />
           </Pressable>
-          {hasWorth ? (
+          {hasWorth && !compact ? (
             // D-224: two whole halves that wrap as units, never mid-phrase.
             <View testID="rich.equation" accessible accessibilityLabel={say(`${s.assetsTitle} ${money(w.assetsMinor)}. ${s.debtsTitle} ${money(w.debtsMinor)}`)} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Space.md, rowGap: 2 }}>
               <T variant="small" color={p.onHeroMuted} numberOfLines={1}>
@@ -131,12 +135,13 @@ export function RichHero() {
       </View>
 
       {/* Money in accounts, and what is left of the budget, riding up out of the band. */}
+      {showCards && (
       <Row gap={Space.md} style={{ marginTop: -OVERLAP }}>
         {st.accounts.length > 0 ? (
-          <MiniCard icon="wallet" label={s.navAccounts} value={money(inAccounts)} sub={s.richAccountsIn(st.accounts.length)} testID="rich.accounts" onPress={() => router.push('/accounts')} a11y={say(`${s.navAccounts}: ${money(inAccounts)}. ${s.richAccountsIn(st.accounts.length)}`)} />
+          <MiniCard compact={compact} icon="wallet" label={s.navAccounts} value={money(inAccounts)} sub={s.richAccountsIn(st.accounts.length)} testID="rich.accounts" onPress={() => router.push('/accounts')} a11y={say(`${s.navAccounts}: ${money(inAccounts)}. ${s.richAccountsIn(st.accounts.length)}`)} />
         ) : (
           // D-226: «تقدر تصرف اليوم» has its own card below now, so this one shows the month's spending and its daily average.
-          <MiniCard icon="expense" label={s.richSpent} value={money(expenseTotal(st))} sub={stats ? `${s.statsPerDay} ${money(stats.perDayMinor)}` : ' '} testID="rich.monthSpent" onPress={() => router.push('/analytics')} a11y={say(`${s.richSpent}: ${money(expenseTotal(st))}${stats ? `. ${s.statsPerDay} ${money(stats.perDayMinor)}` : ''}`)} />
+          <MiniCard compact={compact} icon="expense" label={s.richSpent} value={money(expenseTotal(st))} sub={stats ? `${s.statsPerDay} ${money(stats.perDayMinor)}` : ' '} testID="rich.monthSpent" onPress={() => router.push('/analytics')} a11y={say(`${s.richSpent}: ${money(expenseTotal(st))}${stats ? `. ${s.statsPerDay} ${money(stats.perDayMinor)}` : ''}`)} />
         )}
         {/*
           D-224: what is left of this month's money (income − spending), named apart from the budget's
@@ -145,6 +150,7 @@ export function RichHero() {
         <View ref={headlineRef} collapsable={false} style={{ flex: 1 }}>
           {hasWorth ? (
             <MiniCard
+              compact={compact}
               icon="hourglass"
               label={s.richMonthLeft}
               value={money(remaining)}
@@ -157,6 +163,7 @@ export function RichHero() {
           ) : (
             // D-226 hierarchy: the headline already says what is left this month, so this card says what came in.
             <MiniCard
+              compact={compact}
               icon="download"
               label={s.richIncome}
               value={money(incomeTotal(st))}
@@ -168,6 +175,7 @@ export function RichHero() {
           )}
         </View>
       </Row>
+      )}
     </View>
   );
 }
@@ -209,7 +217,7 @@ function Band({ top, bottom, swoosh }: { top: string; bottom: string; swoosh: st
 }
 
 /** A soft white-to-mint card with a label, an icon, one figure and one quiet line under it (D-224: always two lines, so the pair stays level). */
-function MiniCard({ icon, label, value, sub, negative, testID, onPress, a11y }: { icon: IconName; label: string; value: string; sub: string; negative?: boolean; testID: string; onPress: () => void; a11y: string }) {
+function MiniCard({ compact = false, icon, label, value, sub, negative, testID, onPress, a11y }: { compact?: boolean; icon: IconName; label: string; value: string; sub: string; negative?: boolean; testID: string; onPress: () => void; a11y: string }) {
   const { p } = useUi();
   const k = richColors(p.dark);
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -234,9 +242,11 @@ function MiniCard({ icon, label, value, sub, negative, testID, onPress, a11y }: 
         <T variant="subtitle" numberOfLines={1} fit color={negative ? p.negative : undefined} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
           {value}
         </T>
-        <T variant="small" muted numberOfLines={1}>
-          {sub}
-        </T>
+        {!compact && (
+          <T variant="small" muted numberOfLines={1}>
+            {sub}
+          </T>
+        )}
       </View>
     </Pressable>
   );

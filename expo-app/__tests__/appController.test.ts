@@ -225,3 +225,15 @@ test('upcoming payments: due in the next days, soonest first, short months clamp
   // Beyond the window: not shown.
   expect(upcomingPayments(st(1, 3, [debt(5, 25)]) as never)).toEqual([]);
 });
+
+test('D-232: the home layout is saved, survives a restart, and two quick changes both land', async () => {
+  expect(s().homeLayout).toEqual({ hidden: [], compact: false });
+  const a = app.setHomeLayout((cur) => ({ ...cur, hidden: [...cur.hidden, 'month'] }));
+  const b = app.setHomeLayout((cur) => ({ ...cur, compact: true }));
+  await Promise.all([a, b]);
+  expect(s().homeLayout).toEqual({ hidden: ['month'], compact: true });
+  await app.dispose();
+  app = new AppController(driver, () => now);
+  await app.init();
+  expect(s().homeLayout).toEqual({ hidden: ['month'], compact: true });
+});

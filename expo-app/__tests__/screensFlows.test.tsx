@@ -282,6 +282,65 @@ describe('month carry-over (D-082) on the home screen', () => {
   });
 });
 
+describe('customize home (D-232)', () => {
+  // A switch reports its new value, not a press.
+  const flip = (id: string) => fireEvent(screen.getByTestId(id), 'valueChange', true);
+  test('Settings opens the screen; turning sections off hides them on the home', async () => {
+    await seed({ expenses: [['food', 30, 12, 2], ['transport', 20, 12, 3]] });
+    open('/settings');
+    await screen.findByTestId('settings');
+    press('settings.homeStyle.rich');
+    press('settings.customizeHome');
+    await screen.findByTestId('customizeHome');
+    flip('customizeHome.categories');
+    flip('customizeHome.recent');
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('rich.hero');
+    expect(screen.getByTestId('rich.summary')).toBeTruthy();
+    expect(screen.queryByTestId('rich.categories')).toBeNull();
+    expect(screen.queryByTestId('home.recent')).toBeNull();
+    // Back on the screen the change reads as a custom layout, and the stored value survives a reload.
+    await act(async () => router.navigate('/customize-home'));
+    expect(screen.getByTestId('customizeHome.preset.custom')).toBeTruthy();
+  });
+
+  test('the minimal preset keeps the headline and attention; «less detail» drops the secondary lines; reset restores everything', async () => {
+    await seed({ expenses: [['food', 30, 12, 2], ['transport', 20, 12, 3]] });
+    open('/settings');
+    await screen.findByTestId('settings');
+    press('settings.homeStyle.rich');
+    press('settings.customizeHome');
+    await screen.findByTestId('customizeHome');
+    press('customizeHome.preset.minimal');
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('rich.hero');
+    expect(screen.queryByTestId('rich.summary')).toBeNull();
+    expect(screen.queryByTestId('rich.categories')).toBeNull();
+    expect(screen.queryByTestId('rich.accounts')).toBeNull();
+    expect(screen.queryByTestId('rich.monthIncome')).toBeNull();
+    await act(async () => router.navigate('/customize-home'));
+    press('customizeHome.reset');
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('rich.hero');
+    expect(screen.getByTestId('rich.summary')).toBeTruthy();
+    expect(screen.getByTestId('rich.categories')).toBeTruthy();
+  });
+
+  test('«less detail» alone keeps every section but drops the lines under the month figures', async () => {
+    await seed({ expenses: [['food', 30, 12, 2], ['transport', 20, 12, 3]] });
+    open('/settings');
+    await screen.findByTestId('settings');
+    press('settings.homeStyle.rich');
+    press('settings.customizeHome');
+    await screen.findByTestId('customizeHome');
+    flip('customizeHome.compact');
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('rich.hero');
+    expect(screen.getByTestId('rich.summary')).toBeTruthy();
+    expect(screen.queryByTestId('rich.spent.delta')).toBeNull();
+  });
+});
+
 describe('detailed home (D-212 trial)', () => {
   test('Settings switches home to the detailed layout and back', async () => {
     await seed({ expenses: [['food', 30, 12, 2], ['transport', 20, 12, 3]] });

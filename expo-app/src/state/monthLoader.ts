@@ -1,3 +1,4 @@
+import { parseHomeLayout } from '../domain/homeLayout';
 import { parseFeedPrefs } from '../domain/feed';
 import { parseReviewLog } from '../domain/weeklyReview';
 import { countryFromCode } from '../core/countries';
@@ -89,6 +90,7 @@ export async function readSettings(r: FinanceRepository): Promise<Partial<AppSta
     // Light is the default (D-020); dark/system only when the user chose it.
     themeMode: theme === 'dark' || theme === 'system' ? theme : 'light',
     homeStyle: s[SettingKeys.homeStyle] === 'simple' ? 'simple' : 'rich', // D-223: the dashboard is the home; the simple one stays a choice
+    homeLayout: parseHomeLayout(s[SettingKeys.homeLayout]),
     onboarded: s[SettingKeys.onboarded] === '1',
     tourDone: s[SettingKeys.tourDone] === '1',
     profile: parseProfile(s[SettingKeys.profile]),

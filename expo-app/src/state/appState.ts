@@ -1,3 +1,4 @@
+import { DEFAULT_HOME_LAYOUT, type HomeLayout } from '../domain/homeLayout';
 import { EMPTY_PREFS, type FeedPrefs } from '../domain/feed';
 import { EMPTY_LOG, type ReviewLog } from '../domain/weeklyReview';
 import { DEFAULT_NOTIFY, type NotifyPrefs } from '../domain/notifyPlan';
@@ -28,6 +29,8 @@ export interface AppState {
   readonly themeMode: ThemeMode;
   /** D-212 trial: 'rich' draws the detailed home (hero ring, month summary, category donut). */
   readonly homeStyle: 'simple' | 'rich';
+  /** D-232: which home sections are shown (device only). */
+  readonly homeLayout: HomeLayout;
   readonly appLock: boolean;
   readonly hideAmounts: boolean;
   /** Show «ر.ع.»-style abbreviations instead of the new official signs. */
@@ -108,6 +111,7 @@ export function initialState(today: Day): AppState {
   locale: 'ar',
   themeMode: 'light',
   homeStyle: 'rich',
+  homeLayout: DEFAULT_HOME_LAYOUT,
   appLock: false,
   hideAmounts: false,
   classicSign: CLASSIC_SIGN_BY_DEFAULT,

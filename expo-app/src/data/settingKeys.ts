@@ -7,6 +7,8 @@ export const SettingKeys = {
   tourDone: 'tour_done',
   themeMode: 'theme_mode',
   homeStyle: 'home_style',
+  /** JSON HomeLayout (domain/homeLayout.ts): which home sections are shown and whether secondary lines are dropped (D-232). */
+  homeLayout: 'home_layout',
   /** Questionnaire answers (JSON, validated by parseProfile on read). */
   profile: 'profile',
   /** '1' = ask for biometrics / device passcode on open. */
