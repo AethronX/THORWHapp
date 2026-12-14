@@ -98,11 +98,6 @@ export default function Wealth() {
               {s.assetsTitle}
             </T>
             <Amount text={money(w.assetsMinor)} size="small" testID="wealth.assets" />
-            {w.accountsInMinor > 0 && (
-              <T variant="small" muted center testID="wealth.inAccounts">
-                {s.wealthInAccounts(money(w.accountsInMinor))}
-              </T>
-            )}
           </View>
           <View style={{ width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: p.outline }} />
           <View style={{ flex: 1, gap: 2, alignItems: 'center' }}>
@@ -110,11 +105,6 @@ export default function Wealth() {
               {s.debtsTitle}
             </T>
             <Amount text={money(w.debtsMinor)} size="small" color={w.debtsMinor > 0 ? bad.ink : undefined} testID="wealth.debts" />
-            {w.accountsOwedMinor > 0 && (
-              <T variant="small" muted center testID="wealth.owedAccounts">
-                {s.wealthOwedAccounts(money(w.accountsOwedMinor))}
-              </T>
-            )}
           </View>
         </Row>
         {w.assetsMinor > 0 && w.debtsMinor > 0 && (
@@ -130,13 +120,7 @@ export default function Wealth() {
         )}
       </Panel>
 
-      {allHist.length < 2 && (
-        <Panel testID="wealth.history">
-          <T variant="small" muted>
-            {s.wealthHistoryEmpty}
-          </T>
-        </Panel>
-      )}
+      {/* D-235: no sentence explaining an empty chart — the chart simply appears once there are two months. */}
 
       {/* D-224: the month's spending outlook lives on Budgets and Insights; this page is about what you own and owe. */}
       {Features.investing && <Button kind="tonal" icon="chartUp" label={s.investTitle} onPress={() => router.push('/invest')} testID="wealth.invest" style={{ alignSelf: 'flex-start' }} />}

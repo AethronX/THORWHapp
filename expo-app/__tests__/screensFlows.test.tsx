@@ -1191,11 +1191,11 @@ describe('one fintech system (D-217)', () => {
     expect(json).not.toContain(ar.budForecastIncome('').trim());
   });
 
-  test('wealth: with no recorded history the chart is not drawn and the page says why', async () => {
+  test('wealth: with no recorded history the chart is not drawn, and no sentence is printed to explain it (D-235)', async () => {
     await seed();
     open('/wealth');
     await screen.findByTestId('wealth');
     expect(screen.queryByTestId('wealth.chart')).toBeNull();
-    expect(allText()).toContain(ar.wealthHistoryEmpty);
+    expect(allText()).not.toContain(ar.wealthHistoryEmpty);
   });
 });

@@ -11,3 +11,4 @@ export * from './Layout';
 export * from './Screen';
 export * from './Text';
 export * from './Chips';
+export * from './InfoTip';

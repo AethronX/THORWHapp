@@ -156,7 +156,8 @@ export default function Analytics() {
         </View>
         {/* Against last month (the same days of it, while the month is open). */}
         {prev && (prev.incomeMinor > 0 || prev.expensesMinor > 0) && (
-          <View testID="analytics.compare" style={{ gap: Space.xs }}>
+          // D-235: the «same days of last month» note is read out, not printed under the figures.
+          <View testID="analytics.compare" accessible accessibilityLabel={st.previousSamePeriodExpensesMinor != null ? s.samePeriodNote(dayIn) : s.vsLastShort} style={{ gap: Space.xs }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.lg, rowGap: Space.xs }}>
               {(
                 [
@@ -176,9 +177,6 @@ export default function Analytics() {
                 );
               })}
             </View>
-            <T variant="small" muted>
-              {st.previousSamePeriodExpensesMinor != null ? s.samePeriodNote(dayIn) : s.vsLastShort}
-            </T>
           </View>
         )}
         {/*
@@ -197,24 +195,28 @@ export default function Analytics() {
                   </T>
                   <AnimatedAmount minor={safe.perDayMinor} variant="amount" color={safe.perDayMinor > 0 ? p.onSurface : p.negative} testID="analytics.safe.amount" />
                 </Row>
-                <T variant="small" muted>
-                  {safe.perDayMinor > 0 ? (safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)) : s.safeZero}
-                </T>
+                {/* D-235: the days-left line only speaks when something is wrong; «how» is an icon, its text opens on a tap. */}
+                {safe.perDayMinor <= 0 && (
+                  <T variant="small" color={p.negative}>
+                    {s.safeZero}
+                  </T>
+                )}
                 <Pressable
                   testID="analytics.safe.how"
                   accessibilityRole="button"
+                  accessibilityLabel={s.safeHow}
                   accessibilityState={{ expanded: showHow }}
                   onPress={() => setShowHow(!showHow)}
-                  hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
-                  style={{ marginTop: Space.xxs, alignSelf: 'flex-start' }}
+                  hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+                  style={{ alignSelf: 'flex-start' }}
                 >
-                  <Row gap={Space.xs}>
-                    <Icon name="info" size={IconSize.sm} color={p.primary} />
-                    <T variant="label" color={p.primary}>
-                      {s.safeHow}
-                    </T>
-                  </Row>
+                  <Icon name="info" size={IconSize.md} color={p.onSurfaceMuted} />
                 </Pressable>
+                {showHow && (
+                  <T variant="small" muted testID="analytics.safe.until">
+                    {safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}
+                  </T>
+                )}
                 {showHow && (
                   <T variant="small" muted testID="analytics.safe.explain">
                     {s.safeExplain(money(safe.availableMinor), money(safe.spentMinor), money(safe.plannedSavingMinor), String(Math.max(1, safe.daysLeft)))}
@@ -224,17 +226,15 @@ export default function Analytics() {
             </Row>
           </View>
         )}
-        {/* Month-end forecast (current month only). */}
-        {forecast != null && (
+        {/* D-235: the month-end forecast speaks only when the pace overshoots income; Budgets carries the plain figure. */}
+        {forecast != null && over && (
           <Row testID="analytics.forecast" style={{ alignItems: 'flex-start', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.outline, paddingTop: Space.md }}>
-            <Icon name={over ? 'warning' : 'chartUp'} size={IconSize.lg} color={over ? p.warning : p.onSurfaceMuted} />
+            <Icon name="warning" size={IconSize.lg} color={p.warning} />
             <View style={{ flex: 1, gap: Space.xxs }}>
               <T>{s.projectionBody(money(forecast))}</T>
-              {over && (
-                <T variant="small" color={p.warning} testID="analytics.paceWarning">
-                  {s.insightPaceOverIncome(money(forecast - income))}
-                </T>
-              )}
+              <T variant="small" color={p.warning} testID="analytics.paceWarning">
+                {s.insightPaceOverIncome(money(forecast - income))}
+              </T>
             </View>
           </Row>
         )}

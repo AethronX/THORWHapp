@@ -25,6 +25,7 @@ import {
   runGuarded,
   Screen,
   T,
+  InfoTip,
 } from "../../ui/components";
 import { CYCLE_MAX } from "../../core/cycle";
 import { runCsvImport } from "./importFlow";
@@ -178,9 +179,7 @@ export default function Settings() {
               runGuarded(() => c.setTextScale(Number(v)), s.errGeneric)
             }
           />
-          <T variant="small" muted>
-            {s.textSizeHint}
-          </T>
+          <InfoTip text={s.textSizeHint} testID="settings.textScale.info" />
         </Opt>
         {st.locale === "ar" && (
           <Opt title={s.digitsLabel}>
@@ -236,9 +235,7 @@ export default function Settings() {
             runGuarded(() => c.setCycleStart(Number(v)), s.errGeneric)
           }
         />
-        <T variant="small" muted>
-          {s.cycleHint}
-        </T>
+        <InfoTip text={s.cycleHint} testID="settings.cycle.info" />
       </Card>
       {/*
        * Where the user lives, chosen explicitly (D-055). The weekend differs

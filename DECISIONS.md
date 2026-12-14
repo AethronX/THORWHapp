@@ -2723,3 +2723,15 @@ Owner feedback: the home shows too many figures; only the most important ones.
 3. **Nothing is removed.** «تخصيص الرئيسية» → «كاملة» restores everything (previous default). A stored choice is never overridden; only people who never chose get the calm home.
 4. Tests: `homeLayout.test.ts` rewritten; the tests that read the full home now store the full layout. Full suite green, tsc and lint clean.
 5. Web render only: `docs/screens/d234/` (left: before, middle/right: after, light/dark). Not verified on a device.
+
+## D-235 — Clarity: explanations out of the layout
+Owner: total clarity, no distraction, and no explanatory text in every place spoiling the look.
+1. **Rule.** A screen prints a figure and its label. A sentence appears only when something is wrong (over limit, pace above income, nothing left to spend). Explanations live behind a small «i» (`ui/components/InfoTip.tsx`, 28-pt icon with a 14-pt hit slop) and are always the button's accessibility label, so screen-reader users lose nothing.
+2. **Done on the main screens.**
+   - Insights: the «same days of last month» note and the days-left line are not printed (read out / behind «i»); the month-end forecast shows only when it overshoots income; «كيف أحسب؟» is an icon.
+   - Budgets: the «within limit at this pace» sentence is gone (good news is not narrated). The run-out date for limits that will be exceeded stays (it is a warning, and the Home feed opens it).
+   - Wealth: the «one figure is kept each month…» paragraph and the «of it in your accounts» lines are gone.
+   - Settings: the text-size and month-start paragraphs are behind an «i».
+3. **Not touched (decision-bearing text):** the loan payoff plan, the estimate note on net worth, empty-state guidance on first use.
+4. Tests updated where they asserted the printed sentence (they now open the «i» or assert absence). Full suite green; tsc and lint clean. Web render only: `docs/screens/d235/` (pairs: before, after).
+5. **Open:** a screen-by-screen pass over the remaining secondary screens (goals, categories, auto-record, income) — ask the owner which feels cluttered.

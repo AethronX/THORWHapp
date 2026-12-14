@@ -303,6 +303,8 @@ test('questionnaire builds a personal plan that the app then uses', async () => 
   await screen.findByTestId('analytics.health');
   // (800 − 0 − 120) / 16 days = 42.500 per day.
   expect(screen.getByTestId('analytics.safe.amount').props.children).toBe('\u200E42.500\u200E\u00A0ر.ع.');
+  // D-235: the days-left line opens with the «how» icon instead of being printed.
+  press('analytics.safe.how');
   expect(screen.getByText(ar.safeUntilPayday(16))).toBeTruthy();
 });
 
@@ -347,6 +349,7 @@ test('Settings → retake the questionnaire updates the saved answers', async ()
   await nav((router) => router.push('/analytics'));
   await screen.findByTestId('analytics.safe');
   // No payday → counts down to month end (Oct 9 → 23 days left incl. today).
+  press('analytics.safe.how');
   expect(screen.getByText(ar.safeUntilMonthEnd(23))).toBeTruthy();
 });
 
@@ -1264,6 +1267,8 @@ test('text size: the setting scales every text (D-167)', async () => {
   await onboard();
   await nav((router) => router.push('/settings'));
   await screen.findByTestId('settings.textScale.1.3');
+  // D-235: the hint sits behind the «i»; open it, then watch its own size follow the setting.
+  press('settings.textScale.info');
   const size = () => (StyleSheet.flatten(screen.getByText(ar.textSizeHint).props.style) as { fontSize: number }).fontSize;
   expect(size()).toBe(15);
   press('settings.textScale.1.3');

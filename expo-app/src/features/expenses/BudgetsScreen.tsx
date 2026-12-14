@@ -216,11 +216,7 @@ export default function Budgets() {
                     {s.budgetRunout(formatDayShort(cycleDate(st, o.day), st.locale))}
                   </T>
                 )}
-                {o?.status === 'within' && (
-                  <T variant="small" muted testID={`budget.outlook.${cat.id}`}>
-                    {s.budgetWithin(money(o.projectedMinor))}
-                  </T>
-                )}
+                {/* D-235: good news is not narrated — a row only speaks when its limit needs you. */}
               </WatchRow>
             );
           })}
