@@ -2735,3 +2735,10 @@ Owner: total clarity, no distraction, and no explanatory text in every place spo
 3. **Not touched (decision-bearing text):** the loan payoff plan, the estimate note on net worth, empty-state guidance on first use.
 4. Tests updated where they asserted the printed sentence (they now open the «i» or assert absence). Full suite green; tsc and lint clean. Web render only: `docs/screens/d235/` (pairs: before, after).
 5. **Open:** a screen-by-screen pass over the remaining secondary screens (goals, categories, auto-record, income) — ask the owner which feels cluttered.
+
+## D-236 — Home customization modes, checked for consistency
+Owner: show the home in every customization mode, and make sure it is consistent.
+1. **Modes captured** (light and dark, rich style; simple style for balanced and full): minimal, balanced (default), full. `docs/screens/d236-modes/{light,dark,simple}.png`, web render with demo data, not a device.
+2. **Inconsistency found and fixed.** The simple home style still headlined the month's remainder while the rich style (D-233) headlined what is left in the accounts, so the same user saw two different big numbers depending on style. `HomeTop` now uses `netBalance(accounts)` (label «المتبقي في حساباتك») when accounts exist, the month's remainder otherwise; the «why this number» link (which explains the month remainder) is not offered for the accounts figure. Test added in `screensFlows.test.tsx`.
+3. **Checked and consistent across modes:** same headline figure and label, same cards in the same order (modes only hide), same dark-mode tonal layers, same card radius and spacing.
+4. **Open (not changed):** on the simple style the hero note «available today» (safe-to-spend per day) and the Today card's «today's limit» are two different, close figures (107.636 vs 108.886 in the demo). They answer different questions (remaining-money per day vs weekly-limit per day) but look alike; the owner should pick one to keep.

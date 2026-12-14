@@ -381,6 +381,13 @@ describe('detailed home (D-212 trial)', () => {
     expect(screen.getByTestId('home.accounts')).toBeTruthy();
     press('home.profile');
     await screen.findByTestId('more');
+    // The simple home says the same: the big number is what is left in the accounts, and the month-remainder explainer is not offered for it.
+    await act(async () => router.navigate('/settings'));
+    press('settings.homeStyle.simple');
+    await act(async () => router.navigate('/'));
+    await screen.findByTestId('summary.today');
+    expect(screen.getAllByText(ar.heroInAccounts).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('summary.why')).toBeNull();
   });
 
   test('a summary tile is calm (no decorative curve, D-222) and opens its trend page (D-214)', async () => {

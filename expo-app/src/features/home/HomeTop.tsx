@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { netBalance } from '../../domain/accounts';
 import { useTrack } from '../../ui/useTrack';
 import { Wallpaper } from '../../ui/heroBand';
 import { Pressable, View } from 'react-native';
@@ -22,7 +23,9 @@ export function HomeTop() {
   const c = useController();
   const { s, p, money, say } = useUi();
   const safe = safeToSpend(st);
-  const remaining = monthRemaining(st);
+  // D-233: the big number is what is left in the accounts (as in the rich home); with no accounts it is the month's remainder.
+  const hasAccounts = st.accounts.length > 0;
+  const remaining = hasAccounts ? netBalance(st.accounts) : monthRemaining(st);
   const needsIncome = !safe && isViewingCurrentMonth(st) && incomeTotal(st) === 0;
   useTrack('daily_allowance_viewed', !!safe && isViewingCurrentMonth(st));
   const month = formatMonth(st.month, st.locale);
@@ -91,7 +94,7 @@ export function HomeTop() {
       <View ref={headlineRef} collapsable={false} style={{ alignItems: 'center', gap: Space.xs }}>
         <Row gap={Space.sm}>
           <T variant="small" color={p.heroAccent}>
-            {s.heroLeft}
+            {hasAccounts ? s.heroInAccounts : s.heroLeft}
           </T>
           {eye}
           {pendingBadge}
@@ -119,7 +122,7 @@ export function HomeTop() {
         {/* F-21: the headline is checkable; «ملخصك» holds the rest of the month (D-116). */}
         <Row gap={Space.sm} style={{ justifyContent: 'center', marginTop: Space.xs }}>
           {needsIncome && <HeroLink label={s.addIncome} to="/income" testID="home.addIncome" strong />}
-          {safe && <HeroLink label={s.whyLink} to="/why" testID="summary.why" />}
+          {safe && !hasAccounts && <HeroLink label={s.whyLink} to="/why" testID="summary.why" />}
         </Row>
       </View>
 
