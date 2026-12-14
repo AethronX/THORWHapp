@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { HeroHeader } from '../../ui/heroBand';
 
 import { compareDays, monthsUntil } from '../../core/dates';
@@ -11,7 +11,8 @@ import { AnimatedAmount, Button, Card, EmptyState, Icon, IconButton, ProgressBar
 import { ProgressRing } from '../../ui/charts';
 import { formatDate, formatPercent } from '../../ui/format';
 import { AmountEditor } from '../../ui/InlineEditor';
-import { Elevation, IconSize, Radii, Space } from '../../ui/theme';
+import { GlassCard } from '../../ui/glass';
+import { IconSize, Space } from '../../ui/theme';
 
 /**
  * "Closest to done" is only said about a goal that really is near the end: the
@@ -55,16 +56,17 @@ export default function Goals() {
 /** All goals in one number (D-064): what is already put aside, against what all of them need. */
 function GoalsSummary() {
   const st = useAppState();
-  const { s, p, money, say } = useUi();
+  const { s, money, say } = useUi();
   const saved = st.goals.reduce((a, g) => a + g.savedMinor, 0);
   const target = st.goals.reduce((a, g) => a + g.targetMinor, 0);
   const share = target > 0 ? Math.min(1, saved / target) : 0;
   return (
-    <View
-      accessible
+    <GlassCard
+      level="hero"
       testID="goals.summary"
       accessibilityLabel={say(`${s.goalsSaved}: ${money(saved)} ${s.goalsOf(money(target))}${s.listSep}${formatPercent(share)}${s.listSep}${s.goalsCount(st.goals.length)}`)}
-      style={{ backgroundColor: p.surface, borderRadius: Radii.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, padding: Space.xl, gap: Space.md, ...(p.dark ? null : Elevation.raised) }}
+      pad={Space.xl}
+      gap={Space.md}
     >
       <View>
         <T variant="label" muted>
@@ -74,7 +76,7 @@ function GoalsSummary() {
         <T variant="small" muted>{`${s.goalsOf(money(target))} · ${s.goalsCount(st.goals.length)}`}</T>
       </View>
       <ProgressBar value={share} height={10} />
-    </View>
+    </GlassCard>
   );
 }
 

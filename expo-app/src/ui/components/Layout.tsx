@@ -4,8 +4,8 @@ import { StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppState, useUi } from '../AppContext';
 import { hijriMonthLabel } from '../format';
-import { useGlassCard } from '../glass';
-import { Fin, Fonts, MIN_TAP, richColors, Space } from '../theme';
+import { GlassCard } from '../glass';
+import { Fin, Fonts, MIN_TAP, Space } from '../theme';
 import { T } from './Text';
 import { MonthSwitcher } from './Feedback';
 
@@ -90,22 +90,30 @@ export function SectionHeader({ title, sub, action, testID }: { title: string; s
  * Five different card looks on one screen read as noise; two read as a rhythm.
  */
 export function Card({ title, action, children, style, testID, variant = 'surface' }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; variant?: 'surface' | 'tonal' }) {
-  // D-210: an opaque card. D-216/D-217: the same card as `Panel` — radius 20, one tinted line, no shadow, bold title.
   const { p } = useUi();
-  const look = useGlassCard(variant);
-  const edge = variant === 'surface' ? { borderWidth: 1, borderColor: richColors(p.dark).cardBorder } : null;
+  const head =
+    title != null ? (
+      <Row style={{ justifyContent: 'space-between' }}>
+        <View style={{ flex: 1 }} accessibilityRole="header">
+          <T variant="subtitle" style={{ fontFamily: Fonts.bold }}>
+            {title}
+          </T>
+        </View>
+        {action}
+      </Row>
+    ) : null;
+  // D-231: `surface` is a GlassCard (translucent pane, glass hairline, ambient shadow); `tonal` stays the filled brand panel.
+  if (variant === 'surface') {
+    return (
+      <GlassCard testID={testID} style={style}>
+        {head}
+        {children}
+      </GlassCard>
+    );
+  }
   return (
-    <View testID={testID} style={[{ borderRadius: Fin.radius, padding: Fin.pad, gap: Fin.gap, ...look, ...edge }, style]}>
-      {title != null && (
-        <Row style={{ justifyContent: 'space-between' }}>
-          <View style={{ flex: 1 }} accessibilityRole="header">
-            <T variant="subtitle" style={{ fontFamily: Fonts.bold }}>
-              {title}
-            </T>
-          </View>
-          {action}
-        </Row>
-      )}
+    <View testID={testID} style={[{ borderRadius: Fin.radius, padding: Fin.pad, gap: Fin.gap, backgroundColor: p.primaryContainer }, style]}>
+      {head}
       {children}
     </View>
   );

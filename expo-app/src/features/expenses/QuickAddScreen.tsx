@@ -16,6 +16,7 @@ import { PhIcon } from '../../ui/icons';
 import { CalendarSheet } from '../../ui/DateField';
 import { categoryIcon, categoryLabel, currencySymbol, formatDate } from '../../ui/format';
 import { PressScale } from '../../ui/motion';
+import { useGlassLook } from '../../ui/glass';
 import { Fonts, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 const LRM = '‎';
@@ -31,6 +32,8 @@ export default function QuickAdd() {
   const st = useAppState();
   const c = useController();
   const { s, p, money, rtl, say } = useUi();
+  const field = useGlassLook('input');
+  const key = useGlassLook('button');
   // `cat`: opened from a home shortcut with the category already chosen.
   // `amount` and `note`: can arrive in a link, so only a plain number is kept and
   // nothing is saved until the user taps Save.
@@ -175,7 +178,7 @@ export default function QuickAdd() {
           placeholderTextColor={p.textSubtle}
           maxLength={120}
           accessibilityLabel={s.note}
-          style={{ minHeight: MIN_TAP, borderRadius: Radii.md, borderWidth: 1, borderColor: p.borderStrong, backgroundColor: p.surface, paddingHorizontal: Space.md, fontFamily: Fonts.regular, fontSize: 16, color: p.onSurface, textAlign: rtl ? 'right' : 'left', writingDirection: 'auto' }}
+          style={{ minHeight: MIN_TAP, borderRadius: Radii.md, borderWidth: 1, borderColor: field.borderColor, borderTopColor: field.borderTopColor, backgroundColor: field.backgroundColor, paddingHorizontal: Space.md, fontFamily: Fonts.regular, fontSize: 16, color: p.onSurface, textAlign: rtl ? 'right' : 'left', writingDirection: 'auto' }}
           maxFontSizeMultiplier={2}
         />
         <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -238,7 +241,7 @@ export default function QuickAdd() {
                     onPress={() => press(k as KeypadKey)}
                     onLongPress={k === 'back' ? () => setAmount('') : undefined}
                     outerStyle={{ flex: 1 }}
-                    style={{ height: 54, borderRadius: Radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: p.surface, borderWidth: 1, borderColor: p.outline }}
+                    style={{ height: 54, borderRadius: Radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: key.backgroundColor, borderWidth: 1, borderColor: key.borderColor, borderTopColor: key.borderTopColor }}
                     scaleTo={0.94}
                   >
                     {k === 'back' ? <PhIcon name="backspace" size={IconSize.xl} color={p.onSurface} rtl={false} /> : <T variant="title">{k}</T>}

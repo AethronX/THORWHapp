@@ -6,6 +6,7 @@ import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Icon, runGuarded, Screen, T } from '../../ui/components';
 import { haptic } from '../../ui/feedback';
 import { countryName } from '../../ui/format';
+import { useGlassLook } from '../../ui/glass';
 import { IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 /**
@@ -17,6 +18,7 @@ export default function Country() {
   const st = useAppState();
   const c = useController();
   const { s, p, rtl } = useUi();
+  const pane = useGlassLook('card');
   const current = st.country ?? countryForCurrency(st.currency.code)?.code;
 
   async function pick(code: string) {
@@ -28,7 +30,7 @@ export default function Country() {
 
   return (
     <Screen testID="country">
-      <View accessibilityRole="radiogroup" style={{ borderRadius: Radii.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: p.outline, backgroundColor: p.surface, overflow: 'hidden' }}>
+      <View accessibilityRole="radiogroup" style={{ borderRadius: Radii.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: pane.borderColor, backgroundColor: pane.backgroundColor, overflow: 'hidden' }}>
         {COUNTRIES.map((x, i) => {
           const selected = current === x.code;
           const weekend = x.weekend[0] === 5 ? s.weekendFriSat : s.weekendSatSun;

@@ -14,7 +14,7 @@ import { useUi } from './AppContext';
 import { Amount, AnimatedFigure } from './amount';
 import { Icon, Row, T } from './components';
 import type { IconName } from './icons';
-import { useGlassCard } from './glass';
+import { GlassCard, GlassNavigation } from './glass';
 import { Fin, Fonts, IconSize, Radii, richColors, Space } from './theme';
 
 /** A share as «12.4%», cut (not rounded) to one decimal, isolated so it reads the same in Arabic. */
@@ -54,9 +54,12 @@ const PANEL: Record<PanelKind, ViewStyle> = {
   chart: { paddingVertical: Fin.pad, paddingHorizontal: 0, gap: Fin.gap },
 };
 export function Panel({ children, testID, style, kind = 'plain', pad }: { children: ReactNode; testID?: string; style?: StyleProp<ViewStyle>; kind?: PanelKind; pad?: number }) {
-  // D-221: every panel is a frosted pane (solid when the phone asks to reduce transparency).
-  const pane = useGlassCard();
-  return <View testID={testID} style={[pane, { borderRadius: Fin.radius }, PANEL[kind], pad != null ? { padding: pad } : null, style]}>{children}</View>;
+  // D-231: every panel is a GlassCard (solid when the phone asks to reduce transparency); only the `hero` panel — the screen's main figure — carries a blur layer.
+  return (
+    <GlassCard testID={testID} level={kind === 'hero' ? 'hero' : 'card'} style={[PANEL[kind], pad != null ? { padding: pad } : null, style]}>
+      {children}
+    </GlassCard>
+  );
 }
 
 /** Inside a `chart` card: content (a figure, a legend, the range tabs) inset to the card's padding. */
@@ -94,12 +97,11 @@ export function SectionLabel({ title, action, onAction, actionID, testID, value 
  * A secondary figure: what it is, the amount, and an optional line under it (D-217). It sits on
  * the same white card as everything else — no tinted block; only the figure takes the tone's colour.
  */
-export function MetricTile({ label, value, tone = 'neutral', sub, testID, valueID }: { label: string; value: string; tone?: Tone; sub?: string; testID?: string; valueID?: string }) {
+export function GlassStatCard({ label, value, tone = 'neutral', sub, testID, valueID }: { label: string; value: string; tone?: Tone; sub?: string; testID?: string; valueID?: string }) {
   const { p, say } = useUi();
-  const pane = useGlassCard();
   const c = toneColors(p.dark, tone, p.onSurface);
   return (
-    <View testID={testID} accessible accessibilityLabel={say(`${label}: ${value}${sub ? `. ${sub}` : ''}`)} style={[pane, { flex: 1, minWidth: 140, borderRadius: Fin.radius, padding: Fin.pad, gap: 2 }]}>
+    <GlassCard level="stat" testID={testID} gap={2} accessibilityLabel={say(`${label}: ${value}${sub ? `. ${sub}` : ''}`)} style={{ flex: 1, minWidth: 140 }}>
       <T variant="small" muted numberOfLines={2}>
         {label}
       </T>
@@ -109,16 +111,17 @@ export function MetricTile({ label, value, tone = 'neutral', sub, testID, valueI
           {sub}
         </T>
       ) : null}
-    </View>
+    </GlassCard>
   );
 }
+/** The same card under its old name. */
+export const MetricTile = GlassStatCard;
 
 /** The time-range control (TradingView/Robinhood): equal segments, the chosen one filled in the brand colour (D-217). */
 export function RangeTabs<V extends string>({ value, options, onChange, testID }: { value: V; options: readonly (readonly [V, string])[]; onChange: (v: V) => void; testID?: string }) {
   const { p } = useUi();
-  const k = richColors(p.dark);
   return (
-    <View accessibilityRole="tablist" testID={testID} style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: Radii.pill, backgroundColor: k.rowPill }}>
+    <GlassNavigation testID={testID} accessibilityRole="tablist">
       {options.map(([v, label]) => {
         const on = v === value;
         return (
@@ -137,7 +140,7 @@ export function RangeTabs<V extends string>({ value, options, onChange, testID }
           </Pressable>
         );
       })}
-    </View>
+    </GlassNavigation>
   );
 }
 

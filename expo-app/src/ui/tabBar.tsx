@@ -1,8 +1,5 @@
-import { Fragment, type ReactNode, useEffect, useState } from "react";
-import { GlassView } from "expo-glass-effect";
-import { BlurView } from "expo-blur";
-import { useReduceTransparency } from "./glass";
-import { liquidGlass } from "./components/Buttons";
+import { Fragment, useEffect, useState } from "react";
+import { GlassBottomBar, GlassFloatingActionButton, useReduceTransparency } from "./glass";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import {
   Animated,
@@ -40,7 +37,6 @@ import {
   Radii,
   Space,
   withAlpha,
-  glassTokens,
   Fixed,
 } from "./theme";
 
@@ -100,35 +96,6 @@ function useKeyboardOpen(): boolean {
   return open;
 }
 
-/** The capsule and the circle: Liquid Glass where the system draws it, a solid surface elsewhere. */
-function Shape({
-  glass,
-  style,
-  children,
-}: {
-  glass: boolean;
-  style: ViewStyle[];
-  children: ReactNode;
-}) {
-  const { p } = useUi();
-  if (!glass) return <View style={style}>{children}</View>;
-  // D-221: the system's Liquid Glass where it exists; elsewhere a real blur under a tinted pane with a bright rim.
-  if (liquidGlass())
-    return (
-      <GlassView glassEffectStyle="regular" isInteractive style={style}>
-        {children}
-      </GlassView>
-    );
-  const g = glassTokens(p.dark);
-  return (
-    <View style={[...style, { overflow: "hidden", borderWidth: 1, borderColor: withAlpha(g.edge, p.dark ? 0.14 : 0.9), borderTopColor: withAlpha(g.rim, p.dark ? 0.3 : 1) }]}>
-      <BlurView intensity={p.dark ? 50 : 60} tint={p.dark ? "dark" : "light"} experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(g.bar, g.barAlpha) }]} />
-      {children}
-    </View>
-  );
-}
-
 /** The pages that have a button in the bar, in order (D-185). Every other tab is a real page reached from «المزيد» and from links. */
 export const BAR_TABS: readonly string[] = [
   "index",
@@ -159,7 +126,7 @@ export function FloatingTabBar({
   // D-221: the bar is glass (solid again when the phone asks to reduce transparency).
   const glass = !solidBars;
   const shell: ViewStyle = glass
-    ? { borderRadius: TAB_BAR_HEIGHT / 2, overflow: "hidden", ...Elevation.overlay, shadowOpacity: p.dark ? 0.45 : 0.12 }
+    ? { borderRadius: TAB_BAR_HEIGHT / 2 }
     : {
         borderRadius: TAB_BAR_HEIGHT / 2,
         backgroundColor: p.surface,
@@ -196,24 +163,9 @@ export function FloatingTabBar({
             scaleTo={0.92}
             outerStyle={{ width: ADD_SIZE, height: ADD_SIZE }}
           >
-            <Shape
-              glass={false}
-              style={[
-                shell,
-                {
-                  width: ADD_SIZE,
-                  height: ADD_SIZE,
-                  borderRadius: ADD_SIZE / 2,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  // D-218: the one filled circle on the bar — adding is the main action.
-                  backgroundColor: p.primary,
-                  borderColor: p.primary,
-                },
-              ]}
-            >
+            <GlassFloatingActionButton size={ADD_SIZE}>
               <Cross color={p.onPrimary} open={false} />
-            </Shape>
+            </GlassFloatingActionButton>
           </PressScale>
         </View>
   );
@@ -240,7 +192,7 @@ export function FloatingTabBar({
           maxWidth: MAX_WIDTH,
         }}
       >
-        <Shape
+        <GlassBottomBar
           glass={glass}
           style={[shell, { flex: 1, height: TAB_BAR_HEIGHT }]}
         >
@@ -316,7 +268,7 @@ export function FloatingTabBar({
               );
             })}
           </View>
-        </Shape>
+        </GlassBottomBar>
       </View>
       {add.menu && (
         <AddMenu
@@ -656,7 +608,7 @@ function AddMenu({
               scaleTo={0.92}
               outerStyle={{ width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT }}
             >
-              <Shape
+              <GlassBottomBar
                 glass={glass}
                 style={[
                   shell,
@@ -682,7 +634,7 @@ function AddMenu({
                 >
                   <Cross color={p.onSurface} open />
                 </Animated.View>
-              </Shape>
+              </GlassBottomBar>
             </PressScale>
           </View>
         </View>

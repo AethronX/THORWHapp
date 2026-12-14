@@ -434,10 +434,10 @@ export const Elevation = {
 } as const;
 
 // -----------------------------------------------------------------------------
-// 5b. Glass (D-072, D-073). Translucent cards with a bright top rim on the
-// plain canvas (no colour washes behind them: the owner found them noisy), and
-// a glow on the hero. Every number below is checked in __tests__/glass.test.tsx:
-// text on a card still passes AA.
+// 5b. Glass (D-072, D-073, D-221, D-231). Frosted panes with a bright top rim over a soft
+// emerald-and-mint ambient light. The colours live here; the per-surface numbers
+// (blur, opacity, shadow, radius) live in ui/glass/tokens.ts. Every pairing is checked in
+// __tests__/glass.test.tsx: text on a pane still passes AA.
 // -----------------------------------------------------------------------------
 
 /** `#RRGGBB` at an opacity, as `rgba()`. */
@@ -463,7 +463,7 @@ export type GlassTokens = {
   /** Card pane: colour and opacity. */
   pane: string;
   paneAlpha: number;
-  /** Hairline round the pane, and the brighter rim along its top edge. */
+  /** Hairline round the pane (cool grey in light, a white line in dark), and the brighter rim along its top edge. */
   edge: string;
   edgeAlpha: number;
   rim: string;
@@ -473,28 +473,37 @@ export type GlassTokens = {
   /** Tab bar pane where the system has no glass of its own. */
   bar: string;
   barAlpha: number;
+  /** D-231: the soft ambient shadow colour (emerald-tinted) and the blur tint the system material takes. */
+  shadow: string;
+  tint: 'light' | 'dark';
 };
 export function glassTokens(isDark: boolean): GlassTokens {
   return isDark
     ? {
         pane: '#1A2622', paneAlpha: 0.62,
-        edge: '#FFFFFF', edgeAlpha: 0.09,
-        rim: '#FFFFFF', rimAlpha: 0.22,
+        edge: '#B7F0D6', edgeAlpha: 0.12,
+        rim: '#D8FFEE', rimAlpha: 0.26,
+        // D-231: deep forest, lit by emerald from above and mint from the side, so the panes have something to frost.
         aurora: [
-          { color: '#1E8F66', alpha: 0.18, cx: 0.75, cy: 0.0, r: 1.2 },
-          { color: '#1E8F66', alpha: 0.08, cx: 0.2, cy: 1.0, r: 1.1 },
+          { color: '#1E8F66', alpha: 0.3, cx: 0.85, cy: 0.0, r: 1.15 },
+          { color: '#2FA673', alpha: 0.16, cx: 0.05, cy: 0.5, r: 0.9 },
+          { color: '#0F6B4D', alpha: 0.26, cx: 0.9, cy: 1.0, r: 1.1 },
         ],
         bar: '#101A17', barAlpha: 0.72,
+        shadow: '#000000', tint: 'dark',
       }
     : {
-        pane: '#FFFFFF', paneAlpha: 0.6,
-        edge: '#FFFFFF', edgeAlpha: 0.75,
+        pane: '#FFFFFF', paneAlpha: 0.62,
+        edge: '#8FA39B', edgeAlpha: 0.32,
         rim: '#FFFFFF', rimAlpha: 1,
+        // D-231: warm white with emerald and mint light behind the frost.
         aurora: [
-          { color: '#2FA673', alpha: 0.1, cx: 0.75, cy: 0.0, r: 1.2 },
-          { color: '#2FA673', alpha: 0.05, cx: 0.2, cy: 1.0, r: 1.1 },
+          { color: '#2FA673', alpha: 0.2, cx: 0.85, cy: 0.0, r: 1.0 },
+          { color: '#8FE3BE', alpha: 0.24, cx: 0.05, cy: 0.5, r: 0.9 },
+          { color: '#F3E7C9', alpha: 0.5, cx: 0.1, cy: 1.0, r: 1.0 },
         ],
         bar: '#FFFFFF', barAlpha: 0.66,
+        shadow: '#0B3B2E', tint: 'light',
       };
 }
 

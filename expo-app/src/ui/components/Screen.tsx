@@ -1,8 +1,6 @@
 /** The screen scaffold: scroll body, stack-page header and the header wallpaper. */
 import { TONE } from '../brandTone';
 import { ComponentProps, ReactNode, useContext, useId, useState } from 'react';
-import { BlurView } from 'expo-blur';
-import { GlassView } from 'expo-glass-effect';
 import { KeyboardAvoidingView, NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -11,11 +9,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useUi } from '../AppContext';
 import type { Strings } from '../i18n';
 import type { GuideTopic } from '../guideTopics';
-import { MIN_TAP, Nav, Space, withAlpha, Fixed } from '../theme';
+import { MIN_TAP, Nav, Space, Fixed } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
-import { IconButton, liquidGlass } from './Buttons';
-import { Aurora } from '../glass';
+import { IconButton } from './Buttons';
+import { Aurora, GlassHeader } from '../glass';
 
 /** Widest a single column of text and amounts should ever get. */
 export const READABLE_WIDTH = 720;
@@ -128,8 +126,6 @@ export function StackHero({ title, modal = false, raised = false, guide }: { tit
     paddingHorizontal: Space.sm,
     paddingTop: top,
     paddingBottom: Space.xs,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: raised ? p.outline : 'transparent',
   };
   const body = (
     <>
@@ -161,25 +157,11 @@ export function StackHero({ title, modal = false, raised = false, guide }: { tit
       </Row>
     </>
   );
-  if (liquidGlass()) {
-    return (
-      <GlassView glassEffectStyle="regular" style={frame}>
-        {body}
-      </GlassView>
-    );
-  }
-  // Older iOS: the system's own chrome material (a real blur), veiled with the canvas so the
-  // header keeps the app's tone. Android blurs only what it is explicitly pointed at (a
-  // BlurTargetView), which a header inside the scroll it covers cannot be, and the web build
-  // does not blur reliably: both get the clean near-opaque frost — Material's own pinned bar.
-  if (Platform.OS === 'ios') {
-    return (
-      <BlurView intensity={80} tint="systemChromeMaterialLight" style={[frame, { backgroundColor: withAlpha(p.background, 0.6) }]}>
-        {body}
-      </BlurView>
-    );
-  }
-  return <View style={[frame, { backgroundColor: withAlpha(p.background, 0.985) }]}>{body}</View>;
+  return (
+    <GlassHeader raised={raised} style={frame}>
+      {body}
+    </GlassHeader>
+  );
 }
 
 /**

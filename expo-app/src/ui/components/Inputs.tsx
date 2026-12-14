@@ -2,12 +2,15 @@
 import { useState } from 'react';
 import { Platform, Switch, TextInput, TextInputProps, View } from 'react-native';
 import { useUi } from '../AppContext';
+import { glassLook, useReduceTransparency } from '../glass';
 import { Fonts, MIN_TAP, Radii, Space, Fixed } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
 
 export function Field({ label, error, hint, suffix, ltr, ...props }: TextInputProps & { label: string; error?: string | null; hint?: string; suffix?: string; ltr?: boolean }) {
   const { p, rtl, textScale } = useUi();
+  const solid = useReduceTransparency();
+  const pane = glassLook(p, 'input', solid);
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: Space.xs }}>
@@ -16,10 +19,12 @@ export function Field({ label, error, hint, suffix, ltr, ...props }: TextInputPr
       </T>
       <Row
         style={{
+          // D-231: the glass input — a translucent pane; the brand ring on focus, the red ring on error.
           borderWidth: error || focused ? 2 : 1,
-          borderColor: error ? p.negative : focused ? p.primary : p.borderStrong,
+          borderColor: error ? p.negative : focused ? p.primary : pane.borderColor,
+          borderTopColor: error ? p.negative : focused ? p.primary : pane.borderTopColor,
           borderRadius: Radii.md,
-          backgroundColor: p.surface,
+          backgroundColor: pane.backgroundColor,
           paddingHorizontal: Space.md,
           minHeight: MIN_TAP,
         }}
@@ -94,3 +99,6 @@ export function Toggle({ value, onValueChange, testID, accessibilityLabel, disab
 }
 
 // -- shared panels ----------------------------------------------------------------
+
+/** The glass input (named for the design system): `Field` is already drawn as one. */
+export const GlassInput = Field;

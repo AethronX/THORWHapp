@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { BlurView } from 'expo-blur';
-import { Animated, Easing, Modal, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Modal, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addMonths, compareDays, Day, dayKey, daysInMonth, monthOf, sameMonth, YearMonth } from '../core/dates';
 import { useAppState, useUi } from './AppContext';
 import { Icon, T } from './components';
 import { haptic } from './feedback';
+import { GlassScrim, GlassSurface, useGlassLook } from './glass';
 import { formatDate, formatMonth } from './format';
 import { PressScale, useReducedMotion } from './motion';
 import { IconSize, MIN_TAP, Radii, Space, withAlpha, Fixed } from './theme';
@@ -54,6 +54,7 @@ export function DateField({
 }) {
   const st = useAppState();
   const { p } = useUi();
+  const pane = useGlassLook('input');
   const [open, setOpen] = useState(false);
 
   return (
@@ -66,7 +67,7 @@ export function DateField({
           haptic.tap();
           setOpen(true);
         }}
-        style={{ minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: Space.md, borderWidth: 1, borderColor: p.borderStrong, borderRadius: Radii.md, paddingHorizontal: Space.md, backgroundColor: p.surface }}
+        style={{ minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: Space.md, borderWidth: 1, borderColor: pane.borderColor, borderTopColor: pane.borderTopColor, borderRadius: Radii.md, paddingHorizontal: Space.md, backgroundColor: pane.backgroundColor }}
       >
         <Icon name="calendar" color={p.onSurfaceMuted} />
         <View style={{ flex: 1 }}>
@@ -191,8 +192,8 @@ export function CalendarSheet({
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => close()}>
       {/* A modal renders outside the app's root view, so it restates the reading direction. */}
       <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', justifyContent: 'flex-end' }}>
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: enter, backgroundColor: p.dark ? Fixed.scrimDark : Fixed.scrimLight }]}>
-          {Platform.OS === 'ios' && <BlurView pointerEvents="none" intensity={24} tint={p.dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />}
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: enter }]}>
+          <GlassScrim />
           <Pressable testID={`${id}.backdrop`} accessibilityLabel={s.addMenuClose} onPress={() => close()} style={StyleSheet.absoluteFill} />
         </Animated.View>
 
@@ -315,8 +316,7 @@ export function CalendarSheet({
 
 const compareMonths = (a: YearMonth, b: YearMonth) => (sameMonth(a, b) ? 0 : a.year !== b.year ? a.year - b.year : a.month - b.month);
 
-/** D-210: the sheet is a solid surface (it holds dates and amounts); glass stays in the tab bar only. */
+/** D-231: the sheet is a high-opacity glass pane (it holds dates and amounts, so it stays nearly solid), blurred over the scrim. */
 function SheetGlass() {
-  const { p } = useUi();
-  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: p.surface }]} />;
+  return <GlassSurface level="modal" radius={0} style={[StyleSheet.absoluteFill, { borderWidth: 0 }]} />;
 }

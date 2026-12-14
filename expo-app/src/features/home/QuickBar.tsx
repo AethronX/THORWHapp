@@ -10,6 +10,7 @@ import { useTourTarget } from '../../ui/tour';
 import { showToast } from '../../ui/toast';
 import { categoryIcon, categoryLabel } from '../../ui/format';
 import { PressScale } from '../../ui/motion';
+import { useGlassLook } from '../../ui/glass';
 import { iconTone, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
 
 /** One-tap logging: the four most used categories in a fixed grid (D-205), every other category behind «المزيد». */
@@ -21,6 +22,7 @@ export function QuickBar() {
   const st = useAppState();
   const c = useController();
   const { s, p, money, say, textScale } = useUi();
+  const tile = useGlassLook('button');
   // D-187/D-205: with large system text the four shortcuts become a 2 × 2 grid, so a label wraps between words, never inside one.
   const scale = useWindowDimensions().fontScale * (textScale ?? 1);
   const cols = scale > 1.3 ? 2 : 4;
@@ -131,7 +133,7 @@ export function QuickBar() {
               accessibilityLabel={`${s.addExpense}: ${categoryLabel(c, s)}`}
               onPress={() => router.push({ pathname: '/quick-add', params: { cat: String(c.id) } })}
               outerStyle={{ width: cols === 4 ? '23.5%' : '48.5%' }}
-              style={{ flex: 1, alignItems: 'center', gap: Space.xs, minHeight: MIN_TAP, paddingVertical: Space.sm, borderRadius: Radii.md, backgroundColor: p.surface }}
+              style={{ flex: 1, alignItems: 'center', gap: Space.xs, minHeight: MIN_TAP, paddingVertical: Space.sm, borderRadius: Radii.md, backgroundColor: tile.backgroundColor, borderWidth: 1, borderColor: tile.borderColor, borderTopColor: tile.borderTopColor }}
             >
               <View style={{ width: DISC, height: DISC, borderRadius: DISC / 2, backgroundColor: tone.bg === p.surface ? p.surfaceMuted : tone.bg, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={categoryIcon(c)} size={IconSize.lg} color={tone.fg} />

@@ -1,14 +1,15 @@
 /** Buttons, icon buttons, the danger zone and the floating add button. */
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { ActivityIndicator, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useUi } from '../AppContext';
 import { haptic } from '../feedback';
+import { GlassFloatingActionButton, glassLook, liquidGlass, useReduceTransparency } from '../glass';
 import { PressScale, useReducedMotion } from '../motion';
 import { IconName } from '../icons';
-import { Elevation, Fonts, IconSize, MIN_TAP, Motion, Radii, Space } from '../theme';
+import { Fonts, IconSize, MIN_TAP, Motion, Radii, Space } from '../theme';
 import { Icon, T } from './Text';
 
+/** `outlined` is the glass button: a translucent pane with the glass hairline (D-231). */
 type ButtonKind = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger';
 
 /**
@@ -41,6 +42,7 @@ export function Button({
   size?: 'md' | 'sm';
 }) {
   const { p } = useUi();
+  const solid = useReduceTransparency();
   /*
    * One press, one action (D-076, as Wise and Revolut do it): while the promise
    * an onPress returns is pending, the button shows a spinner and ignores
@@ -73,6 +75,7 @@ export function Button({
   // Disabled is drawn with its own neutral tokens, not by fading the brand colour (which reads as "light", not "off").
   const bg = disabled && (kind === 'filled' || kind === 'tonal') ? p.disabledContainer : { filled: p.primary, tonal: p.primaryContainer, outlined: 'transparent', text: 'transparent', danger: 'transparent' }[kind];
   const fg = disabled ? p.onDisabled : { filled: p.onPrimary, tonal: p.onPrimaryContainer, outlined: p.primary, text: p.primary, danger: p.negative }[kind];
+  const glassBtn = kind === 'outlined' && !disabled ? glassLook(p, 'button', solid) : null;
   const border = disabled && (kind === 'outlined' || kind === 'danger') ? p.outline : kind === 'outlined' ? p.primary : kind === 'danger' ? p.negative : 'transparent';
   const labelStyle = { fontFamily: Fonts.medium };
   const small = size === 'sm';
@@ -101,6 +104,8 @@ export function Button({
           flexDirection: 'row',
           gap: small ? Space.xs : Space.sm,
           opacity: !disabled && pressed && kind !== 'filled' ? 0.7 : 1,
+          // D-231: the glass button — a translucent pane, a hairline that follows the theme, the brand colour on the label.
+          ...(glassBtn ? { backgroundColor: glassBtn.backgroundColor, borderColor: glassBtn.borderColor, borderTopColor: glassBtn.borderTopColor } : null),
         },
         style,
       ]}
@@ -158,14 +163,7 @@ export function IconButton({ icon, label, onPress, disabled, testID, compact = f
   );
 }
 
-/** True only on an iOS version that can actually draw the material (D-057). */
-export function liquidGlass(): boolean {
-  try {
-    return Platform.OS === 'ios' && isLiquidGlassAvailable();
-  } catch {
-    return false;
-  }
-}
+export { liquidGlass };
 
 /**
  * The floating add button (D-056).
@@ -198,7 +196,6 @@ export function Fab({ label, onPress, testID, hidden = false }: { label: string;
     anim.start();
     return () => anim.stop();
   }, [hidden, reduced, shown]);
-  const round = { width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, alignItems: 'center', justifyContent: 'center' } as const;
   // Native resolves `end` inside the RTL root view (left in Arabic); react-native-web
   // maps `end` to the right even there, so the web preview takes the physical side.
   const side = Platform.OS === 'web' ? (rtl ? { left: Space.lg } : { right: Space.lg }) : { end: Space.lg };
@@ -217,16 +214,15 @@ export function Fab({ label, onPress, testID, hidden = false }: { label: string;
       }}
     >
       <PressScale testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
-        {liquidGlass() ? (
-          <GlassView glassEffectStyle="regular" tintColor={p.primary} isInteractive style={round}>
-            <Icon name="add" size={IconSize.xl} color={p.onPrimary} />
-          </GlassView>
-        ) : (
-          <View style={{ ...round, backgroundColor: p.primary, ...Elevation.overlay }}>
-            <Icon name="add" size={IconSize.xl} color={p.onPrimary} />
-          </View>
-        )}
+        <GlassFloatingActionButton size={FAB_SIZE}>
+          <Icon name="add" size={IconSize.xl} color={p.onPrimary} />
+        </GlassFloatingActionButton>
       </PressScale>
     </Animated.View>
   );
+}
+
+/** The glass button (named for the design system): a translucent pane with the brand-coloured label. */
+export function GlassButton(props: Omit<Parameters<typeof Button>[0], 'kind'>) {
+  return <Button {...props} kind="outlined" />;
 }
