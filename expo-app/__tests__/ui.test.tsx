@@ -938,7 +938,9 @@ test('new official Omani rial sign: shown when chosen, spoken by name, switchabl
   await nav((router) => router.push('/summary'));
   const amount = await screen.findByTestId('summary.expenses');
   await waitFor(() => expect(JSON.stringify(screen.getByTestId('summary.net').props.accessibilityLabel)).toContain('ريال عماني'));
-  expect(JSON.stringify(screen.toJSON())).toContain('\u20C4');
+  // D-230: the placeholder character is drawn as the official SVG symbol, never as text or a font glyph.
+  expect(screen.getAllByTestId('omr-sign', { hidden: true }).length).toBeGreaterThan(0);
+  expect(JSON.stringify(screen.toJSON())).not.toContain('CurrencyOMR');
   expect(amount).toBeTruthy();
 });
 

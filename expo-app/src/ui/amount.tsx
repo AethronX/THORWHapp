@@ -39,7 +39,7 @@ export function moneyParts(text: string): { num: string; sign: string; signFirst
 }
 
 export function Amount({ text, size = 'row', color, muted, testID, fit = true }: { text: string; size?: AmountSize; color?: string; muted?: boolean; testID?: string; fit?: boolean }) {
-  const { arabicDigits, textScale, say } = useUi();
+  const { arabicDigits, textScale, say, p } = useUi();
   const a = AMOUNT[size];
   const k = textScale ?? 1;
   const { num, sign, signFirst } = moneyParts(text);
@@ -52,7 +52,8 @@ export function Amount({ text, size = 'row', color, muted, testID, fit = true }:
     <Text key="s" style={signStyle}>
       {signFirst ? null : NARROW}
       {/* Only the size goes down: the sign glyphs keep their own bundled font. */}
-      {withCurrencySigns(sign, 'bold', { fontSize: signStyle.fontSize })}
+      {/* The official Omani rial symbol is as tall as the digits (guideline: aligned with the text), so it ignores the step back. */}
+      {withCurrencySigns(sign, 'bold', { fontSize: signStyle.fontSize }, { textSize: a.size * k, color: color ?? (muted ? p.onSurfaceMuted : p.onSurface) })}
       {signFirst ? NARROW : null}
     </Text>
   ) : null;

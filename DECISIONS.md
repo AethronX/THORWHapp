@@ -2678,3 +2678,14 @@ The final-release directive was run as an audit with targeted fixes. Result: `do
 - Added `integrity.test.ts` (migration chain v1→v5 with data, atomic rollback, refund cap, transfers excluded, 3-decimal/leap-day/month-boundary).
 - A plain-text backup warning was added to Settings.
 - Considered and reverted: blocking deletion of a purchase that has refunds. D-225 deliberately keeps the refund as money that came back (tested in `refunds.test.ts`); it is an open owner decision, not a defect.
+
+## D-230 — Official Omani Rial symbol (product-owner decision, approved)
+The new official symbol is mandatory and replaces the unofficial redrawn font. Source: Central Bank of Oman, https://cbo.gov.om/omrsymbol (svg.zip, guideline V6.0). Details, checksums and the rule table: `expo-app/assets/omr/README.md`.
+1. **Asset.** The official SVG is kept unmodified in `assets/omr/`. `scripts/gen-omr-paths.js` copies its Medium / Light / Bold paths verbatim into `src/ui/omr/omrPaths.ts` (exact bounding box as viewBox). No redrawing.
+2. **Component.** `OmaniRialSign` (react-native-svg): height = 0.72 × font size (digit height), width from the official ratio, fill = the text colour from the palette, never mirrored. `T` / `Amount` / form suffixes draw it wherever the money string holds U+20C4. U+20C4 is only an internal placeholder; platform fonts do not have a glyph for it, so it is never drawn as text.
+3. **Position.** Always visually left of the figure in both languages: Arabic `figure NBSP symbol` (RTL puts it on the left), English `symbol NBSP figure`. On the web a nowrap span keeps figure and symbol on one line.
+4. **Unchanged.** Amounts, OMR 3-decimal precision, stored integers and the code «OMR». CSV uses «OMR»; notifications and share texts carry no amounts; screen readers say «ريال عماني». «ر.ع.» stays only as the user's opt-in "classic" choice in Settings (default is the new symbol).
+5. **Removed.** `CurrencyOMR-Regular.ttf`, its build scripts and its font loading (no references left; a test checks it). SAR and AED fonts are unchanged.
+6. **Tests.** `omrSymbol.test.tsx` (17): geometry byte-identical to the official file, ratio, theme and direction consistency, placement, 3-decimals, no leftover references; `ui.test.tsx` updated.
+7. **Visual check.** Web render (Chromium), Arabic light/dark and English, compared with the CBO's PNG: `docs/screens/d230/`. **Not verified:** real iOS and Android devices (none here); only the web render and the Android bundle export were checked.
+8. **Open.** Terms of use of the symbol for commercial distribution are not stated on the CBO page; the owner should confirm with the CBO.

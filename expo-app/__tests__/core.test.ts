@@ -167,7 +167,7 @@ describe('new official currency signs', () => {
     expect(formatMoney(1250, currencyFromCode('SAR'), 'ar')).toBe('‎12.50‎ ⃁');
     expect(formatMoney(1250, currencyFromCode('SAR'), 'en')).toBe('⃁ 12.50');
     expect(currencySymbol(currencyFromCode('AED'), 'ar')).toBe('⃃');
-    // Omani rial: new sign U+20C4 (bundled font), classic «ر.ع.» when the user prefers it; spoken by name.
+    // Omani rial: new sign U+20C4 (placeholder for the official CBO SVG symbol, D-230), classic «ر.ع.» when the user prefers it; spoken by name.
     expect(currencySymbol(currencyFromCode('OMR'), 'ar')).toBe('\u20C4');
     expect(currencySymbol(currencyFromCode('OMR'), 'ar', true)).toBe('ر.ع.');
     expect(speakSigns('12.500 \u20C4', 'ar')).toBe('12.500 ريال عماني');

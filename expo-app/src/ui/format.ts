@@ -8,9 +8,12 @@ import type { IconName } from './icons';
 import type { Strings } from './i18n';
 
 /**
- * Official new signs, drawn with small bundled fonts (system fonts don't have them yet):
- * Saudi riyal U+20C1 (Unicode 17.0), UAE dirham U+20C3 (Unicode 18.0), Omani rial U+20C4
- * (Central Bank of Oman, Nov 2025; Unicode 18.0 — glyph redrawn from the published symbol, D-044).
+ * Official new signs. Saudi riyal U+20C1 (Unicode 17.0) and UAE dirham U+20C3 (Unicode 18.0) are drawn
+ * with small bundled fonts (system fonts don't have them yet). The Omani rial symbol (Central Bank of
+ * Oman, Nov 2025; proposed Unicode U+20C4) is drawn from the CBO's own official SVG by `OmaniRialSign`
+ * (D-230) — no font, so it does not depend on platform support for the code point. In strings the
+ * character U+20C4 is only a placeholder token for that SVG; amounts, stored values and the currency
+ * code «OMR» never contain or depend on it.
  * The user can switch back to the classic abbreviations («ر.ع.», «ر.س», «د.إ») in Settings.
  */
 export const NEW_SIGNS: Record<string, string> = { SAR: '\u20C1', AED: '\u20C3', OMR: '\u20C4' };
@@ -18,9 +21,10 @@ export const NEW_SIGNS: Record<string, string> = { SAR: '\u20C1', AED: '\u20C3',
 export const CURRENCY_SIGN_FONTS: Record<string, { regular: string; bold: string }> = {
   '\u20C1': { regular: 'CurrencySAR-Regular', bold: 'CurrencySAR-Bold' },
   '\u20C3': { regular: 'CurrencyAED-Regular', bold: 'CurrencyAED-Regular' },
-  '\u20C4': { regular: 'CurrencyOMR-Regular', bold: 'CurrencyOMR-Regular' },
 };
-const signFor = (code: string) => (NEW_SIGNS[code] && CURRENCY_SIGN_FONTS[NEW_SIGNS[code]] ? NEW_SIGNS[code] : null);
+/** The placeholder character for the official Omani rial symbol (drawn as SVG, see OmaniRialSign). */
+export const OMR_SIGN = '\u20C4';
+const signFor = (code: string) => (NEW_SIGNS[code] && (CURRENCY_SIGN_FONTS[NEW_SIGNS[code]] || NEW_SIGNS[code] === OMR_SIGN) ? NEW_SIGNS[code] : null);
 /** True when this currency has a new official sign the app can draw. */
 export const hasNewSign = (code: string) => signFor(code) != null;
 

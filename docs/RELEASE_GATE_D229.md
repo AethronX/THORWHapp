@@ -33,7 +33,7 @@ This gate is based on what was inspected and run in this session. Nothing here w
 - P3: `npm audit --omit=dev` shows 6 moderate advisories (minimatch via `@expo/fingerprint`, css-what via `react-native-svg`). These are build-tooling or parsing paths, with no user input reaching them. The fix needs an Expo major upgrade.
 
 **Localization / Oman.**
-- P1 (blocker): the Omani rial sign comes from `CurrencyOMR-Regular.ttf` (U+20C4). `assets/fonts/LICENSE-currency-fonts.txt` documents the source of the SAR and AED fonts only, so the OMR font has **no recorded provenance or license**. The brief forbids an unverified symbol. Owner action: supply the official asset (or its source), or set `CLASSIC_SIGN_BY_DEFAULT = true` (shows «ر.ع.») until then.
+- ~~P1 (blocker): the Omani rial sign came from an unofficial font~~ — **resolved in D-230**: the symbol is now the Central Bank of Oman's official SVG (source, checksums and rules in `expo-app/assets/omr/README.md`). Remaining: confirm the CBO's terms of use for commercial distribution (no licence text was found on the download page).
 - Regulatory: I did not research or verify any Omani regulation, and nothing here claims compliance. As implemented, the product is personal record-keeping plus on-device calculation, with no payments, aggregation or bank connection. Some features read as advice and need a legal opinion before launch: the investing readiness check, guidance, and the "Ask" answers.
 
 **Release.**
