@@ -41,8 +41,11 @@ export function RichHero() {
   const headlineRef = useTourTarget('headline');
   const eyeRef = useTourTarget('eye');
   const hasWorth = st.accounts.length > 0 || st.assets.length > 0 || st.debts.length > 0;
-  const headline = hasWorth ? w.netMinor : remaining;
   const inAccounts = netBalance(st.accounts);
+  // D-233: the biggest figure is what is left with the owner — the money in their accounts once any exist,
+  // otherwise what is left of this month's income. Net worth moves to its own card below.
+  const hasAccounts = st.accounts.length > 0;
+  const headline = hasAccounts ? inAccounts : remaining;
   const waiting = st.pendingAuto.length;
   const stats = monthSpendStats(st);
   // D-232: the two cards riding up out of the band, and the small secondary lines, can be turned off.
@@ -87,7 +90,7 @@ export function RichHero() {
         <View style={{ alignItems: 'center', gap: Space.xs }} testID="rich.hero">
           <Row gap={Space.xs}>
             <T variant="label" color={p.onHeroMuted}>
-              {hasWorth ? s.wealthTitle : s.heroLeft}
+              {hasAccounts ? s.heroInAccounts : s.heroLeft}
             </T>
             <Pressable
               ref={eyeRef}
@@ -107,24 +110,14 @@ export function RichHero() {
           </Row>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={say(`${hasWorth ? s.wealthTitle : s.heroLeft}: ${money(headline)}`)}
-            testID={hasWorth ? 'rich.net' : 'rich.left'}
-            onPress={() => router.push(hasWorth ? '/wealth' : '/why')}
+            accessibilityLabel={say(`${hasAccounts ? s.heroInAccounts : s.heroLeft}: ${money(headline)}`)}
+            testID={hasAccounts ? 'rich.inAccounts' : 'rich.left'}
+            onPress={() => router.push(hasAccounts ? '/accounts' : '/why')}
             style={{ alignSelf: 'stretch', alignItems: 'center' }}
           >
             <AnimatedAmount minor={headline} variant="display" color={p.onHero} fit style={{ textAlign: 'center', fontFamily: Fonts.bold, fontSize: 34, lineHeight: 44 }} />
           </Pressable>
-          {hasWorth && !compact ? (
-            // D-224: two whole halves that wrap as units, never mid-phrase.
-            <View testID="rich.equation" accessible accessibilityLabel={say(`${s.assetsTitle} ${money(w.assetsMinor)}. ${s.debtsTitle} ${money(w.debtsMinor)}`)} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Space.md, rowGap: 2 }}>
-              <T variant="small" color={p.onHeroMuted} numberOfLines={1}>
-                {`${s.assetsTitle} ${money(w.assetsMinor)}`}
-              </T>
-              <T variant="small" color={p.onHeroMuted} numberOfLines={1}>
-                {`${s.debtsTitle} ${money(w.debtsMinor)}`}
-              </T>
-            </View>
-          ) : needsIncome ? (
+          {needsIncome ? (
             <Pressable accessibilityRole="link" onPress={() => router.push('/income')} testID="home.addIncome" style={{ backgroundColor: Fixed.white, borderRadius: Radii.pill, paddingHorizontal: Space.md, paddingVertical: Space.xs }}>
               <T variant="label" color={k.onDaysPill}>
                 {s.addIncome}
@@ -137,8 +130,9 @@ export function RichHero() {
       {/* Money in accounts, and what is left of the budget, riding up out of the band. */}
       {showCards && (
       <Row gap={Space.md} style={{ marginTop: -OVERLAP }}>
-        {st.accounts.length > 0 ? (
-          <MiniCard compact={compact} icon="wallet" label={s.navAccounts} value={money(inAccounts)} sub={s.richAccountsIn(st.accounts.length)} testID="rich.accounts" onPress={() => router.push('/accounts')} a11y={say(`${s.navAccounts}: ${money(inAccounts)}. ${s.richAccountsIn(st.accounts.length)}`)} />
+        {hasWorth ? (
+          // D-233: net worth (what you own minus what you owe) is a card now, not the headline.
+          <MiniCard compact={compact} icon="bars" label={s.wealthTitle} value={money(w.netMinor)} sub={w.debtsMinor > 0 ? `${s.debtsTitle} ${money(w.debtsMinor)}` : ' '} negative={w.netMinor < 0} testID="rich.netWorth" onPress={() => router.push('/wealth')} a11y={say(`${s.wealthTitle}: ${money(w.netMinor)}. ${s.assetsTitle} ${money(w.assetsMinor)}. ${s.debtsTitle} ${money(w.debtsMinor)}`)} />
         ) : (
           // D-226: «تقدر تصرف اليوم» has its own card below now, so this one shows the month's spending and its daily average.
           <MiniCard compact={compact} icon="expense" label={s.richSpent} value={money(expenseTotal(st))} sub={stats ? `${s.statsPerDay} ${money(stats.perDayMinor)}` : ' '} testID="rich.monthSpent" onPress={() => router.push('/analytics')} a11y={say(`${s.richSpent}: ${money(expenseTotal(st))}${stats ? `. ${s.statsPerDay} ${money(stats.perDayMinor)}` : ''}`)} />
@@ -148,7 +142,7 @@ export function RichHero() {
           «المتبقي من ميزانيتك» so the two figures never read as one. The tour's «your number» step points here.
         */}
         <View ref={headlineRef} collapsable={false} style={{ flex: 1 }}>
-          {hasWorth ? (
+          {hasAccounts ? (
             <MiniCard
               compact={compact}
               icon="hourglass"

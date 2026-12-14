@@ -1520,6 +1520,7 @@ export const ar: Strings = {
   homeNetWorthTitle: "كم تملك",
   heroSumDef: "دخلك زائد المرحّل ناقص ما صرفت",
   heroLeft: "المتبقي لك",
+  heroInAccounts: "المتبقي في حساباتك",
   homeMonthTitle: "هذا الشهر",
   homeIncome: "الدخل",
   homeSpent: "صرفت",

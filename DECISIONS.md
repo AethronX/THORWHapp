@@ -2707,3 +2707,11 @@ Owner request: reduce detail and control how much information the home carries.
 4. **Safe by design.** No preset hides «what needs your attention». Figures come from the same selectors; hiding a section only skips drawing it. Two quick taps on different switches both land (functional update in `AppController.setHomeLayout`).
 5. **Tests.** `homeLayout.test.ts` (6), three flow tests in `screensFlows.test.tsx`, a restart test in `appController.test.ts`. Full suite: 93 suites / 1176 tests; tsc, lint clean.
 6. **Not verified:** real devices (web render only): `docs/screens/d232/`. Offered later: reorder sections.
+
+## D-233 — The biggest figure is what is left in the accounts
+Owner request: the headline must be what is left with him (e.g. salary lands → ~130.7, after logging today's spending → 63.203), not net worth.
+1. **Headline** (`RichHero`): the money in the accounts («المتبقي في حساباتك», `netBalance`) once any account exists; with no accounts, what is left of this month's income («المتبقي لك») as before. Tap → Accounts / Why.
+2. **Net worth** is now a card beside «المتبقي هذا الشهر» (same figure as the Wealth screen; shows what is owed under it). The assets/debts line under the headline is gone.
+3. Nothing else changes: same selectors, same 3-decimal OMR figures. Test updated (`rich.inAccounts`, `rich.netWorth`).
+4. **Open:** with several accounts the headline is their total (savings included). A «spendable accounts only» choice would need a per-account flag — ask the owner if wanted.
+5. Web render only: `docs/screens/d233/`; not verified on a device.

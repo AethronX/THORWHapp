@@ -370,10 +370,11 @@ describe('detailed home (D-212 trial)', () => {
     await repo.addDebt({ name: 'قرض', remainingMinor: 200_000, annualRatePercent: 0, monthlyPaymentMinor: 0, dueDay: null });
     await db.close();
     open('/');
-    await screen.findByTestId('rich.net');
-    // 500 in the bank (+ the month's income recorded after the account) − 200 owed: the same figure the wealth screen shows.
-    expect(screen.getByTestId('rich.equation')).toBeTruthy();
-    expect(screen.getByTestId('rich.accounts')).toBeTruthy();
+    await screen.findByTestId('rich.inAccounts');
+    // D-233: the headline is the money left in the accounts; net worth (500 + the month's income − 200 owed, as on the wealth screen) is its own card.
+    expect(screen.getByTestId('rich.netWorth')).toBeTruthy();
+    expect(screen.queryByTestId('rich.equation')).toBeNull();
+    expect(String(screen.getByTestId('rich.inAccounts').props.accessibilityLabel)).toContain(ar.heroInAccounts);
     expect(screen.getByTestId('rich.budgetLeft')).toBeTruthy();
     expect(screen.getByTestId('home.accounts')).toBeTruthy();
     press('home.profile');
