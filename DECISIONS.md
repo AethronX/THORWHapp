@@ -2745,3 +2745,6 @@ Owner: show the home in every customization mode, and make sure it is consistent
 
 ## D-237 — The simple home keeps its door to settings
 Owner switched the home to the simple style and could not find settings, so could not switch back. Cause: `ScreenHeader` rendered the action (the profile button) only when `month` was false, and the simple home header has the month switcher, so the profile button never showed. Fix: a header with both shows both (month switcher then action). Also: the simple hero no longer prints the per-day «available today» figure (owner kept «today's limit» in the Today card); it stays in the spoken label that the «why this number» page checks. Test asserts `home.profile` on the simple home. Full suite 1176 green, tsc and lint clean.
+
+## D-238 — Every stack page has a way out
+Owner: some pages cannot be left. Cause: the navigator draws no header; the back button comes from `STACK_PAGES` (Screen.tsx), and «تخصيص الرئيسية» (D-232) was never added there. Fixed, and `__tests__/backEverywhere.test.ts` now fails if any `Stack.Screen` in the root layout is neither listed nor one of the pages with their own header (tabs, onboarding, profile).
