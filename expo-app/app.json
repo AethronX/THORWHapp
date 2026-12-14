@@ -94,7 +94,7 @@
         }
       ],
       "expo-router",
-      "expo-sqlite",
+      ["expo-sqlite", { "useSQLCipher": true }],
       "expo-font",
       "@react-native-community/datetimepicker",
       [
