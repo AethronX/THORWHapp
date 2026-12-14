@@ -34,8 +34,13 @@ import {
   pickBackupText,
   runJsonBackup,
   shareExpensesCsv,
+  shareTextBackup,
 } from "./exportData";
+import * as Crypto from "expo-crypto";
 import { parseBackup } from "../../domain/backup";
+import { usePasswordPrompt } from "./PasswordPrompt";
+import { encryptedBackupText, readBackupFile } from "./secureBackup";
+import { clearSafetyCopies, latestSafetyCopyDate, readLatestSafetyCopy, writeSafetyCopy } from "./safetyCopy";
 import { SCHEMA_VERSION } from "../../data/schema";
 import { showToast } from "../../ui/toast";
 import { haptic } from "../../ui/feedback";
@@ -54,34 +59,84 @@ export default function Settings() {
    * one confirmed, all-or-nothing write. A bad file never gets as far as the
    * question, and a failed write leaves today's data as it was.
    */
-  async function doRestore() {
-    const text = await pickBackupText().catch(() => null);
-    if (text == null) return;
+  const pwPrompt = usePasswordPrompt();
+
+  /** Restore from already-plain backup text: validate, confirm, take a verified safety copy, then one all-or-nothing write. */
+  async function restoreFromText(text: string, opts: { confirm: boolean }) {
     const parsed = parseBackup(text, SCHEMA_VERSION);
     if (!parsed.ok) {
       Alert.alert(s.restoreBackup, s.restoreFailed[parsed.reason]);
       return;
     }
-    const yes = await confirm({
-      title: s.restoreConfirmTitle,
-      body: s.restoreConfirmBody(
-        parsed.counts.expenses,
-        parsed.counts.incomes,
-        parsed.counts.goals,
-        parsed.exportedAt.slice(0, 10),
-      ),
-      confirmLabel: s.restoreConfirmAction,
-      cancelLabel: s.cancel,
-      destructive: true,
-    });
-    if (!yes) return;
+    if (opts.confirm) {
+      const yes = await confirm({
+        title: s.restoreConfirmTitle,
+        body: s.restoreConfirmBody(
+          parsed.counts.expenses,
+          parsed.counts.incomes,
+          parsed.counts.goals,
+          parsed.exportedAt.slice(0, 10),
+        ),
+        confirmLabel: s.restoreConfirmAction,
+        cancelLabel: s.cancel,
+        destructive: true,
+      });
+      if (!yes) return;
+    }
+    let safetyFailed = false;
     try {
-      await c.restoreBackup(text);
+      await c.restoreBackup(text, {
+        beforeReplace: async (current) => {
+          try {
+            await writeSafetyCopy(current, new Date());
+          } catch (e) {
+            safetyFailed = true;
+            throw e;
+          }
+        },
+      });
       haptic.success();
       showToast({ message: s.restoreDone });
     } catch {
-      Alert.alert(s.restoreBackup, s.restoreWriteFailed);
+      Alert.alert(s.restoreBackup, safetyFailed ? s.restoreSafetyFailed : s.restoreWriteFailed);
     }
+  }
+
+  async function doRestore() {
+    const picked = await pickBackupText().catch(() => null);
+    if (picked == null) return;
+    const read = await readBackupFile(picked, () => pwPrompt.ask("enter"));
+    if (!read.ok) {
+      if (read.reason !== "cancelled") {
+        Alert.alert(
+          s.restoreBackup,
+          read.reason === "wrongPasswordOrCorrupt" ? s.restoreWrongPassword : s.restoreFailed.malformed,
+        );
+      }
+      return;
+    }
+    await restoreFromText(read.text, { confirm: true });
+  }
+
+  async function doUndoRestore() {
+    const text = await readLatestSafetyCopy().catch(() => null);
+    if (text == null) {
+      Alert.alert(s.restoreSafetyCopy, s.restoreSafetyNone);
+      return;
+    }
+    await restoreFromText(text, { confirm: true });
+  }
+
+  async function doExportEncrypted() {
+    const pw = await pwPrompt.ask("set");
+    if (pw == null) return;
+    await runGuarded(async () => {
+      const now = new Date();
+      const file = await encryptedBackupText(await c.exportTables(), now, pw, (n) => Crypto.getRandomBytes(n));
+      const ok = await shareTextBackup(file, now, s.exportTitle);
+      if (ok) await c.markBackedUp();
+      else Alert.alert(s.exportTitle, s.exportUnavailable);
+    }, s.errGeneric);
   }
 
   async function doExport(kind: "json" | "csv") {
@@ -114,6 +169,7 @@ export default function Settings() {
     });
     if (yes) {
       clearExportCache();
+      await clearSafetyCopies();
       await runGuarded(() => c.deleteAllData(), s.errGeneric);
     }
   }
@@ -332,6 +388,13 @@ export default function Settings() {
             />
             <Button
               kind="tonal"
+              icon="lock"
+              label={s.exportEncrypted}
+              onPress={doExportEncrypted}
+              testID="settings.exportEncrypted"
+            />
+            <Button
+              kind="tonal"
               label={s.exportCsv}
               onPress={() => doExport("csv")}
               testID="settings.exportCsv"
@@ -356,6 +419,19 @@ export default function Settings() {
           <T variant="small" muted>
             {s.exportRestoreNote}
           </T>
+          <Button
+            kind="text"
+            label={s.restoreSafetyCopy}
+            onPress={doUndoRestore}
+            testID="settings.undoRestore"
+            style={{ alignSelf: "flex-start" }}
+          />
+          <T variant="small" muted>
+            {s.restoreSafetyCopyNote(
+              latestSafetyCopyDate()?.toISOString().slice(0, 10) ?? "—",
+            )}
+          </T>
+          {pwPrompt.element}
         </View>
         <DangerZone>
           <Button

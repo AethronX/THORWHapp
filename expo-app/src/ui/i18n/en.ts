@@ -2034,6 +2034,23 @@ export const en = {
   >,
   restoreWriteFailed:
     "The backup could not be written, so nothing was changed. Your current data is as it was.",
+  backupPwSetTitle: "Protect the backup with a password",
+  backupPwSetBody: (n: number) =>
+    `Choose a password (at least ${n} characters). Without it nobody can open the backup, and if you forget it we cannot recover it.`,
+  backupPwEnterTitle: "Enter the backup password",
+  backupPwLabel: "Password",
+  backupPwConfirm: "Type the password again",
+  backupPwShort: (n: number) => `Too short: at least ${n} characters.`,
+  backupPwMismatch: "The two passwords do not match.",
+  backupPwNoRecovery: "There is no password recovery. Keep it somewhere safe.",
+  backupPwOk: "Continue",
+  exportEncrypted: "Encrypted backup (password)",
+  restoreWrongPassword: "Wrong password, or the file is damaged. Nothing was changed.",
+  restoreSafetyFailed: "A safety copy of your current data could not be saved, so the restore was stopped. Nothing was changed.",
+  restoreSafetyCopy: "Undo the last restore",
+  restoreSafetyCopyNote: (date: string) =>
+    `Before every restore an encrypted safety copy is kept on this device (latest: ${date}).`,
+  restoreSafetyNone: "No safety copy is stored.",
   exportUnavailable: "Sharing is not available on this device.",
   csvHeader: ["Date", "Category", "Amount", "Currency", "Note"],
 };

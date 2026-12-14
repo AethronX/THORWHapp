@@ -43,6 +43,11 @@ export function clearExportCache() {
 
 const stamp = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+/** D-240: share an already-built backup file (the encrypted one). */
+export function shareTextBackup(text: string, now: Date, title: string) {
+  return shareFile(`tharwati-backup-${stamp(now)}.tharwati.json`, text, 'application/json', 'public.json', title);
+}
+
 export function shareJsonBackup(tables: Record<string, Record<string, unknown>[]>, now: Date, title: string) {
   const json = JSON.stringify(buildBackup({ schemaVersion: SCHEMA_VERSION, now, tables }), null, 2);
   return shareFile(`tharwati-backup-${stamp(now)}.json`, json, 'application/json', 'public.json', title);

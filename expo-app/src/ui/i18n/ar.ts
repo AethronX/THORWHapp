@@ -1970,6 +1970,23 @@ export const ar: Strings = {
     malformed: "هذي النسخة تالفة أو انعدلت. ما تغيّر شي.",
   },
   restoreWriteFailed: "ما قدرنا نكتب النسخة، فما تغيّر شي. بياناتك مثل ما هي.",
+  backupPwSetTitle: "حماية النسخة بكلمة مرور",
+  backupPwSetBody: (n: number) =>
+    `اختر كلمة مرور (${n} أحرف على الأقل). بدونها ما يقدر أحد يفتح النسخة، وإذا نسيتها ما نقدر نرجّعها لك.`,
+  backupPwEnterTitle: "أدخل كلمة مرور النسخة",
+  backupPwLabel: "كلمة المرور",
+  backupPwConfirm: "أعد كتابة كلمة المرور",
+  backupPwShort: (n: number) => `قصيرة: ${n} أحرف على الأقل.`,
+  backupPwMismatch: "الكلمتان غير متطابقتين.",
+  backupPwNoRecovery: "لا يوجد استرجاع لكلمة المرور. احفظها في مكان آمن.",
+  backupPwOk: "متابعة",
+  exportEncrypted: "نسخة احتياطية مشفّرة (كلمة مرور)",
+  restoreWrongPassword: "كلمة المرور غير صحيحة أو أن الملف تالف. ما تغيّر شي.",
+  restoreSafetyFailed: "ما قدرنا نحفظ نسخة أمان من بياناتك الحالية، فأوقفنا الاستعادة. ما تغيّر شي.",
+  restoreSafetyCopy: "التراجع عن آخر استعادة",
+  restoreSafetyCopyNote: (date: string) =>
+    `قبل كل استعادة نحفظ نسخة أمان مشفّرة على هذا الجهاز (آخرها ${date}).`,
+  restoreSafetyNone: "ما فيه نسخة أمان محفوظة.",
   exportUnavailable: "المشاركة غير متاحة على هذا الجهاز.",
   csvHeader: ["التاريخ", "التصنيف", "المبلغ", "العملة", "ملاحظة"],
 };
