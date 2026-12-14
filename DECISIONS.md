@@ -2751,3 +2751,25 @@ Owner: some pages cannot be left. Cause: the navigator draws no header; the back
 
 ## D-239 — Product excellence program, first pass
 Owner program (10 phases). Done with tests: the home headline is now **available to spend** (cash + bank), not the sum of every account; savings and card debt are classified apart (`domain/accounts.ts`: `spendableBalance`, `savingsBalance`, `owedOnCards`; `spendable.test.ts`, 6 tests). Versions aligned (0.9.0, test). Documents: `docs/PRODUCT_AUDIT_D239.md`, `docs/FINANCIAL_DEFINITIONS.md`, `docs/RELEASE_READINESS_D239.md` (gates, blocker register, tiers), `docs/REAL_DEVICE_TEST_PROTOCOL.md`. Deliberately NOT changed: the daily-limit formula (income-flow based) pending an owner decision and regression analysis (B-01). Verdict: not ready for a store release; 11 open blockers.
+
+
+## D-240 — Safe-to-spend engine, provenance, encrypted backups, SQLCipher (behind detection)
+
+**Decided / done**
+1. *Safe to spend* (`domain/safeToSpendEngine.ts`): per-day = min(budget ceiling, cash ceiling). Budget ceiling = (month income − spent − planned saving) ÷ days left, floored, never negative. Cash ceiling = (liquid cash+bank − reserved + today's spending) ÷ days left. Savings and cards never count; unconfirmed income never counts; no cash/bank account → budget ceiling alone.
+2. *Provenance* (schema v6): `source` on expenses and incomes ∈ manual / sms / recurring / import / unknown. Existing rows become `unknown` — never guessed. Backups of older versions restore as `unknown`.
+3. *Backup encryption*: `@noble/ciphers` XChaCha20-Poly1305 + `@noble/hashes` scrypt (N=2^15, r=8, p=1), random 16-byte salt and 24-byte nonce, header bound as associated data, NFKC password, min 8 chars, wrong password ≡ corrupt file (one message). No password recovery, by design.
+4. *Restore safety*: `restoreBackup(text, {beforeReplace})` — the current data is exported and written (sealed with a random device key held in SecureStore, read back and compared) BEFORE anything is replaced; if that fails the restore does not start. The write itself was already one transaction with rollback. Last 3 safety copies kept; Settings row restores the newest.
+5. *Database encryption*: `expo-sqlite` plugin `useSQLCipher: true`; `data/dbEncryption.ts` opens keyed (random 32-byte key in SecureStore, `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`) when `PRAGMA cipher_version` answers, otherwise plain (Expo Go).
+
+**Migration and rollback (plaintext → SQLCipher)**
+1. Key generated and stored BEFORE any encrypted file exists.
+2. WAL checkpoint; `ATTACH … KEY`; `sqlcipher_export`; copy `user_version`.
+3. Open the copy keyed; require identical table list, row counts and user_version. Mismatch → delete the copy; the original was never touched.
+4. Swap: original → `.plain-old`, stale `-wal/-shm` removed, copy → live name, open keyed and re-verify counts. Failure → remove the copy, move `.plain-old` back, open plaintext (mode `plain-migration-failed`; retried next launch).
+5. Only after the encrypted file is live and verified is `.plain-old` deleted.
+6. A readable-neither-way file raises `DbKeyMissingError` and is left untouched (e.g. iOS restore to a new phone: the Keychain item is device-only; recovery = restore from an encrypted/plain backup file).
+
+**Rejected**: homemade crypto; storing the key beside the file; deleting data on key loss; claiming encryption in Expo Go.
+
+**Remaining risks**: see RELEASE_READINESS_D239 (D-240 addendum). Not a production-ready claim.

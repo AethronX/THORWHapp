@@ -44,9 +44,9 @@
 | ID | Control | Design | Risk handled |
 |---|---|---|---|
 | S1 | **Android FLAG_SECURE while app lock is on** | `expo-screen-capture` (or a config plugin), toggled with the lock setting, so users who do not lock can still take screenshots | T3, T4 |
-| S2 | **Encrypted DB (SQLCipher)** | expo-sqlite `useSQLCipher`. A random 256-bit key is generated on device and stored in `expo-secure-store` (Keychain / Keystore). Migration: open plaintext → `sqlcipher_export` into a new encrypted file → verify row counts and `integrity_check` → atomically swap → delete plaintext only after success. Rollback leaves the plaintext untouched | T5, T9 |
+| S2 | **Encrypted DB (SQLCipher)** — *code written in D-240, UNVERIFIED on a device; Expo Go cannot run it* | expo-sqlite `useSQLCipher`. A random 256-bit key is generated on device and stored in `expo-secure-store` (Keychain / Keystore). Migration: open plaintext → `sqlcipher_export` into a new encrypted file → verify row counts and `integrity_check` → atomically swap → delete plaintext only after success. Rollback leaves the plaintext untouched | T5, T9 |
 | S3 | **Exclude DB from iCloud backup** (or disclose it) | Product decision. Excluding it means users lose data on device loss unless they export | T5 |
-| S4 | **Password-encrypted backups (optional)** | Authenticated encryption with a password-derived key (library to be selected and reviewed). Plain JSON stays available for transparency | T6 |
+| S4 | **Password-encrypted backups (optional)** — *implemented in D-240* | scrypt → XChaCha20-Poly1305 via `@noble/*` (audited, MIT), tested; no recovery. Plain JSON stays available for transparency | T6 |
 | S5 | **Dependency audit in CI** | `npm audit --omit=dev` (report-only first) | T11 |
 | S6 | **EAS Update code signing** before any OTA reaches production | Expo code-signing certificate held by the owner, never in the repo | T10 |
 | S7 | **Restore fuzzing** | Property and fuzz tests that feed random JSON into `parseBackup` and `restoreTables` | T7 |

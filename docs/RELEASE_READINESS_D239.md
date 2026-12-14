@@ -20,14 +20,14 @@
 ## Release-blocker register
 | ID | Blocker | Owner action / next step | State |
 |---|---|---|---|
-| B-01 | Daily limit basis undecided (F-01) | decide option (a)/(b); then regression tests | Open |
-| B-02 | No encryption at rest / in backups; no backup integrity tag (F-03) | verify SQLCipher support in the SDK; choose a vetted crypto library; device tests | Open |
+| B-01 | Daily limit basis (F-01) | min(budget ceiling, cash ceiling) in `safeToSpendEngine`, 24 tests | **Resolved in D-240** (owner may still tune the rule) |
+| B-02 | No encryption at rest / in backups (F-03) | **Backups: done** (scrypt + XChaCha20-Poly1305, authenticated, tested). **At rest: code + plugin written, UNVERIFIED** — needs a dev/production build (not Expo Go) and a device run of the migration | Partly resolved; at-rest open |
 | B-03 | No device testing of any kind | run the protocol | Open |
-| B-04 | No transaction provenance (F-04) | schema v6 | Open |
+| B-04 | No transaction provenance (F-04) | schema v6: manual / sms / recurring / import / unknown; old rows stay `unknown` | **Resolved in D-240** (UI badge not added) |
 | B-05 | No reconcile-to-bank-balance flow (F-05) | adjustment record | Open |
 | B-06 | Overlapping home modes (F-06) | converge; migration | Open |
 | B-07 | Onboarding speed unmeasured (F-08) | usability task 1 | Open |
-| B-08 | No pre-restore safety copy (F-09) | add + test | Open |
+| B-08 | No pre-restore safety copy (F-09) | verified sealed copy written before every restore; failure aborts the restore; last 3 kept; «التراجع عن آخر استعادة» row | **Resolved in D-240** (file/SecureStore parts unverified on a device) |
 | B-09 | Glass/blur performance unmeasured (F-10) | profile low-end Android | Open |
 | B-10 | Screen-reader pass missing (F-11) | protocol D-6 | Open |
 | B-11 | No verifiable purchase entitlement | do not advertise Plus until a server-verified system exists | Open (by design) |
@@ -56,3 +56,18 @@ Already present locally: daily summary on home, weekly review, budget run-out al
 
 ## Not done in this program run (honest scope)
 Phase 3 (one home), Phase 4 (onboarding redesign), Phase 6 (encryption, provenance, reconcile), Phase 5/8 additions above. Done: Phase 1 audit, Phase 2 definitions + the available-to-spend fix with tests, version fix, gates, protocol, blocker register, tier documentation.
+
+
+## D-240 addendum — what was verified, and what was not
+
+Verified here (Jest on Node + sql.js, `tsc`, ESLint, Android JS export):
+- Safe-to-spend engine (24 tests), provenance v5→v6 migration (5), backup crypto (11), encrypted export → restore, wrong password, corruption, safety-copy hook, failed restore leaves data whole (6), flow wrapper (1), database-encryption order of operations against a **fake** driver (8).
+- Totals at this commit: 102 suites, 1239 tests passing; tsc clean; ESLint 0 errors; Android bundle exports (1642 modules).
+
+NOT verified (no device, no macOS, no EAS build here):
+- SQLCipher itself, the plaintext→encrypted migration on a real file, `sqlcipher_export`, ATTACH paths, file moves via expo-file-system, SecureStore behaviour.
+- scrypt N=2^15 speed on Hermes / a low-end phone (pure-JS; may take seconds — the dialog has no spinner yet).
+- The password dialog and Settings rows on a device; iOS native compatibility.
+- Expo Go cannot run SQLCipher: the owner's Expo Go build keeps the unencrypted database (mode `plain-unsupported`) until a dev/production build is made.
+
+Migration and rollback: see DECISIONS D-240.
