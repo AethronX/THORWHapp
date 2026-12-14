@@ -59,7 +59,17 @@ export function ScreenHeader({ title, month = true, action, onHero = false, hijr
           </T>
         )}
       </View>
-      {month ? <MonthSwitcher compact onHero={onHero} /> : action}
+      {/* D-237: a header with both the month switcher and an action shows both (the simple home lost its profile door, so settings were unreachable). */}
+      {month && action ? (
+        <Row gap={Space.sm}>
+          <MonthSwitcher compact onHero={onHero} />
+          {action}
+        </Row>
+      ) : month ? (
+        <MonthSwitcher compact onHero={onHero} />
+      ) : (
+        action
+      )}
     </Row>
   );
 }

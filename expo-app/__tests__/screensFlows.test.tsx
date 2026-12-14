@@ -387,6 +387,8 @@ describe('detailed home (D-212 trial)', () => {
     await screen.findByTestId('summary.today');
     expect(screen.getAllByText(ar.heroInAccounts).length).toBeGreaterThan(0);
     expect(screen.queryByTestId('summary.why')).toBeNull();
+    // D-237: the simple home keeps its door to «ملفك» / settings, so the style can always be switched back.
+    expect(screen.getByTestId('home.profile')).toBeTruthy();
   });
 
   test('a summary tile is calm (no decorative curve, D-222) and opens its trend page (D-214)', async () => {

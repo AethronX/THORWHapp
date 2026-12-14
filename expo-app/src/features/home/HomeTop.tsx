@@ -102,7 +102,7 @@ export function HomeTop() {
         {safe ? (
           <View
             accessible
-            accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}${safe.perDayMinor > 0 ? '' : `. ${s.safeZero}`}`)}
+            accessibilityLabel={say(`${s.net}${s.listSep}${month}: ${money(remaining)}. ${s.todayAvailable}: ${money(safe.perDayMinor)}${s.listSep}${safe.untilPayday ? s.safeUntilPayday(safe.daysLeft) : s.safeUntilMonthEnd(safe.daysLeft)}`)}
             testID="summary.today"
             style={{ alignItems: 'center', gap: Space.xxs, alignSelf: 'stretch' }}
           >
