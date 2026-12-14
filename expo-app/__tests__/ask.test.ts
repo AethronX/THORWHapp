@@ -108,7 +108,9 @@ test('answers come from the same figures as the screens', async () => {
   expect(ask('كم صرفت على القهوة هذا الشهر؟')).toMatchObject({ kind: 'spent', totalMinor: 9500, count: 6, subject: { kind: 'note', label: 'قهوة' } });
   expect(ask('كم صرفت على القهوة الشهر الماضي')).toMatchObject({ kind: 'spent', totalMinor: 3000, count: 2 });
   // Income 1000.000 − spent 355.000 over 12 days (20–31 Oct): 53.750 a day.
-  expect(ask('كم أقدر أصرف اليوم؟')).toEqual({ kind: 'today', perDayMinor: 53750, spentTodayMinor: 2000, daysLeft: 12, untilPayday: false });
+  // D-228: «today» answers with the day's limit before today's own 2.000 — (1000 − 353) / 12 = 53.916 —
+  // so «spent 2.000, left 51.916» does not take today's spending off twice.
+  expect(ask('كم أقدر أصرف اليوم؟')).toEqual({ kind: 'today', perDayMinor: 53916, spentTodayMinor: 2000, daysLeft: 12, untilPayday: false });
   expect(ask('هل أقدر أشتري جوال بـ 250؟')).toMatchObject({ kind: 'afford', verdict: 'yes', leftMinor: 645000, perDayBeforeMinor: 53750, perDayAfterMinor: 32916 });
   expect(ask('هل أقدر أشتري ساعة بـ 700؟')).toMatchObject({ kind: 'afford', verdict: 'no' });
   // Food budget 50.000: buying 20.000 of food leaves 50 − 34.500 − 20 = −4.500.

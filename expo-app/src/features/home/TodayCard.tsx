@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { isViewingCurrentMonth, recentSpending, safeToSpend, setupSteps, type SetupStepKey, weekPlan } from '../../state/selectors';
+import { isViewingCurrentMonth, safeToSpend, setupSteps, type SetupStepKey, todayAllowance, weekPlan } from '../../state/selectors';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { AnimatedAmount, Icon, ProgressBar, Row, runGuarded, T } from '../../ui/components';
 import type { IconName } from '../../ui/icons';
 import { formatDayShort } from '../../ui/format';
-import { Fonts, IconSize, MIN_TAP, Space } from '../../ui/theme';
+import { Fonts, IconSize, MIN_TAP, richColors, Space } from '../../ui/theme';
 import { RichCard } from './rich/RichSections';
 
 /**
@@ -15,14 +15,19 @@ import { RichCard } from './rich/RichSections';
  * spent this week). The week ends on the country's weekend (domain/weekPlan.ts).
  * Current month only; without money to live on it asks for income instead of
  * showing a zero.
+ *
+ * D-228: the big figure is «باقي لك اليوم» = today's limit − spent today
+ * (selectors.todayAllowance), with the limit, spent today and spent this month
+ * labelled under it. The old big figure was safeToSpend().perDayMinor, which
+ * already had today's spending taken off, shown beside «صرفت اليوم».
  */
 export function TodayCard() {
   const st = useAppState();
   const { s, p, money, say, rtl } = useUi();
+  const k = richColors(p.dark);
   if (!isViewingCurrentMonth(st)) return null;
   const safe = safeToSpend(st);
   const week = weekPlan(st);
-  const r = recentSpending(st);
   if (!safe || !week) {
     if (st.history.length === 0 && st.incomes.length === 0) return null; // the setup card says it
     return (
@@ -35,31 +40,53 @@ export function TodayCard() {
       </RichCard>
     );
   }
+  const day = todayAllowance(st);
+  if (!day) return null;
   const weekday = s.weekdays[week.endsWeekday];
   const until = `${weekday} ${formatDayShort(week.ends, st.locale)}`;
   const used = week.limitMinor > 0 ? week.spentMinor / week.limitMinor : 0;
-  const over = week.leftMinor === 0 && week.spentMinor > 0;
+  const over = week.spentMinor > week.limitMinor || (week.leftMinor === 0 && week.spentMinor > 0);
+  const dayOver = day.remainingMinor < 0;
+  const big = dayOver ? -day.remainingMinor : day.remainingMinor;
+  const facts: { key: string; label: string; minor: number }[] = [
+    { key: 'limit', label: s.todayLimit, minor: day.allowanceMinor },
+    { key: 'spent', label: s.todaySpentLabel, minor: Math.max(0, day.spentTodayMinor) },
+    { key: 'month', label: s.monthSpentLabel, minor: day.monthSpentMinor },
+  ];
   return (
     <RichCard title={s.todayTitle} icon="calendar" testID="today.card" link={s.todayHow} onLink={() => router.push('/why')} linkID="today.why">
-      {/* D-226 hierarchy: the hero keeps the one big number; this is the second level (26), the week the third. */}
-      <View accessible accessibilityLabel={say(`${s.todayTitle}: ${money(safe.perDayMinor)}. ${r.todayMinor > 0 ? s.todaySpent(money(r.todayMinor)) : s.todayNothing}`)} style={{ gap: Space.xxs }}>
-        <AnimatedAmount minor={safe.perDayMinor} variant="headline" testID="today.amount" style={{ fontFamily: Fonts.bold, fontSize: 26, lineHeight: 36, textAlign: rtl ? 'right' : 'left' }} />
-        <T variant="small" color={p.onSurfaceMuted}>
-          {r.todayMinor > 0 ? s.todaySpent(money(r.todayMinor)) : s.todayNothing}
+      {/* D-228: every figure carries its own label — left today (big), then the day's limit, spent today and spent this month. */}
+      <View accessible accessibilityLabel={say(`${dayOver ? s.todayOverBy : s.todayLeft}: ${money(big)}. ${facts.map((f) => `${f.label}: ${money(f.minor)}`).join(s.listSep)}`)} style={{ gap: Space.xxs }}>
+        <T variant="small" color={dayOver ? p.negative : p.onSurfaceMuted} testID="today.amountLabel">
+          {dayOver ? s.todayOverBy : s.todayLeft}
         </T>
+        <AnimatedAmount minor={big} variant="headline" testID="today.amount" color={dayOver ? p.negative : undefined} style={{ fontFamily: Fonts.bold, fontSize: 26, lineHeight: 36, textAlign: rtl ? 'right' : 'left' }} />
       </View>
+      <Row gap={Space.xs} style={{ alignItems: 'stretch' }}>
+        {facts.map((f) => (
+          <View key={f.key} testID={`today.${f.key}`} style={{ flex: 1, minWidth: 0, backgroundColor: k.rowPill, borderRadius: 12, paddingVertical: Space.sm, paddingHorizontal: Space.sm, gap: Space.xxs }}>
+            <T variant="small" numberOfLines={2} color={p.onSurfaceMuted} style={{ fontSize: 12, lineHeight: 16 }}>
+              {f.label}
+            </T>
+            <T variant="small" numberOfLines={1} fit style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+              {money(f.minor)}
+            </T>
+          </View>
+        ))}
+      </Row>
       <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: p.outline, paddingTop: Space.md, gap: Space.xs }}>
         <Row style={{ justifyContent: 'space-between', gap: Space.md }} testID="today.week">
           <T variant="label" color={p.onSurfaceMuted} style={{ flexShrink: 1 }}>
             {s.weekLeftUntil(until)}
           </T>
-          <T variant="label" style={{ fontFamily: Fonts.bold }} testID="today.weekLeft">
+          <T variant="label" style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }} testID="today.weekLeft">
             {money(week.leftMinor)}
           </T>
         </Row>
-        <ProgressBar value={used} height={6} tone={over ? 'danger' : used >= 0.8 ? 'caution' : 'progress'} label={s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))} />
+        <ProgressBar value={Math.min(1, used)} height={6} tone={over ? 'danger' : used >= 0.8 ? 'caution' : 'progress'} label={s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))} />
         <T variant="small" color={over ? p.negative : p.onSurfaceMuted} testID="today.weekSpent">
-          {over ? s.weekOver : s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))}
+          {s.weekSpentOf(money(week.spentMinor), money(week.limitMinor))}
+          {over ? `\n${s.weekOver}` : ''}
         </T>
       </View>
     </RichCard>

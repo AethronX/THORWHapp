@@ -9,13 +9,18 @@ import { addDays, Day, dayKey, dayToDate } from '../core/dates';
  * is the safe daily amount times the days from today to the week's end, today
  * included, never past the money cycle's end. The week's limit is that plus
  * what was already spent since the week began.
+ *
+ * D-228: `perDayMinor` is today's allowance as it stood when the day began
+ * (before today's own spending), so the week's limit does not move while the
+ * day goes on: limit = allowance × days + spent before today; left = limit −
+ * spent (today included).
  */
 export interface WeekPlan {
   /** What can still be spent from today to the end of the week. */
   readonly leftMinor: number;
   /** Spent from the week's first day up to today (refunds lower it). */
   readonly spentMinor: number;
-  /** The week's limit: left + spent. */
+  /** The week's limit: allowance × days + spent before today (≥ left + spent; equal unless over). */
   readonly limitMinor: number;
   /** Days counted in `leftMinor` (today included). */
   readonly days: number;
@@ -55,13 +60,16 @@ export function weekPlan(args: {
   const days = Math.max(1, Math.min(toEnd + 1, args.cycleDaysLeft));
   const start = dayKey(addDays(args.today, toEnd - 6));
   const todayKey = dayKey(args.today);
-  let spent = 0;
+  let before = 0;
+  let today = 0;
   for (const e of args.expenses) {
     const k = dayKey(e.date);
-    if (k >= start && k <= todayKey) spent += e.amountMinor;
+    if (k >= start && k < todayKey) before += e.amountMinor;
+    else if (k === todayKey) today += e.amountMinor;
   }
-  const spentMinor = Math.max(0, spent);
-  const leftMinor = Math.max(0, args.perDayMinor) * days;
+  const spentMinor = Math.max(0, before + today);
+  const limitMinor = Math.max(0, args.perDayMinor) * days + Math.max(0, before);
+  const leftMinor = Math.max(0, limitMinor - spentMinor);
   const ends = addDays(args.today, days - 1);
-  return { leftMinor, spentMinor, limitMinor: leftMinor + spentMinor, days, ends, endsWeekday: dayToDate(ends).getDay() };
+  return { leftMinor, spentMinor, limitMinor, days, ends, endsWeekday: dayToDate(ends).getDay() };
 }

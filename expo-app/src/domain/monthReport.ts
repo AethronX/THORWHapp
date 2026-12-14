@@ -124,3 +124,25 @@ export function budgetSanity(limitMinor: number, incomeMinor: number, exponent: 
   if (incomeMinor > 0) return limitMinor > incomeMinor ? 'overIncome' : 'ok';
   return limitMinor >= HUGE_LIMIT_UNITS * 10 ** exponent ? 'huge' : 'ok';
 }
+
+/**
+ * D-228: shares in tenths of a percent that always add up to exactly 100.0 (largest remainder):
+ * each part gets its floor, and the tenths left over go to the parts with the biggest remainders
+ * (ties: the bigger part first, then the earlier one). Zero or negative parts get 0.
+ */
+export function sharesTenths(values: readonly number[]): number[] {
+  const parts = values.map((v) => Math.max(0, v));
+  const total = parts.reduce((a, v) => a + v, 0);
+  if (total <= 0) return parts.map(() => 0);
+  const exact = parts.map((v) => (v * 1000) / total);
+  const out = exact.map((x) => Math.floor(x));
+  let left = 1000 - out.reduce((a, v) => a + v, 0);
+  const order = exact.map((_x, i) => i).sort((a, b) => exact[b] - out[b] - (exact[a] - out[a]) || parts[b] - parts[a] || a - b);
+  for (const i of order) {
+    if (left <= 0) break;
+    if (parts[i] === 0) continue;
+    out[i] += 1;
+    left -= 1;
+  }
+  return out;
+}

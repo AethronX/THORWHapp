@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { isViewingCurrentMonth, spends, upcoming } from '../../state/selectors';
 import { useAppState, useUi } from '../../ui/AppContext';
 import { Card, Icon, Row, T } from '../../ui/components';
-import { categoryLabel, formatPercent } from '../../ui/format';
-import { IconSize, MIN_TAP } from '../../ui/theme';
+import { bidiIsolate, categoryLabel, formatDayShort, formatPercent } from '../../ui/format';
+import { Fonts, IconSize, MIN_TAP, Space } from '../../ui/theme';
 
 /*
  * Home answers four questions, in this order (D-129):
@@ -52,14 +52,41 @@ export function Attention() {
           : null;
   if (!item) return null;
   const color = item.tone === 'danger' ? p.negative : item.tone === 'caution' ? p.warning : p.primary;
+  // D-228: a loan instalment shows the loan's own figures — only those it really has, nothing made up.
+  const dueItem = due.find((x) => x.key === item.key);
+  const debt = dueItem?.kind === 'debt' ? st.debts.find((d) => `debt:${d.id}` === dueItem.key) : undefined;
+  const facts: { key: string; label: string; value: string; strong?: boolean }[] =
+    debt && dueItem
+      ? [
+          ...(debt.remainingMinor > 0 ? [{ key: 'left', label: s.loanLeft, value: money(debt.remainingMinor), strong: true }] : []),
+          ...(dueItem.amountMinor > 0 ? [{ key: 'next', label: s.loanNext, value: money(dueItem.amountMinor) }] : []),
+          { key: 'due', label: s.loanDue, value: `${formatDayShort(dueItem.day, st.locale)} · ${dueItem.inDays === 0 ? s.loanToday : dueItem.inDays === 1 ? s.loanTomorrow : s.loanInDays(dueItem.inDays)}` },
+        ]
+      : [];
   return (
-    <Pressable testID="home.attention" accessibilityRole="button" accessibilityLabel={say(`${s.homeAttention}${s.listSep}${item.text}`)} onPress={() => router.push(item.to)}>
+    <Pressable testID="home.attention" accessibilityRole="button" accessibilityLabel={say(`${s.homeAttention}${s.listSep}${debt ? [debt.name, ...facts.map((f) => `${f.label}: ${f.value}`)].join(s.listSep) : item.text}`)} onPress={() => router.push(item.to)}>
       <Card style={{ minHeight: MIN_TAP }}>
         <Row style={{ alignItems: 'flex-start' }}>
           <Icon name={item.tone === 'info' ? 'calendar' : 'warning'} size={IconSize.lg} color={color} />
-          <T style={{ flex: 1 }} testID={`home.attention.${item.key}`}>
-            {item.text}
-          </T>
+          {debt ? (
+            <View style={{ flex: 1, gap: Space.xs }} testID={`home.attention.${item.key}`}>
+              <T style={{ fontFamily: Fonts.bold }}>{bidiIsolate(debt.name)}</T>
+              {facts.map((f) => (
+                <Row key={f.key} style={{ justifyContent: 'space-between', gap: Space.md }} testID={`home.loan.${f.key}`}>
+                  <T variant="small" color={p.onSurfaceMuted}>
+                    {f.label}
+                  </T>
+                  <T variant="small" color={f.key === 'due' ? color : undefined} style={{ fontFamily: f.strong || f.key === 'next' ? Fonts.bold : undefined, fontVariant: ['tabular-nums'] }}>
+                    {f.value}
+                  </T>
+                </Row>
+              ))}
+            </View>
+          ) : (
+            <T style={{ flex: 1 }} testID={`home.attention.${item.key}`}>
+              {item.text}
+            </T>
+          )}
           <Icon name="forward" weight="regular" size={IconSize.md} color={p.onSurfaceMuted} />
         </Row>
       </Card>

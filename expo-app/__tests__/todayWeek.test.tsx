@@ -76,6 +76,23 @@ test('Home: what can be spent today, and the week until Saturday', async () => {
   expect(screen.getByTestId('today.weekLeft')).toBeTruthy();
   // The week began Sunday 18th, so both expenses count: 12 + 3 = 15.000.
   expect(text('today.weekSpent')).toContain('15.000');
+  // D-228: every figure has its label. 500 income, 3 spent before today, 12 days left (20th → 31st):
+  // today's limit = (500 − 3) / 12 = 41.416; spent today 12; left today 29.416; spent this month 15.
+  const within = (id: string) => {
+    const flat = (n: unknown): string => (typeof n === 'string' ? n : Array.isArray(n) ? n.map(flat).join('') : n && typeof n === 'object' && 'props' in n ? flat((n as { props: { children?: unknown } }).props.children) : '');
+    return flat(screen.getByTestId(id).props.children);
+  };
+  expect(text('today.amountLabel')).toBe(ar.todayLeft);
+  expect(screen.getByTestId('today.amount')).toBeTruthy();
+  expect(within('today.limit')).toContain(ar.todayLimit);
+  expect(within('today.limit')).toContain('41.416');
+  expect(within('today.spent')).toContain(ar.todaySpentLabel);
+  expect(within('today.spent')).toContain('12.000');
+  expect(within('today.month')).toContain(ar.monthSpentLabel);
+  expect(within('today.month')).toContain('15.000');
+  // The week (Tue 20th → Sat 24th, 5 days): limit 41.416 × 5 + 3 spent on Sunday = 210.080; left 195.080.
+  expect(text('today.weekSpent')).toContain('210.080');
+  expect(text('today.weekLeft')).toContain('195.080');
   expect(screen.getByText(new RegExp(`${ar.weekdays[6]}`))).toBeTruthy();
   press('today.why');
   await screen.findByTestId('why');

@@ -23,7 +23,7 @@ describe('D-226 week plan', () => {
     expect(weekStartOf(d(2026, 12, 16), SAT_SUN)).toEqual(d(2026, 12, 14));
   });
 
-  it('left = per day × days to the week end, today included; spent counts this week only', () => {
+  it('limit = day limit × days to the week end + spent before today; left = limit − spent', () => {
     const expenses = [
       { date: d(2026, 12, 12), amountMinor: 9000 }, // Saturday, last week
       { date: d(2026, 12, 13), amountMinor: 2000 },
@@ -33,9 +33,10 @@ describe('D-226 week plan', () => {
     ];
     const w = weekPlan({ today: d(2026, 12, 16), perDayMinor: 3000, cycleDaysLeft: 16, weekend: FRI_SAT, expenses });
     expect(w.days).toBe(4); // Wed, Thu, Fri, Sat
-    expect(w.leftMinor).toBe(12000);
+    // Limit: 3.000 × 4 days + 2.000 spent on Sunday = 14.000; spent 2.000 + (1.500 − 0.500) today = 3.000.
+    expect(w.limitMinor).toBe(14000);
     expect(w.spentMinor).toBe(3000);
-    expect(w.limitMinor).toBe(15000);
+    expect(w.leftMinor).toBe(11000);
     expect(w.ends).toEqual(d(2026, 12, 19));
     expect(w.endsWeekday).toBe(6);
   });

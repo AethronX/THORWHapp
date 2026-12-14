@@ -75,22 +75,26 @@ describe('the safe daily amount never promises money that is not there', () => {
 describe('the week plan holds for every day, weekend and history', () => {
   const weekend = fc.constantFrom([5, 6], [6, 0], [5], [0], [4, 5]);
   const history = fc.array(fc.record({ offset: fc.integer({ min: -20, max: 5 }), amountMinor: fc.integer({ min: -5000, max: 50000 }) }), { maxLength: 60 });
-  it('limit = left + spent; days fit the week and the cycle; the week starts the day after the weekend ends', () => {
+  it('left = limit − spent; days fit the week and the cycle; the week starts the day after the weekend ends', () => {
     fc.assert(
       fc.property(day, weekend, fc.integer({ min: 0, max: 100000 }), fc.integer({ min: 1, max: 31 }), history, (today, wk, perDay, cycleLeft, hist) => {
         const expenses = hist.map((h) => ({ date: addDays(today, h.offset), amountMinor: h.amountMinor }));
         const w = weekPlan({ today, perDayMinor: perDay, cycleDaysLeft: cycleLeft, weekend: wk, expenses });
-        expect(w.limitMinor).toBe(w.leftMinor + w.spentMinor);
+        // D-228: left = limit − spent, never below zero; the limit does not move with today's spending.
+        expect(w.leftMinor).toBe(Math.max(0, w.limitMinor - w.spentMinor));
         expect(w.days).toBeGreaterThanOrEqual(1);
         expect(w.days).toBeLessThanOrEqual(Math.min(7, cycleLeft));
         expect(w.spentMinor).toBeGreaterThanOrEqual(0);
-        expect(w.leftMinor).toBe(perDay * w.days);
         const start = weekStartOf(today, wk);
         expect(dayKey(start) <= dayKey(today)).toBe(true);
         expect(dayToDate(start).getDay()).toBe((weekEndDay(wk) + 1) % 7);
         // Nothing dated after today, or before the week began, is counted.
         const counted = expenses.filter((e) => dayKey(e.date) >= dayKey(start) && dayKey(e.date) <= dayKey(today)).reduce((a, e) => a + e.amountMinor, 0);
         expect(w.spentMinor).toBe(Math.max(0, counted));
+        const before = expenses.filter((e) => dayKey(e.date) >= dayKey(start) && dayKey(e.date) < dayKey(today)).reduce((a, e) => a + e.amountMinor, 0);
+        expect(w.limitMinor).toBe(perDay * w.days + Math.max(0, before));
+        // With nothing spent today, what is left is exactly the day's limit times the days.
+        if (counted === before && before >= 0) expect(w.leftMinor).toBe(perDay * w.days);
       }),
       RUNS,
     );

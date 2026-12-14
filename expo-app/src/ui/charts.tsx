@@ -57,8 +57,11 @@ export function Donut({
   caption,
   amount,
   testID,
+  flat = false,
 }: {
   slices: { value: number; color: string }[];
+  /** D-228: plain segments — no tube light, square ends, thin gaps — so each slice shows its own colour at its true share. */
+  flat?: boolean;
   size?: number;
   thickness?: number;
   /** Full text description for screen readers. */
@@ -75,8 +78,8 @@ export function Donut({
   const c = 2 * Math.PI * r;
   const mid = size / 2;
   const parts = slices.filter((x) => x.value > 0);
-  const gap = parts.length > 1 ? Math.max(4, t * 0.42) : 0;
-  const lengths = parts.length > 1 ? ringLengths(parts.map((x) => x.value), c, t + gap) : parts.map(() => c);
+  const gap = parts.length > 1 ? (flat ? 2 : Math.max(4, t * 0.42)) : 0;
+  const lengths = parts.length > 1 ? ringLengths(parts.map((x) => x.value), c, flat ? gap + 3 : t + gap) : parts.map(() => c);
   // One id per ring so two rings on a screen never share a gradient.
   const id = `tube${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const inner = (r - t / 2) / mid;
@@ -85,8 +88,9 @@ export function Donut({
   const arcs = parts.map((x, i) => {
     const start = lengths.slice(0, i).reduce((a, l) => a + l, 0);
     // Round caps add t/2 at each end, so the dash is shorter by t (plus the gap); a tiny one is a bead.
-    const dash = whole ? c : Math.max(0.1, lengths[i] - gap - t);
-    const offset = whole ? 0 : start + gap / 2 + t / 2;
+    const cap = flat ? 0 : t;
+    const dash = whole ? c : Math.max(0.1, lengths[i] - gap - cap);
+    const offset = whole ? 0 : start + gap / 2 + cap / 2;
     return { key: i, color: x.color, dash, offset };
   });
   const ring = (stroke: string, key: string) =>
@@ -101,7 +105,7 @@ export function Donut({
         fill="none"
         strokeDasharray={`${a.dash} ${c - a.dash}`}
         strokeDashoffset={-a.offset}
-        strokeLinecap={whole ? 'butt' : 'round'}
+        strokeLinecap={whole || flat ? 'butt' : 'round'}
       />
     ));
   return (
@@ -131,8 +135,8 @@ export function Donut({
           <G rotation={-90} origin={`${mid}, ${mid}`}>
             {parts.length === 0 ? <Circle cx={mid} cy={mid} r={r} stroke={p.surfaceMuted} strokeWidth={t} fill="none" /> : null}
             {ring('own', 'c')}
-            {ring(`url(#${id}a)`, 'a')}
-            {ring(`url(#${id}b)`, 'b')}
+            {flat ? null : ring(`url(#${id}a)`, 'a')}
+            {flat ? null : ring(`url(#${id}b)`, 'b')}
           </G>
         </Svg>
       </Animated.View>

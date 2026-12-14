@@ -16,7 +16,7 @@ import type { Leak } from '../domain/moneyMachine';
 import type { RecurringPayment } from '../domain/smart';
 import type { AppState } from './appController';
 import type { BudgetOutlook, GoalEta } from '../domain/forecast';
-import { availableTotal, budgetOutlooks, expenseTotal, goalEtaOf, isViewingCurrentMonth, moneyMachine, monthEndForecast, recentSpending, recurring, safeToSpend, spends, upcoming, type UpcomingPayment } from './selectors';
+import { availableTotal, budgetOutlooks, expenseTotal, goalEtaOf, isViewingCurrentMonth, moneyMachine, monthEndForecast, recurring, safeToSpend, spends, todayAllowance, upcoming, type UpcomingPayment } from './selectors';
 
 /** How far ahead «what's coming» looks (the same window as the home screen). */
 export const UPCOMING_DAYS = 10;
@@ -170,7 +170,9 @@ function answer(s: AppState, intent: Intent): Answer {
     case 'today': {
       const safe = safeToSpend(s);
       if (!safe) return { kind: 'needIncome' };
-      return { kind: 'today', perDayMinor: safe.perDayMinor, spentTodayMinor: recentSpending(s).todayMinor, daysLeft: safe.daysLeft, untilPayday: safe.untilPayday };
+      // D-228: the day's limit as it stood before today's spending, so «left» is not taken off twice.
+      const day = todayAllowance(s);
+      return { kind: 'today', perDayMinor: day?.allowanceMinor ?? safe.perDayMinor, spentTodayMinor: day?.spentTodayMinor ?? 0, daysLeft: safe.daysLeft, untilPayday: safe.untilPayday };
     }
 
     case 'top': {

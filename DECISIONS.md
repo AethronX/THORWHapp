@@ -2641,3 +2641,34 @@ The owner asked for "advanced languages and technologies". The stack is already 
 - **Stricter TypeScript:** `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`. 7 dead variables were removed.
   - Not turned on: `noUncheckedIndexedAccess` (435 sites) and `exactOptionalPropertyTypes` (89). Each would be a large separate change.
 - **Not verified:** real-device speed. The benchmark ran in Node, not on a phone.
+
+## D-228 — Home polish: every figure labelled, every sum checked
+
+Refinement of the Home screen only. Identity, cards, order and navigation are unchanged.
+
+1. **Empty area at the end (investigated, no app change).** It came from the screenshot: the 2700 pt viewport was taller than the 2160 pt content. On a real 390×844 screen the scroll ends with the last card 16 pt above the bottom. The ScrollView has no `flexGrow`, and its bottom padding is `Nav.clearance(inset)`, so the floating bar never covers a card. A test (`homePolish.test.tsx`) checks this.
+2. **Daily card (verified defect fixed).** The big figure was `safeToSpend().perDayMinor`, which already has today's spending taken off and spread over the remaining days. It was shown next to «صرفت اليوم» as if it were the day's limit.
+   - New selector: `todayAllowance` (`allowance` = the day's limit before today's spending; `spentToday`; `remaining` = allowance − spentToday; `monthSpent`).
+   - The card shows:
+     - «باقي لك اليوم» as the big figure, or «زدت على حد اليوم بـ» in red when over;
+     - three labelled tiles: «حد اليوم», «صرفت اليوم», «صرفت هالشهر»;
+     - the week line: «صرفت X من حد الأسبوع Y».
+   - `weekPlan` now takes the allowance. limit = allowance × days + spent earlier this week; left = max(0, limit − spent). This keeps the week limit from shifting while the day goes on.
+   - Ask «كم أقدر أصرف اليوم؟» uses the same figures, so today's spending is not taken off twice.
+3. **Monthly summary.**
+   - The order stays Income → Expenses → Net saved. Net = income − expenses; transfers are not part of either (tested both with and without a transfer).
+   - The change line is coloured by what it means: spending down = green, income down = red. Before, a fall in spending showed in red.
+   - A month in deficit shows its minus instead of 0, with «صرفت أكثر من دخلك».
+   - Every tile keeps two lines («لا مقارنة بعد» when there is nothing to compare with).
+4. **Categories.**
+   - One list feeds the ring, the rows and the screen-reader label (which now includes the total).
+   - Shares use the largest remainder (`sharesTenths`) and always add up to 100.0%. The old floor gave 99.8%.
+   - The ring is flat (`Donut flat`): no tube light and no round caps, so each slice shows the same colour as its dot, at its true share.
+   - Amounts sit in one column; long names wrap instead of being cut off.
+5. **Accounts.**
+   - An owed balance (card) shows a red figure with «عليك» under it and a rose icon circle.
+   - Icon circles are 44 like the recent operations.
+   - The card is counted once in net worth (`netWorth` test).
+6. **Loan.** The attention card for an instalment shows the loan's name, «المتبقي من القرض», «القسط الجاي» and «موعده». Each comes from the saved loan, and a figure that doesn't exist is not shown.
+7. **Tests:** `homePolish.test.tsx` (9), plus updates to `weekPlan`, `fcProperties`, `todayWeek` and `ask`. 89 suites / 1113 tests pass. tsc and lint are clean, and the Android export succeeded.
+8. **Before and after:** `docs/screens/d228/` (ar light, ar dark, en; 3×; height = the content's height).

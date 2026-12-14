@@ -508,10 +508,44 @@ export function notifyFacts(s: AppState, now: Date): NotifyFacts {
 // -- D-226: today, the week, setup and quick stats ---------------------------------
 
 /** The week's share of the safe daily amount (domain/weekPlan.ts); null when there is no safe amount. */
-function weekPlanRaw(s: AppState): WeekPlan | null {
+/**
+ * D-228: the day's four figures, each with one meaning.
+ * - allowanceMinor: what today may take, worked out as the day began (today's
+ *   own spending not yet taken off) — «حد اليوم».
+ * - spentTodayMinor: spent today (refunds lower it).
+ * - remainingMinor: allowance − spent today; negative = over today's limit.
+ * - monthSpentMinor: spent this month (the cycle) so far, today included.
+ * `safeToSpend().perDayMinor` already has today's spending taken off and spread
+ * over the days left, so it must never be shown next to «صرفت اليوم» as if it
+ * were the day's limit.
+ */
+export interface TodayAllowance {
+  readonly allowanceMinor: number;
+  readonly spentTodayMinor: number;
+  readonly remainingMinor: number;
+  readonly monthSpentMinor: number;
+}
+
+function todayAllowanceRaw(s: AppState): TodayAllowance | null {
   const safe = safeToSpend(s);
   if (!safe) return null;
-  return planWeek({ today: s.today, perDayMinor: safe.perDayMinor, cycleDaysLeft: safe.daysLeft, weekend: weekendDays(s.country, s.currency.code), expenses: s.history });
+  const todayKey = dayKey(s.today);
+  const spentTodayMinor = s.expenses.reduce((a, e) => (dayKey(e.date) === todayKey ? a + e.amountMinor : a), 0);
+  const allowanceMinor = safeToSpendPerDay({
+    incomeMinor: safe.availableMinor,
+    spentMinor: safe.spentMinor - spentTodayMinor,
+    plannedSavingMinor: safe.plannedSavingMinor,
+    daysLeft: safe.daysLeft,
+    reservedMinor: safe.reservedMinor,
+  });
+  return { allowanceMinor, spentTodayMinor, remainingMinor: allowanceMinor - spentTodayMinor, monthSpentMinor: safe.spentMinor };
+}
+
+function weekPlanRaw(s: AppState): WeekPlan | null {
+  const a = todayAllowance(s);
+  const safe = safeToSpend(s);
+  if (!a || !safe) return null;
+  return planWeek({ today: s.today, perDayMinor: a.allowanceMinor, cycleDaysLeft: safe.daysLeft, weekend: weekendDays(s.country, s.currency.code), expenses: s.history });
 }
 
 export type SetupStepKey = 'income' | 'expense' | 'budget' | 'account';
@@ -569,6 +603,7 @@ export const recentSpending = memoState(recentSpendingRaw);
 export const lastSevenDays = memoState(lastSevenDaysRaw);
 export const dueToRecord = memoState(dueToRecordRaw);
 export const budgetOutlooks = memoState(budgetOutlooksRaw);
+export const todayAllowance = memoState(todayAllowanceRaw);
 export const weekPlan = memoState(weekPlanRaw);
 export const setupSteps = memoState(setupStepsRaw);
 export const monthSpendStats = memoState(monthSpendStatsRaw);
