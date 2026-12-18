@@ -56,7 +56,7 @@ export default function More() {
       </Panel>
       <SectionLabel title={s.profTools} testID="more.group.tools" />
       <Panel kind="list">
-        <NavRow icon="sparkle" label={s.autoTitle} hint={s.autoMoreHint} quiet onPress={go('/auto')} testID="more.auto" />
+        <NavRow icon="quick" label={s.autoTitle} hint={s.autoMoreHint} quiet onPress={go('/auto')} testID="more.auto" />
         <NavRow icon="message" label={s.askTitle} onPress={go('/ask')} testID="more.ask" />
         <NavRow icon="catOther" label={s.categories} hint={s.categoriesMoreHint} quiet onPress={go('/categories')} testID="more.categories" />
       </Panel>

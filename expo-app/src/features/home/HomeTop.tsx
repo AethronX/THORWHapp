@@ -63,7 +63,7 @@ export function HomeTop() {
         onPress={() => router.push('/auto')}
         style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: withAlpha(Fixed.white, 0.14) }}
       >
-        <Icon name="sparkle" size={IconSize.sm} weight="regular" color={p.onHero} />
+        <Icon name="quick" size={IconSize.sm} weight="regular" color={p.onHero} />
         <View style={{ position: 'absolute', top: -4, end: -4, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, backgroundColor: p.heroAccent, alignItems: 'center', justifyContent: 'center' }}>
           <T variant="small" color={Fixed.onGold} style={{ fontSize: 10, lineHeight: 14 }}>{String(waiting)}</T>
         </View>

@@ -184,7 +184,7 @@ export default function QuickAdd() {
         <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
           {suggestion && picked == null ? (
             <Row gap={Space.xs} testID="quick.suggestion">
-              <Icon name="sparkle" size={IconSize.sm} color={p.accentText} />
+              <Icon name="tip" size={IconSize.sm} color={p.accentText} />
               <T variant="small" color={p.accentText}>
                 {suggestion.source === 'history' ? s.suggestedHistory : s.suggestedKeyword}
               </T>

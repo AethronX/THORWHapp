@@ -306,7 +306,7 @@ export default function Settings() {
 
       <Card>
         <ToggleRow
-          icon="sparkle"
+          icon="ciPhone"
           label={s.haptics}
           hint={s.hapticsHint}
           value={st.haptics}
@@ -323,14 +323,14 @@ export default function Settings() {
       <Card>
         {PlusConfig.enabled && (
           <NavRow
-            icon="sparkle"
+            icon="trophy"
             label={s.plusTitle}
             onPress={() => router.push("/plus")}
             testID="settings.plus"
           />
         )}
         <NavRow
-          icon="smart"
+          icon="profile"
           label={s.yourPlan}
           onPress={() => router.push("/profile")}
           testID="settings.profile"

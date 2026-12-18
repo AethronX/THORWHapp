@@ -69,7 +69,7 @@ export default function Money() {
       {locked.length > 0 && (
         <Card testID="money.locked">
           <T variant="subtitle">{s.plusMoreLeaks(locked.length, money(locked.reduce((t, l) => t + l.annualMinor, 0)))}</T>
-          <Button kind="tonal" icon="sparkle" label={s.plusUnlock} onPress={() => router.push('/plus')} testID="money.unlock" />
+          <Button kind="tonal" icon="trophy" label={s.plusUnlock} onPress={() => router.push('/plus')} testID="money.unlock" />
         </Card>
       )}
     </Screen>

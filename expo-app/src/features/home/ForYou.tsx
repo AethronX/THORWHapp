@@ -126,7 +126,7 @@ export function ForYou() {
                   </T>
                 </View>
                 <Row gap={Space.xs}>
-                  <Icon name={r.reason === 'interest' ? 'sparkle' : r.reason === 'soon' ? 'calendar' : r.reason === 'big' ? 'coins' : 'trendUp'} size={IconSize.xs} weight="regular" color={tone} />
+                  <Icon name={r.reason === 'interest' ? 'tip' : r.reason === 'soon' ? 'calendar' : r.reason === 'big' ? 'coins' : 'trendUp'} size={IconSize.xs} weight="regular" color={tone} />
                   <View style={{ flex: 1 }}>
                     <T variant="small" color={r.urgent ? p.warning : p.textSubtle} testID={`home.foryou.${i}.why`}>
                       {s.feedWhy[r.reason]}
@@ -155,7 +155,7 @@ export function ForYou() {
       </ScrollView>
       {learned.length > 0 && (
         <Row gap={Space.xs}>
-          <Icon name="sparkle" size={IconSize.xs} color={p.primary} />
+          <Icon name="tip" size={IconSize.xs} color={p.primary} />
           <View style={{ flex: 1 }}>
             <T variant="small" muted testID="home.foryou.learned">
               {s.feedLearned(learned.map((x) => s.feedTopic[x.t]).join(s.listSep))}

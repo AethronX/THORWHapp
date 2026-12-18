@@ -237,7 +237,7 @@ export default function Ask() {
     <Screen testID="ask">
       <View style={{ gap: Space.sm }}>
         <Field label={s.askLabel} hint={s.askPlaceholder} value={text} onChangeText={setText} returnKeyType="send" onSubmitEditing={() => ask(text)} testID="ask.input" />
-        <Button label={s.askSend} icon="smart" disabled={!text.trim()} onPress={() => ask(text)} testID="ask.send" />
+        <Button label={s.askSend} icon="forward" disabled={!text.trim()} onPress={() => ask(text)} testID="ask.send" />
       </View>
       {log.map(({ q, a }, i) => {
         const v = show(a);

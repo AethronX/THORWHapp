@@ -73,7 +73,7 @@ function BackBar({ onBack }: { onBack: () => void }) {
 const INTRO_ACCENTS: [IconName, IconName, IconName][] = [
   ['coins', 'quick', 'catFood'],
   ['chartUp', 'health', 'calendar'],
-  ['target', 'shield', 'sparkle'],
+  ['target', 'shield', 'tip'],
 ];
 
 /**
@@ -328,7 +328,7 @@ function PlanReview({ profile, currency, incomeMinor, auto, onBack }: { profile:
       <Screen testID="plan.review">
         <View style={{ alignItems: 'center', gap: Space.md }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: p.accentContainer, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="smart" size={IconSize.feature} color={p.accentText} />
+            <Icon name="tip" size={IconSize.feature} color={p.accentText} />
           </View>
           <T variant="headline" center>
             {s.planTitle2}

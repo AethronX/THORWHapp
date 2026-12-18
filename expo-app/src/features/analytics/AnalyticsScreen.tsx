@@ -386,7 +386,7 @@ export default function Analytics() {
       {big && (
         <Card testID="analytics.unusual" style={{ backgroundColor: p.accentContainer, borderColor: p.accentContainer }}>
           <Row style={{ alignItems: 'flex-start' }}>
-            <Icon name="sparkle" color={p.accentText} />
+            <Icon name="tip" color={p.accentText} />
             <View style={{ flex: 1, gap: Space.xs }}>
               <T variant="label" color={p.accentText}>
                 {s.unusualTitle}

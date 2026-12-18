@@ -41,7 +41,7 @@ export function AskBar() {
         ...glass,
       }}
     >
-      <Icon name="sparkle" size={IconSize.lg} color={p.primary} />
+      <Icon name="search" size={IconSize.lg} color={p.primary} />
       <View style={{ flex: 1 }}>
         <T variant="label" color={p.primary}>
           {s.askTitle}

@@ -166,9 +166,13 @@ export function Delta({ up, fraction, good, note, testID }: { up: boolean; fract
   const c = toneColors(p.dark, good ? 'good' : 'bad', p.onSurfaceMuted);
   return (
     <Row gap={Space.sm} testID={testID} style={{ flexWrap: 'wrap' }}>
-      <T variant="label" color={c.ink} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
-        {`${up ? '▲' : '▼'} ${pct1(fraction)}`}
-      </T>
+      {/* D-241: a real icon from the one icon set, not a text glyph (▲▼ render differently per font). */}
+      <Row gap={Space.xxs}>
+        <Icon name={up ? 'arrowUp' : 'arrowDown'} size={IconSize.sm} color={c.ink} />
+        <T variant="label" color={c.ink} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+          {pct1(fraction)}
+        </T>
+      </Row>
       {note ? (
         <T variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>
           {note}

@@ -2773,3 +2773,13 @@ Owner program (10 phases). Done with tests: the home headline is now **available
 **Rejected**: homemade crypto; storing the key beside the file; deleting data on key loss; claiming encryption in Expo Go.
 
 **Remaining risks**: see RELEASE_READINESS_D239 (D-240 addendum). Not a production-ready claim.
+
+
+## D-241 — One icon language; consistency enforced by tests
+
+- Phosphor stays the single icon library (compared with Lucide and Material Symbols; see docs/ICON_SYSTEM.md). Only used paths ship.
+- Default weight is the outline; solid marks the selected tab; duotone only at 20 px and up; disabled dims to 38 %.
+- The ✦ sparkle is removed (it suggests AI). Icons re-mapped so unrelated rows no longer share a glyph.
+- `@expo/vector-icons` removed (unused).
+- New `visualConsistency` test: raw spacing/type/radius/duration numbers may only decrease (baseline in `__tests__/fixtures`).
+- Verified: tsc, ESLint (0 errors), Jest, web screenshots light/dark/AR/EN. Not verified: real devices.

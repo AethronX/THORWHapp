@@ -137,9 +137,9 @@ function withArabicDigits(c: ReactNode): ReactNode {
 }
 
 /** App icon (Phosphor duotone by default); mirrors directional icons in RTL. */
-export function Icon({ name, size = IconSize.xl, color, weight }: { name: IconName; size?: number; color?: string; weight?: 'duotone' | 'regular' }) {
+export function Icon({ name, size = IconSize.xl, color, weight, state }: { name: IconName; size?: number; color?: string; weight?: 'duotone' | 'regular' | 'solid'; state?: 'default' | 'disabled' }) {
   const { p, rtl } = useUi();
-  return <PhIcon name={name} size={size} color={color ?? p.onSurface} weight={weight} rtl={rtl} />;
+  return <PhIcon name={name} size={size} color={color ?? p.onSurface} weight={weight} state={state} rtl={rtl} />;
 }
 
 // -- layout -------------------------------------------------------------------

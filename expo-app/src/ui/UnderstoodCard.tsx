@@ -15,7 +15,7 @@ export function UnderstoodCard({ profile, testID = 'plan.understood' }: { profil
   return (
     <Card testID={testID} style={{ backgroundColor: p.primaryContainer }}>
       <Row style={{ alignItems: 'flex-start' }}>
-        <Icon name="smart" color={p.primary} />
+        <Icon name="tip" color={p.primary} />
         <View style={{ flex: 1, gap: Space.xs }}>
           <T variant="subtitle" color={p.onPrimaryContainer}>
             {s.understoodTitle(s.segName[seg])}
