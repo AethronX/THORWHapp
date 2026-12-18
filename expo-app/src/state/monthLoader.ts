@@ -18,6 +18,8 @@ import { parseProfile } from '../domain/profile';
 import { parseCarryOverrides, parseDismissed, parseSalaryPlan } from './settingsParse';
 import { clampCycleStart, cycleEndDay, cycleOf, cycleStartDay, paceDay } from '../core/cycle';
 import { parseRecurringPlans } from '../domain/recurringPlans';
+import { parseJamiyas } from '../domain/jamiya';
+import { parseGoldPrice } from '../domain/zakat';
 import { logNetWorth } from './autoPlans';
 import type { AppState } from './appState';
 
@@ -114,6 +116,8 @@ export async function readSettings(r: FinanceRepository): Promise<Partial<AppSta
     healthHistory: parseHealthHistory(s[SettingKeys.healthHistory]),
     pendingAuto: parsePending(s[SettingKeys.pendingAuto]),
     recurringPlans: parseRecurringPlans(s[SettingKeys.recurringPlans]),
+    jamiyas: parseJamiyas(s[SettingKeys.jamiyas]),
+    goldPrice: parseGoldPrice(s[SettingKeys.goldPrice]),
   };
   return patch;
 }

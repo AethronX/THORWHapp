@@ -16,7 +16,7 @@ import { Fonts, IconSize, MIN_TAP, Space } from '../../ui/theme';
  * Each part renders nothing when it has nothing real to say: no zeros, no empty cards.
  */
 
-type Attn = { key: string; text: string; tone: 'danger' | 'caution' | 'info'; to: '/budgets' | '/wealth' };
+type Attn = { key: string; text: string; tone: 'danger' | 'caution' | 'info'; to: '/budgets' | '/wealth' | '/jamiya' };
 
 /**
  * «يحتاج انتباهك»: the ONE thing most worth a look today, or nothing.
@@ -42,13 +42,13 @@ export function Attention() {
   const near = limited.find((r) => r.ratio >= 0.8);
   const soon = due.find((x) => x.inDays <= 3);
   const item: Attn | null = soon
-    ? { key: soon.key, text: dueText(soon), tone: 'caution', to: soon.kind === 'debt' ? '/wealth' : '/budgets' }
+    ? { key: soon.key, text: dueText(soon), tone: 'caution', to: soon.kind === 'debt' ? '/wealth' : soon.kind === 'jamiya' ? '/jamiya' : '/budgets' }
     : over
       ? { key: `over:${over.x.category.id}`, text: s.gOverBudgetTitle(categoryLabel(over.x.category, s), money(over.x.spentMinor - over.x.limitMinor)), tone: 'danger', to: '/budgets' }
       : near
         ? { key: `near:${near.x.category.id}`, text: s.homeAttnNear(categoryLabel(near.x.category, s), formatPercent(near.ratio)), tone: 'caution', to: '/budgets' }
         : due[0]
-          ? { key: due[0].key, text: dueText(due[0]), tone: 'info', to: due[0].kind === 'debt' ? '/wealth' : '/budgets' }
+          ? { key: due[0].key, text: dueText(due[0]), tone: 'info', to: due[0].kind === 'debt' ? '/wealth' : due[0].kind === 'jamiya' ? '/jamiya' : '/budgets' }
           : null;
   if (!item) return null;
   const color = item.tone === 'danger' ? p.negative : item.tone === 'caution' ? p.warning : p.primary;

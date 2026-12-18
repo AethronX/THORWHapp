@@ -2806,3 +2806,11 @@ removed, icon high/low marks) and motion tokens. Details: docs/ART_DIRECTION_202
 - `docs/SCREEN_LAYOUT_SPECS.md`: global system + per-screen hierarchy, grid, components, icons, responsive rules and the four states.
 - Responsive QA at 360/430 pt, RTL/LTR (`docs/screens/d244/responsive-qa.png`). Long figures in 360-pt tiles show «…» on the web preview only (RN Web cannot shrink text); phones shrink them — to confirm on a real 360-pt Android.
 - Verified: tsc, Jest 1253, Android export (1643 modules). Not verified: real devices.
+
+## D-245 — Gulf edge: «الجمعية» and «حاسبة الزكاة»
+
+Owner chose «التفوق الخليجي». Seasons (Ramadan/Eids funds, D-0xx) already existed; the two most Gulf-specific money habits did not.
+- **Jamʿiya** (`src/domain/jamiya.ts`, `src/features/gulf/JamiyaScreen.tsx`, route `/jamiya`): the user's rotating savings groups (≤ 6; 2–36 members). Per group: the pot and the month of the user's turn, where they stand today (the group holds X for them before the turn / X left to pay after), shares paid, the end month and the next share; early turn = interest-free loan, late turn = enforced saving. The next share joins «الالتزامات» (`upcoming`, kind `jamiya`) and, when due before payday, is held back from «تقدر تصرف» (`dueBeforePayday`) like an instalment. Stored as JSON in settings (`jamiyas`), so it is in every backup. Removing a tracker asks first and touches no expense or balance.
+- **Zakat** (`src/domain/zakat.ts`, `src/features/gulf/ZakatScreen.tsx`, route `/zakat`): 2.5 % of zakatable money (cash/bank, savings, gold kept as savings, investments, money owed to you − debts due) when it reaches the nisab = 85 g gold × the price the user types (offline; remembered with its day and its age shown). Lines start from the user's accounts and assets and are editable. Integer half-up. Says plainly: an estimate, not a fatwa; scholars differ on worn jewellery and deducting debts; ask a trusted authority (Oman: Ministry of Awqaf).
+- Entry points: «المزيد» rows. Tests: `gulfDomain.test.ts` (11), `gulfScreens.test.tsx` (3). Found and fixed a −0 position at the end of a group.
+- Verified: tsc, ESLint 0 errors, Jest 1267, Android export (1649 modules), web renders light/dark/EN/360 (`docs/screens/d245/`). Not verified: real devices.

@@ -145,6 +145,8 @@ function Root() {
           <Stack.Screen name="ask" options={{ title: s.askTitle }} />
           <Stack.Screen name="auto" options={{ title: s.autoTitle }} />
           <Stack.Screen name="commitments" options={{ title: s.commitTitle }} />
+          <Stack.Screen name="jamiya" options={{ title: s.jamTitle }} />
+          <Stack.Screen name="zakat" options={{ title: s.zakTitle }} />
           <Stack.Screen name="plus" options={{ ...modal, title: s.plusTitle }} />
           <Stack.Screen name="debt/[id]" options={{ ...modal, title: s.addDebt }} />
           <Stack.Screen name="transfer/[id]" options={{ ...modal, title: s.accEditTransfer }} />

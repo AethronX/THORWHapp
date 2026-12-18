@@ -16,6 +16,8 @@ import type { Asset, Category, Debt, Expense, IncomeEntry, SavingsGoal } from '.
 import { Profile } from '../domain/profile';
 import { type SalaryPlan } from './settingsParse';
 import { type RecurringPlan } from '../domain/recurringPlans';
+import { type Jamiya } from '../domain/jamiya';
+import { type GoldPrice } from '../domain/zakat';
 
 /** D-225: the state's shape and its empty starting value, out of the controller. */
 export type LoadStatus = 'loading' | 'ready' | 'error';
@@ -94,6 +96,10 @@ export interface AppState {
   readonly salaryPlan: SalaryPlan | null;
   readonly challenge: Challenge | null; // 7-day challenge with friends (D-200)
   readonly recurringPlans: RecurringPlan[];
+  /** D-245: rotating savings groups («الجمعيات»). */
+  readonly jamiyas: readonly Jamiya[];
+  /** D-245: the last gold price per gram typed for the zakat estimate. */
+  readonly goldPrice: GoldPrice | null;
   readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
@@ -157,6 +163,8 @@ export function initialState(today: Day): AppState {
   salaryPlan: null,
   challenge: null,
   recurringPlans: [],
+  jamiyas: [],
+  goldPrice: null,
   carryManual: false,
   profile: null,
   trend: [],

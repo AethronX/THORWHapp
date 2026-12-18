@@ -54,7 +54,7 @@ export function ForYou() {
   const go = (it: FeedItem) => {
     switch (it.kind) {
       case 'due':
-        return it.pay.kind === 'debt' ? router.push('/wealth') : router.navigate('/expenses');
+        return it.pay.kind === 'debt' ? router.push('/wealth') : it.pay.kind === 'jamiya' ? router.push('/jamiya') : router.navigate('/expenses');
       case 'runout':
         // The list, not the editor: the row shows the run-out line; one more tap edits.
         return router.push('/budgets');

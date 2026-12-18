@@ -20,6 +20,7 @@ import { hasSpendableAccount, spendableBalance } from '../domain/accounts';
 import { safeToSpendEngine } from '../domain/safeToSpendEngine';
 import { buildGuidance, Guidance, withoutDismissed } from '../domain/guidance';
 import { nextSeason, SeasonKey } from '../domain/seasons';
+import { jamiyaDue } from '../domain/jamiya';
 import { essentialMonthTotals, evaluatePrinciples, liquidSavings, PrincipleResult } from '../domain/principles';
 import { investReadiness } from '../domain/investing';
 import { freedom as findFreedom, Freedom } from '../domain/freedom';
@@ -399,7 +400,9 @@ export function upcomingPayments(s: AppState, withinDays = 10): { debt: AppState
 export function dueBeforePayday(s: AppState, daysLeft: number): { name: string; day: Day; amountMinor: number }[] {
   return upcomingPayments(s, Math.max(0, daysLeft - 1))
     .filter(({ debt, day }) => !(debt.lastPaidDay && debt.lastPaidDay.year === day.year && debt.lastPaidDay.month === day.month))
-    .map(({ debt, day }) => ({ name: debt.name, day, amountMinor: Math.min(debt.monthlyPaymentMinor, debt.remainingMinor) }));
+    .map(({ debt, day }) => ({ name: debt.name, day, amountMinor: Math.min(debt.monthlyPaymentMinor, debt.remainingMinor) }))
+    // D-245: a savings-group share due before payday is spoken for too.
+    .concat(jamiyaDue(s.jamiyas, s.today, Math.max(0, daysLeft - 1)).map(({ jamiya, day }) => ({ name: jamiya.name, day, amountMinor: jamiya.shareMinor })));
 }
 
 /** Money leaks (تسريبات المال): small repeats priced over a year. Current month only — it reads "the last 30 days". */
@@ -411,8 +414,8 @@ export function moneyMachine(s: AppState): MoneyMachine | null {
 // -- looking ahead (src/domain/forecast.ts, D-062) -------------------------------
 
 export interface UpcomingPayment {
-  /** 'debt': a recorded instalment with a due day. 'expected': read from the user's own repeats. */
-  kind: 'debt' | 'expected';
+  /** 'debt': a recorded instalment with a due day. 'expected': read from the user's own repeats. 'jamiya': a savings-group share (D-245). */
+  kind: 'debt' | 'expected' | 'jamiya';
   /** Stable key, e.g. "debt:3" or "rec:12:نتفليكس". */
   key: string;
   /** Debt name or the payment's note ('' → show the category). */
@@ -446,6 +449,10 @@ export function upcoming(s: AppState, withinDays = 10): UpcomingPayment[] {
     const inDays = Math.round((dayToDate(day).getTime() - dayToDate(s.today).getTime()) / 86400000);
     if (inDays < 0 || inDays > withinDays) continue;
     out.push({ kind: 'expected', key: `rec:${r.categoryId}:${r.label}`, name: r.label, categoryId: r.categoryId, amountMinor: r.amountMinor, day, inDays });
+  }
+  // D-245: the next share of each savings group («جمعية»).
+  for (const { jamiya, day, inDays } of jamiyaDue(s.jamiyas, s.today, withinDays)) {
+    out.push({ kind: 'jamiya', key: `jam:${jamiya.id}`, name: jamiya.name, categoryId: null, amountMinor: jamiya.shareMinor, day, inDays });
   }
   return out.sort((a, b) => a.inDays - b.inDays || b.amountMinor - a.amountMinor || a.key.localeCompare(b.key));
 }

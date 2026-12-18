@@ -42,7 +42,7 @@ export default function CommitmentsScreen() {
         <View style={{ flex: 1, gap: Space.xxs }}>
           <T variant="body">{x.name || (cat ? categoryLabel(cat, s) : s.commitBill)}</T>
           <T variant="small" muted>
-            {`${x.kind === 'debt' ? s.commitDebt : s.commitBill} · ${x.inDays === 0 ? s.commitToday : s.commitIn(x.inDays)} · ${formatDateNear(x.day, st.locale, st.today)}`}
+            {`${x.kind === 'debt' ? s.commitDebt : x.kind === 'jamiya' ? s.jamTitle : s.commitBill} · ${x.inDays === 0 ? s.commitToday : s.commitIn(x.inDays)} · ${formatDateNear(x.day, st.locale, st.today)}`}
           </T>
         </View>
         <T variant="label" color={x.inDays <= 2 ? p.warning : undefined}>

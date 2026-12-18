@@ -28,6 +28,7 @@ import type { Day as DayT } from '../core/dates';
 import { parseCarryOverrides, type SalaryPlan } from './settingsParse';
 import { clampCycleStart, cycleOf } from '../core/cycle';
 import { canAddPlan, firstApplied, type RecurringPlan } from '../domain/recurringPlans';
+import { JAMIYA_MAX, jamiyaProblem, serializeJamiyas, type Jamiya } from '../domain/jamiya';
 import { runRecurring, runSalary } from './autoPlans';
 import { initialState, type AppState, type Locale, type ThemeMode } from './appState';
 import { loadMonth, readSettings } from './monthLoader';
@@ -325,6 +326,35 @@ export class AppController {
   private async saveRecurring(recurringPlans: RecurringPlan[]) {
     await this.r.setSetting(SettingKeys.recurringPlans, JSON.stringify(recurringPlans));
     this.set({ recurringPlans });
+  }
+
+  /** D-245: add a rotating savings group, or replace one with the same id. Invalid input is refused. */
+  async saveJamiya(j: Omit<Jamiya, 'id'> & { id?: string }) {
+    const clean = { ...j, name: j.name.trim() };
+    if (jamiyaProblem(clean) !== null) throw new Error('invalid jamiya');
+    const list = [...this.state.jamiyas];
+    const i = clean.id ? list.findIndex((x) => x.id === clean.id) : -1;
+    if (i < 0 && list.length >= JAMIYA_MAX) throw new Error('too many');
+    const item: Jamiya = { ...clean, id: clean.id ?? `${this.clock().getTime()}-${list.length}` };
+    if (i >= 0) list[i] = item;
+    else list.push(item);
+    await this.r.setSetting(SettingKeys.jamiyas, serializeJamiyas(list));
+    this.set({ jamiyas: list });
+  }
+
+  /** D-245: stop tracking a group (asked for by the user, after a confirm). No expense or balance is touched. */
+  async removeJamiya(id: string) {
+    const list = this.state.jamiyas.filter((x) => x.id !== id);
+    await this.r.setSetting(SettingKeys.jamiyas, serializeJamiyas(list));
+    this.set({ jamiyas: list });
+  }
+
+  /** D-245: remember today's gold price per gram for the zakat estimate. */
+  async setGoldPrice(priceMinor: number) {
+    if (!Number.isInteger(priceMinor) || priceMinor <= 0) return;
+    const goldPrice = { priceMinor, day: dayFromDate(this.clock()) };
+    await this.r.setSetting(SettingKeys.goldPrice, JSON.stringify(goldPrice));
+    this.set({ goldPrice });
   }
 
   /** Set (minor) or clear (null → automatic) the carry-over that flows into `month` (D-153). */

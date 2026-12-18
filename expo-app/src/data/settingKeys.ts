@@ -45,6 +45,10 @@ export const SettingKeys = {
   lastBackup: 'last_backup',
   /** JSON RecurringPlan[] (domain/recurringPlans.ts): fixed monthly payments the app records by itself (D-173). */
   recurringPlans: 'recurring_plans',
+  /** JSON Jamiya[] (domain/jamiya.ts): the user's rotating savings groups (D-245). */
+  jamiyas: 'jamiyas',
+  /** JSON GoldPrice (domain/zakat.ts): the last gold price per gram the user typed, with its day (D-245). */
+  goldPrice: 'gold_price',
   /** 1..28: the day the financial month starts (salary day); default 1 = calendar month (D-176). */
   cycleStart: 'cycle_start',
   /** JSON NetWorthPoint[]: one net-worth figure per month, latest wins (D-179). */
