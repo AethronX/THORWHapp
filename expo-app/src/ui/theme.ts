@@ -410,6 +410,20 @@ export const Nav = {
 export const MIN_TAP = 48;
 
 /**
+ * D-244 component dimensions, on the 4-pt grid (a test enforces it). Every control height in the app comes from here:
+ * - control 48: primary/secondary buttons and text fields (= MIN_TAP).
+ * - controlSm 40: in-card buttons and filter chips (their hit area is padded to 48 by hitSlop where needed).
+ * - segment 36: the segmented control's thumb (3-pt track padding: a 42 track).
+ * - chipSm 32: read-only tags.
+ * - disc 40 / discSm 32: the round icon wells beside a figure or a row.
+ * - sheetHandle 40×4: the grab bar on a bottom sheet.
+ */
+export const Size = { control: MIN_TAP, controlSm: 40, segment: 36, chipSm: 32, disc: 40, discSm: 32, sheetHandleW: 40, sheetHandleH: 4 } as const;
+
+/** D-244 border widths: one hairline for panes and outlines, one strong stroke for a selected or focused control. */
+export const Border = { hairline: 1, strong: 2 } as const;
+
+/**
  * Icon sizes (D-076): one scale for the whole app, after Material 3 (18 / 20 /
  * 24 dp) and Apple's small / medium / large symbol scales. Screens never pass
  * a raw number (a test enforces it).

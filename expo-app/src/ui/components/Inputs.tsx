@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Platform, Switch, TextInput, TextInputProps, View } from 'react-native';
 import { useUi } from '../AppContext';
 import { glassLook, useReduceTransparency } from '../glass';
-import { Fonts, MIN_TAP, Radii, Space, Fixed } from '../theme';
+import { Fonts, Radii, Size, Space, Fixed } from '../theme';
 import { T } from './Text';
 import { Row } from './Layout';
 
@@ -26,7 +26,7 @@ export function Field({ label, error, hint, suffix, ltr, ...props }: TextInputPr
           borderRadius: Radii.md,
           backgroundColor: pane.backgroundColor,
           paddingHorizontal: Space.md,
-          minHeight: MIN_TAP,
+          minHeight: Size.control,
         }}
       >
         <TextInput

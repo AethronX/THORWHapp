@@ -6,7 +6,7 @@ import { haptic } from '../feedback';
 import { GlassFloatingActionButton, glassLook, liquidGlass, useReduceTransparency } from '../glass';
 import { PressScale, useReducedMotion } from '../motion';
 import { IconName } from '../icons';
-import { Fonts, IconSize, MIN_TAP, Motion, Radii, Space } from '../theme';
+import { Fonts, IconSize, MIN_TAP, Motion, Radii, Size, Space } from '../theme';
 import { Icon, T } from './Text';
 
 /** `outlined` is the glass button: a translucent pane with the glass hairline (D-231). */
@@ -81,7 +81,7 @@ export function Button({
   const small = size === 'sm';
   // A button with no background needs no barrel of padding around its label.
   const flat = kind === 'text' || kind === 'danger';
-  const height = small ? 40 : MIN_TAP;
+  const height = small ? Size.controlSm : Size.control;
   return (
     <Pressable
       testID={testID}

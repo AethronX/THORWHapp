@@ -6,7 +6,7 @@ import { AccessibilityInfo, Platform, StyleSheet, View, type StyleProp, type Vie
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useUi } from '../AppContext';
-import { glassTokens, type Palette, withAlpha } from '../theme';
+import { Border, glassTokens, type Palette, withAlpha } from '../theme';
 import { GLASS_RADIUS, GLASS_SHADOW, GLASS_LEVELS, paneAlpha, type GlassLevel } from './tokens';
 
 /*
@@ -73,7 +73,7 @@ export function glassLook(p: Palette, level: GlassLevel, solid = false): ViewSty
   const sh = spec.shadow === 'none' ? null : GLASS_SHADOW[spec.shadow];
   return {
     backgroundColor: withAlpha(level === 'bar' ? g.bar : g.pane, paneAlpha(level, p.dark, canBlur(level))),
-    borderWidth: 1,
+    borderWidth: Border.hairline,
     borderColor: withAlpha(g.edge, g.edgeAlpha),
     borderTopColor: withAlpha(g.rim, g.rimAlpha),
     // iOS draws the soft ambient shadow; Android elevation would shade through the translucent fill, so none there.

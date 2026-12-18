@@ -9,7 +9,7 @@ import { haptic } from './feedback';
 import { GlassScrim, GlassSurface, useGlassLook } from './glass';
 import { formatDate, formatMonth } from './format';
 import { PressScale, useReducedMotion } from './motion';
-import { IconSize, MIN_TAP, Radii, Space, withAlpha, Fixed } from './theme';
+import { IconSize, MIN_TAP, Radii, Size, Space, withAlpha, Fixed } from './theme';
 
 /** A one-tap date the sheet offers above the grid (e.g. «أمس»). */
 export interface DateShortcut {
@@ -215,7 +215,7 @@ export function CalendarSheet({
         >
           <SheetGlass />
           <View style={{ paddingTop: Space.sm, paddingHorizontal: Space.lg, paddingBottom: bottom, gap: Space.md }}>
-          <View accessible={false} style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: p.borderStrong, opacity: 0.5 }} />
+          <View accessible={false} style={{ alignSelf: 'center', width: Size.sheetHandleW, height: Size.sheetHandleH, borderRadius: Size.sheetHandleH / 2, backgroundColor: p.borderStrong, opacity: 0.5 }} />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             {arrow(-1, canPrev, prevIcon, `${id}.prev`, s.datePrevMonth)}

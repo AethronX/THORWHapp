@@ -2798,3 +2798,11 @@ removed, icon high/low marks) and motion tokens. Details: docs/ART_DIRECTION_202
 - **Lost database key.** `DbKeyMissingError` now sets `loadError: 'keyMissing'` and shows `KeyMissingScreen` (src/ui/recovery.tsx): records kept, «حاول مرة أخرى», or — after a confirm — «ابدأ من جديد واحتفظ بالملف المقفل»: the driver's new `setAside()` renames the file (and WAL/SHM) to `tharwati-locked-<ms>.db`; nothing is deleted. Tests: `__tests__/keyMissingRecovery.test.tsx` (3).
 - **Raw style numbers** baseline 135 → 131.
 - Verified: tsc, ESLint 0 errors, Jest 105 suites / 1249 tests, web render light/dark (`docs/screens/d243/`). Not verified: real devices; the key-missing path on a real SQLCipher build.
+
+## D-244 — Precision layout system (requirement 11)
+
+- New tokens `Size` (control 48, controlSm 40, segment 36, chipSm 32, disc 40/32, sheet handle 40×4) and `Border` (hairline 1, strong 2) in `theme.ts`; wired into Button, Chip, TextField, Segmented, the date sheet's handle and every glass pane's border. The segmented thumb moved 34 → 36 (onto the 4-pt grid).
+- `__tests__/layoutTokens.test.ts` (4): spacing and sizes on the 4-pt grid, controls ≥ 48, icon and radius scales ordered.
+- `docs/SCREEN_LAYOUT_SPECS.md`: global system + per-screen hierarchy, grid, components, icons, responsive rules and the four states.
+- Responsive QA at 360/430 pt, RTL/LTR (`docs/screens/d244/responsive-qa.png`). Long figures in 360-pt tiles show «…» on the web preview only (RN Web cannot shrink text); phones shrink them — to confirm on a real 360-pt Android.
+- Verified: tsc, Jest 1253, Android export (1643 modules). Not verified: real devices.

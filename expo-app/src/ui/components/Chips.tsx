@@ -16,10 +16,10 @@ import { useUi } from '../AppContext';
 import { haptic } from '../feedback';
 import { IconName } from '../icons';
 import { PressScale } from '../motion';
-import { IconSize, Radii, Space } from '../theme';
+import { Border, IconSize, Radii, Size, Space } from '../theme';
 import { Icon, T } from './Text';
 
-const HEIGHT = 40;
+const HEIGHT = Size.controlSm;
 const SLOP = { top: 4, bottom: 4, left: 2, right: 2 };
 
 export function Chip({ label, icon, selected, onPress, testID, accessibilityLabel }: { label: string; icon?: IconName; selected: boolean; onPress: () => void; testID?: string; accessibilityLabel?: string }) {
@@ -37,7 +37,7 @@ export function Chip({ label, icon, selected, onPress, testID, accessibilityLabe
         haptic.tick();
         onPress();
       }}
-      style={{ minHeight: HEIGHT, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: 1, borderColor: selected ? p.primary : p.outline, backgroundColor: selected ? p.primaryContainer : p.surface }}
+      style={{ minHeight: HEIGHT, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, borderWidth: Border.hairline, borderColor: selected ? p.primary : p.outline, backgroundColor: selected ? p.primaryContainer : p.surface }}
     >
       {mark && <Icon name={mark} size={IconSize.sm} color={selected ? p.onPrimaryContainer : p.onSurfaceMuted} />}
       <T variant="label" color={fg}>
@@ -58,7 +58,7 @@ export function ActionChip({ label, icon, onPress, testID }: { label: string; ic
         haptic.tick();
         onPress();
       }}
-      style={{ minHeight: HEIGHT - 8, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, backgroundColor: p.surfaceMuted }}
+      style={{ minHeight: Size.chipSm, flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, borderRadius: Radii.pill, backgroundColor: p.surfaceMuted }}
     >
       {icon && <Icon name={icon} size={IconSize.xs} color={p.primary} />}
       <T variant="small" color={p.primary}>

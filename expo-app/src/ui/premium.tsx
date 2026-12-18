@@ -15,7 +15,7 @@ import { Amount, AnimatedFigure } from './amount';
 import { Icon, Row, T } from './components';
 import type { IconName } from './icons';
 import { GlassCard, GlassNavigation } from './glass';
-import { Fin, Fonts, IconSize, Radii, richColors, Space } from './theme';
+import { Fin, Fonts, IconSize, Radii, richColors, Size, Space } from './theme';
 
 /** A share as «12.4%», cut (not rounded) to one decimal, isolated so it reads the same in Arabic. */
 export const pct1 = (x: number) => `‎${(Math.floor(Math.max(0, x) * 1000) / 10).toFixed(1)}%‎`;
@@ -147,7 +147,7 @@ export function RangeTabs<V extends string>({ value, options, onChange, testID }
             accessibilityState={{ selected: on }}
             onPress={() => onChange(v)}
             hitSlop={4}
-            style={{ flex: 1, minHeight: 34, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: on ? p.primary : 'transparent' }}
+            style={{ flex: 1, minHeight: Size.segment, alignItems: 'center', justifyContent: 'center', borderRadius: Radii.pill, backgroundColor: on ? p.primary : 'transparent' }}
           >
             <T variant="small" color={on ? p.onPrimary : p.onSurfaceMuted} numberOfLines={1} style={{ fontFamily: on ? Fonts.bold : Fonts.medium }}>
               {label}
