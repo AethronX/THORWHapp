@@ -57,29 +57,45 @@ export function InsightsReport({ st }: { st: AppState }) {
         </T>
       </Panel>
 
-      {/* D-226: three quick figures under the month's spending, full-width rows so long amounts never cut. */}
+      {/* D-242: the three quick figures as a Bento group — two equal tiles, then the biggest expense
+          full width with its category. One glance, same tile treatment; long amounts shrink, never cut. */}
       {stats && (
-        <Panel testID="analytics.stats">
-          {(
-            [
-              ['count', s.statsCount, String(stats.count), null],
-              ['perDay', s.statsPerDay, money(stats.perDayMinor), null],
-              ['biggest', s.statsBiggest, stats.biggest ? money(stats.biggest.amountMinor) : '—', stats.biggest ? name(stats.biggest.categoryId) : null],
-            ] as const
-          ).map(([k, label, value, sub], i) => (
-            <Row key={k} testID={`analytics.stats.${k}`} style={[{ justifyContent: 'space-between', gap: Space.md }, i > 0 ? sep : null]}>
+        <View testID="analytics.stats" style={{ gap: Space.sm }}>
+          <Row gap={Space.sm}>
+            {(
+              [
+                ['count', s.statsCount, String(stats.count)],
+                ['perDay', s.statsPerDay, money(stats.perDayMinor)],
+              ] as const
+            ).map(([k, label, value]) => (
+              <Panel key={k} testID={`analytics.stats.${k}`} style={{ flex: 1 }}>
+                <T variant="small" muted numberOfLines={1}>
+                  {label}
+                </T>
+                <T variant="title" numberOfLines={1} fit>
+                  {value}
+                </T>
+              </Panel>
+            ))}
+          </Row>
+          <Panel testID="analytics.stats.biggest">
+            <Row style={{ justifyContent: 'space-between', gap: Space.md }}>
               <View style={{ flex: 1, gap: Space.xxs }}>
-                <T muted>{label}</T>
-                {sub ? (
+                <T variant="small" muted>
+                  {s.statsBiggest}
+                </T>
+                {stats.biggest ? (
                   <T variant="small" muted numberOfLines={1}>
-                    {sub}
+                    {name(stats.biggest.categoryId)}
                   </T>
                 ) : null}
               </View>
-              <T variant="label">{value}</T>
+              <T variant="title" numberOfLines={1} fit>
+                {stats.biggest ? money(stats.biggest.amountMinor) : '—'}
+              </T>
             </Row>
-          ))}
-        </Panel>
+          </Panel>
+        </View>
       )}
 
       {cats.length > 0 && (

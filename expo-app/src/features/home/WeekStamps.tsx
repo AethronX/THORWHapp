@@ -17,7 +17,7 @@ import { runGuarded, T } from "../../ui/components";
 import { haptic } from "../../ui/feedback";
 import { useReducedMotion } from "../../ui/motion";
 import { FLAME, FlameGlyph } from "../../ui/Flame";
-import { dark, IconSize, Radii, Space } from "../../ui/theme";
+import { dark, IconSize, Motion, Radii, Space } from "../../ui/theme";
 
 const DOT = 28;
 const BADGE = 40;
@@ -49,7 +49,7 @@ export function WeekStamps() {
         Animated.sequence([
           Animated.timing(pop, {
             toValue: 1.3,
-            duration: 140,
+            duration: Motion.pop,
             useNativeDriver: true,
           }),
           Animated.spring(pop, {

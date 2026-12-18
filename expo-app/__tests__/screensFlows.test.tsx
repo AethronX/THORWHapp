@@ -1174,7 +1174,8 @@ describe('one fintech system (D-217)', () => {
     await waitFor(() => expect(selected()).toEqual(['months']));
     // Months: the last point is the running month, named so.
     expect(screen.getByTestId('analytics.trend.value').props.accessibilityLabel).toContain(ar.trendSoFar);
-    expect(screen.getByTestId('analytics.trend.legend')).toBeTruthy();
+    // D-242: labelled directly on the chart, no separate legend.
+    expect(screen.queryByTestId('analytics.trend.legend')).toBeNull();
   });
 
   test('budgets: the month-end forecast and the daily allowance sit under the summary', async () => {

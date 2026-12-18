@@ -1,5 +1,6 @@
 import { haptic } from './feedback';
 import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Motion } from './theme';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 
 /**
@@ -85,7 +86,7 @@ export function Reveal({ index = 0, children, style }: { index?: number; childre
       v.setValue(1);
       return;
     }
-    Animated.timing(v, { toValue: 1, duration: 320, delay: Math.min(index, 6) * 60, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: 1, duration: Motion.slow, delay: Math.min(index, 6) * Motion.stagger, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [reduced, index, v]);
   return (
     <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>

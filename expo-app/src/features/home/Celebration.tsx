@@ -7,7 +7,7 @@ import { TONE } from "../../ui/brandTone";
 import { haptic } from "../../ui/feedback";
 import { PhIcon } from "../../ui/icons";
 import { useReducedMotion } from "../../ui/motion";
-import { Fixed, Fonts, Radii, Space, withAlpha } from "../../ui/theme";
+import { Fixed, Fonts, Motion, Radii, Space, withAlpha } from "../../ui/theme";
 import { ShareCard } from "./ShareCard";
 
 const GOLD = Fixed.gold;
@@ -47,7 +47,7 @@ export function Celebration({
     if (reduced) return;
     Animated.timing(t, {
       toValue: 1,
-      duration: 700,
+      duration: Motion.celebrate,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();

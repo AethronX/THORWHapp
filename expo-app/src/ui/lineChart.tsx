@@ -12,10 +12,10 @@ import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop 
 
 import { useUi } from './AppContext';
 import { areaPath, axisTicks, nearestIndex, paddedDomain, placePoints, type Pt, smoothPath } from './chartPath';
-import { T } from './components';
+import { Icon, Row, T } from './components';
 import { haptic } from './feedback';
 import { usePulse } from './motion';
-import { Fin, Fonts, richColors, withAlpha } from './theme';
+import { Fin, Fonts, IconSize, richColors, Space, withAlpha } from './theme';
 
 const flip = (pts: Pt[], w: number, rtl: boolean): Pt[] => (rtl ? pts.map(([x, y]) => [w - x, y] as const) : pts);
 
@@ -213,16 +213,22 @@ export function TrendChart({
       {/* At rest: the high and the low, written at their points. */}
       {showMarks && pts[hi] && (
         <View pointerEvents="none" style={{ position: 'absolute', top: Math.max(0, pts[hi][1] - 22), left: clampX(pts[hi][0], 50), width: 100, alignItems: 'center' }}>
-          <T variant="small" color={p.onSurfaceMuted} numberOfLines={1} style={[label10, { fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }]}>
-            {`▲ ${format(values[hi])}`}
-          </T>
+          <Row gap={Space.xxs}>
+            <Icon name="arrowUp" size={IconSize.xs} color={p.onSurfaceMuted} />
+            <T variant="small" color={p.onSurfaceMuted} numberOfLines={1} style={[label10, { fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }]}>
+              {format(values[hi])}
+            </T>
+          </Row>
         </View>
       )}
       {showMarks && pts[lo] && (
         <View pointerEvents="none" style={{ position: 'absolute', top: Math.min(height - 14, pts[lo][1] + 9), left: clampX(pts[lo][0], 50), width: 100, alignItems: 'center' }}>
-          <T variant="small" color={p.onSurfaceMuted} numberOfLines={1} style={[label10, { fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }]}>
-            {`▼ ${format(values[lo])}`}
-          </T>
+          <Row gap={Space.xxs}>
+            <Icon name="arrowDown" size={IconSize.xs} color={p.onSurfaceMuted} />
+            <T variant="small" color={p.onSurfaceMuted} numberOfLines={1} style={[label10, { fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }]}>
+              {format(values[lo])}
+            </T>
+          </Row>
         </View>
       )}
       {/* Under the finger: the point's name above the crosshair. */}

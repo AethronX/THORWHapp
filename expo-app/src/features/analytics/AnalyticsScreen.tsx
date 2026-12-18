@@ -270,25 +270,7 @@ export default function Analytics() {
               axis={(v) => formatAxis(v, st.currency)}
               label={say(`${s.anTrend}, ${periodLabel(view)}: ${trendValues.map((v, j) => `${trendNames[j]} ${money(v)}`).join(s.listSep)}`)}
             />
-            {/* The legend: what the solid line and the dashed one are. */}
-            <Row gap={Space.lg} style={{ paddingHorizontal: Fin.pad, flexWrap: 'wrap' }} testID="analytics.trend.legend">
-              <Row gap={Space.xs}>
-                <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: p.primary }} />
-                <T variant="small">{s.expenses}</T>
-              </Row>
-              {trendRef && (
-                <Row gap={Space.xs}>
-                  <Row gap={2}>
-                    {[0, 1, 2].map((j) => (
-                      <View key={j} style={{ width: 4, height: 2, backgroundColor: p.onSurfaceMuted }} />
-                    ))}
-                  </Row>
-                  <T variant="small" muted>
-                    {trendRef.label}
-                  </T>
-                </Row>
-              )}
-            </Row>
+            {/* D-242 editorial charts: no legend. The card title names the line, and the average is labelled on the line itself. */}
             {view !== 'month' && trendValues.length < 2 ? (
               <T variant="small" muted center style={{ paddingHorizontal: Fin.pad }}>
                 {s.trendNeedsHistory}

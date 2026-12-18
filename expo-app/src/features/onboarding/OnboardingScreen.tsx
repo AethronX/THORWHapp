@@ -12,7 +12,7 @@ import { Toggle, Button, Card, Field, Icon, IconName, Row, runGuarded, Screen, T
 import { Quiz } from '../../ui/Quiz';
 import { UnderstoodCard } from '../../ui/UnderstoodCard';
 import { amountErrorText, currencyName, currencySymbol, formatMoney, formatPercent } from '../../ui/format';
-import { Elevation, IconSize, MIN_TAP, Radii, Space } from '../../ui/theme';
+import { Elevation, IconSize, MIN_TAP, Motion, Radii, Space } from '../../ui/theme';
 import { useReducedMotion } from '../../ui/motion';
 
 /**
@@ -93,8 +93,8 @@ function IntroArt({ icon, accents }: { icon: IconName; accents: [IconName, IconN
     Animated.spring(enter, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }).start();
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(drift, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(drift, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(drift, { toValue: 1, duration: Motion.ambient, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(drift, { toValue: 0, duration: Motion.ambient, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       ]),
     );
     loop.start();

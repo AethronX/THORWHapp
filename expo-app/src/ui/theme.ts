@@ -510,7 +510,12 @@ export function glassTokens(isDark: boolean): GlassTokens {
 // -----------------------------------------------------------------------------
 // 6. Motion. Short and calm; respect the OS "reduce motion" setting.
 // -----------------------------------------------------------------------------
-export const Motion = { fast: 120, base: 200, slow: 320 } as const;
+/**
+ * D-242 motion language — one set of durations for the whole app. UI feedback is `fast`/`base`,
+ * entrances `slow`, list entrances step by `stagger`, a celebration lasts `celebrate`, and the one
+ * ambient loop (onboarding) breathes at `ambient`. Every animation is skipped under Reduce Motion.
+ */
+export const Motion = { fast: 120, pop: 140, base: 200, slow: 320, stagger: 60, celebrate: 700, ambient: 1800 } as const;
 
 // -----------------------------------------------------------------------------
 // Utilities

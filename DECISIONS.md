@@ -2783,3 +2783,9 @@ Owner program (10 phases). Done with tests: the home headline is now **available
 - `@expo/vector-icons` removed (unused).
 - New `visualConsistency` test: raw spacing/type/radius/duration numbers may only decrease (baseline in `__tests__/fixtures`).
 - Verified: tsc, ESLint (0 errors), Jest, web screenshots light/dark/AR/EN. Not verified: real devices.
+
+## D-242 — Art direction: hierarchy of principles
+
+Premium minimalism + Swiss precision lead; Bento for dashboards; editorial charts (direct labels, no legend); soft depth (two levels);
+Liquid Glass only for navigation/layers; motion from one token set; neo-brutalism rejected. Applied to Analytics (bento stats, legend
+removed, icon high/low marks) and motion tokens. Details: docs/ART_DIRECTION_2026.md. Verified on web screenshots only.
