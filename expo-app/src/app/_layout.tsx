@@ -13,6 +13,7 @@ import { CrashScreen } from '../ui/crash';
 import { setHapticsEnabled } from '../ui/feedback';
 import { LockScreen } from '../ui/lock';
 import { ToastHost } from '../ui/toast';
+import { KeyMissingScreen } from '../ui/recovery';
 import { Tour } from '../ui/tour';
 import { Fonts } from '../ui/theme';
 
@@ -105,6 +106,8 @@ function Root() {
   const content =
     st.status === 'loading' ? (
       <Loading />
+    ) : st.status === 'error' && st.loadError === 'keyMissing' ? (
+      <KeyMissingScreen />
     ) : st.status === 'error' ? (
       <View style={{ flex: 1, justifyContent: 'center', backgroundColor: p.background }}>
         <EmptyState icon="error" title={s.errLoad} action={<Button label={s.retry} onPress={() => c.init()} />} />

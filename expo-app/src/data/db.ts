@@ -28,4 +28,9 @@ export interface DbDriver {
   open(): Promise<Db>;
   /** Deletes the database file. The DB must be closed first. */
   destroy(): Promise<void>;
+  /**
+   * D-243: moves an unreadable database (its key is gone) aside under a new name, never deleting it,
+   * so the app can start fresh and the user can restore a backup. Optional: test drivers need not have it.
+   */
+  setAside?(): Promise<string>;
 }

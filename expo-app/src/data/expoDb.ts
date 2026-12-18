@@ -70,6 +70,13 @@ export const expoDbDriver: DbDriver = {
       close: () => db.closeAsync(),
     };
   },
+  async setAside() {
+    const kept = `${DATABASE_NAME.replace(/\.db$/, '')}-locked-${Date.now()}.db`;
+    for (const side of ['', '-wal', '-shm', '-journal']) {
+      if (protectEnv.files.exists(DATABASE_NAME + side)) protectEnv.files.move(DATABASE_NAME + side, kept + side);
+    }
+    return kept;
+  },
   destroy: async () => {
     await SQLite.deleteDatabaseAsync(DATABASE_NAME);
     // The key goes with the data: a deleted database must not leave a usable key behind.

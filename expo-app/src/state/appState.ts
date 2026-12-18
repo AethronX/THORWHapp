@@ -24,6 +24,8 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 
 export interface AppState {
   readonly status: LoadStatus;
+  /** D-243: why loading failed, when it is something the user can act on (the database key is gone). */
+  readonly loadError: 'keyMissing' | null;
   readonly currency: Currency;
   readonly locale: Locale;
   readonly themeMode: ThemeMode;
@@ -107,6 +109,7 @@ export interface AppState {
 export function initialState(today: Day): AppState {
   return {
   status: 'loading',
+  loadError: null,
   currency: DEFAULT_CURRENCY,
   locale: 'ar',
   themeMode: 'light',

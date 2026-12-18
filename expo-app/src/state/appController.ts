@@ -17,6 +17,7 @@ import { SCHEMA_VERSION, migrate } from '../data/schema';
 import { Currency, DEFAULT_CURRENCY } from '../core/currency';
 import { addMonths, Day, dayFromDate, monthKey, monthOf, sameMonth, YearMonth } from '../core/dates';
 import type { DbDriver } from '../data/db';
+import { DbKeyMissingError } from '../data/dbEncryption';
 import { limitReached, TierRequiredError } from '../domain/entitlements';
 import { FREE_LIMITS, hasPlus, PlusRequiredError, type PlusProductId } from '../domain/plus';
 import { noBilling, type Billing } from './billing';
@@ -88,16 +89,32 @@ export class AppController {
       this.repo = new FinanceRepository(db, this.clock);
       const patch = await this.readSettings();
       this.useCycle(patch.cycleStart ?? 1);
-      this.set({ ...patch, ...(await this.load(this.nowMonth)), status: 'ready' });
+      this.set({ ...patch, ...(await this.load(this.nowMonth)), status: 'ready', loadError: null });
       await this.applyAutoSalary();
       await this.applyRecurring();
       void this.track('app_opened');
-    } catch {
+    } catch (e) {
       // Never log the error (it may contain amounts). Drop the handle so a retry never leaks a second one (D-054).
       await this.repo?.close().catch(() => undefined);
       this.repo = null;
-      this.set({ status: 'error' });
+      this.set({ status: 'error', loadError: e instanceof DbKeyMissingError ? 'keyMissing' : null });
     }
+  }
+
+  /** D-243: can the locked database be moved aside on this driver? */
+  get canSetAside() {
+    return typeof this.driver.setAside === 'function';
+  }
+
+  /**
+   * D-243: the database is encrypted but its key is gone (e.g. the phone was restored from a cloud backup, where
+   * the device-only key does not travel). Move the file aside — never delete it — and start fresh, so the user
+   * can restore a backup file. Only on an explicit choice from the recovery screen.
+   */
+  async setAsideLockedData() {
+    if (this.state.loadError !== 'keyMissing' || !this.driver.setAside) return;
+    await this.driver.setAside();
+    await this.init();
   }
 
   private load(month: YearMonth): Promise<Partial<AppState>> {

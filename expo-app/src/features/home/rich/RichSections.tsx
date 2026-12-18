@@ -86,7 +86,7 @@ export function RichSummary() {
               sub={sub}
               spark={valuesFor(d, d.preferred)}
               onPress={() => router.push({ pathname: '/trend', params: { kind: t.kind } })}
-              a11y={say(`${t.label}: ${money(value)}${delta ? `. ${delta.ratio ? '' : delta.up ? '↑ ' : '↓ '}${delta.text} ${sub}` : ''}`)}
+              a11y={say(`${t.label}: ${money(value)}${delta ? `. ${delta.ratio ? '' : delta.up ? s.a11yUp : s.a11yDown}${delta.text} ${sub}` : ''}`)}
             />
           );
         })}

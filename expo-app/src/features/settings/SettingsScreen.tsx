@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { router } from "expo-router";
 import { PlusConfig } from "../../domain/plus";
 import { Alert, Pressable, View } from "react-native";
@@ -60,6 +60,7 @@ export default function Settings() {
    * question, and a failed write leaves today's data as it was.
    */
   const pwPrompt = usePasswordPrompt();
+  const [cryptoBusy, setCryptoBusy] = useState<"encrypt" | "decrypt" | null>(null);
 
   /** Restore from already-plain backup text: validate, confirm, take a verified safety copy, then one all-or-nothing write. */
   async function restoreFromText(text: string, opts: { confirm: boolean }) {
@@ -105,7 +106,13 @@ export default function Settings() {
   async function doRestore() {
     const picked = await pickBackupText().catch(() => null);
     if (picked == null) return;
-    const read = await readBackupFile(picked, () => pwPrompt.ask("enter"));
+    // D-243: scrypt takes seconds on a phone — say what is happening while it runs.
+    const read = await readBackupFile(picked, () =>
+      pwPrompt.ask("enter").then((pw) => {
+        if (pw != null) setCryptoBusy("decrypt");
+        return pw;
+      }),
+    ).finally(() => setCryptoBusy(null));
     if (!read.ok) {
       if (read.reason !== "cancelled") {
         Alert.alert(
@@ -132,7 +139,8 @@ export default function Settings() {
     if (pw == null) return;
     await runGuarded(async () => {
       const now = new Date();
-      const file = await encryptedBackupText(await c.exportTables(), now, pw, (n) => Crypto.getRandomBytes(n));
+      setCryptoBusy("encrypt");
+      const file = await encryptedBackupText(await c.exportTables(), now, pw, (n) => Crypto.getRandomBytes(n)).finally(() => setCryptoBusy(null));
       const ok = await shareTextBackup(file, now, s.exportTitle);
       if (ok) await c.markBackedUp();
       else Alert.alert(s.exportTitle, s.exportUnavailable);
@@ -408,6 +416,13 @@ export default function Settings() {
               testID="settings.importCsv"
             />
           </Row>
+          {cryptoBusy ? (
+            <View accessibilityLiveRegion="polite" testID="settings.cryptoBusy">
+              <T variant="small" muted>
+                {cryptoBusy === "encrypt" ? s.backupEncrypting : s.backupDecrypting}
+              </T>
+            </View>
+          ) : null}
           <Button
             kind="outlined"
             icon="repeat"

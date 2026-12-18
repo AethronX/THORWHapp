@@ -12,7 +12,7 @@ import { expenseTotal, incomeTotal, isViewingCurrentMonth, monthSpendStats, spen
 import { useUi } from '../../ui/AppContext';
 import { ProgressBar, Row, T } from '../../ui/components';
 import { categoryIcon, categoryLabel, formatPercent } from '../../ui/format';
-import { Panel, RowBadge, SectionLabel, type Tone, toneColors } from '../../ui/premium';
+import { MetricTile, Panel, RowBadge, SectionLabel, type Tone, toneColors } from '../../ui/premium';
 import { Space } from '../../ui/theme';
 
 const TONE: Record<BudgetState, Tone> = { over: 'bad', near: 'gold', within: 'good' };
@@ -61,22 +61,9 @@ export function InsightsReport({ st }: { st: AppState }) {
           full width with its category. One glance, same tile treatment; long amounts shrink, never cut. */}
       {stats && (
         <View testID="analytics.stats" style={{ gap: Space.sm }}>
-          <Row gap={Space.sm}>
-            {(
-              [
-                ['count', s.statsCount, String(stats.count)],
-                ['perDay', s.statsPerDay, money(stats.perDayMinor)],
-              ] as const
-            ).map(([k, label, value]) => (
-              <Panel key={k} testID={`analytics.stats.${k}`} style={{ flex: 1 }}>
-                <T variant="small" muted numberOfLines={1}>
-                  {label}
-                </T>
-                <T variant="title" numberOfLines={1} fit>
-                  {value}
-                </T>
-              </Panel>
-            ))}
+          <Row gap={Space.sm} style={{ alignItems: 'stretch' }}>
+            <MetricTile label={s.statsCount} value={String(stats.count)} testID="analytics.stats.count" />
+            <MetricTile label={s.statsPerDay} value={money(stats.perDayMinor)} testID="analytics.stats.perDay" />
           </Row>
           <Panel testID="analytics.stats.biggest">
             <Row style={{ justifyContent: 'space-between', gap: Space.md }}>

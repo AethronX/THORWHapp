@@ -54,15 +54,15 @@ export default function TrendScreen() {
   const i = active;
   const headline = i === null ? d.value : values[i];
   const caption = i === null ? formatMonth(st.month, loc) : names[i];
-  let change: { text: string; color: string } | null = null;
+  let change: { text: string; color: string; up?: boolean } | null = null;
   if (i === null) {
-    if (d.delta) change = { text: `${d.delta.up ? '▲' : '▼'} ${pct1(d.delta.fraction)}  ${d.delta.ofIncome ? s.richOfMonthlyIncome : s.richVsLastShort}`, color: d.delta.ofIncome ? c.ink : tone(d.delta.up) };
+    if (d.delta) change = { up: d.delta.up, text: `${pct1(d.delta.fraction)}  ${d.delta.ofIncome ? s.richOfMonthlyIncome : s.richVsLastShort}`, color: d.delta.ofIncome ? c.ink : tone(d.delta.up) };
   } else if (view === 'month') {
     const day = d.daily[i].spentMinor;
     change = day > 0 ? { text: `${kind === 'spent' ? '+' : '−'} ${money(day)}  ${s.trendThatDay}`, color: kind === 'spent' ? k.inkExpense : k.inkSaved } : { text: s.trendNoSpendDay, color: k.inkIncome };
   } else if (i > 0 && values[i - 1] !== 0) {
     const f = (values[i] - values[i - 1]) / Math.abs(values[i - 1]);
-    change = { text: `${f >= 0 ? '▲' : '▼'} ${pct1(Math.abs(f))}  ${view === 'weeks' ? s.trendVsPrevWeek : s.trendVsPrevMonth}`, color: tone(f >= 0) };
+    change = { up: f >= 0, text: `${pct1(Math.abs(f))}  ${view === 'weeks' ? s.trendVsPrevWeek : s.trendVsPrevMonth}`, color: tone(f >= 0) };
   }
 
   // The stats table: the period's average and extremes, or the month's days.
@@ -104,9 +104,13 @@ export default function TrendScreen() {
           </View>
           <View style={{ minHeight: 20 }} testID="trend.delta">
             {change ? (
-              <T variant="small" color={change.color} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
-                {change.text}
-              </T>
+              // D-243: direction is an icon from the one set (as in Delta), never a ▲▼ text glyph.
+              <Row gap={Space.xs}>
+                {change.up === undefined ? null : <Icon name={change.up ? 'arrowUp' : 'arrowDown'} size={IconSize.xs} color={change.color} />}
+                <T variant="small" color={change.color} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
+                  {change.text}
+                </T>
+              </Row>
             ) : null}
           </View>
         </View>

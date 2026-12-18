@@ -13,7 +13,7 @@ import { haptic } from '../../../ui/feedback';
 import { useTourTarget } from '../../../ui/tour';
 import type { IconName } from '../../../ui/icons';
 import { Fixed, Fonts, IconSize, Radii, richColors, Space, withAlpha } from '../../../ui/theme';
-import { pct1 } from '../../../ui/premium';
+import { MetricTile, pct1 } from '../../../ui/premium';
 
 /** How far the two cards ride up into the green band. */
 const OVERLAP = 56;
@@ -128,7 +128,7 @@ export function RichHero() {
 
       {/* Money in accounts, and what is left of the budget, riding up out of the band. */}
       {showCards && (
-      <Row gap={Space.md} style={{ marginTop: -OVERLAP }}>
+      <Row gap={Space.md} style={{ marginTop: -OVERLAP, alignItems: 'stretch' }}>
         {hasWorth ? (
           // D-233: net worth (what you own minus what you owe) is a card now, not the headline.
           <MiniCard compact={compact} icon="bars" label={s.wealthTitle} value={money(w.netMinor)} sub={w.debtsMinor > 0 ? `${s.debtsTitle} ${money(w.debtsMinor)}` : ' '} negative={w.netMinor < 0} testID="rich.netWorth" onPress={() => router.push('/wealth')} a11y={say(`${s.wealthTitle}: ${money(w.netMinor)}. ${s.assetsTitle} ${money(w.assetsMinor)}. ${s.debtsTitle} ${money(w.debtsMinor)}`)} />
@@ -140,7 +140,7 @@ export function RichHero() {
           D-224: what is left of this month's money (income − spending), named apart from the budget's
           «المتبقي من ميزانيتك» so the two figures never read as one. The tour's «your number» step points here.
         */}
-        <View ref={headlineRef} collapsable={false} style={{ flex: 1 }}>
+        <View ref={headlineRef} collapsable={false} style={{ flex: 1, flexDirection: 'row' }}>
           {hasAccounts ? (
             <MiniCard
               compact={compact}
@@ -211,36 +211,6 @@ function Band({ top, bottom, swoosh }: { top: string; bottom: string; swoosh: st
 
 /** A soft white-to-mint card with a label, an icon, one figure and one quiet line under it (D-224: always two lines, so the pair stays level). */
 function MiniCard({ compact = false, icon, label, value, sub, negative, testID, onPress, a11y }: { compact?: boolean; icon: IconName; label: string; value: string; sub: string; negative?: boolean; testID: string; onPress: () => void; a11y: string }) {
-  const { p } = useUi();
-  const k = richColors(p.dark);
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} testID={testID} onPress={onPress} style={{ flex: 1, alignSelf: 'stretch', borderRadius: 22, borderWidth: 1, borderColor: k.cardBorder, overflow: 'hidden', shadowColor: Fixed.black, shadowOpacity: p.dark ? 0 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3, backgroundColor: k.cardTop }}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-        <Defs>
-          <LinearGradient id={`m${id}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={k.cardTop} />
-            <Stop offset="1" stopColor={k.cardBottom} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#m${id})`} />
-      </Svg>
-      <View style={{ paddingHorizontal: Space.md, paddingVertical: Space.md, gap: 2, alignItems: 'center' }}>
-        <Row gap={Space.xs}>
-          <Icon name={icon} size={IconSize.sm} color={p.primary} weight="duotone" />
-          <T variant="small" color={p.onSurfaceMuted} numberOfLines={1}>
-            {label}
-          </T>
-        </Row>
-        <T variant="subtitle" numberOfLines={1} fit color={negative ? p.negative : undefined} style={{ fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] }}>
-          {value}
-        </T>
-        {!compact && (
-          <T variant="small" muted numberOfLines={1}>
-            {sub}
-          </T>
-        )}
-      </View>
-    </Pressable>
-  );
+  // D-242: the same Bento tile as Budgets and Analytics, so equal figures look equal everywhere.
+  return <MetricTile solid compact={compact} icon={icon} label={label} value={value} sub={sub.trim() ? sub : undefined} negative={negative} testID={testID} onPress={onPress} a11y={a11y} />;
 }

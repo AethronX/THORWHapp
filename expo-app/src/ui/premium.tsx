@@ -97,21 +97,36 @@ export function SectionLabel({ title, action, onAction, actionID, testID, value 
  * A secondary figure: what it is, the amount, and an optional line under it (D-217). It sits on
  * the same white card as everything else — no tinted block; only the figure takes the tone's colour.
  */
-export function GlassStatCard({ label, value, tone = 'neutral', sub, testID, valueID }: { label: string; value: string; tone?: Tone; sub?: string; testID?: string; valueID?: string }) {
+/**
+ * D-242: THE stat tile — one Bento cell for every peer figure in the app (Home, Budgets, Analytics).
+ * Optional icon, optional tap (the whole tile is the button), `compact` drops the sub-line,
+ * `negative` paints the figure red. Equal tiles in a row stretch to the same height.
+ */
+export function GlassStatCard({ label, value, tone = 'neutral', sub, testID, valueID, icon, onPress, a11y, compact = false, negative = false, solid = false }: { label: string; value: string; tone?: Tone; sub?: string; testID?: string; valueID?: string; icon?: IconName; onPress?: () => void; a11y?: string; compact?: boolean; negative?: boolean; /** Opaque pane: over a saturated band, glass reads muddy (D-243). */ solid?: boolean }) {
   const { p, say } = useUi();
-  const c = toneColors(p.dark, tone, p.onSurface);
-  return (
-    <GlassCard level="stat" testID={testID} gap={2} accessibilityLabel={say(`${label}: ${value}${sub ? `. ${sub}` : ''}`)} style={{ flex: 1, minWidth: 140 }}>
-      <T variant="small" muted numberOfLines={2}>
-        {label}
-      </T>
-      <Amount text={value} size="section" testID={valueID} color={tone === 'neutral' ? undefined : c.ink} />
-      {sub ? (
-        <T variant="small" muted numberOfLines={2} style={{ fontSize: 13, lineHeight: 19 }}>
+  const c = toneColors(p.dark, negative ? 'bad' : tone, p.onSurface);
+  const label11y = a11y ?? say(`${label}: ${value}${sub ? `. ${sub}` : ''}`);
+  const body = (
+    <GlassCard level="stat" testID={onPress ? undefined : testID} gap={Space.xxs} accessibilityLabel={onPress ? undefined : label11y} style={[{ flex: 1, minWidth: 140, alignSelf: 'stretch' }, solid && { backgroundColor: p.surface }]}>
+      <Row gap={Space.xs}>
+        {icon ? <Icon name={icon} size={IconSize.sm} color={p.primary} /> : null}
+        <T variant="small" muted numberOfLines={2} style={{ flexShrink: 1 }}>
+          {label}
+        </T>
+      </Row>
+      <Amount text={value} size="section" testID={valueID} color={tone === 'neutral' && !negative ? undefined : c.ink} />
+      {sub && !compact ? (
+        <T variant="small" muted numberOfLines={2}>
           {sub}
         </T>
       ) : null}
     </GlassCard>
+  );
+  if (!onPress) return body;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label11y} testID={testID} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 140, alignSelf: 'stretch', opacity: pressed ? 0.85 : 1 })}>
+      {body}
+    </Pressable>
   );
 }
 /** The same card under its old name. */

@@ -2789,3 +2789,12 @@ Owner program (10 phases). Done with tests: the home headline is now **available
 Premium minimalism + Swiss precision lead; Bento for dashboards; editorial charts (direct labels, no legend); soft depth (two levels);
 Liquid Glass only for navigation/layers; motion from one token set; neo-brutalism rejected. Applied to Analytics (bento stats, legend
 removed, icon high/low marks) and motion tokens. Details: docs/ART_DIRECTION_2026.md. Verified on web screenshots only.
+
+## D-243 — One stat tile everywhere, no text arrows, honest crypto progress, lost-key recovery (2026-12-18)
+
+- **One Bento tile.** `MetricTile` (`GlassStatCard`) gains `icon`, `onPress`, `compact`, `negative`, `a11y`, `solid`. Home's hero cards (`RichHero` `MiniCard`) and the Analytics count/per-day tiles now use it; the hand-made gradient card with its own radius and shadow is gone. Over the green band the tile is opaque (`solid`): glass over a saturated band read muddy in light mode. Tiles in a row stretch to equal height.
+- **No ▲▼ glyphs.** TrendScreen's change line uses `arrowUp`/`arrowDown` icons (as `Delta` does). The unused `richVsLast` string (↑↓) is removed; the screen-reader text says «ارتفاع/انخفاض» instead of arrows.
+- **Encryption progress.** While scrypt runs (export or opening an encrypted backup), Settings shows «جارٍ تشفير/فتح النسخة… قد يستغرق ذلك بضع ثوانٍ» in a polite live region; the button already shows its spinner.
+- **Lost database key.** `DbKeyMissingError` now sets `loadError: 'keyMissing'` and shows `KeyMissingScreen` (src/ui/recovery.tsx): records kept, «حاول مرة أخرى», or — after a confirm — «ابدأ من جديد واحتفظ بالملف المقفل»: the driver's new `setAside()` renames the file (and WAL/SHM) to `tharwati-locked-<ms>.db`; nothing is deleted. Tests: `__tests__/keyMissingRecovery.test.tsx` (3).
+- **Raw style numbers** baseline 135 → 131.
+- Verified: tsc, ESLint 0 errors, Jest 105 suites / 1249 tests, web render light/dark (`docs/screens/d243/`). Not verified: real devices; the key-missing path on a real SQLCipher build.
