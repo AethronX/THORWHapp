@@ -147,6 +147,8 @@ function Root() {
           <Stack.Screen name="commitments" options={{ title: s.commitTitle }} />
           <Stack.Screen name="jamiya" options={{ title: s.jamTitle }} />
           <Stack.Screen name="zakat" options={{ title: s.zakTitle }} />
+          <Stack.Screen name="groups" options={{ title: s.splitTitle }} />
+          <Stack.Screen name="group/[id]" options={{ title: s.splitTitle }} />
           <Stack.Screen name="plus" options={{ ...modal, title: s.plusTitle }} />
           <Stack.Screen name="debt/[id]" options={{ ...modal, title: s.addDebt }} />
           <Stack.Screen name="transfer/[id]" options={{ ...modal, title: s.accEditTransfer }} />

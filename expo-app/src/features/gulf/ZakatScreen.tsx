@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { parseAmount } from '../../core/amountParser';
 import { owedOnCards, savingsBalance, spendableBalance } from '../../domain/accounts';
 import { daysBetween } from '../../domain/seasons';
+import { owedToMe } from '../../domain/split';
 import { NISAB_GOLD_GRAMS, zakat, type ZakatInput } from '../../domain/zakat';
 import { useAppState, useController, useUi } from '../../ui/AppContext';
 import { Field, runGuarded, Screen, T } from '../../ui/components';
@@ -32,7 +33,7 @@ export default function ZakatScreen() {
     savingsMinor: toText(Math.max(0, savingsBalance(st.accounts))),
     goldMinor: toText(assetSum('gold')),
     investMinor: toText(assetSum('investment')),
-    receivableMinor: '',
+    receivableMinor: toText(owedToMe(st.splitGroups)), // D-246: what friends owe from «القطّة»
     dueDebtsMinor: toText(owedOnCards(st.accounts)),
   }));
   const [goldText, setGoldText] = useState(st.goldPrice ? toText(st.goldPrice.priceMinor) : '');

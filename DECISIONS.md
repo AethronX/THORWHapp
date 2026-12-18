@@ -2814,3 +2814,22 @@ Owner chose «التفوق الخليجي». Seasons (Ramadan/Eids funds, D-0xx)
 - **Zakat** (`src/domain/zakat.ts`, `src/features/gulf/ZakatScreen.tsx`, route `/zakat`): 2.5 % of zakatable money (cash/bank, savings, gold kept as savings, investments, money owed to you − debts due) when it reaches the nisab = 85 g gold × the price the user types (offline; remembered with its day and its age shown). Lines start from the user's accounts and assets and are editable. Integer half-up. Says plainly: an estimate, not a fatwa; scholars differ on worn jewellery and deducting debts; ask a trusted authority (Oman: Ministry of Awqaf).
 - Entry points: «المزيد» rows. Tests: `gulfDomain.test.ts` (11), `gulfScreens.test.tsx` (3). Found and fixed a −0 position at the end of a group.
 - Verified: tsc, ESLint 0 errors, Jest 1267, Android export (1649 modules), web renders light/dark/EN/360 (`docs/screens/d245/`). Not verified: real devices.
+
+## D-246 — «القَطّة»: split costs with friends, on one phone
+
+**Why.** Trips and outings are shared in the Gulf, and who-paid-what ends up in a chat thread. Other apps solve it with accounts and syncing; Tharwati stays offline, so the group lives on the user's phone and friends get a ready message instead.
+
+**What.**
+- `domain/split.ts` (pure): equal shares with the leftover baisas given one each in member order (never loses or invents a baisa); balances; the fewest-transfers plan (largest debtor → largest creditor); `owedToMe`.
+- **«عليّ» (a treat):** a cost shared by the payer alone — nobody owes anything for it.
+- **My share into my spending (optional, on by default):** recorded as a normal expense in the chosen category, so the budget counts what the trip really cost the user, not what they fronted.
+- **Settling:** «تمّ» on each transfer records a settlement; the plan updates.
+- **«أرسل الملخص»:** a polite Arabic summary (total, who sends whom, thanks) through the system share sheet (WhatsApp etc.).
+- **Zakat:** what friends owe prefills "money owed to you".
+- Screens `features/gulf/SplitGroupsScreen` (`/groups`) and `SplitGroupScreen` (`/group/[id]`); entry in More. Stored as JSON in the settings table (so it is in backups).
+- Removing a cost or deleting a group never deletes expenses already recorded for the user's share (financial records stay).
+- `Button` gained an optional `accessibilityLabel` (a short "تمّ" reads as who paid whom what).
+
+**Later.** Travel currencies, unequal splits, photos of receipts.
+
+**Verified.** tsc, ESLint (0 errors), Jest 110 suites / all pass (new: `split.test.ts`, `splitScreens.test.tsx`), Android export bundles. Web render screenshots in `docs/screens/d246/`. Not tested on a real device; the share sheet was checked only via a test spy.

@@ -29,6 +29,7 @@ import { parseCarryOverrides, type SalaryPlan } from './settingsParse';
 import { clampCycleStart, cycleOf } from '../core/cycle';
 import { canAddPlan, firstApplied, type RecurringPlan } from '../domain/recurringPlans';
 import { JAMIYA_MAX, jamiyaProblem, serializeJamiyas, type Jamiya } from '../domain/jamiya';
+import { cleanFriendNames, expenseProblem, ME, serializeSplitGroups, shares, SPLIT_MAX_EXPENSES, SPLIT_MAX_GROUPS, type SplitGroup, type Transfer } from '../domain/split';
 import { runRecurring, runSalary } from './autoPlans';
 import { initialState, type AppState, type Locale, type ThemeMode } from './appState';
 import { loadMonth, readSettings } from './monthLoader';
@@ -355,6 +356,57 @@ export class AppController {
     const goldPrice = { priceMinor, day: dayFromDate(this.clock()) };
     await this.r.setSetting(SettingKeys.goldPrice, JSON.stringify(goldPrice));
     this.set({ goldPrice });
+  }
+
+  // -- D-246: «القطّة» (split with friends) ----------------------------------------------
+
+  /** A new group: the user plus the friends named. Returns its id. */
+  async createSplitGroup(name: string, friends: readonly string[]): Promise<string> {
+    const names = cleanFriendNames(friends);
+    if (!name.trim() || names.length === 0) throw new Error('invalid group');
+    if (this.state.splitGroups.length >= SPLIT_MAX_GROUPS) throw new Error('too many');
+    const id = `g${this.clock().getTime()}`;
+    const g: SplitGroup = { id, name: name.trim().slice(0, 30), members: [{ id: ME, name: '' }, ...names.map((n, i) => ({ id: `m${i + 1}`, name: n }))], expenses: [], settlements: [], createdDay: dayFromDate(this.clock()) };
+    await this.saveSplit([...this.state.splitGroups, g]);
+    return id;
+  }
+
+  /**
+   * Add a shared cost. With `mine`, the user's own share is also recorded as their expense in that category, so the
+   * budget counts what they really spent; what friends owe stays in the group as money owed to the user.
+   */
+  async addSplitExpense(groupId: string, e: { title: string; amountMinor: number; paidBy: string; among: string[] }, mine?: { categoryId: number } | null) {
+    const g = this.state.splitGroups.find((x) => x.id === groupId);
+    if (!g || g.expenses.length >= SPLIT_MAX_EXPENSES || expenseProblem(g, e) !== null) throw new Error('invalid expense');
+    const today = dayFromDate(this.clock());
+    const item = { ...e, title: e.title.trim().slice(0, 40), id: `e${this.clock().getTime()}-${g.expenses.length}`, day: today };
+    await this.saveSplit(this.state.splitGroups.map((x) => (x.id === groupId ? { ...x, expenses: [...x.expenses, item] } : x)));
+    const myShare = shares(item, g.members.map((m) => m.id)).get(ME) ?? 0;
+    if (mine && myShare > 0) await this.addExpense({ amountMinor: myShare, categoryId: mine.categoryId, date: today, note: `${g.name}: ${item.title}`.slice(0, 60) });
+  }
+
+  /** Remove a shared cost from the group (an expense already recorded for the user's share stays — it is a financial record). */
+  removeSplitExpense(groupId: string, expenseId: string) {
+    return this.saveSplit(this.state.splitGroups.map((x) => (x.id === groupId ? { ...x, expenses: x.expenses.filter((e) => e.id !== expenseId) } : x)));
+  }
+
+  /** Record that one member paid another back. */
+  async settleSplit(groupId: string, t: Transfer) {
+    const g = this.state.splitGroups.find((x) => x.id === groupId);
+    const ids = new Set(g?.members.map((m) => m.id));
+    if (!g || !ids.has(t.from) || !ids.has(t.to) || t.from === t.to || !Number.isInteger(t.amountMinor) || t.amountMinor <= 0) throw new Error('invalid settlement');
+    const s = { ...t, id: `s${this.clock().getTime()}-${g.settlements.length}`, day: dayFromDate(this.clock()) };
+    await this.saveSplit(this.state.splitGroups.map((x) => (x.id === groupId ? { ...x, settlements: [...x.settlements, s] } : x)));
+  }
+
+  /** Delete a group (after a confirm). Expenses recorded for the user's shares stay. */
+  deleteSplitGroup(groupId: string) {
+    return this.saveSplit(this.state.splitGroups.filter((x) => x.id !== groupId));
+  }
+
+  private async saveSplit(splitGroups: SplitGroup[]) {
+    await this.r.setSetting(SettingKeys.splitGroups, serializeSplitGroups(splitGroups));
+    this.set({ splitGroups });
   }
 
   /** Set (minor) or clear (null → automatic) the carry-over that flows into `month` (D-153). */

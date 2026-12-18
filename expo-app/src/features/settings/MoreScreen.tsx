@@ -55,6 +55,7 @@ export default function More() {
         <NavRow icon="calendar" label={s.commitTitle} hint={s.commitMoreHint} quiet onPress={go('/commitments')} testID="more.commitments" />
         <NavRow icon="ciHandshake" label={s.jamTitle} hint={s.jamMoreHint} quiet onPress={go('/jamiya')} testID="more.jamiya" />
         <NavRow icon="ciHandHeart" label={s.zakTitle} hint={s.zakMoreHint} quiet onPress={go('/zakat')} testID="more.zakat" />
+        <NavRow icon="ciSuitcase" label={s.splitTitle} hint={s.splitMoreHint} quiet onPress={go('/groups')} testID="more.groups" />
       </Panel>
       <SectionLabel title={s.profTools} testID="more.group.tools" />
       <Panel kind="list">

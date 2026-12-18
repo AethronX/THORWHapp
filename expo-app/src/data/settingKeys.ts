@@ -49,6 +49,8 @@ export const SettingKeys = {
   jamiyas: 'jamiyas',
   /** JSON GoldPrice (domain/zakat.ts): the last gold price per gram the user typed, with its day (D-245). */
   goldPrice: 'gold_price',
+  /** JSON SplitGroup[] (domain/split.ts): «القطّة» groups for splitting costs with friends (D-246). */
+  splitGroups: 'split_groups',
   /** 1..28: the day the financial month starts (salary day); default 1 = calendar month (D-176). */
   cycleStart: 'cycle_start',
   /** JSON NetWorthPoint[]: one net-worth figure per month, latest wins (D-179). */

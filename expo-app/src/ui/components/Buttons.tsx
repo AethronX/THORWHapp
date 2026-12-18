@@ -28,6 +28,7 @@ export function Button({
   testID,
   style,
   size = 'md',
+  accessibilityLabel,
 }: {
   label: string;
   /** May return a promise: the button then waits for it (D-076). */
@@ -40,6 +41,8 @@ export function Button({
   testID?: string;
   style?: StyleProp<ViewStyle>;
   size?: 'md' | 'sm';
+  /** A fuller spoken label when the visible one is short ("Paid" → who paid whom what). */
+  accessibilityLabel?: string;
 }) {
   const { p } = useUi();
   const solid = useReduceTransparency();
@@ -86,7 +89,7 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled || busy, busy }}
       disabled={disabled || busy}
       onPress={press}

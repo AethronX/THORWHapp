@@ -18,6 +18,7 @@ import { type SalaryPlan } from './settingsParse';
 import { type RecurringPlan } from '../domain/recurringPlans';
 import { type Jamiya } from '../domain/jamiya';
 import { type GoldPrice } from '../domain/zakat';
+import { type SplitGroup } from '../domain/split';
 
 /** D-225: the state's shape and its empty starting value, out of the controller. */
 export type LoadStatus = 'loading' | 'ready' | 'error';
@@ -100,6 +101,8 @@ export interface AppState {
   readonly jamiyas: readonly Jamiya[];
   /** D-245: the last gold price per gram typed for the zakat estimate. */
   readonly goldPrice: GoldPrice | null;
+  /** D-246: «القطّة» — costs split with friends, kept on this phone. */
+  readonly splitGroups: readonly SplitGroup[];
   readonly carryManual: boolean;
   /** Questionnaire answers; null if skipped. */
   readonly profile: Profile | null;
@@ -165,6 +168,7 @@ export function initialState(today: Day): AppState {
   recurringPlans: [],
   jamiyas: [],
   goldPrice: null,
+  splitGroups: [],
   carryManual: false,
   profile: null,
   trend: [],
