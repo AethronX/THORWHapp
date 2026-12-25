@@ -2,9 +2,9 @@
 """Generate the app icon, iOS dark/tinted variants, Android adaptive layers,
 splash and favicon (D-195).
 
-Mark (D-197): a flat gold money bag with one shade, tied with deep green, a
-light-gold coin going into its mouth (saving), on the brand's flat deep green. Reads as money, wealth and saving in any
-language and at any size. No text, no currency symbol, no glow.
+Mark (D-247, replaces the D-197 money bag): a flat gold wallet with three
+cards fanning up out of its pocket in one smooth motion, closed by an infinity clasp, on the brand's deep green.
+Reads as money and modern payments in any language and at any size. No text, no currency symbol, no glow.
 
 Usage (from expo-app/):  python3 scripts/gen-brand.py [path-to-headless-chrome]
 Writes SVG sources and PNGs to assets/brand/. PNG rendering needs a headless
@@ -67,71 +67,54 @@ def defs(dark: bool) -> str:
   </defs>'''
 
 
-BODY = 'M446 452 C352 492 214 608 214 748 C214 860 342 904 512 904 C682 904 810 860 810 748 C810 608 672 492 578 452 Z'
-NECK = 'M340 340 C350 298 400 278 438 308 C456 278 496 270 512 300 C528 270 568 278 586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L418 450 C390 430 352 400 340 340 Z'
-LIP = 'M384 338 C420 368 604 368 640 338 C650 352 654 364 650 376 C606 398 418 398 374 376 C370 364 374 352 384 338 Z'
-PLACE = 'translate(512 512) scale({s}) translate(-512 -578)'
-
-
-def mark(scale: float, dark: bool = False, green: bool = False) -> str:
-    """The icon mark. green=True: the green bag with a gold tie (alternate icon for store A/B tests, D-196)."""
-    body, neck = ('bodyG', 'neckG') if green else ('body', 'neck')
-    mouth, tie = ('#0A3A2B', '#D9A23E') if green else ('#5E4310', '#0B3D2F')
-    return f'''<g transform="{PLACE.format(s=scale)}">
-    <ellipse cx="512" cy="904" rx="290" ry="32" fill="url(#shadow)"/>
-    <path d="{BODY}" fill="url(#{body})"/>
-    <ellipse cx="376" cy="650" rx="74" ry="140" transform="rotate(22 376 650)" fill="url(#shine)"/>
-    <path d="{NECK}" fill="url(#{neck})"/>
-    <ellipse cx="512" cy="338" rx="128" ry="26" fill="{mouth}"/>
-    <g transform="rotate(-10 512 272)">
-      <circle cx="519" cy="280" r="110" fill="#5E4310"/>
-      <circle cx="512" cy="272" r="104" fill="url(#coin)" stroke="#6B4A0C" stroke-width="10"/>
-      <circle cx="512" cy="272" r="68" fill="none" stroke="#E7A928" stroke-width="12"/>
-      <ellipse cx="474" cy="230" rx="28" ry="13" fill="#FFFFFF" opacity="0.6" transform="rotate(-32 474 230)"/>
-    </g>
-    <path d="{LIP}" fill="url(#{neck})"/>
-    <rect x="398" y="426" width="228" height="50" rx="25" fill="{tie}"/>
-  </g>'''
-
-
-def silhouette(scale: float, ink: str) -> str:
-    """One-colour mark for Android monochrome and the iOS tinted icon."""
-    return f'''<g transform="{PLACE.format(s=scale)}">
-    <g mask="url(#monoCut)">
-      <path d="{BODY}" fill="{ink}"/>
-      <path d="{NECK}" fill="{ink}"/>
-      <circle cx="512" cy="272" r="104" fill="{ink}"/>
-    </g>
-  </g>'''
+# The D-197 money-bag mark lived here; it is in git history (before D-247).
 
 
 FLAT_BG, FLAT_GOLD, FLAT_SHADE = '#0F513F', '#F4BF3A', '#D9951C'
 
+# D-247 — the wallet mark: a gold wallet, three cards fanning up out of its pocket in one smooth motion, and an
+# infinity clasp (wealth that keeps growing). Flat, one shade per surface, no text, no currency symbol, no glow.
+# Every shape is outlined in the colour of the field behind it (`cut`), so overlaps read as clean gaps at any size.
+CARD = 'M{x0} {y0} h{w} a44 44 0 0 1 44 44 v{h} a44 44 0 0 1 -44 44 h-{w} a44 44 0 0 1 -44 -44 v-{h} a44 44 0 0 1 44 -44 Z'
+INF = 'M0 0 C18 -30 62 -30 62 0 C62 30 18 30 0 0 C-18 -30 -62 -30 -62 0 C-62 30 -18 30 0 0 Z'
+MARK_PLACE = 'translate(512 512) scale({s}) translate(-512 -584)'
 
-SHADE_BODY = 'M578 452 C672 492 810 608 810 748 C810 860 682 904 512 904 C640 880 720 820 720 720 C720 610 650 500 578 452 Z'
-SHADE_NECK = 'M586 308 C624 278 674 298 684 340 C672 400 634 430 606 450 L560 450 C600 420 640 380 586 308 Z'
+
+def card(cx: float, cy: float, angle: float, fill: str, cut: str, gap: int, stripe: str = '', chip: str = '') -> str:
+    """A 420 x 260 card centred on (cx, cy), turned by `angle`; its foot sits in the wallet's pocket."""
+    body = CARD.format(x0=cx - 166, y0=cy - 130, w=332, h=172)
+    chip_el = f'<rect x="{cx - 160}" y="{cy - 34}" width="76" height="56" rx="14" fill="{chip}"/>' if chip else ''
+    return f'''<g transform="rotate({angle} {cx} {cy})">
+      <path d="{body}" fill="{fill}" stroke="{cut}" stroke-width="{gap}" stroke-linejoin="round"/>
+      {f'<rect x="{cx - 201}" y="{cy - 92}" width="402" height="30" fill="{stripe}"/>' if stripe else ''}
+      {chip_el}
+    </g>'''
 
 
-def flat_mark(scale: float, cut: str, gold: str = FLAT_GOLD, shade: str = FLAT_SHADE, coin: str = '#FFE37A') -> str:
-    """The main mark since D-197: a flat gold bag with one shade, a light-gold coin.
-    `cut` paints the tie and the gap around the coin; it must match the field behind."""
-    return f'''<g transform="{PLACE.format(s=scale)}">
-    <path d="{BODY}" fill="{gold}"/>
-    <path d="{SHADE_BODY}" fill="{shade}"/>
-    <path d="{NECK}" fill="{gold}"/>
-    <path d="{SHADE_NECK}" fill="{shade}"/>
-    <rect x="398" y="426" width="228" height="50" rx="25" fill="{cut}"/>
-    <circle cx="512" cy="262" r="134" fill="{cut}"/>
-    <circle cx="512" cy="262" r="110" fill="{coin}"/>
-    <circle cx="512" cy="262" r="66" fill="none" stroke="{shade}" stroke-width="16"/>
+def flat_mark(scale: float, cut: str, gold: str = FLAT_GOLD, shade: str = FLAT_SHADE,
+              cards=('#D2F4E4', '#83DBB5', '#2DBE8C'), stripe: str = '#0F513F', chip: str = '#F4BF3A', ink: str = '#0F513F') -> str:
+    """The wallet mark. `cut` must match the field behind (it draws the gaps between shapes).
+    The cards rise in even, smooth steps (same rise, same turn, pale to deep green), and cascade up and to the left in an arc, as if sliding out of the pocket one after another."""
+    g = 18
+    back, middle, front = cards
+    return f'''<g transform="{MARK_PLACE.format(s=scale)}">
+    {card(462, 342, -10, back, cut, g)}
+    {card(494, 428, -5, middle, cut, g)}
+    {card(526, 514, 0, front, cut, g, stripe, chip)}
+    <path d="M200 610 Q512 558 824 610 V780 a90 90 0 0 1 -90 90 H290 a90 90 0 0 1 -90 -90 Z" fill="{gold}" stroke="{cut}" stroke-width="{g}" stroke-linejoin="round"/>
+    <path d="M200 790 Q512 840 824 790 V780 a90 90 0 0 1 -90 90 H290 a90 90 0 0 1 -90 -90 Z" fill="{shade}"/>
+    <rect x="610" y="670" width="232" height="128" rx="64" fill="{shade}" stroke="{cut}" stroke-width="{g}"/>
+    <path d="{INF}" transform="translate(712 734) scale(0.86)" fill="none" stroke="{ink}" stroke-width="22" stroke-linejoin="round"/>
   </g>'''
 
 
 def flat_silhouette(scale: float, ink: str) -> str:
-    """One-colour flat mark (Android monochrome): the tie, coin gap and coin ring are holes."""
-    return f'''<g transform="{PLACE.format(s=scale)}"><g mask="url(#flatCut)">
-    <path d="{BODY}" fill="{ink}"/><path d="{NECK}" fill="{ink}"/><circle cx="512" cy="262" r="110" fill="{ink}"/>
-  </g></g>'''
+    """One-colour wallet (Android monochrome, transparent): gaps are drawn in black inside a mask."""
+    w = '#FFFFFF'
+    inner = flat_mark(1, '#000', w, w, (w, w, w), '#000', '#000', '#000')
+    return f'''<defs><mask id="walletMono" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+    <rect width="1024" height="1024" fill="#000"/>{inner}</mask></defs>
+  <g transform="translate(512 512) scale({scale}) translate(-512 -512)"><rect width="1024" height="1024" fill="{ink}" mask="url(#walletMono)"/></g>'''
 
 
 def svg(body: str, size: int = 1024, dark: bool = False) -> str:
@@ -156,7 +139,7 @@ ASSETS = {
     # iOS 18 dark: the same mark on a near-black field.
     'icon-dark': (svg(f'<rect width="1024" height="1024" fill="{FLAT_DARK}"/>' + flat_mark(S, FLAT_DARK), dark=True), 1024, False),
     # iOS 18 tinted: grayscale on black; the system applies the tint.
-    'icon-tinted': (svg('<rect width="1024" height="1024" fill="#000"/>' + flat_mark(S, '#000', '#FFFFFF', '#B8B8B8', '#FFFFFF')), 1024, False),
+    'icon-tinted': (svg('<rect width="1024" height="1024" fill="#000"/>' + flat_mark(S, '#000', '#FFFFFF', '#B8B8B8', ('#7A7A7A', '#BDBDBD', '#FFFFFF'), '#000', '#B8B8B8', '#000')), 1024, False),
     # Android adaptive: launcher masks to the inner ~66% — keep the mark in the safe zone.
     # The cut colour equals adaptive-bg, so the transparent foreground still reads as holes.
     'adaptive-fg': (svg(flat_mark(0.64, FLAT_BG)), 1024, True),
@@ -166,9 +149,9 @@ ASSETS = {
     'splash': (svg(flat_mark(0.9, FLAT_BG)), 1024, True),
     'splash-dark': (svg(flat_mark(0.9, '#0B110E'), dark=True), 1024, True),
     'favicon': (svg(FLAT_FIELD + flat_mark(0.98, FLAT_BG), 48), 48, False),
-    # Alternate icons for App Store product-page tests (D-196/D-197); bundled by plugins/withAlternateIcons.js.
-    'icon-alt-gold': (svg(FIELD + mark(S)), 1024, False),
-    'icon-alt-ivory': (svg('<rect width="1024" height="1024" fill="#F7F3E8"/>' + mark(S, green=True)), 1024, False),
+    # Alternate icons (D-247): the same wallet on onyx with gold, and on ivory with a green wallet.
+    'icon-alt-gold': (svg('<rect width="1024" height="1024" fill="#101412"/>' + flat_mark(S, '#101412')), 1024, False),
+    'icon-alt-ivory': (svg('<rect width="1024" height="1024" fill="#F7F3E8"/>' + flat_mark(S, '#F7F3E8', '#14725A', '#0F513F', ('#FBE7B0', '#F4CB5E', '#E2A72E'), '#0F513F', '#FFF4D6', '#F4BF3A')), 1024, False),
 }
 
 
