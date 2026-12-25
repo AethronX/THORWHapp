@@ -2891,3 +2891,21 @@ Owner chose «التفوق الخليجي». Seasons (Ramadan/Eids funds, D-0xx)
 - **Small sizes:** the silhouette holds at 29 px.
 
 **Not done yet.** A layered iOS 26 version. Not seen on a real home screen.
+
+## D-250 — The Omani arch mark (replaces D-249)
+
+**Why.** The owner pointed out that «ث» is too close to the Thawani app's logo. The bowl with dots is also close to Tadbeer's. Both are dropped.
+
+**Design.** Three nested arches with the exact curve of the app's own `ArchMotif` (the home hero).
+- They share one base, and each is one even step taller than the one inside it.
+- Gold outside, then pale gold, then mint inside.
+- The arch is our own motif and Omani heritage. It reads as a doorway and as growth rising symmetrically.
+- No letterform, wallet, coin, chart or piggy bank.
+
+**Measured.**
+- **Optical centre:** about 3% above centre.
+- **Android adaptive safe zone:** 22.1% of the width from the centre (limit 30.6%).
+- **Contrast:** gold on the field 4.29. Onyx alternate 8.0. Ivory alternate 8.35 (green) and 3.08 (inner).
+- **Files:** iOS icons are opaque RGB 1024; Play Store 512 regenerated.
+
+**Open risk.** A pointed arch can also suggest a mosque doorway. It has not been checked against registered trademarks. That needs a real search before publishing.

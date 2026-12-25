@@ -42,10 +42,9 @@
       <circle cx="512" cy="272" r="68" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>
-  <rect width="1024" height="1024" fill="#F7F3E8"/><g transform="translate(512 512) scale(1.06) translate(-512 -590)">
-    <path d="M196 512 C206 704 342 786 512 786 C682 786 818 704 828 512 C786 640 668 690 512 690 C356 690 238 640 196 512 Z" fill="#0F513F" stroke="#0F513F" stroke-width="14" stroke-linejoin="round"/>
-    <rect x="370.0" y="512.0" width="112" height="112" rx="26" transform="rotate(45 426 568)" fill="#22936A"/>
-    <rect x="542.0" y="512.0" width="112" height="112" rx="26" transform="rotate(45 598 568)" fill="#22936A"/>
-    <rect x="456.0" y="348.0" width="112" height="112" rx="26" transform="rotate(45 512 404)" fill="#B9800F"/>
+  <rect width="1024" height="1024" fill="#F7F3E8"/><g transform="translate(512 512) scale(1.06) translate(-512 -548)">
+    <path d="M262.0 800 L262.0 559.4 C262.0 398.3 381.4 298.3 512.0 240.0 C642.6 298.3 762.0 398.3 762.0 559.4 L762.0 800 Z" fill="#0F513F"/>
+    <path d="M334.0 800 L334.0 607.4 C334.0 492.7 419.0 421.5 512.0 380.0 C605.0 421.5 690.0 492.7 690.0 607.4 L690.0 800 Z" fill="#F7F3E8"/>
+    <path d="M406.0 800 L406.0 655.4 C406.0 587.1 456.6 544.7 512.0 520.0 C567.4 544.7 618.0 587.1 618.0 655.4 L618.0 800 Z" fill="#B9800F"/>
   </g>
 </svg>

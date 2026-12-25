@@ -72,38 +72,39 @@ def defs(dark: bool) -> str:
 
 FLAT_BG, FLAT_GOLD, FLAT_SHADE = '#0F513F', '#F4BF3A', '#D9951C'
 
-# D-249 — the «ث» mark: the first letter of ثروتي, drawn as one bold glyph (the way the strongest finance icons are a
-# single letterform: R, P, a, E). Its bowl is a gold pocket — the wallet, abstracted — and its three dots are the
-# calligraphic diamond dots (nuqat) rising out of it in two even steps, deep to light: two below, one on top. Mirror
-# symmetric, so it rises from the centre whichever way it is read. Two kinds of shape only; no text, no currency
-# symbol, no detail that breaks down at small sizes.
+# D-250 — the Omani arch mark. The arch is the app's own motif (src/ui/ArchMotif.tsx, the home hero): three
+# nested arches drawn with ArchMotif's exact curve, sharing one base, each a smooth even step taller than the
+# one inside it — a doorway, growth rising symmetrically from the centre, and layered savings. No letterform,
+# wallet, coin or chart: nothing borrowed from other finance marks.
 MARK_PLACE = 'translate(512 512) scale({s}) translate(-512 -{cy})'
-# The bowl as a calligraphic stroke: thick at the bottom, tapering to points (a pen stroke, and a crescent).
-BOWL = ('M196 512 C206 704 342 786 512 786 C682 786 818 704 828 512 '
-        'C786 640 668 690 512 690 C356 690 238 640 196 512 Z')
 
 
-def dot(cx: float, cy: float, fill: str, size: float = 128) -> str:
-    """A calligraphic diamond dot: a rounded square turned 45°."""
-    h = size / 2
-    return f'<rect x="{cx - h}" y="{cy - h}" width="{size}" height="{size}" rx="26" transform="rotate(45 {cx} {cy})" fill="{fill}"/>'
+def arch(cx: float, base: float, w: float, h: float, fill: str) -> str:
+    """ArchMotif's arch (360 wide, crown y 0, spring y 230), scaled to width w, with straight legs to `base`."""
+    k = w / 360
+    x0, top = cx - w / 2, base - h
+    p = lambda x, y: f'{x0 + x * k:.1f} {top + y * k:.1f}'
+    return (f'<path d="M{x0:.1f} {base} L{p(0, 230)} C{p(0, 114)} {p(86, 42)} {p(180, 0)} '
+            f'C{p(274, 42)} {p(360, 114)} {p(360, 230)} L{x0 + w:.1f} {base} Z" fill="{fill}"/>')
 
 
 def flat_mark(scale: float, cut: str = '', gold: str = FLAT_GOLD, shade: str = FLAT_SHADE,
-              dots=('#5FD3A3', '#5FD3A3', '#CFF6E4'), cy: int = 590) -> str:
-    """The mark. `cut` is kept for call compatibility (the glyph has no overlaps, so nothing needs cutting)."""
-    low_l, low_r, top = dots
+              dots=('#FFE7A3', '#5FD3A3', '#0F513F'), cy: int = 548) -> str:
+    """The mark: outer gold arch, then two inner arches stepping down evenly. `cut` kept for compatibility."""
+    mid, inner, door = dots
     return f'''<g transform="{MARK_PLACE.format(s=scale, cy=cy)}">
-    <path d="{BOWL}" fill="{gold}" stroke="{gold}" stroke-width="14" stroke-linejoin="round"/>
-    {dot(426, 568, low_l, 112)}
-    {dot(598, 568, low_r, 112)}
-    {dot(512, 404, top, 112)}
+    {arch(512, 800, 500, 560, gold)}
+    {arch(512, 800, 356, 420, mid)}
+    {arch(512, 800, 212, 280, inner)}
   </g>'''
 
 
 def flat_silhouette(scale: float, ink: str) -> str:
-    """One-colour mark (Android monochrome, transparent)."""
-    return flat_mark(scale, '', ink, ink, (ink, ink, ink))
+    """One-colour mark: the arches as rings of one ink (Android monochrome, transparent)."""
+    return f'''<mask id="archMono"><rect width="1024" height="1024" fill="#000"/>
+    {flat_mark(1, '', '#fff', '#fff', ('#000', '#fff', '#000'))}</mask>
+    <g transform="{MARK_PLACE.format(s=scale, cy=548)}"><g transform="translate(512 520) scale(1) translate(-512 -520)"></g></g>
+    <rect width="1024" height="1024" fill="{ink}" mask="url(#archMono)" transform="translate(512 512) scale({scale}) translate(-512 -512)"/>'''
 
 
 def svg(body: str, size: int = 1024, dark: bool = False) -> str:
@@ -128,7 +129,7 @@ ASSETS = {
     # iOS 18 dark: the same mark on a near-black field.
     'icon-dark': (svg(f'<rect width="1024" height="1024" fill="{FLAT_DARK}"/>' + flat_mark(S, FLAT_DARK), dark=True), 1024, False),
     # iOS 18 tinted: grayscale on black; the system applies the tint.
-    'icon-tinted': (svg('<rect width="1024" height="1024" fill="#000"/>' + flat_mark(S, '', '#FFFFFF', '#FFFFFF', ('#9A9A9A', '#9A9A9A', '#FFFFFF'))), 1024, False),
+    'icon-tinted': (svg('<rect width="1024" height="1024" fill="#000"/>' + flat_mark(S, '', '#FFFFFF', '#FFFFFF', ('#8A8A8A', '#FFFFFF', '#000'))), 1024, False),
     # Android adaptive: launcher masks to the inner ~66% — keep the mark in the safe zone.
     # The cut colour equals adaptive-bg, so the transparent foreground still reads as holes.
     'adaptive-fg': (svg(flat_mark(0.64, FLAT_BG)), 1024, True),
@@ -139,8 +140,8 @@ ASSETS = {
     'splash-dark': (svg(flat_mark(0.9, '#0B110E'), dark=True), 1024, True),
     'favicon': (svg(FLAT_FIELD + flat_mark(0.98, FLAT_BG), 48), 48, False),
     # Alternate icons (D-247): the same wallet on onyx with gold, and on ivory with a green wallet.
-    'icon-alt-gold': (svg('<rect width="1024" height="1024" fill="#101412"/>' + flat_mark(S, '', dots=('#E2A72E', '#E2A72E', '#FFE7A3'))), 1024, False),
-    'icon-alt-ivory': (svg('<rect width="1024" height="1024" fill="#F7F3E8"/>' + flat_mark(S, '', '#0F513F', '#0F513F', ('#22936A', '#22936A', '#B9800F'))), 1024, False),
+    'icon-alt-gold': (svg('<rect width="1024" height="1024" fill="#101412"/>' + flat_mark(S, '', dots=('#2A2F2C', '#F4BF3A', '#000'))), 1024, False),
+    'icon-alt-ivory': (svg('<rect width="1024" height="1024" fill="#F7F3E8"/>' + flat_mark(S, '', '#0F513F', '#0F513F', ('#F7F3E8', '#B9800F', '#000'))), 1024, False),
 }
 
 
