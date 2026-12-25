@@ -42,19 +42,10 @@
       <circle cx="512" cy="272" r="68" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>
-  <g transform="translate(512 512) scale(0.9) translate(-512 -610)">
-    <g transform="rotate(-16 512 720)">
-      <path d="M354.0 420 h316 a40 40 0 0 1 40 40 v266 a40 40 0 0 1 -40 40 h-316 a40 40 0 0 1 -40 -40 v-266 a40 40 0 0 1 40 -40 Z" fill="#A9E9CC" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/>
-    </g>
-    <g transform="rotate(16 512 720)">
-      <path d="M354.0 420 h316 a40 40 0 0 1 40 40 v266 a40 40 0 0 1 -40 40 h-316 a40 40 0 0 1 -40 -40 v-266 a40 40 0 0 1 40 -40 Z" fill="#A9E9CC" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/>
-    </g>
-    <g transform="rotate(0 512 720)">
-      <path d="M364.0 340 h296 a40 40 0 0 1 40 40 v346 a40 40 0 0 1 -40 40 h-296 a40 40 0 0 1 -40 -40 v-346 a40 40 0 0 1 40 -40 Z" fill="#2DBE8C" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/><rect x="331.0" y="394" width="362" height="34" fill="#0F513F"/>
-    </g>
-    <path d="M196 600 Q512 572 828 600 V770 a96 96 0 0 1 -96 96 H292 a96 96 0 0 1 -96 -96 Z" fill="#D9951C" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/>
-    <path d="M196 600 Q512 572 828 600 V762 Q512 814 196 762 Z" fill="#F4BF3A"/>
-    <rect x="410" y="654" width="204" height="116" rx="58" fill="#FFDB73" stroke="#0F513F" stroke-width="18"/>
-    <path d="M0 0 C18 -30 62 -30 62 0 C62 30 18 30 0 0 C-18 -30 -62 -30 -62 0 C-62 30 -18 30 0 0 Z" transform="translate(512 712) scale(0.92)" fill="none" stroke="#0F513F" stroke-width="26" stroke-linejoin="round"/>
+  <g transform="translate(512 512) scale(0.9) translate(-512 -590)">
+    <path d="M196 512 C206 704 342 786 512 786 C682 786 818 704 828 512 C786 640 668 690 512 690 C356 690 238 640 196 512 Z" fill="#F4BF3A" stroke="#F4BF3A" stroke-width="14" stroke-linejoin="round"/>
+    <rect x="370.0" y="512.0" width="112" height="112" rx="26" transform="rotate(45 426 568)" fill="#5FD3A3"/>
+    <rect x="542.0" y="512.0" width="112" height="112" rx="26" transform="rotate(45 598 568)" fill="#5FD3A3"/>
+    <rect x="456.0" y="348.0" width="112" height="112" rx="26" transform="rotate(45 512 404)" fill="#CFF6E4"/>
   </g>
 </svg>

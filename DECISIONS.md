@@ -2867,3 +2867,27 @@ Owner chose «التفوق الخليجي». Seasons (Ramadan/Eids funds, D-0xx)
 - New `play-store-512.png` (Google Play's high-res icon).
 
 **Not done yet.** A layered iOS 26 (Icon Composer) version. Not seen on a real home screen.
+
+## D-249 — The «ث» mark (replaces D-248)
+
+**Why.** The owner shared their phone's finance folder as inspiration. Five apps there already use a wallet (Apple Wallet, مصاريفي, مصاريف, Fuloos, Monefy), so a wallet icon gets lost. The strongest icons in that folder (Revolut R, PayPal P, Binance, Link, Tadbeer) are each one bold, simple shape.
+
+**Design.** The icon is the Arabic letter «ث», the first letter of ثروتي.
+- **Bowl:** a tapered calligraphic stroke in gold. It is a pocket or wallet, abstracted, and also a crescent.
+- **Dots:** three diamond calligraphic dots (nuqat) rising out of the bowl in two even steps, deep to light.
+- **Symmetry:** mirror symmetric, so the mark rises from the centre in RTL and LTR (no "slope").
+- **Restraint:** two kinds of shape only, no text, no currency symbol.
+
+**Measured.**
+- **Optical centre:** 2.7% above the true centre.
+- **Size:** fills 67% of the width and 47% of the height.
+- **Android adaptive safe zone:** 20.8% of the width from the centre (limit 30.6%).
+- **Contrast (3:1 needed for graphics):**
+  - Gold on the field: 4.3 to 7.2.
+  - Mint dots: 3.9.
+  - Light dot: 6.2.
+  - Ivory alternate: green 8.35, dots 3.48 and 3.08 (recoloured; the gold dots were 1.93).
+- **Files:** all iOS icons are opaque RGB 1024; `play-store-512.png` regenerated.
+- **Small sizes:** the silhouette holds at 29 px.
+
+**Not done yet.** A layered iOS 26 version. Not seen on a real home screen.
