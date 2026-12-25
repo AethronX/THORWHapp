@@ -42,9 +42,19 @@
       <circle cx="512" cy="272" r="68" fill="none" stroke="#000" stroke-width="14"/>
     </mask>
   </defs>
-  <rect width="1024" height="1024" fill="url(#field)"/><g transform="translate(512 512) scale(1.06) translate(-512 -548)">
-    <path d="M262.0 800 L262.0 559.4 C262.0 398.3 381.4 298.3 512.0 240.0 C642.6 298.3 762.0 398.3 762.0 559.4 L762.0 800 Z" fill="#F4BF3A"/>
-    <path d="M334.0 800 L334.0 607.4 C334.0 492.7 419.0 421.5 512.0 380.0 C605.0 421.5 690.0 492.7 690.0 607.4 L690.0 800 Z" fill="#FFE7A3"/>
-    <path d="M406.0 800 L406.0 655.4 C406.0 587.1 456.6 544.7 512.0 520.0 C567.4 544.7 618.0 587.1 618.0 655.4 L618.0 800 Z" fill="#5FD3A3"/>
+  <rect width="1024" height="1024" fill="#0F513F"/><g transform="translate(512 512) scale(1.06) translate(-512 -610)">
+    <g transform="rotate(-16 512 720)">
+      <path d="M354.0 420 h316 a40 40 0 0 1 40 40 v266 a40 40 0 0 1 -40 40 h-316 a40 40 0 0 1 -40 -40 v-266 a40 40 0 0 1 40 -40 Z" fill="#A9E9CC" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/>
+    </g>
+    <g transform="rotate(16 512 720)">
+      <path d="M354.0 420 h316 a40 40 0 0 1 40 40 v266 a40 40 0 0 1 -40 40 h-316 a40 40 0 0 1 -40 -40 v-266 a40 40 0 0 1 40 -40 Z" fill="#A9E9CC" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/>
+    </g>
+    <g transform="rotate(0 512 720)">
+      <path d="M364.0 340 h296 a40 40 0 0 1 40 40 v346 a40 40 0 0 1 -40 40 h-296 a40 40 0 0 1 -40 -40 v-346 a40 40 0 0 1 40 -40 Z" fill="#2DBE8C" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/><rect x="331.0" y="394" width="362" height="34" fill="#0F513F"/>
+    </g>
+    <path d="M196 600 Q512 572 828 600 V770 a96 96 0 0 1 -96 96 H292 a96 96 0 0 1 -96 -96 Z" fill="#D9951C" stroke="#0F513F" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M196 600 Q512 572 828 600 V762 Q512 814 196 762 Z" fill="#F4BF3A"/>
+    <rect x="410" y="654" width="204" height="116" rx="58" fill="#FFDB73" stroke="#0F513F" stroke-width="18"/>
+    <path d="M0 0 C18 -30 62 -30 62 0 C62 30 18 30 0 0 C-18 -30 -62 -30 -62 0 C-62 30 -18 30 0 0 Z" transform="translate(512 712) scale(0.92)" fill="none" stroke="#0F513F" stroke-width="26" stroke-linejoin="round"/>
   </g>
 </svg>

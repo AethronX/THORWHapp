@@ -2909,3 +2909,7 @@ Owner chose «التفوق الخليجي». Seasons (Ramadan/Eids funds, D-0xx)
 - **Files:** iOS icons are opaque RGB 1024; Play Store 512 regenerated.
 
 **Open risk.** A pointed arch can also suggest a mosque doorway. It has not been checked against registered trademarks. That needs a real search before publishing.
+
+## D-251 — Arch mark cancelled; icon back to D-248
+
+The owner cancelled the arch icon (D-250). **Owner rule: never propose the arch for the icon again.** «ث» (D-249) is also out, being too close to an existing brand. The icon and all brand assets are restored to D-248 (the symmetric card fan rising from the wallet, the owner's own idea) until a new direction is agreed.
