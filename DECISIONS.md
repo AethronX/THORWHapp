@@ -2847,3 +2847,23 @@ Owner chose «التفوق الخليجي». Seasons (Ramadan/Eids funds, D-0xx)
 - No text, no currency symbol, no pig.
 
 **Verified.** All PNGs regenerated at 1024. The iOS and alternate icons are opaque RGB, as the App Store requires. Contact sheets: `docs/screens/d247/`. Not yet seen on a real home screen.
+
+## D-248 — Icon redrawn against design-foundation principles (replaces D-247's layout)
+
+**Why.** The owner rated D-247 below standard. Read right to left, its diagonal staircase reads as a *falling* chart ("منحدر"). They asked for a design built on the principles taught in design schools.
+
+**Principles applied (checklist):**
+- **Reduction (Bauhaus, Rams):** three elements only: cards, wallet, ∞ clasp. The chip is gone, and so are the arch niche and gold crown tried in drafts.
+- **Gestalt:** mirror symmetry, so the mark *rises from the centre whichever way it is read* (RTL or LTR). Clear figure/ground, and the parts group into one silhouette.
+- **Paul Rand's test:** simple, appropriate to the app (wallet = personal money, rising = growth, ∞ = lasting wealth), works in one colour.
+- **Optical centre (Apple grid):** the mark's centre sits at y 504 of 1024, about 1% above the true centre. It fills 65% of the width and 52% of the height.
+- **Real card proportion:** the visible part of the middle card is about 1.6:1, like a real card.
+- **Squint test and 16 px test:** the silhouette holds at 29 px. The ∞ is deep green on light gold (high contrast) inside a centred clasp.
+
+**Platforms.**
+- iOS: light, dark and tinted, all 1024 and opaque.
+- Android: adaptive layers with the mark at 23.6% of the width from the centre (safe zone limit 30.6%), plus monochrome.
+- Splash screens, favicon and the two alternates (onyx and ivory).
+- New `play-store-512.png` (Google Play's high-res icon).
+
+**Not done yet.** A layered iOS 26 (Icon Composer) version. Not seen on a real home screen.
